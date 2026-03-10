@@ -1,0 +1,48 @@
+// Research Proposal Flowchart
+digraph {
+	dpi=300 rankdir=TB size="10,8"
+	node [fontname="Microsoft YaHei" shape=box style="filled,rounded"]
+	Top [label="🎯 总体目标：面向物理世界的视觉感知与决策
+（高维高通量光场感知与决策）" fillcolor="#2b3a42" fontcolor=white fontsize=16]
+	subgraph cluster_sense {
+		bgcolor="#e1f5fe" color="#03a9f4" fontname="Microsoft YaHei" label="模块一：感知层"
+		M1 [label="高通量光场感知" fillcolor="#b3e5fc" fontcolor="#01579b" style=filled]
+		M1_1 [label="矛盾：系统成本与高维感知难兼顾" fillcolor=white fontcolor=black]
+		M1_2 [label="手段：解析耦合机理 + 研制计算成像系统" fillcolor=white fontcolor=black]
+		M1_3 [label="成效：高集成化、获取高分辨时空角信息" fillcolor="#81d4fa" fontcolor=black]
+		M1 -> M1_1
+		M1_1 -> M1_2
+		M1_2 -> M1_3
+	}
+	subgraph cluster_data {
+		bgcolor="#e8f5e9" color="#4caf50" fontname="Microsoft YaHei" label="模块二：数据层"
+		M2 [label="高保真数据生成" fillcolor="#c8e6c9" fontcolor="#1b5e20" style=filled]
+		M2_1 [label="矛盾：物理一致性与计算扩展性难兼得" fillcolor=white fontcolor=black]
+		M2_2 [label="手段：结构化表征 + 物理建模仿真 + 置信度评估" fillcolor=white fontcolor=black]
+		M2_3 [label="成效：消除数据壁垒，生成物理一致数据" fillcolor="#a5d6a7" fontcolor=black]
+		M2 -> M2_1
+		M2_1 -> M2_2
+		M2_2 -> M2_3
+	}
+	subgraph cluster_decision {
+		bgcolor="#fff3e0" color="#ff9800" fontname="Microsoft YaHei" label="模块三：决策层"
+		M3 [label="可审计自主决策" fillcolor="#ffe0b2" fontcolor="#e65100" style=filled]
+		M3_1 [label="矛盾：计算高效与决策精准难兼得" fillcolor=white fontcolor=black]
+		M3_2 [label="手段：类脑异构动力学模型 + 动力学架构" fillcolor=white fontcolor=black]
+		M3_3 [label="成效：摆脱端侧延迟，毫秒级抗干扰决策" fillcolor="#ffcc80" fontcolor=black]
+		M3 -> M3_1
+		M3_1 -> M3_2
+		M3_2 -> M3_3
+	}
+	Top -> M1
+	Top -> M2
+	Top -> M3
+	App1 [label="🚀 应用验证：智能无人系统自主决策" fillcolor="#f8bbd0" fontcolor="#880e4f"]
+	App2 [label="🏥 应用验证：医学基础模型临床诊断" fillcolor="#f8bbd0" fontcolor="#880e4f"]
+	M1_3 -> App1 [color="#9e9e9e" style=dashed]
+	M1_3 -> App2 [color="#9e9e9e" style=dashed]
+	M2_3 -> App1 [color="#9e9e9e" style=dashed]
+	M2_3 -> App2 [color="#9e9e9e" style=dashed]
+	M3_3 -> App1 [color="#9e9e9e" style=dashed]
+	M3_3 -> App2 [color="#9e9e9e" style=dashed]
+}
