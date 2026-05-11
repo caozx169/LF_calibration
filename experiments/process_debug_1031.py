@@ -6,33 +6,14 @@ from loguru import logger
 
 import PyMps as mps
 
+from algorithms.preprocess.view_sampling import extract_selected_subapertures as _extract_lattice_subapertures
+
 
 def extract_selected_subapertures(balanced_raw, centers_npy, dvs, dus, flip_h=False, flip_w=False):
     """
     基于标定中心的子孔径精准提取：只提取指定的视角序列
     """
-    centers = np.load(centers_npy) if isinstance(centers_npy, str) else centers_npy
-    N_rows, N_cols, _ = centers.shape
-    
-    center_y = centers[:, :, 0].astype(np.float32)
-    center_x = centers[:, :, 1].astype(np.float32)
-    
-    N_views = len(dvs)
-    sub_views = np.zeros((N_views, N_rows, N_cols), dtype=np.float32)
-    H, W = balanced_raw.shape[:2]
-    for i in range(N_views):
-        # Normal
-        sample_y = center_y + dvs[i] if not flip_h else np.flip(center_y - dvs[i], axis=0)
-        sample_x = center_x + dus[i] if not flip_w else np.flip(center_x - dus[i], axis=1)
-        sub_img = cv2.remap(balanced_raw, 
-                            sample_x, 
-                            sample_y, 
-                            interpolation=cv2.INTER_LINEAR, 
-                            borderMode=cv2.BORDER_REPLICATE)
-        
-        sub_views[i] = sub_img
-            
-    return sub_views
+    return _extract_lattice_subapertures(balanced_raw, centers_npy, dvs, dus, flip_h=flip_h, flip_w=flip_w)
 
 
 def fill_nan_weighted(arr):
@@ -110,20 +91,15 @@ class NoScanPreprocessorV2:
                  data_dir=None,
                  Nnum=9,
                  viewidxs=None,
-                 overexposed_grid_size=5,
                  crop_h=768,
                  crop_w=1024,
                  flip_h=False,
                  flip_w=False):
-        """
-        overexposed_grid_size: 过曝处理的角度支持域，仅对中心 overexposed_grid_size x overexposed_grid_size 视角做过曝补偿；
-            归一化统计也仅用该支持域内像素。其余视角不参与过曝检测与补偿。默认 5 表示中心 5x5。设为 None 或 >= Nnum 表示全部视角。
-        """
+        
         self.Nnum = Nnum
         if viewidxs is None:
             viewidxs = build_center_grid_viewidxs(Nnum, grid_size=9)
         self.viewidxs = viewidxs
-        self.overexposed_grid_size = overexposed_grid_size
         self.crop_h = crop_h
         self.crop_w = crop_w
         self.flip_h = flip_h
@@ -154,7 +130,7 @@ class NoScanPreprocessorV2:
         
         self.white = slope_map * (1 - error_map)
         if self.white.max() > 0:
-            self.white = self.white / np.median(self.white[self.white > 0])
+            self.white = self.white / np.median(self.white)
         else:
             logger.warning("警告: white 图像全为0，可能导致除零错误")
         
@@ -168,15 +144,6 @@ class NoScanPreprocessorV2:
         self.dus = (u_indices - half_N).astype('float32')
         print(np.stack([self.dvs, self.dus], axis=1))
         self.N_views = len(viewidxs)
-        
-        # 过曝处理角度支持域：仅中心 overexposed_grid_size x overexposed_grid_size 参与
-        if overexposed_grid_size is None or overexposed_grid_size >= Nnum or overexposed_grid_size <= 0:
-            self.overexposed_view_mask = np.ones(self.N_views, dtype=bool)
-            logger.info("  过曝支持域: 使用全部视角")
-        else:
-            center_set = set(build_center_grid_viewidxs(Nnum, overexposed_grid_size))
-            self.overexposed_view_mask = np.array([idx in center_set for idx in viewidxs], dtype=bool)
-            logger.info(f"  过曝支持域: 仅中心 {overexposed_grid_size}x{overexposed_grid_size} 视角 (共 {self.overexposed_view_mask.sum()} 个)")
         
         # ======================================================================
         # 【性能优化 1】：在初始化时提前算好静态的 mask 和 white 视角缓存
@@ -224,7 +191,6 @@ class NoScanPreprocessorV2:
         sub_views[valid_pixels] = sub_views[valid_pixels] / self.cached_sub_white[valid_pixels]
         
         # ==================== 3. 高光连通域视差合并与极值平移补偿 ====================
-        # 仅在 overexposed_view_mask 指定的视角支持域内做，其余视角不参与、不回填
         # (N_views, H, W)
         sat_mask_3d = (sub_raw > 250).astype(np.uint8)
         morph_kernel = np.ones((3, 3), np.uint8)
@@ -232,13 +198,13 @@ class NoScanPreprocessorV2:
         # 形态学开运算：过滤单视角内的孤立噪点
         for k in range(self.N_views):
             sat_mask_3d[k] = cv2.morphologyEx(sat_mask_3d[k], cv2.MORPH_OPEN, morph_kernel)
-        
+            
         sat_mask_3d = sat_mask_3d > 0
         
-        # 角度域投影求 max (2D 投影)，仅用支持域内视角
-        max_sat_proj = np.max(sat_mask_3d[self.overexposed_view_mask], axis=0).astype(np.uint8)
+        # 角度域投影求 max (2D 投影)
+        max_sat_proj = np.max(sat_mask_3d, axis=0).astype(np.uint8)
         num_labels, labels = cv2.connectedComponents(max_sat_proj, connectivity=8)
-        max_vals = 0
+        
         for i in range(1, num_labels):
             blob_mask_2d = (labels == i)
             if blob_mask_2d.sum() < 100:
@@ -256,34 +222,27 @@ class NoScanPreprocessorV2:
             # 当前团块在各视角下的实际高光分布 (N_views, H, W)
             current_blob_sat_mask_3d = sat_mask_3d & blob_mask_2d
             
-            # 仅统计支持域内视角：若一半以上支持域视角几乎无高光，丢弃该团块
-            n_overexposed_views = self.overexposed_view_mask.sum()
-            sat_per_view = current_blob_sat_mask_3d.sum(axis=(-1, -2))
-            n_weak_in_domain = np.sum((sat_per_view < 5) & self.overexposed_view_mask)
-            if n_weak_in_domain > (n_overexposed_views // 2):
+            # 如果一半以上的视角都几乎没有高光(如被遮挡)，丢弃该团块
+            if np.sum(current_blob_sat_mask_3d.sum(axis=(-1, -2)) < 5) > (self.N_views // 2):
                 continue
             
-            # 计算基准目标值（仅用支持域内视角）
+            # 计算基准目标值
             vals = []
             for k in range(self.N_views):
-                if not self.overexposed_view_mask[k]:
-                    continue
                 pixels = sub_views[k][current_blob_sat_mask_3d[k]]
                 if len(pixels) > 0:
                     vals.append(np.median(pixels))
-            
+                    
             if not vals:
                 continue
-            max_target = np.median(vals)
-            max_vals = max(max_vals, max_target)
-            # ROI 羽化回填：仅对支持域内视角回填，其余视角不动
+            max_target = np.quantile(vals, 0.9)
+            
+            # ROI 羽化回填
             for k in range(self.N_views):
-                if not self.overexposed_view_mask[k]:
-                    continue
                 pixels = sub_views[k][current_blob_sat_mask_3d[k]]
                 if len(pixels) == 0:
                     continue
-                
+                    
                 offset = max_target - np.median(pixels)
                 
                 # 切出 ROI 小区域
@@ -310,10 +269,8 @@ class NoScanPreprocessorV2:
             else:
                 break
                 
-        # 5. 全局一致性分位数归一化（仅用支持域内视角的像素做统计）
-        sub_views_domain = sub_views[self.overexposed_view_mask]
-        # tiff.imwrite('check.tif', sub_views_domain.astype('float32'))
-        global_max = max_vals
+        # 5. 全局一致性分位数归一化
+        global_max = np.nanpercentile(sub_views, 99.95)
         if global_max > 0:
             sub_views = sub_views / global_max
             
@@ -329,14 +286,14 @@ class NoScanPreprocessorV2:
         return sub_views
 
 
+
 def main():
     data_dir = r'E:\rawdata\20251203'
-    # preprocessor = NoScanPreprocessorV2(data_dir=data_dir, flip_h=True, flip_w=True, viewidxs=[22, 31, 38, 39, 40, 41, 42, 49, 58])
-    preprocessor = NoScanPreprocessorV2(data_dir=data_dir, flip_h=True, flip_w=True)
-    
+    # preprocessor = NoScanPreprocessorV2(data_dir=data_dir, flip_h=True, flip_w=False, viewidxs=[22, 31, 38, 39, 40, 41, 42, 49, 58])
+    preprocessor = NoScanPreprocessorV2(data_dir=data_dir, flip_h=True, flip_w=False)
     # rootpath = r'D:\20251031\real'
-    rootpath = r'E:\rawdata\20251222\checkboard'
-    savepath = r'D:\BBNC\Dataset\20251222\checkboard_remap'
+    rootpath = r'F:\20251109\real'
+    savepath = r'D:\BBNC\Dataset\20251031\noscan\real2_remap'
     
     if not os.path.exists(savepath):
         os.makedirs(savepath)
@@ -365,4 +322,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
