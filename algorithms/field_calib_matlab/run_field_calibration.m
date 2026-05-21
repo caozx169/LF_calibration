@@ -7,7 +7,6 @@ function run_field_calibration(stageConfigPath)
     savename = as_char(cfg.savename);
     squareSize = as_scalar(cfg.squareSize);
     gridSize = as_scalar(cfg.gridSize);
-    viewGridSize = as_scalar(cfg.viewGridSize);
     centeruv = double(cfg.centeruv(:)');
     blockSize = double(cfg.blockSize(:)');
     depthMin = as_scalar(cfg.depthMin);
@@ -49,11 +48,29 @@ function run_field_calibration(stageConfigPath)
         error('No checkerboard tif stacks found for field calibration.');
     end
 
-    viewRadius = floor(viewGridSize / 2);
-    [gu, gv] = meshgrid(-viewRadius:viewRadius, -viewRadius:viewRadius);
-    uv_offsets = [gv(:), gu(:)];
-    uvs = centeruv + uv_offsets;
-    viewsidx = sub2ind([gridSize, gridSize], uvs(:, 2), uvs(:, 1));
+    if isfield(cfg, 'preprocessViewidxs') && isfield(cfg, 'fieldViewidxs') && isfield(cfg, 'fieldUvs')
+        preprocessViewidxs = double(cfg.preprocessViewidxs(:)');
+        fieldViewidxs = double(cfg.fieldViewidxs(:)');
+        uvs = double(cfg.fieldUvs);
+        viewidxs = fieldViewidxs(:);
+        viewsidx = zeros(size(fieldViewidxs));
+        for idx = 1:length(fieldViewidxs)
+            stackIdx = find(preprocessViewidxs == fieldViewidxs(idx), 1);
+            if isempty(stackIdx)
+                error('fieldViewidx %d is not present in preprocessViewidxs.', fieldViewidxs(idx));
+            end
+            viewsidx(idx) = stackIdx;
+        end
+    else
+        viewGridSize = as_scalar(cfg.viewGridSize);
+        viewRadius = floor(viewGridSize / 2);
+        [gu, gv] = meshgrid(-viewRadius:viewRadius, -viewRadius:viewRadius); %#ok<ASGLU>
+        uv_offsets = [gv(:), gu(:)];
+        uvs = centeruv + uv_offsets;
+        viewidxs = sub2ind([gridSize, gridSize], uvs(:, 2), uvs(:, 1));
+        viewsidx = sub2ind([gridSize, gridSize], uvs(:, 2), uvs(:, 1));
+    end
+    uv_offsets = uvs - centeruv;
     numViews = length(viewsidx);
     centerViewLocalIdx = find(all(uv_offsets == 0, 2));
 
@@ -65,7 +82,7 @@ function run_field_calibration(stageConfigPath)
     for i = 1:length(files_path)
         viewsimgs = cell(1, numViews);
         for idx = 1:numViews
-            tmp = imread(files_path{i}, viewsidx(idx));
+            tmp = im2double(imread(files_path{i}, viewsidx(idx)));
             tmp(tmp < 0) = 0;
             tmp(tmp > 1) = 1;
             viewsimgs{idx} = tmp .^ (1 / 2.2);
@@ -254,6 +271,16 @@ function run_field_calibration(stageConfigPath)
     block_axis_order = 'xy';
     image_size = [imageSize(1), imageSize(2)];
     block_size = blockSize;
+    block_centers_xy = zeros(numBlocksX, numBlocksY, 2);
+    for blockX = 1:numBlocksX
+        for blockY = 1:numBlocksY
+            x0 = (blockX - 1) * blockSize(2) + 1;
+            y0 = (blockY - 1) * blockSize(1) + 1;
+            x1 = min(blockX * blockSize(2), imageSize(2));
+            y1 = min(blockY * blockSize(1), imageSize(1));
+            block_centers_xy(blockX, blockY, :) = [(x0 + x1) / 2, (y0 + y1) / 2];
+        end
+    end
 
     summaryLines = build_summary_lines(files_path, invalid_reasons, valid_files, block_sample_count, block_fit_sample_count, block_fallback_mask, depths_valid, depthMin, depthMax);
     save_summary_text(diagnosticsDir, 'sample_validity_summary.txt', summaryLines, saveFigures);
@@ -333,11 +360,18 @@ function run_field_calibration(stageConfigPath)
         save_diagnostic_figure(fig, diagnosticsDir, 'global_residual_vs_depth.png', saveFigures, showFigures);
     end
 
+    coefname = fullfile(fileparts(savename), 'coef.mat');
+    a = -fielda(centerx, centery);
+    b = fieldb(centerx, centery);
+    c = -fieldc(centerx, centery);
+    save(coefname, 'a', 'b', 'c');
+
     save(savename, 'fielda', 'fieldb', 'fieldc', 'fieldoffset', 'disparitys', 'norm_disparitys', ...
         'norm_disparitys_valid', 'depths_valid', 'impts2d_valid', 'blockPoints', 'files_path', 'valid_files', ...
         'valid_files_path', 'invalid_reasons', 'block_sample_count', 'block_fit_sample_count', 'block_fallback_mask', ...
         'block_residual_rms', 'center_norm_disp_before', 'center_norm_disp', 'center_residual', ...
-        'uvs', 'uv_offsets', 'uv_index_base', 'uv_order', 'offset_component_order', 'block_axis_order', 'image_size', 'block_size');
+        'uvs', 'viewidxs', 'uv_offsets', 'uv_index_base', 'uv_order', 'offset_component_order', 'block_axis_order', ...
+        'image_size', 'block_size', 'block_centers_xy');
 end
 
 function summaryLines = build_summary_lines(files_path, invalid_reasons, valid_files, block_sample_count, block_fit_sample_count, block_fallback_mask, depths_valid, depthMin, depthMax)

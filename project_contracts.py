@@ -46,6 +46,59 @@ FIELD_REQUIRED_KEYS = (
 )
 
 
+def build_center_grid_viewidxs(nnum: int, grid_size: int) -> list[int]:
+    """Return row-major view indices for a centered square angular grid."""
+    if grid_size <= 0 or grid_size > nnum:
+        raise ValueError(f"grid_size out of range: {grid_size}")
+    start = (nnum - grid_size) // 2
+    end = start + grid_size
+    return [v * nnum + u for v in range(start, end) for u in range(start, end)]
+
+
+def resolve_viewidxs(spec: Any, nnum: int) -> list[int]:
+    """Resolve a view selection spec into row-major 0-based view indices.
+
+    Args:
+        spec: ``"all"``, ``"center{K}x{K}"``, an integer grid size, or an
+            explicit list/array of 0-based view indices.
+        nnum: Angular grid width and height.
+
+    Returns:
+        Ordered list of 0-based view indices.
+    """
+    if spec is None:
+        spec = "all"
+    if isinstance(spec, str):
+        normalized = spec.strip().lower()
+        if normalized == "all":
+            return list(range(nnum * nnum))
+        if normalized.startswith("center"):
+            parts = normalized[len("center"):].split("x")
+            if len(parts) != 2 or parts[0] != parts[1]:
+                raise ValueError(f"Unsupported centered view spec: {spec}")
+            grid_size = int(parts[0])
+            return build_center_grid_viewidxs(nnum, grid_size)
+        raise ValueError(f"Unsupported view selection spec: {spec}")
+    if isinstance(spec, int):
+        return build_center_grid_viewidxs(nnum, spec)
+
+    values = [int(value) for value in np.asarray(spec).reshape(-1).tolist()]
+    limit = nnum * nnum
+    for value in values:
+        if value < 0 or value >= limit:
+            raise ValueError(f"viewidx out of range for Nnum={nnum}: {value}")
+    return values
+
+
+def viewidxs_to_uvs(viewidxs: list[int], nnum: int) -> np.ndarray:
+    """Convert 0-based row-major view indices into 1-based MATLAB ``[v, u]`` pairs."""
+    uvs = []
+    for viewidx in viewidxs:
+        v, u = divmod(int(viewidx), nnum)
+        uvs.append([v + 1, u + 1])
+    return np.asarray(uvs, dtype=np.int64)
+
+
 def _to_path(value: Any) -> Path | None:
     if value in (None, ""):
         return None
@@ -124,22 +177,20 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     mla_calibration.setdefault("lattice_model", "affine")
 
     ext_bad_pixels = raw_calib_options.setdefault("ext_bad_pixels", {})
-    ext_bad_pixels.setdefault("pitch", 9.0)
-    ext_bad_pixels.setdefault("circ_radius", 3.5)
-    ext_bad_pixels.setdefault("core_hole_radius", 2.0)
-    ext_bad_pixels.setdefault("peak_median_filter_size", 15)
-    ext_bad_pixels.setdefault("area_median_filter_size", 15)
-    ext_bad_pixels.setdefault("peak_ratio_threshold", 0.65)
-    ext_bad_pixels.setdefault("area_deviation_threshold", 8.0)
-    ext_bad_pixels.setdefault("area_min", 15.0)
-    ext_bad_pixels.setdefault("area_max", 65.0)
-    ext_bad_pixels.setdefault("core_min_ratio", 0.75)
-    ext_bad_pixels.setdefault("dead_slope_min", 0.0)
-    ext_bad_pixels.setdefault("dead_slope_max", 2.0)
+    ext_bad_pixels.setdefault("dead_slope_min", None)
+    ext_bad_pixels.setdefault("dead_slope_max", None)
+    ext_bad_pixels.setdefault("enable_abs_dead_slope_mask", False)
     ext_bad_pixels.setdefault("hot_slope_threshold", 40.0)
     ext_bad_pixels.setdefault("hot_bias_threshold", 50.0)
     ext_bad_pixels.setdefault("unstable_fit_threshold", 0.95)
-    ext_bad_pixels.setdefault("median_blur_size", 5)
+    ext_bad_pixels.setdefault("patch_radius", 4)
+    ext_bad_pixels.setdefault("context_size", 51)
+    ext_bad_pixels.setdefault("output_size", 25)
+    ext_bad_pixels.setdefault("abs_residual_threshold", 3.0)
+    ext_bad_pixels.setdefault("robust_z_threshold", 4.0)
+    ext_bad_pixels.setdefault("peak_dark_ratio", 0.8)
+    ext_bad_pixels.setdefault("peak_bright_ratio", 1.45)
+    ext_bad_pixels.setdefault("show_progress", True)
 
     center_cfg = paths.setdefault("center_calib", {})
     center_cfg["asset_dir"] = _to_path(center_cfg.get("asset_dir")) or output_root / "center_calib_assets"
@@ -165,17 +216,35 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
 
     preprocess = config.setdefault("preprocess", {})
     preprocess.setdefault("Nnum", 9)
+    preprocess.setdefault("view_grid_size", 9)
+    preprocess.setdefault("view_spec", "all")
+    preprocess.setdefault("white_view_spec", "center5x5")
     preprocess.setdefault("crop_h", 768)
     preprocess.setdefault("crop_w", 1024)
     preprocess.setdefault("flip_h", False)
     preprocess.setdefault("flip_w", False)
     preprocess.setdefault("input_postfix", ".bmp")
     preprocess.setdefault("overexposed_grid_size", 5)
+    preprocess.setdefault("white_percentile", 99.95)
+    preprocess.setdefault("white_core_radius", 2.0)
+    preprocess.setdefault("white_patch_radius", 4)
+    preprocess.setdefault("white_relative_floor", 0.8)
+    preprocess.setdefault("min_valid_weight", 0.5)
+    preprocess.setdefault("output_scale", 350.0)
+    preprocess.setdefault("output_dtype", "uint8")
+    preprocess.setdefault("highlight_saturation_threshold", 250.0)
+    preprocess.setdefault("highlight_min_area", 100)
+    preprocess.setdefault("highlight_target_percentile", 90.0)
+    preprocess.setdefault("highlight_inner_feather_px", 3.0)
+    preprocess.setdefault("highlight_pad", 6)
+    preprocess.setdefault("nan_fill_iterations", 20)
 
     checkerboard = config.setdefault("checkerboard", {})
     checkerboard.setdefault("square_size", 20)
     checkerboard.setdefault("grid_size", preprocess["Nnum"])
-    checkerboard.setdefault("view_grid_size", 5)
+    checkerboard.setdefault("view_grid_size", preprocess["Nnum"])
+    checkerboard.setdefault("view_spec", "all")
+    checkerboard.setdefault("field_view_spec", "center5x5")
     checkerboard.setdefault("center_uv", [5, 5])
     checkerboard.setdefault("center_focal_m", 105e-3)
     checkerboard.setdefault("pixel_size_m", 3.2e-6)
@@ -279,16 +348,22 @@ def load_field_calibration(config: dict[str, Any]) -> dict[str, Any]:
     mat = loadmat(assets["calibration_mat"])
     uv_index_base = _scalar_from_mat(mat["uv_index_base"])
     uvs = np.asarray(mat["uvs"]).astype(np.int64)
+    viewidxs = np.asarray(mat["viewidxs"]).reshape(-1).astype(np.int64) if "viewidxs" in mat else None
     if uv_index_base == 1:
         uvs = uvs - 1
+        if viewidxs is not None:
+            viewidxs = viewidxs - 1
     elif uv_index_base != 0:
         raise ValueError(f"Unsupported uv_index_base: {uv_index_base}")
+    if viewidxs is None:
+        viewidxs = np.asarray([int(uv[0]) * int(config["preprocess"]["Nnum"]) + int(uv[1]) for uv in uvs], dtype=np.int64)
     return {
         "fielda": np.asarray(mat["fielda"]),
         "fieldb": np.asarray(mat["fieldb"]),
         "fieldc": np.asarray(mat["fieldc"]),
         "fieldoffset": np.asarray(mat["fieldoffset"]),
         "uvs": uvs,
+        "viewidxs": viewidxs,
         "uv_offsets": np.asarray(mat["uv_offsets"]),
         "uv_index_base": uv_index_base,
         "uv_order": _string_from_mat(mat["uv_order"]),
@@ -296,5 +371,6 @@ def load_field_calibration(config: dict[str, Any]) -> dict[str, Any]:
         "block_axis_order": _string_from_mat(mat["block_axis_order"]),
         "block_size": np.asarray(mat["block_size"]).reshape(-1),
         "image_size": np.asarray(mat["image_size"]).reshape(-1),
+        "block_centers_xy": np.asarray(mat["block_centers_xy"]) if "block_centers_xy" in mat else None,
     }
 

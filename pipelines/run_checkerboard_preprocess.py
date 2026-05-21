@@ -13,7 +13,7 @@ import tifffile as tif
 from loguru import logger
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2, process_mpdat
-from project_contracts import checkerboard_set, ensure_dir, load_config, raw_asset_paths, validate_raw_calib_assets
+from project_contracts import checkerboard_set, ensure_dir, load_config, raw_asset_paths, resolve_viewidxs, validate_raw_calib_assets
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,16 +47,34 @@ def main() -> None:
     validate_raw_calib_assets(config)
     raw_assets = raw_asset_paths(config)
     preprocess_cfg = config['preprocess']
+    checkerboard_cfg = config['checkerboard']
+    viewidxs = resolve_viewidxs(checkerboard_cfg['view_spec'], preprocess_cfg['Nnum'])
+    white_viewidxs = resolve_viewidxs(preprocess_cfg['white_view_spec'], preprocess_cfg['Nnum'])
     preprocessor = NoScanPreprocessorV2(
         slope_map_path=raw_assets['slope_map'],
         error_map_path=raw_assets['full_img_mask'],
         centers_npy_path=raw_assets['mla_centers_ideal'],
         Nnum=preprocess_cfg['Nnum'],
+        viewidxs=viewidxs,
+        white_viewidxs=white_viewidxs,
         crop_h=preprocess_cfg['crop_h'],
         crop_w=preprocess_cfg['crop_w'],
         flip_h=preprocess_cfg['flip_h'],
         flip_w=preprocess_cfg['flip_w'],
         overexposed_grid_size=preprocess_cfg['overexposed_grid_size'],
+        white_percentile=preprocess_cfg['white_percentile'],
+        white_core_radius=preprocess_cfg['white_core_radius'],
+        white_patch_radius=preprocess_cfg['white_patch_radius'],
+        white_relative_floor=preprocess_cfg['white_relative_floor'],
+        min_valid_weight=preprocess_cfg['min_valid_weight'],
+        output_scale=preprocess_cfg['output_scale'],
+        output_dtype=preprocess_cfg['output_dtype'],
+        highlight_saturation_threshold=preprocess_cfg['highlight_saturation_threshold'],
+        highlight_min_area=preprocess_cfg['highlight_min_area'],
+        highlight_target_percentile=preprocess_cfg['highlight_target_percentile'],
+        highlight_inner_feather_px=preprocess_cfg['highlight_inner_feather_px'],
+        highlight_pad=preprocess_cfg['highlight_pad'],
+        nan_fill_iterations=preprocess_cfg['nan_fill_iterations'],
     )
     for entry in config['paths']['checkerboard_sets']:
         dataset = checkerboard_set(config, entry['name'])

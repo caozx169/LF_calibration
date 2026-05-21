@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import tifffile
+from loguru import logger
 
 
 NUMERIC_STEM_PATTERN = re.compile(r"^(\d+(?:\.\d+)?)$")
@@ -76,7 +77,9 @@ def run(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    logger.info(f'Loading white-board exposure stack from {sum_dir}')
     filenames, inferred_exposure_time = load_tif_stack(sum_dir)
+    logger.info(f'Found {len(filenames)} exposure TIFF files')
     if exposure_time is None:
         exposure_time = inferred_exposure_time
     else:
@@ -92,6 +95,7 @@ def run(
     pixels = np.zeros((h, w, num_exp), dtype=np.float32)
 
     for i, filename in enumerate(filenames):
+        logger.info(f'Loading exposure image {i + 1}/{num_exp}: {filename.name}')
         pixels[:, :, i] = tifffile.imread(filename).astype(np.float32)
 
     pixels_flat = pixels.reshape(-1, num_exp)
@@ -118,6 +122,7 @@ def run(
     range_pairs = np.column_stack((idx_start[valid_indices], idx_sat[valid_indices]))
     unique_pairs, group_idx = np.unique(range_pairs, axis=0, return_inverse=True)
 
+    logger.info(f'Fitting slope groups: {len(unique_pairs)} unique exposure ranges')
     for k, (s_idx, sat_idx) in enumerate(unique_pairs):
         if (sat_idx - s_idx) < 3:
             continue
@@ -154,6 +159,7 @@ def run(
         'bias_map': output_dir / 'bias_map.tif',
         'fits_map': output_dir / 'fits_map.tif',
     }
+    logger.info('Writing slope_map/bias_map/fits_map')
     tifffile.imwrite(outputs['slope_map'], slope_map.astype(np.float32))
     tifffile.imwrite(outputs['bias_map'], bias_map.astype(np.float32))
     tifffile.imwrite(outputs['fits_map'], fits_map.astype(np.float32))

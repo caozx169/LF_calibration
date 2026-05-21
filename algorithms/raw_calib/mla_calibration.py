@@ -7,6 +7,7 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 import tifffile as tiff
+from loguru import logger
 from tqdm import tqdm
 
 
@@ -374,18 +375,26 @@ def run(
     LATTICE_TOL_RATIO = float(lattice_tol_ratio)
 
     image = tiff.imread(slope_map_path).astype(np.float32)
+    logger.info(f'Loading slope map for MLA calibration: {slope_map_path}')
     results = process_full_image(image)
+    logger.info(f'MLA circle fitting complete: {len(results)} candidate centers')
     local_path = output_dir / 'mla_centers_local.npy'
+    logger.info(f'Building local MLA center grid: {local_path}')
     centers_local = save_centers_npy(results, local_path)
+    logger.info('Saving MLA ROI fit check image')
     visualize_rois(image, results, output_dir / 'roi_fit_check.png')
     outputs = {'mla_centers_local': local_path}
     if centers_local is None:
         raise RuntimeError('No valid MLA centers were detected.')
 
+    logger.info(f'Saving detected MLA center grid overlay: shape={centers_local.shape}')
     visualize_centers_grid(image, centers_local, output_dir / 'mla_centers_check.png')
+    logger.info(f'Fitting global MLA lattice: model={lattice_model}')
     centers_ideal, _ = fit_global_lattice(centers_local, lattice_model=lattice_model)
     centers_ideal_path = output_dir / 'mla_centers_ideal.npy'
+    logger.info(f'Writing ideal MLA centers: {centers_ideal_path}, shape={centers_ideal.shape}')
     np.save(centers_ideal_path, centers_ideal)
+    logger.info('Saving ideal MLA lattice overlay')
     visualize_ideal_lattice_grid(image, centers_ideal, output_dir / 'mla_ideal_check.png')
     outputs['mla_centers_ideal'] = centers_ideal_path
     return outputs

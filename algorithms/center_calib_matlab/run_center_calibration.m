@@ -24,10 +24,14 @@ function run_center_calibration(stageConfigPath)
     filenum = length(imageFiles);
     images_centerview = cell(1, filenum);
     info = imfinfo(fullfile(rootpath, replace(imageFiles(1).name, '.png', '.tif')));
-    centeridx = floor(length(info) / 2) + 1;
+    if isfield(cfg, 'centerViewStackIndex')
+        centeridx = as_scalar(cfg.centerViewStackIndex);
+    else
+        centeridx = floor(length(info) / 2) + 1;
+    end
     for i = 1:filenum
         tifPath = fullfile(rootpath, replace(imageFiles(i).name, '.png', '.tif'));
-        tmp = imread(tifPath, centeridx);
+        tmp = im2double(imread(tifPath, centeridx));
         tmp(tmp > 1) = 1;
         tmp(tmp < 0) = 0;
         images_centerview{i} = tmp .^ (1 / 2.2);

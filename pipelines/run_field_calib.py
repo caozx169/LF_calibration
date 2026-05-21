@@ -21,8 +21,10 @@ from project_contracts import (
     field_asset_paths,
     load_config,
     matlab_quote,
+    resolve_viewidxs,
     validate_center_calib_assets,
     validate_field_calib_assets,
+    viewidxs_to_uvs,
 )
 
 
@@ -68,6 +70,11 @@ def main() -> None:
     checkerboard_cfg = config['checkerboard']
     preprocess_cfg = config['preprocess']
     matlab_cfg = config['matlab']
+    preprocess_viewidxs = resolve_viewidxs(checkerboard_cfg['view_spec'], preprocess_cfg['Nnum'])
+    field_viewidxs = resolve_viewidxs(checkerboard_cfg['field_view_spec'], preprocess_cfg['Nnum'])
+    missing = sorted(set(field_viewidxs) - set(preprocess_viewidxs))
+    if missing:
+        raise ValueError(f'field_view_spec contains views not present in checkerboard view_spec: {missing}')
     source_dirs: list[str] = []
     for name in checkerboard_cfg['field_calib_sources']:
         dataset = checkerboard_set(config, name)
@@ -86,6 +93,9 @@ def main() -> None:
         'gridSize': checkerboard_cfg['grid_size'],
         'viewGridSize': checkerboard_cfg['view_grid_size'],
         'centeruv': checkerboard_cfg['center_uv'],
+        'preprocessViewidxs': np.asarray(preprocess_viewidxs, dtype=np.int64) + 1,
+        'fieldViewidxs': np.asarray(field_viewidxs, dtype=np.int64) + 1,
+        'fieldUvs': viewidxs_to_uvs(field_viewidxs, preprocess_cfg['Nnum']),
         'blockSize': checkerboard_cfg.get('block_size', [256, 256]),
         'depthMin': checkerboard_cfg.get('depth_min', 1000),
         'depthMax': checkerboard_cfg.get('depth_max', 2600),

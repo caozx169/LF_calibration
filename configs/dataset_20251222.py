@@ -19,10 +19,15 @@ CONFIG = {
             },
         ],
         "real_sets": [
+            # {
+            #     "name": "real1",
+            #     "input_root": r"E:\rawdata\20251222\real1",
+            #     "output_dir": r"D:\BBNC\Dataset\20251222\real_remap",
+            # },
             {
-                "name": "real1",
-                "input_root": r"E:\rawdata\20251222\real1",
-                "output_dir": r"D:\BBNC\Dataset\20251222\real_remap",
+                "name": "pointboard",
+                "input_root": r"E:\rawdata\20251222\pointboard",
+                "output_dir": r"D:\BBNC\Dataset\20251222\pointboard_remap",
             },
         ],
     },

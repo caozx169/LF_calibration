@@ -1,23 +1,33 @@
 CONFIG = {
     "dataset_name": "20251031",
     "paths": {
-        "output_root": r"D:\BBNC\Dataset\20251031",
+        "output_root": r"D:\BBNC\Dataset\20251031\noscan3",
         "raw_calib": {
-            "data_dir": r"E:\rawdata\20251031\whiteboard",
-            "sum_dir": r"E:\rawdata\20251031\whiteboard\sum",
+            "data_dir": r"E:\rawdata\20251203",
+            "sum_dir": r"E:\rawdata\20251203\sum",
         },
         "checkerboard_sets": [
             {
                 "name": "checkerboard",
-                "input_root": r"E:\rawdata\20251031\checkerboard",
-                "preprocess_dir": r"D:\BBNC\Dataset\20251031\checkerboard_remap",
+                "input_root": r"F:\20251031\checkboard",
+                "preprocess_dir": r"D:\BBNC\Dataset\20251031\noscan3\checkboard_remap",
+            },
+            {
+                "name": "checkerboard2",
+                "input_root": r"F:\20251031\checkboard2",
+                "preprocess_dir": r"D:\BBNC\Dataset\20251031\noscan3\checkboard2_remap",
             },
         ],
         "real_sets": [
             {
                 "name": "real1",
-                "input_root": r"E:\rawdata\20251031\real1",
-                "output_dir": r"D:\BBNC\Dataset\20251031\real_remap",
+                "input_root": r"F:\20251031\real",
+                "output_dir": r"D:\BBNC\Dataset\20251031\noscan3\real_remap",
+            },
+            {
+                "name": "real2",
+                "input_root": r"F:\20251109\real",
+                "output_dir": r"D:\BBNC\Dataset\20251031\noscan3\real2_remap",
             },
         ],
     },
@@ -26,7 +36,7 @@ CONFIG = {
         "crop_h": 768,
         "crop_w": 1024,
         "flip_h": True,
-        "flip_w": True,
+        "flip_w": False,
         "input_postfix": ".bmp",
         "overexposed_grid_size": 5,
     },
@@ -38,7 +48,7 @@ CONFIG = {
         "center_focal_m": 105e-3,
         "pixel_size_m": 3.2e-6,
         "center_calib_source": "checkerboard",
-        "field_calib_sources": ["checkerboard"],
+        "field_calib_sources": ["checkerboard", "checkerboard2"],
     },
     "extract_options": {
         "enable_white_balance": True,
