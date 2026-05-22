@@ -234,6 +234,7 @@ class NoScanPreprocessorV2:
         min_valid_weight=0.5,
         output_scale=350.0,
         output_dtype='uint8',
+        enable_highlight_processing=True,
         highlight_saturation_threshold=250.0,
         highlight_min_area=100,
         highlight_target_percentile=90.0,
@@ -254,6 +255,7 @@ class NoScanPreprocessorV2:
         self.min_valid_weight = min_valid_weight
         self.output_scale = float(output_scale)
         self.output_dtype = str(output_dtype).lower()
+        self.enable_highlight_processing = bool(enable_highlight_processing)
         self.highlight_saturation_threshold = float(highlight_saturation_threshold)
         self.highlight_min_area = int(highlight_min_area)
         self.highlight_target_percentile = float(highlight_target_percentile)
@@ -378,7 +380,7 @@ class NoScanPreprocessorV2:
 
         sub_views = _fill_nan_stack(sub_views, self.nan_fill_iterations)
 
-        if self.overexposed_view_mask.any():
+        if self.enable_highlight_processing and self.overexposed_view_mask.any():
             sub_views, stats = _match_center_highlights(
                 raw_views,
                 sub_views,

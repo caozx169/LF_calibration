@@ -3,8 +3,8 @@ CONFIG = {
     "paths": {
         "output_root": r"D:\BBNC\Dataset\20251222",
         "raw_calib": {
-            "data_dir": r"E:\rawdata\20251203",
-            "sum_dir": r"E:\rawdata\20251203\sum",
+            "data_dir": r"E:\rawdata\20251222",
+            "sum_dir": r"E:\rawdata\20251222\white",
         },
         "checkerboard_sets": [
             {
@@ -19,11 +19,11 @@ CONFIG = {
             },
         ],
         "real_sets": [
-            # {
-            #     "name": "real1",
-            #     "input_root": r"E:\rawdata\20251222\real1",
-            #     "output_dir": r"D:\BBNC\Dataset\20251222\real_remap",
-            # },
+            {
+                "name": "real1",
+                "input_root": r"E:\rawdata\20251222\real1",
+                "output_dir": r"D:\BBNC\Dataset\20251222\real_remap",
+            },
             {
                 "name": "pointboard",
                 "input_root": r"E:\rawdata\20251222\pointboard",
@@ -31,19 +31,31 @@ CONFIG = {
             },
         ],
     },
+    "raw_calib_options": {
+        "mla_calibration": {
+            "refine_method": "circle",
+            "refine_size": 11,
+        },
+    },
     "preprocess": {
         "Nnum": 9,
+        "view_spec": "all",
+        "white_view_spec": "circle3.5",
         "crop_h": 768,
         "crop_w": 1024,
         "flip_h": True,
         "flip_w": True,
         "input_postfix": ".bmp",
+        "output_scale": 320.0,
+        "output_dtype": "uint8",
+        "enable_highlight_processing": False,
         "overexposed_grid_size": 5,
     },
     "checkerboard": {
         "square_size": 20,
         "grid_size": 9,
         "view_grid_size": 5,
+        "field_view_spec": "circle3.5",
         "center_uv": [5, 5],
         "center_focal_m": 105e-3,
         "pixel_size_m": 3.2e-6,

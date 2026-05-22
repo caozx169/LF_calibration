@@ -40,6 +40,11 @@ CONFIG = {
             "row_col_gap_min": 6.0,
             "lattice_tol_ratio": 0.6,
             "lattice_model": "affine",
+            "refine_method": "circle",
+            "paraboloid_contrast_threshold": 2.0,
+            "paraboloid_rel_rmse_threshold": 0.15,
+            "min_success_rate": 0.90,
+            "min_grid_occupancy": 0.85,
         },
         "ext_bad_pixels": {
             "dead_slope_min": 0.0,

@@ -55,12 +55,26 @@ def build_center_grid_viewidxs(nnum: int, grid_size: int) -> list[int]:
     return [v * nnum + u for v in range(start, end) for u in range(start, end)]
 
 
+def build_center_circle_viewidxs(nnum: int, radius: float) -> list[int]:
+    """Return row-major view indices inside a centered angular circle."""
+    if radius < 0:
+        raise ValueError(f"radius must be non-negative: {radius}")
+    center = nnum // 2
+    radius_sq = float(radius) * float(radius)
+    return [
+        v * nnum + u
+        for v in range(nnum)
+        for u in range(nnum)
+        if (v - center) ** 2 + (u - center) ** 2 <= radius_sq
+    ]
+
+
 def resolve_viewidxs(spec: Any, nnum: int) -> list[int]:
     """Resolve a view selection spec into row-major 0-based view indices.
 
     Args:
-        spec: ``"all"``, ``"center{K}x{K}"``, an integer grid size, or an
-            explicit list/array of 0-based view indices.
+        spec: ``"all"``, ``"center{K}x{K}"``, ``"circle{R}"``, an integer
+            grid size, or an explicit list/array of 0-based view indices.
         nnum: Angular grid width and height.
 
     Returns:
@@ -78,6 +92,9 @@ def resolve_viewidxs(spec: Any, nnum: int) -> list[int]:
                 raise ValueError(f"Unsupported centered view spec: {spec}")
             grid_size = int(parts[0])
             return build_center_grid_viewidxs(nnum, grid_size)
+        if normalized.startswith("circle"):
+            radius = float(normalized[len("circle"):])
+            return build_center_circle_viewidxs(nnum, radius)
         raise ValueError(f"Unsupported view selection spec: {spec}")
     if isinstance(spec, int):
         return build_center_grid_viewidxs(nnum, spec)
@@ -175,6 +192,11 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     mla_calibration.setdefault("row_col_gap_min", 5.0)
     mla_calibration.setdefault("lattice_tol_ratio", 0.4)
     mla_calibration.setdefault("lattice_model", "affine")
+    mla_calibration.setdefault("refine_method", "circle")
+    mla_calibration.setdefault("paraboloid_contrast_threshold", 2.0)
+    mla_calibration.setdefault("paraboloid_rel_rmse_threshold", 0.15)
+    mla_calibration.setdefault("min_success_rate", 0.90)
+    mla_calibration.setdefault("min_grid_occupancy", 0.85)
 
     ext_bad_pixels = raw_calib_options.setdefault("ext_bad_pixels", {})
     ext_bad_pixels.setdefault("dead_slope_min", None)
@@ -232,6 +254,7 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     preprocess.setdefault("min_valid_weight", 0.5)
     preprocess.setdefault("output_scale", 350.0)
     preprocess.setdefault("output_dtype", "uint8")
+    preprocess.setdefault("enable_highlight_processing", True)
     preprocess.setdefault("highlight_saturation_threshold", 250.0)
     preprocess.setdefault("highlight_min_area", 100)
     preprocess.setdefault("highlight_target_percentile", 90.0)

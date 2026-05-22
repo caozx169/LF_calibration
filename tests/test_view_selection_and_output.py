@@ -10,14 +10,28 @@ from project_contracts import normalize_config, resolve_viewidxs
 
 def test_resolve_viewidxs_supports_all_center_and_explicit_specs() -> None:
     assert resolve_viewidxs("all", 9) == list(range(81))
-    assert resolve_viewidxs("center5x5", 9) == [
+    center5x5 = [
         20, 21, 22, 23, 24,
         29, 30, 31, 32, 33,
         38, 39, 40, 41, 42,
         47, 48, 49, 50, 51,
         56, 57, 58, 59, 60,
     ]
+    assert resolve_viewidxs("center5x5", 9) == center5x5
     assert resolve_viewidxs([40, 0, 80], 9) == [40, 0, 80]
+
+    circle35 = resolve_viewidxs("circle3.5", 9)
+    assert len(circle35) == len(center5x5) + 12
+    assert set(center5x5).issubset(circle35)
+    assert circle35 == [
+        12, 13, 14,
+        20, 21, 22, 23, 24,
+        28, 29, 30, 31, 32, 33, 34,
+        37, 38, 39, 40, 41, 42, 43,
+        46, 47, 48, 49, 50, 51, 52,
+        56, 57, 58, 59, 60,
+        66, 67, 68,
+    ]
 
 
 def test_default_view_specs_split_output_white_and_field_ranges(tmp_path) -> None:
@@ -35,6 +49,22 @@ def test_default_view_specs_split_output_white_and_field_ranges(tmp_path) -> Non
     assert resolve_viewidxs(config["checkerboard"]["view_spec"], 9) == list(range(81))
     assert resolve_viewidxs(config["preprocess"]["white_view_spec"], 9) == resolve_viewidxs("center5x5", 9)
     assert resolve_viewidxs(config["checkerboard"]["field_view_spec"], 9) == resolve_viewidxs("center5x5", 9)
+    assert config["preprocess"]["enable_highlight_processing"] is True
+
+
+def test_highlight_processing_can_be_disabled(tmp_path) -> None:
+    config = normalize_config({
+        "dataset_name": "unit",
+        "paths": {
+            "output_root": tmp_path,
+            "raw_calib": {},
+        },
+        "preprocess": {
+            "enable_highlight_processing": False,
+        },
+    })
+
+    assert config["preprocess"]["enable_highlight_processing"] is False
 
 
 def test_format_output_supports_float32_and_uint8() -> None:

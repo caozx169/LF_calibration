@@ -34,7 +34,7 @@ def extract_exposure_from_stem(path: Path) -> float:
 
 
 def load_tif_stack(sum_dir: Path) -> tuple[list[Path], np.ndarray]:
-    """Load TIFF files and infer exposure times from numeric filenames.
+    """Load TIFF files and infer exposure times from numeric filenames, skipping damaged ones.
 
     Args:
         sum_dir: Directory containing exposure TIFF files.
@@ -46,7 +46,24 @@ def load_tif_stack(sum_dir: Path) -> tuple[list[Path], np.ndarray]:
     if not filenames:
         raise FileNotFoundError(f'No tif files found under {sum_dir}')
 
-    indexed = sorted((extract_exposure_from_stem(path), path) for path in filenames)
+    import tifffile
+    valid_indexed = []
+    for path in filenames:
+        try:
+            # 1. Check if the filename encodes exposure time correctly
+            exp = extract_exposure_from_stem(path)
+            # 2. Check if the TIFF structure itself is non-damaged/readable
+            with tifffile.TiffFile(path) as tif:
+                # Quickly inspect the first page to verify header integrity
+                _ = tif.pages[0].shape
+            valid_indexed.append((exp, path))
+        except Exception as e:
+            logger.warning(f"Skipping damaged TIFF file {path.name}: {e}")
+
+    if not valid_indexed:
+        raise FileNotFoundError(f'No valid non-damaged TIFF files found under {sum_dir}')
+
+    indexed = sorted(valid_indexed)
     exposure_time = np.asarray([item[0] for item in indexed], dtype=np.float32)
     sorted_files = [item[1] for item in indexed]
     return sorted_files, exposure_time

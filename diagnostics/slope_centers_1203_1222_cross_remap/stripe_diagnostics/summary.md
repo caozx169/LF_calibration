@@ -1,0 +1,410 @@
+# Stripe diagnostics
+
+## 1203_1203
+
+### view 0 top_left
+- median: 3.0138282775878906
+- p1_p99: [1.5204923284053802, 3.837308056354522]
+- hp_rms: 0.06439360231161118
+- row_profile_rms: 0.010522088967263699
+- col_profile_rms: 0.01126083917915821
+- row_period_px: 100.57142857142857
+- row_strength: 46.09155521644747
+- col_period_px: 96.0
+- col_strength: 29.757328375629037
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 48.88169136374165]
+### view 4 top_mid
+- median: 12.680076599121094
+- p1_p99: [8.445044145584106, 16.406806755065915]
+- hp_rms: 0.20563946664333344
+- row_profile_rms: 0.10510659962892532
+- col_profile_rms: 0.03447604179382324
+- row_period_px: 100.57142857142857
+- row_strength: 189.22519567010548
+- col_period_px: 96.0
+- col_strength: 30.986939435715506
+- fft_peak_fx_fy_angle_strength: [0.0, -7.0, -90.0, 275.2466945861385]
+### view 8 top_right
+- median: 2.9055678844451904
+- p1_p99: [1.3003739750385284, 3.6249654293060303]
+- hp_rms: 0.0645570382475853
+- row_profile_rms: 0.011463644914329052
+- col_profile_rms: 0.015389255248010159
+- row_period_px: 100.57142857142857
+- row_strength: 51.73491493942463
+- col_period_px: 96.0
+- col_strength: 42.299138620272444
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 69.68222174042936]
+### view 36 mid_left
+- median: 11.218135833740234
+- p1_p99: [5.509664926528931, 15.82456069946289]
+- hp_rms: 0.2084014117717743
+- row_profile_rms: 0.02513706311583519
+- col_profile_rms: 0.12353739887475967
+- row_period_px: 100.57142857142857
+- row_strength: 55.74475060382904
+- col_period_px: 96.0
+- col_strength: 176.88007135434015
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 469.1753301564996]
+### view 40 center
+- median: 19.193470001220703
+- p1_p99: [14.598804502487182, 21.907314434051514]
+- hp_rms: 0.21222974359989166
+- row_profile_rms: 0.010421337559819221
+- col_profile_rms: 0.023627683520317078
+- row_period_px: 35.2
+- row_strength: 5.627662258416441
+- col_period_px: 2.3587223587223587
+- col_strength: 13.043272618880671
+- fft_peak_fx_fy_angle_strength: [-8.0, 2.0, 165.96375653207352, 11.344374315218886]
+### view 44 mid_right
+- median: 11.49163818359375
+- p1_p99: [5.910057029724121, 16.23141427993774]
+- hp_rms: 0.19552861154079437
+- row_profile_rms: 0.025639357045292854
+- col_profile_rms: 0.10892228782176971
+- row_period_px: 100.57142857142857
+- row_strength: 57.923382806725975
+- col_period_px: 96.0
+- col_strength: 148.16788191700758
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 399.052388714622]
+### view 72 bottom_left
+- median: 3.1445536613464355
+- p1_p99: [1.5337588477134705, 3.8792456865310667]
+- hp_rms: 0.06644245982170105
+- row_profile_rms: 0.010111551731824875
+- col_profile_rms: 0.011541583575308323
+- row_period_px: 100.57142857142857
+- row_strength: 39.8975407067163
+- col_period_px: 96.0
+- col_strength: 29.86259381375569
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 50.32781088315398]
+### view 76 bottom_mid
+- median: 12.642570495605469
+- p1_p99: [7.79754373550415, 16.592347488403313]
+- hp_rms: 0.2047230452299118
+- row_profile_rms: 0.10991272330284119
+- col_profile_rms: 0.030311184003949165
+- row_period_px: 100.57142857142857
+- row_strength: 179.81019911227443
+- col_period_px: 96.0
+- col_strength: 30.602847184123167
+- fft_peak_fx_fy_angle_strength: [0.0, -7.0, -90.0, 304.9720726768095]
+### view 80 bottom_right
+- median: 2.9591851234436035
+- p1_p99: [1.3874371790885924, 3.6962861728668206]
+- hp_rms: 0.06535249948501587
+- row_profile_rms: 0.010484549216926098
+- col_profile_rms: 0.014914757572114468
+- row_period_px: 100.57142857142857
+- row_strength: 47.96424392984008
+- col_period_px: 96.0
+- col_strength: 39.49556570744357
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 72.39991465610107]
+
+## 1203_1222
+
+### view 0 top_left
+- median: 2.9568657875061035
+- p1_p99: [1.4721010410785675, 3.68021837234497]
+- hp_rms: 0.06241249293088913
+- row_profile_rms: 0.00945255346596241
+- col_profile_rms: 0.01099388487637043
+- row_period_px: 88.0
+- row_strength: 36.22034040720233
+- col_period_px: 96.0
+- col_strength: 26.807313114861557
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 44.08492826940349]
+### view 4 top_mid
+- median: 11.849568367004395
+- p1_p99: [7.6110858678817745, 15.729253683090208]
+- hp_rms: 0.22003665566444397
+- row_profile_rms: 0.14707864820957184
+- col_profile_rms: 0.03746757283806801
+- row_period_px: 100.57142857142857
+- row_strength: 176.66811363970515
+- col_period_px: 96.0
+- col_strength: 38.11908664799814
+- fft_peak_fx_fy_angle_strength: [0.0, 7.0, 90.0, 362.91471801221695]
+### view 8 top_right
+- median: 2.8211519718170166
+- p1_p99: [1.2967262172698975, 3.5395589590072625]
+- hp_rms: 0.06319550424814224
+- row_profile_rms: 0.011394204571843147
+- col_profile_rms: 0.014714601449668407
+- row_period_px: 46.93333333333333
+- row_strength: 47.528097726710385
+- col_period_px: 96.0
+- col_strength: 41.46111907285479
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 63.07611930383614]
+### view 36 mid_left
+- median: 10.925125122070312
+- p1_p99: [5.239530687332153, 15.623974905014038]
+- hp_rms: 0.21106399595737457
+- row_profile_rms: 0.0271768718957901
+- col_profile_rms: 0.13982424139976501
+- row_period_px: 46.93333333333333
+- row_strength: 58.560180119955135
+- col_period_px: 96.0
+- col_strength: 180.9512783835388
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 535.2823474107024]
+### view 40 center
+- median: 19.174039840698242
+- p1_p99: [14.524229621887207, 21.9308345413208]
+- hp_rms: 0.21089419722557068
+- row_profile_rms: 0.010263700969517231
+- col_profile_rms: 0.023840181529521942
+- row_period_px: 35.2
+- row_strength: 5.026960760725939
+- col_period_px: 2.3587223587223587
+- col_strength: 13.07216619480194
+- fft_peak_fx_fy_angle_strength: [8.0, -2.0, -14.036243467926479, 11.361547676241372]
+### view 44 mid_right
+- median: 11.702531814575195
+- p1_p99: [6.420310773849487, 16.33627490997314]
+- hp_rms: 0.19345217943191528
+- row_profile_rms: 0.025301046669483185
+- col_profile_rms: 0.10482543706893921
+- row_period_px: 100.57142857142857
+- row_strength: 46.40170024872522
+- col_period_px: 96.0
+- col_strength: 136.19648454941208
+- fft_peak_fx_fy_angle_strength: [10.0, 0.0, 0.0, 370.4033571459154]
+### view 72 bottom_left
+- median: 3.2455787658691406
+- p1_p99: [1.534630879163742, 4.015816049575806]
+- hp_rms: 0.06810671091079712
+- row_profile_rms: 0.010478817857801914
+- col_profile_rms: 0.01476591918617487
+- row_period_px: 88.0
+- row_strength: 33.43447601443892
+- col_period_px: 96.0
+- col_strength: 36.64653832836928
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 63.70244230951279]
+### view 76 bottom_mid
+- median: 13.794828414916992
+- p1_p99: [8.523185262680053, 17.48321033477783]
+- hp_rms: 0.20327402651309967
+- row_profile_rms: 0.08947335183620453
+- col_profile_rms: 0.03162529692053795
+- row_period_px: 100.57142857142857
+- row_strength: 144.5910364917666
+- col_period_px: 96.0
+- col_strength: 27.551244911358605
+- fft_peak_fx_fy_angle_strength: [0.0, -7.0, -90.0, 214.06278925770292]
+### view 80 bottom_right
+- median: 3.111963987350464
+- p1_p99: [1.435859695672989, 4.056388330459594]
+- hp_rms: 0.06981880962848663
+- row_profile_rms: 0.014721633866429329
+- col_profile_rms: 0.020158903673291206
+- row_period_px: 46.93333333333333
+- row_strength: 55.95283126676035
+- col_period_px: 96.0
+- col_strength: 56.07251998756116
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 102.96773013975825]
+
+## 1222_1203
+
+### view 0 top_left
+- median: 4.691518783569336
+- p1_p99: [2.4476556873321536, 6.221982808113098]
+- hp_rms: 0.09188434481620789
+- row_profile_rms: 0.02101977914571762
+- col_profile_rms: 0.02316972427070141
+- row_period_px: 100.57142857142857
+- row_strength: 70.9595550729254
+- col_period_px: 96.0
+- col_strength: 55.83219138970726
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 99.1404698650332]
+### view 4 top_mid
+- median: 17.193086624145508
+- p1_p99: [11.640473079681396, 20.501779575347896]
+- hp_rms: 0.20932959020137787
+- row_profile_rms: 0.05020856857299805
+- col_profile_rms: 0.030637642368674278
+- row_period_px: 100.57142857142857
+- row_strength: 58.084406541897145
+- col_period_px: 96.0
+- col_strength: 19.48243582782887
+- fft_peak_fx_fy_angle_strength: [0.0, 7.0, 90.0, 89.66765908708197]
+### view 8 top_right
+- median: 4.635730743408203
+- p1_p99: [2.0512391328811646, 6.011045980453488]
+- hp_rms: 0.09167785197496414
+- row_profile_rms: 0.02102002315223217
+- col_profile_rms: 0.027639217674732208
+- row_period_px: 100.57142857142857
+- row_strength: 73.31380283058107
+- col_period_px: 96.0
+- col_strength: 66.28877971757598
+- fft_peak_fx_fy_angle_strength: [10.0, 0.0, 0.0, 113.46730012371953]
+### view 36 mid_left
+- median: 14.994768142700195
+- p1_p99: [9.094019775390626, 19.936719970703123]
+- hp_rms: 0.20312228798866272
+- row_profile_rms: 0.02344578318297863
+- col_profile_rms: 0.08360416442155838
+- row_period_px: 100.57142857142857
+- row_strength: 43.42972443526534
+- col_period_px: 96.0
+- col_strength: 88.2829751808546
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 223.18499826851405]
+### view 40 center
+- median: 20.108869552612305
+- p1_p99: [15.710882177352905, 23.11297107696533]
+- hp_rms: 0.21956183016300201
+- row_profile_rms: 0.01074438076466322
+- col_profile_rms: 0.02494293823838234
+- row_period_px: 35.2
+- row_strength: 6.042949226681358
+- col_period_px: 2.3587223587223587
+- col_strength: 13.428680613798294
+- fft_peak_fx_fy_angle_strength: [8.0, -2.0, -14.036243467926479, 11.693089211666786]
+### view 44 mid_right
+- median: 14.896615982055664
+- p1_p99: [8.279206581115723, 20.287804260253903]
+- hp_rms: 0.19992855191230774
+- row_profile_rms: 0.02417677454650402
+- col_profile_rms: 0.09396509826183319
+- row_period_px: 100.57142857142857
+- row_strength: 47.27989093715656
+- col_period_px: 96.0
+- col_strength: 89.71918245924513
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 238.0324816697782]
+### view 72 bottom_left
+- median: 4.458292484283447
+- p1_p99: [2.349617831707001, 5.730502581596373]
+- hp_rms: 0.08583170175552368
+- row_profile_rms: 0.015004412271082401
+- col_profile_rms: 0.015507862903177738
+- row_period_px: 100.57142857142857
+- row_strength: 46.869778201702005
+- col_period_px: 96.0
+- col_strength: 32.81445526382771
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 57.92502934660632]
+### view 76 bottom_mid
+- median: 16.127601623535156
+- p1_p99: [10.948628940582276, 20.012530212402336]
+- hp_rms: 0.20981204509735107
+- row_profile_rms: 0.08517768979072571
+- col_profile_rms: 0.03247363865375519
+- row_period_px: 100.57142857142857
+- row_strength: 82.66028852918177
+- col_period_px: 96.0
+- col_strength: 27.628939532084974
+- fft_peak_fx_fy_angle_strength: [0.0, -7.0, -90.0, 163.14531342989943]
+### view 80 bottom_right
+- median: 4.254149913787842
+- p1_p99: [2.08620019197464, 5.457996501922607]
+- hp_rms: 0.08332767337560654
+- row_profile_rms: 0.015104365535080433
+- col_profile_rms: 0.019492240622639656
+- row_period_px: 100.57142857142857
+- row_strength: 55.902589489915286
+- col_period_px: 96.0
+- col_strength: 44.674403796606825
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 78.32041239506633]
+
+## 1222_1222
+
+### view 0 top_left
+- median: 4.461512565612793
+- p1_p99: [2.361371760368347, 5.814708333015441]
+- hp_rms: 0.08608070015907288
+- row_profile_rms: 0.01779055781662464
+- col_profile_rms: 0.020110949873924255
+- row_period_px: 88.0
+- row_strength: 49.740401349679935
+- col_period_px: 96.0
+- col_strength: 43.97567359644425
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 75.52611673602338]
+### view 4 top_mid
+- median: 16.63528823852539
+- p1_p99: [10.902257900238038, 20.1929852104187]
+- hp_rms: 0.206095352768898
+- row_profile_rms: 0.06118228659033775
+- col_profile_rms: 0.03480180725455284
+- row_period_px: 100.57142857142857
+- row_strength: 62.64238047332402
+- col_period_px: 96.0
+- col_strength: 25.37739621005709
+- fft_peak_fx_fy_angle_strength: [0.0, 7.0, 90.0, 103.85040820246456]
+### view 8 top_right
+- median: 4.398451328277588
+- p1_p99: [2.0382749962806703, 5.7371322059631344]
+- hp_rms: 0.08797101676464081
+- row_profile_rms: 0.021079950034618378
+- col_profile_rms: 0.026285311207175255
+- row_period_px: 46.93333333333333
+- row_strength: 64.61610308097589
+- col_period_px: 96.0
+- col_strength: 64.16680372757389
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 102.4303026536504]
+### view 36 mid_left
+- median: 14.910819053649902
+- p1_p99: [8.813917083740234, 19.927433738708494]
+- hp_rms: 0.2024935632944107
+- row_profile_rms: 0.025150280445814133
+- col_profile_rms: 0.09106652438640594
+- row_period_px: 46.93333333333333
+- row_strength: 43.168001767261444
+- col_period_px: 96.0
+- col_strength: 91.82820360095575
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 244.61856899634816]
+### view 40 center
+- median: 20.105106353759766
+- p1_p99: [15.650336093902588, 23.154959449768064]
+- hp_rms: 0.21815632283687592
+- row_profile_rms: 0.010441846214234829
+- col_profile_rms: 0.02506902627646923
+- row_period_px: 35.2
+- row_strength: 5.426426101122497
+- col_period_px: 2.3587223587223587
+- col_strength: 13.733330363752067
+- fft_peak_fx_fy_angle_strength: [8.0, -2.0, -14.036243467926479, 11.731203107352249]
+### view 44 mid_right
+- median: 15.10557746887207
+- p1_p99: [8.872058954238891, 20.30941825866699]
+- hp_rms: 0.1983034312725067
+- row_profile_rms: 0.02371935173869133
+- col_profile_rms: 0.08844529837369919
+- row_period_px: 100.57142857142857
+- row_strength: 37.523935220235806
+- col_period_px: 96.0
+- col_strength: 79.8286126480271
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 216.87792933092393]
+### view 72 bottom_left
+- median: 4.557510852813721
+- p1_p99: [2.342938208580017, 5.846565685272215]
+- hp_rms: 0.08722690492868423
+- row_profile_rms: 0.01636061631143093
+- col_profile_rms: 0.01941639557480812
+- row_period_px: 88.0
+- row_strength: 44.15329653811235
+- col_period_px: 96.0
+- col_strength: 40.1604165677678
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 72.98215594618145]
+### view 76 bottom_mid
+- median: 16.511032104492188
+- p1_p99: [11.619837913513184, 20.209617023468017]
+- hp_rms: 0.20723070204257965
+- row_profile_rms: 0.06676830351352692
+- col_profile_rms: 0.03364761918783188
+- row_period_px: 78.22222222222223
+- row_strength: 64.38834443337615
+- col_period_px: 96.0
+- col_strength: 24.90792524616784
+- fft_peak_fx_fy_angle_strength: [0.0, -9.0, -90.0, 107.40015385481881]
+### view 80 bottom_right
+- median: 4.444019794464111
+- p1_p99: [2.13750962972641, 5.777311420440672]
+- hp_rms: 0.08730174601078033
+- row_profile_rms: 0.020065130665898323
+- col_profile_rms: 0.02485339157283306
+- row_period_px: 46.93333333333333
+- row_strength: 61.37235265750581
+- col_period_px: 96.0
+- col_strength: 60.023802231083955
+- fft_peak_fx_fy_angle_strength: [-10.0, 0.0, 180.0, 103.65126985080502]
+

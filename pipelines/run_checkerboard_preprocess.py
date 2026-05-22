@@ -69,6 +69,7 @@ def main() -> None:
         min_valid_weight=preprocess_cfg['min_valid_weight'],
         output_scale=preprocess_cfg['output_scale'],
         output_dtype=preprocess_cfg['output_dtype'],
+        enable_highlight_processing=preprocess_cfg['enable_highlight_processing'],
         highlight_saturation_threshold=preprocess_cfg['highlight_saturation_threshold'],
         highlight_min_area=preprocess_cfg['highlight_min_area'],
         highlight_target_percentile=preprocess_cfg['highlight_target_percentile'],
