@@ -35,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="dataset_20251222")
     parser.add_argument("--real-set", default="real1")
-    parser.add_argument("--output-dir", type=Path, default=Path("diagnostics/lattice_remap_20251222"))
+    parser.add_argument("--output-dir", type=Path, default=Path("debug/lattice_remap_20251222"))
     parser.add_argument("--sample", type=Path)
     parser.add_argument("--grid-size", type=int, default=9)
     parser.add_argument("--crop-h", type=int)

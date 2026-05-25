@@ -1,0 +1,20 @@
+20251222 MLA center crop visualization
+source: D:\BBNC\Dataset\20251222\raw_calib_assets
+slope display percentile from stride-8 sample: p1=1.83018, p99=21.4555
+legend: yellow circle=fitted local MLA edge; red cross=local center; cyan cross=ideal center; green line=local-to-ideal residual
+crop_size=128px, zoom=7x, interpolation=nearest
+
+top-left  grid=(10,10)  raw x=[31,159) y=[36,164)
+visible centers=256  residual median=0.261px p95=0.310px  circle r median=4.040px
+
+top-right  grid=(10,1025)  raw x=[9176,9304) y=[36,164)
+visible centers=256  residual median=0.115px p95=0.268px  circle r median=4.039px
+
+center  grid=(388,518)  raw x=[4608,4736) y=[3442,3570)
+visible centers=256  residual median=0.124px p95=0.178px  circle r median=4.444px
+
+bottom-left  grid=(765,10)  raw x=[31,159) y=[6839,6967)
+visible centers=256  residual median=0.211px p95=0.504px  circle r median=4.121px
+
+bottom-right  grid=(765,1025)  raw x=[9176,9304) y=[6839,6967)
+visible centers=256  residual median=0.284px p95=0.337px  circle r median=4.198px

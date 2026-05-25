@@ -1,0 +1,77 @@
+# White-balance scale diagnostics
+
+## Inputs
+slope_map: E:\rawdata\20251203\slope_map.tif
+full_img_mask: E:\rawdata\20251203\full_img_mask.tif
+centers: E:\rawdata\20251203\mla_centers_ideal.npy
+fits_map: E:\rawdata\20251203\fits_map.tif
+cmos_bad_pixel_map: E:\rawdata\20251203\cmos_bad_pixel_map.tif
+outdir: diagnostics\white_scale_basis_20251031
+sample: [WindowsPath('E:/rawdata/20251031/real/00005/Pic_20251031200907624-754.bmp'), WindowsPath('E:/rawdata/20251031/real/00009/Pic_20251031201615202-790.bmp')]
+grid_size: 5
+flip_h: True
+flip_w: False
+white_percentile: 99.95
+crop_h: 768
+crop_w: 1024
+min_white: 0.15
+fit_min: 0.98
+good_count_min: 23
+angular_min: 0.45
+angular_max: 1.75
+raw_ceiling: 255.0
+output_scales: 300,350,400
+
+## Gain stats
+white_scale: 21.999393463134766
+mla_valid_fraction: 0.9971745808919271
+angular_valid_fraction: 0.997170155843099
+total_gain_min: 0.30664438009262085
+total_gain_median: 0.8413151502609253
+total_gain_max: 1.1104741096496582
+
+## Saturated raw ceiling after white balance
+raw_ceiling: 255.0
+corrected_ceiling_min: 229.63165283203125
+corrected_ceiling_median: 303.03118896484375
+corrected_ceiling_max: 831.5821533203125
+p50: 303.03118896484375
+p90: 360.1033569335938
+p95: 379.646939086914
+p99: 417.35381347656244
+p99.9: 465.727612915048
+p99.95: 479.6421844787592
+p99.99: 506.8143270996088
+
+## Candidate scale clip rates for saturated raw ceiling
+scale_300_frac_gt: 0.5302805184532258
+scale_350_frac_gt: 0.13930713047374307
+scale_400_frac_gt: 0.021740344622485412
+
+## Sample: E:\rawdata\20251031\real\00005\Pic_20251031200907624-754.bmp
+p50: 197.81581115722656
+p90: 270.1569519042969
+p95: 286.86816101074214
+p99: 320.6031915283203
+p99.9: 333.90654528808614
+p99.95: 336.98046875
+p99.99: 344.27084047240953
+raw_mean_cv: 0.02945605479180813
+wb_mean_cv: 0.005724022164940834
+frac_gt300: 0.03394927142406314
+frac_gt350: 5.243516720569984e-05
+frac_gt400: 0.0
+
+## Sample: E:\rawdata\20251031\real\00009\Pic_20251031201615202-790.bmp
+p50: 245.8463592529297
+p90: 287.9198913574219
+p95: 305.56768798828125
+p99: 327.4712219238281
+p99.9: 354.4988602905306
+p99.95: 366.42856704711903
+p99.99: 392.0661530761663
+raw_mean_cv: 0.02784310281276703
+wb_mean_cv: 0.0042662532068789005
+frac_gt300: 0.06552044479303742
+frac_gt350: 0.0012883340985229248
+frac_gt400: 6.212649188379613e-05

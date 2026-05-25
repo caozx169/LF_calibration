@@ -1,0 +1,37 @@
+# Center refit after mask repair check
+
+config: configs\dataset_20251222.py
+slope_map: D:\BBNC\Dataset\20251222\raw_calib_assets\slope_map.tif
+mask: D:\BBNC\Dataset\20251222\raw_calib_assets\sensor_bad_mask.tif
+mask_pixels: 427
+mask_fraction: 6.528253424657534e-06
+median_kernel: 5
+repaired_slope: debug\center_refit_after_mask_20251222\slope_map_mask_repaired.tif
+
+## Local Centers
+local_shape_before: (776, 1036, 2)
+local_shape_after: (776, 1036, 2)
+local_shape_match: True
+local_valid_count: 803745
+local_dy_p50_p95_p99_max: [0.0, 0.0, 0.0, 0.86572265625]
+local_dx_p50_p95_p99_max: [0.0, 0.0, 0.0, 0.5537109375]
+local_dist_p50_p95_p99_max: [0.0, 0.0, 0.0, 1.0213464498519897]
+local_dist_mean: 1.6303245502058417e-05
+local_dist_over_0p05: 91
+local_dist_over_0p10: 19
+local_dist_over_0p25: 4
+local_dist_over_0p50: 4
+
+## Ideal Centers
+ideal_shape_before: (776, 1036, 2)
+ideal_shape_after: (776, 1036, 2)
+ideal_shape_match: True
+ideal_valid_count: 803936
+ideal_dy_p50_p95_p99_max: [0.0, 0.0, 6.103515625e-05, 0.00048828125]
+ideal_dx_p50_p95_p99_max: [0.0, 0.0, 7.62939453125e-06, 0.0009765625]
+ideal_dist_p50_p95_p99_max: [0.0, 0.0, 0.0001220703125, 0.001091830083169043]
+ideal_dist_mean: 3.517802269925596e-06
+ideal_dist_over_0p05: 0
+ideal_dist_over_0p10: 0
+ideal_dist_over_0p25: 0
+ideal_dist_over_0p50: 0

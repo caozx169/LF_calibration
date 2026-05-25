@@ -40,7 +40,7 @@ function [a, b, c, offset] = obj_aberration(x, y, uv_offsets, fa, fb, fc)
         error = gof_l.sse;
     end
 
-    options = optimset('Display', 'iter', 'TolX', 1e-2);
+    options = optimset('Display', 'iter', 'TolX', 1e-2, 'MaxIter', 1000, 'MaxFunEvals', 1000);
     offset_init = zeros(numViews, 2);
 
     if nargin == 3

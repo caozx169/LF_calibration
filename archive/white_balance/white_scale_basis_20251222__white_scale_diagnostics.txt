@@ -1,0 +1,63 @@
+# White-balance scale diagnostics
+
+## Inputs
+slope_map: D:\BBNC\Dataset\20251222\raw_calib_assets\slope_map.tif
+full_img_mask: D:\BBNC\Dataset\20251222\raw_calib_assets\full_img_mask.tif
+centers: D:\BBNC\Dataset\20251222\raw_calib_assets\mla_centers_ideal.npy
+fits_map: D:\BBNC\Dataset\20251222\raw_calib_assets\fits_map.tif
+cmos_bad_pixel_map: D:\BBNC\Dataset\20251222\raw_calib_assets\cmos_bad_pixel_map.tif
+outdir: diagnostics\white_scale_basis_20251222
+sample: [WindowsPath('E:/rawdata/20251222/real1/00002/Pic_127.bmp')]
+grid_size: 5
+flip_h: True
+flip_w: True
+white_percentile: 99.95
+crop_h: 768
+crop_w: 1024
+min_white: 0.15
+fit_min: 0.98
+good_count_min: 23
+angular_min: 0.45
+angular_max: 1.75
+raw_ceiling: 255.0
+output_scales: 300,350,400
+
+## Gain stats
+white_scale: 21.999393463134766
+mla_valid_fraction: 0.9970308939615885
+angular_valid_fraction: 0.9970251973470052
+total_gain_min: 0.30664438009262085
+total_gain_median: 0.8413151502609253
+total_gain_max: 1.1104741096496582
+
+## Saturated raw ceiling after white balance
+raw_ceiling: 255.0
+corrected_ceiling_min: 229.63165283203125
+corrected_ceiling_median: 303.0240173339844
+corrected_ceiling_max: 831.5821533203125
+p50: 303.0240173339844
+p90: 360.09466552734375
+p95: 379.3786743164062
+p99: 416.80188964843705
+p99.9: 464.5267153320333
+p99.95: 478.53432348632964
+p99.99: 503.69802744138906
+
+## Candidate scale clip rates for saturated raw ceiling
+scale_300_frac_gt: 0.5302122254654336
+scale_350_frac_gt: 0.13937753162088576
+scale_400_frac_gt: 0.02149807525265003
+
+## Sample: E:\rawdata\20251222\real1\00002\Pic_127.bmp
+p50: 112.60328674316406
+p90: 139.90769958496094
+p95: 149.12331237792966
+p99: 182.45742309570295
+p99.9: 244.79952355957653
+p99.95: 270.45991613769536
+p99.99: 316.7396269775188
+raw_mean_cv: 0.025862589478492737
+wb_mean_cv: 0.008609394542872906
+frac_gt300: 0.00019579322093265218
+frac_gt350: 1.7293877513332226e-05
+frac_gt400: 5.101438794493282e-07

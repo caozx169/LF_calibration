@@ -52,7 +52,7 @@ CONFIG = {
         "overexposed_grid_size": 5,
     },
     "checkerboard": {
-        "square_size": 20,
+        "square_size": 25,
         "grid_size": 9,
         "view_grid_size": 5,
         "field_view_spec": "circle3.5",

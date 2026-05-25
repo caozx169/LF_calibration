@@ -105,6 +105,21 @@ def _remap_views(image, maps_x, maps_y, crop_h, crop_w):
     return views[:, :crop_h, :crop_w]
 
 
+def _read_grayscale_image(path: Path) -> np.ndarray:
+    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    if img is not None:
+        return img
+
+    if path.suffix.lower() in {'.tif', '.tiff'}:
+        img = tiff.imread(path)
+        if img.ndim == 2:
+            return img
+        if img.ndim == 3:
+            return img[:, :, 0]
+
+    raise ValueError(f'Failed to read grayscale image: {path}')
+
+
 def _load_bad_mask_views(mask, centers, viewidxs, nnum, flip_h, flip_w, crop_h, crop_w):
     mask_bool = mask.astype(bool)
     n_rows, n_cols = centers.shape[:2]
@@ -354,9 +369,9 @@ class NoScanPreprocessorV2:
                 )
                 if not img_paths:
                     raise ValueError(f'No {postfix} file found in {input_data}')
-                img = cv2.imread(str(img_paths[0]), cv2.IMREAD_GRAYSCALE)
+                img = _read_grayscale_image(img_paths[0])
             else:
-                img = cv2.imread(str(input_data), cv2.IMREAD_GRAYSCALE)
+                img = _read_grayscale_image(input_data)
         elif isinstance(input_data, np.ndarray):
             img = input_data
         else:
