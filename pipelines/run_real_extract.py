@@ -22,6 +22,8 @@ from project_contracts import load_config, load_field_calibration, real_set, res
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', required=True)
+    parser.add_argument('--sets', nargs='*', default=None, help='Optional real set names to process.')
+    parser.add_argument('--field-calibration-mat', type=Path, default=None)
     return parser
 
 
@@ -114,22 +116,27 @@ def main() -> None:
         highlight_pad=preprocess_cfg['highlight_pad'],
         nan_fill_iterations=preprocess_cfg['nan_fill_iterations'],
     )
-    field_data = load_field_calibration(config) if extract_cfg['enable_field_offset'] else None
+    field_data = load_field_calibration(config, args.field_calibration_mat) if extract_cfg['enable_field_offset'] else None
     center_assets = validate_center_calib_assets(config) if extract_cfg['export_projected_depth'] else None
     center_mat = loadmat(center_assets['calibration_mat'], variable_names=['T', 'K']) if center_assets is not None else None
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
+    requested_sets = set(args.sets) if args.sets else None
     for entry in config['paths']['real_sets']:
+        if requested_sets is not None and entry['name'] not in requested_sets:
+            continue
         dataset = real_set(config, entry['name'])
         dataset['output_dir'].mkdir(parents=True, exist_ok=True)
         for folder in sorted(dataset['input_root'].iterdir()):
             if not folder.is_dir():
                 continue
             viewimg = preprocessor.process(folder, postfix=preprocess_cfg['input_postfix'])
+            tif.imwrite(dataset['output_dir'] / f'{folder.name}.tif', format_view_output(viewimg, preprocess_cfg['output_dtype']))
             if field_data is not None:
-                viewimg = apply_field_offsets(viewimg, field_data, preprocess_cfg['Nnum'], viewidxs, device)
-            viewimg = format_view_output(viewimg, preprocess_cfg['output_dtype'])
-            tif.imwrite(dataset['output_dir'] / f'{folder.name}_interp.tif', viewimg)
+                interp_viewimg = apply_field_offsets(viewimg, field_data, preprocess_cfg['Nnum'], viewidxs, device)
+            else:
+                interp_viewimg = viewimg
+            tif.imwrite(dataset['output_dir'] / f'{folder.name}_interp.tif', format_view_output(interp_viewimg, preprocess_cfg['output_dtype']))
 
             if center_mat is not None:
                 mpdat_files = sorted([path for path in folder.iterdir() if path.suffix.lower() == '.mpdat'])

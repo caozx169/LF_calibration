@@ -9,11 +9,19 @@ import torch
 import torch.nn.functional as F
 
 
-def list_depth_samples(remap_dir: Path, max_count: int, sample_offset: int = 0) -> list[tuple[str, Path, Path]]:
+def list_depth_samples(
+    remap_dir: Path,
+    max_count: int,
+    sample_offset: int = 0,
+    stack_postfix: str = ".tif",
+    allow_interp_fallback: bool = False,
+) -> list[tuple[str, Path, Path]]:
     samples: list[tuple[str, Path, Path]] = []
     for z_path in sorted(remap_dir.glob("*_z_proj.tif"))[max(0, sample_offset):]:
         name = z_path.name.replace("_z_proj.tif", "")
-        stack_path = remap_dir / f"{name}_interp.tif"
+        stack_path = remap_dir / f"{name}{stack_postfix}"
+        if not stack_path.exists() and allow_interp_fallback:
+            stack_path = remap_dir / f"{name}_interp.tif"
         if stack_path.exists():
             samples.append((name, stack_path, z_path))
         if len(samples) >= max_count:

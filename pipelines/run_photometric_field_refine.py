@@ -14,19 +14,22 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from algorithms.photometric_field_refine import (
+    evaluate_loss,
     fit_cell_offsets,
     list_depth_samples,
     prepare_sample_points,
     prepare_sample_tensors,
     select_field_views,
 )
-from project_contracts import load_config, load_field_calibration, real_set
+from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Generate a photometric-refined field calibration asset.")
     parser.add_argument("--config", default="configs.dataset_20251222")
-    parser.add_argument("--set-name", default="pointboard")
+    parser.add_argument("--set-names", nargs="+", default=["pointboard"])
+    parser.add_argument("--stack-postfix", default=".tif")
+    parser.add_argument("--allow-interp-fallback", action="store_true")
     parser.add_argument("--sample-offset", type=int, default=0)
     parser.add_argument("--max-samples", type=int, default=8)
     parser.add_argument("--max-views", type=int, default=24)
@@ -40,45 +43,62 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--output-mat", type=Path, default=None)
     parser.add_argument("--summary-json", type=Path, default=None)
-    parser.add_argument("--compare-debug-mat", type=Path, default=Path("debug/photometric_warp_probe/field_calibration_photometric_probe.mat"))
+    parser.add_argument("--compare-debug-mat", type=Path, default=None)
     return parser
 
 
+def resolve_remap_dir(config: dict, set_name: str) -> Path:
+    try:
+        return real_set(config, set_name)["output_dir"]
+    except KeyError:
+        pass
+    try:
+        return checkerboard_set(config, set_name)["preprocess_dir"]
+    except KeyError as exc:
+        raise KeyError(f"Unknown real/checkerboard set for photometric refinement: {set_name}") from exc
+
+
 def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum: int) -> tuple[list[dict], list[dict]]:
-    if args.set_name != "pointboard":
-        raise ValueError("Production photometric refinement is currently restricted to pointboard remap stacks.")
-    remap_dir = real_set(config, "pointboard")["output_dir"]
     rng = np.random.default_rng(args.seed)
     samples: list[dict] = []
     records: list[dict] = []
-    for name, stack_path, depth_path in list_depth_samples(remap_dir, args.max_samples, args.sample_offset):
-        sample = prepare_sample_points(
-            stack_path,
-            depth_path,
-            set_name=args.set_name,
-            sample_name=name,
-            nnum=nnum,
-            nx=nx,
-            ny=ny,
-            points_per_cell=args.points_per_cell,
-            grad_percentile=args.gradient_percentile,
-            depth_edge_mm=args.depth_edge_mm,
-            rng=rng,
+    for set_name in args.set_names:
+        remap_dir = resolve_remap_dir(config, set_name)
+        source_samples = list_depth_samples(
+            remap_dir,
+            args.max_samples,
+            args.sample_offset,
+            args.stack_postfix,
+            args.allow_interp_fallback,
         )
-        if sample is None:
-            continue
-        samples.append(sample)
-        records.append(
-            {
-                "set": args.set_name,
-                "name": name,
-                "points": int(len(sample["x"])),
-                "train_points": int(np.sum(sample["train"])),
-                "val_points": int(np.sum(~sample["train"])),
-                "stack_path": str(stack_path),
-                "depth_path": str(depth_path),
-            }
-        )
+        for name, stack_path, depth_path in source_samples:
+            sample = prepare_sample_points(
+                stack_path,
+                depth_path,
+                set_name=set_name,
+                sample_name=name,
+                nnum=nnum,
+                nx=nx,
+                ny=ny,
+                points_per_cell=args.points_per_cell,
+                grad_percentile=args.gradient_percentile,
+                depth_edge_mm=args.depth_edge_mm,
+                rng=rng,
+            )
+            if sample is None:
+                continue
+            samples.append(sample)
+            records.append(
+                {
+                    "set": set_name,
+                    "name": name,
+                    "points": int(len(sample["x"])),
+                    "train_points": int(np.sum(sample["train"])),
+                    "val_points": int(np.sum(~sample["train"])),
+                    "stack_path": str(stack_path),
+                    "depth_path": str(depth_path),
+                }
+            )
     if not samples:
         raise RuntimeError("No usable samples found for photometric refinement.")
     return samples, records
@@ -92,6 +112,7 @@ def save_photometric_asset(
     selected_uv: np.ndarray,
     delta_np: np.ndarray,
     summary: dict,
+    stack_postfix: str,
 ) -> dict:
     mat = loadmat(str(source_mat_path))
     corner = np.asarray(mat["fieldoffset"], dtype=np.float64)
@@ -99,16 +120,24 @@ def save_photometric_asset(
     delta_field = np.zeros_like(corner, dtype=np.float64)
     residual = delta_np.transpose(2, 1, 0, 3).astype(np.float64)
     delta_field[:, :, selected_local, :] = residual
-    final[:, :, selected_local, :] = corner[:, :, selected_local, :] - residual
+    if stack_postfix == ".tif":
+        final[:, :, selected_local, :] = -residual
+        update_sign = "pre-fieldoffset domain: selected fieldoffset = -learned raw photometric residual; unselected views keep corner init"
+    elif stack_postfix == "_interp.tif":
+        final[:, :, selected_local, :] = corner[:, :, selected_local, :] - residual
+        update_sign = "post-fieldoffset debug domain: selected fieldoffset = corner init - learned residual; unselected views keep corner init"
+    else:
+        raise ValueError(f"Unsupported stack_postfix for fieldoffset save semantics: {stack_postfix}")
 
     mat["fieldoffset_corner_init"] = corner
     mat["fieldoffset_photometric_delta"] = delta_field
     mat["fieldoffset_photometric"] = final
+    mat["fieldoffset_photometric_minus_corner"] = final - corner
     mat["fieldoffset"] = final
     mat["photometric_selected_local_indices"] = selected_local.astype(np.int32) + 1
     mat["photometric_selected_viewidxs_zero_based"] = selected_viewidxs.astype(np.int32)
     mat["photometric_selected_uv_offsets"] = selected_uv.astype(np.float32)
-    mat["photometric_update_sign"] = np.asarray(["fieldoffset = fieldoffset_corner_init - fieldoffset_photometric_delta"], dtype=object)
+    mat["photometric_update_sign"] = np.asarray([update_sign], dtype=object)
     mat["photometric_summary_json"] = np.asarray([json.dumps(summary, sort_keys=True)], dtype=object)
 
     output_mat_path.parent.mkdir(parents=True, exist_ok=True)
@@ -117,16 +146,21 @@ def save_photometric_asset(
         "path": str(output_mat_path),
         "selected_views": int(len(selected_local)),
         "fieldoffset_shape": list(final.shape),
-        "delta_norm_px": {
+        "learned_residual_norm_px": {
             "mean": float(np.mean(np.linalg.norm(delta_field, axis=-1))),
             "p95": float(np.percentile(np.linalg.norm(delta_field, axis=-1), 95)),
             "max": float(np.max(np.linalg.norm(delta_field, axis=-1))),
         },
+        "final_minus_corner_norm_px": {
+            "mean": float(np.mean(np.linalg.norm(final - corner, axis=-1))),
+            "p95": float(np.percentile(np.linalg.norm(final - corner, axis=-1), 95)),
+            "max": float(np.max(np.linalg.norm(final - corner, axis=-1))),
+        },
     }
 
 
-def compare_debug_asset(output_mat: Path, debug_mat: Path) -> dict | None:
-    if not debug_mat.exists():
+def compare_debug_asset(output_mat: Path, debug_mat: Path | None) -> dict | None:
+    if debug_mat is None or not debug_mat.exists():
         return None
     prod = loadmat(str(output_mat), variable_names=["fieldoffset"])
     dbg = loadmat(str(debug_mat), variable_names=["fieldoffset"])
@@ -136,6 +170,37 @@ def compare_debug_asset(output_mat: Path, debug_mat: Path) -> dict | None:
         "max_abs_fieldoffset_diff": float(np.max(np.abs(diff))),
         "rms_fieldoffset_diff": float(np.sqrt(np.mean(diff * diff))),
     }
+
+
+def evaluate_by_source(
+    samples: list[dict],
+    selected_viewidxs: np.ndarray,
+    selected_uv: np.ndarray,
+    delta: torch.Tensor,
+    device: torch.device,
+) -> dict:
+    baseline_delta = torch.zeros_like(delta)
+    out = {}
+    for set_name in sorted({str(sample["set"]) for sample in samples}):
+        subset = [sample for sample in samples if sample["set"] == set_name]
+        with torch.no_grad():
+            base_train, base_train_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "train", device)
+            base_val, base_val_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "val", device)
+            final_train, final_train_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "train", device)
+            final_val, final_val_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "val", device)
+        base_val_float = float(base_val.detach().cpu())
+        final_val_float = float(final_val.detach().cpu())
+        out[set_name] = {
+            "sample_count": int(len(subset)),
+            "initial_train": float(base_train.detach().cpu()),
+            "initial_held_out": base_val_float,
+            "final_train": float(final_train.detach().cpu()),
+            "final_held_out": final_val_float,
+            "train_obs": int(final_train_obs or base_train_obs),
+            "held_out_obs": int(final_val_obs or base_val_obs),
+            "held_out_improvement_fraction": float((base_val_float - final_val_float) / max(base_val_float, 1e-9)),
+        }
+    return out
 
 
 def main() -> None:
@@ -173,7 +238,9 @@ def main() -> None:
 
     summary = {
         "config": args.config,
-        "set_name": args.set_name,
+        "set_names": args.set_names,
+        "stack_postfix": args.stack_postfix,
+        "allow_interp_fallback": bool(args.allow_interp_fallback),
         "samples": sample_records,
         "device": str(device),
         "selected_views": [
@@ -192,6 +259,7 @@ def main() -> None:
                 / max(float(result["initial_held_out"]), 1e-9)
             ),
         },
+        "fit_by_source": evaluate_by_source(samples, selected_viewidxs, selected_uv, delta, device),
     }
 
     field_asset_dir = config["paths"]["field_calib"]["asset_dir"]
@@ -205,6 +273,7 @@ def main() -> None:
         selected_uv,
         delta_np,
         summary,
+        args.stack_postfix,
     )
     summary["asset"] = asset_info
     summary["debug_asset_compare"] = compare_debug_asset(output_mat, args.compare_debug_mat)

@@ -366,9 +366,15 @@ def matlab_quote(path: Path) -> str:
     return str(path).replace("\\", "/").replace("'", "''")
 
 
-def load_field_calibration(config: dict[str, Any]) -> dict[str, Any]:
-    assets = validate_field_calib_assets(config)
-    mat = loadmat(assets["calibration_mat"])
+def load_field_calibration(config: dict[str, Any], calibration_mat: Path | None = None) -> dict[str, Any]:
+    if calibration_mat is None:
+        assets = validate_field_calib_assets(config)
+        calibration_mat = assets["calibration_mat"]
+    require_files([calibration_mat], "field_calib_assets")
+    mat = loadmat(calibration_mat)
+    for key in FIELD_REQUIRED_KEYS:
+        if key not in mat:
+            raise KeyError(f"field_calib_assets missing key '{key}' in {calibration_mat}")
     uv_index_base = _scalar_from_mat(mat["uv_index_base"])
     uvs = np.asarray(mat["uvs"]).astype(np.int64)
     viewidxs = np.asarray(mat["viewidxs"]).reshape(-1).astype(np.int64) if "viewidxs" in mat else None
