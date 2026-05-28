@@ -31,8 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--stack-postfix", default=".tif")
     parser.add_argument("--allow-interp-fallback", action="store_true")
     parser.add_argument("--sample-offset", type=int, default=0)
-    parser.add_argument("--max-samples", type=int, default=8)
-    parser.add_argument("--max-views", type=int, default=24)
+    parser.add_argument("--max-samples", type=int, default=0, help="Per-source cap. 0 means all available samples.")
+    parser.add_argument("--max-views", type=int, default=0, help="Non-center field view cap. 0 means all non-center field views.")
+    parser.add_argument("--heldout-stride", type=int, default=5, help="Image-level held-out split per source. Every Nth sample is held out.")
     parser.add_argument("--points-per-cell", type=int, default=256)
     parser.add_argument("--gradient-percentile", type=float, default=88.0)
     parser.add_argument("--depth-edge-mm", type=float, default=35.0)
@@ -59,6 +60,8 @@ def resolve_remap_dir(config: dict, set_name: str) -> Path:
 
 
 def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum: int) -> tuple[list[dict], list[dict]]:
+    if args.heldout_stride <= 1:
+        raise ValueError("--heldout-stride must be greater than 1 for independent image-level validation.")
     rng = np.random.default_rng(args.seed)
     samples: list[dict] = []
     records: list[dict] = []
@@ -71,7 +74,7 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
             args.stack_postfix,
             args.allow_interp_fallback,
         )
-        for name, stack_path, depth_path in source_samples:
+        for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
             sample = prepare_sample_points(
                 stack_path,
                 depth_path,
@@ -87,11 +90,14 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
             )
             if sample is None:
                 continue
+            image_split = "heldout" if (source_pos + 1) % args.heldout_stride == 0 else "fit"
+            sample["image_split"] = image_split
             samples.append(sample)
             records.append(
                 {
                     "set": set_name,
                     "name": name,
+                    "image_split": image_split,
                     "points": int(len(sample["x"])),
                     "train_points": int(np.sum(sample["train"])),
                     "val_points": int(np.sum(~sample["train"])),
@@ -101,6 +107,10 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
             )
     if not samples:
         raise RuntimeError("No usable samples found for photometric refinement.")
+    if not any(sample["image_split"] == "fit" for sample in samples):
+        raise RuntimeError("Image-level split produced no fit samples.")
+    if not any(sample["image_split"] == "heldout" for sample in samples):
+        raise RuntimeError("Image-level split produced no held-out samples.")
     return samples, records
 
 
@@ -203,6 +213,40 @@ def evaluate_by_source(
     return out
 
 
+def evaluate_image_heldout(
+    samples: list[dict],
+    selected_viewidxs: np.ndarray,
+    selected_uv: np.ndarray,
+    delta: torch.Tensor,
+    device: torch.device,
+) -> dict:
+    baseline_delta = torch.zeros_like(delta)
+    heldout = [sample for sample in samples if sample["image_split"] == "heldout"]
+    fit = [sample for sample in samples if sample["image_split"] == "fit"]
+    groups = {"all_fit_images": fit, "all_heldout_images": heldout}
+    for set_name in sorted({str(sample["set"]) for sample in samples}):
+        groups[f"{set_name}_fit_images"] = [sample for sample in fit if sample["set"] == set_name]
+        groups[f"{set_name}_heldout_images"] = [sample for sample in heldout if sample["set"] == set_name]
+
+    out = {}
+    for name, subset in groups.items():
+        if not subset:
+            continue
+        with torch.no_grad():
+            base, base_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "all", device)
+            final, final_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "all", device)
+        base_float = float(base.detach().cpu())
+        final_float = float(final.detach().cpu())
+        out[name] = {
+            "sample_count": int(len(subset)),
+            "initial_all_points": base_float,
+            "final_all_points": final_float,
+            "obs": int(final_obs or base_obs),
+            "improvement_fraction": float((base_float - final_float) / max(base_float, 1e-9)),
+        }
+    return out
+
+
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
@@ -218,9 +262,10 @@ def main() -> None:
     samples, sample_records = load_samples(args, config, nx, ny, nnum)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     prepare_sample_tensors(samples, selected_viewidxs, fielda, fieldb, fieldc, device)
+    fit_samples = [sample for sample in samples if sample["image_split"] == "fit"]
 
     result = fit_cell_offsets(
-        samples,
+        fit_samples,
         selected_viewidxs,
         selected_uv,
         ny,
@@ -241,6 +286,7 @@ def main() -> None:
         "set_names": args.set_names,
         "stack_postfix": args.stack_postfix,
         "allow_interp_fallback": bool(args.allow_interp_fallback),
+        "heldout_stride": int(args.heldout_stride),
         "samples": sample_records,
         "device": str(device),
         "selected_views": [
@@ -259,7 +305,8 @@ def main() -> None:
                 / max(float(result["initial_held_out"]), 1e-9)
             ),
         },
-        "fit_by_source": evaluate_by_source(samples, selected_viewidxs, selected_uv, delta, device),
+        "fit_by_source": evaluate_by_source(fit_samples, selected_viewidxs, selected_uv, delta, device),
+        "image_heldout": evaluate_image_heldout(samples, selected_viewidxs, selected_uv, delta, device),
     }
 
     field_asset_dir = config["paths"]["field_calib"]["asset_dir"]

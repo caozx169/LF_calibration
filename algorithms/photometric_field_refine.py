@@ -24,7 +24,7 @@ def list_depth_samples(
             stack_path = remap_dir / f"{name}_interp.tif"
         if stack_path.exists():
             samples.append((name, stack_path, z_path))
-        if len(samples) >= max_count:
+        if max_count > 0 and len(samples) >= max_count:
             break
     return samples
 
@@ -187,9 +187,14 @@ def evaluate_loss(
 ) -> tuple[torch.Tensor, int]:
     losses: list[torch.Tensor] = []
     point_total = 0
+    if split not in {"train", "val", "all"}:
+        raise ValueError(f"Unsupported split: {split}")
     use_train = split == "train"
     for sample in samples:
-        split_mask = sample["train_t"] if use_train else sample["val_t"]
+        if split == "all":
+            split_mask = torch.ones_like(sample["train_t"], dtype=torch.bool)
+        else:
+            split_mask = sample["train_t"] if use_train else sample["val_t"]
         if int(split_mask.sum()) < 64:
             continue
         x = sample["x_t"][split_mask]
