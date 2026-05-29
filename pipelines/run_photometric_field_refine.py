@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sample-offset", type=int, default=0)
     parser.add_argument("--max-samples", type=int, default=0, help="Per-source cap. 0 means all available samples.")
     parser.add_argument("--max-views", type=int, default=0, help="Non-center field view cap. 0 means all non-center field views.")
-    parser.add_argument("--heldout-stride", type=int, default=5, help="Image-level held-out split per source. Every Nth sample is held out.")
+    parser.add_argument("--heldout-stride", type=int, default=0, help="Image-level held-out split per source. 0 disables held-out and uses all samples for fitting.")
     parser.add_argument("--points-per-cell", type=int, default=256)
     parser.add_argument("--gradient-percentile", type=float, default=88.0)
     parser.add_argument("--depth-edge-mm", type=float, default=35.0)
@@ -60,8 +60,8 @@ def resolve_remap_dir(config: dict, set_name: str) -> Path:
 
 
 def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum: int) -> tuple[list[dict], list[dict]]:
-    if args.heldout_stride <= 1:
-        raise ValueError("--heldout-stride must be greater than 1 for independent image-level validation.")
+    if args.heldout_stride == 1 or args.heldout_stride < 0:
+        raise ValueError("--heldout-stride must be 0 to disable held-out or greater than 1 for independent image-level validation.")
     rng = np.random.default_rng(args.seed)
     samples: list[dict] = []
     records: list[dict] = []
@@ -90,7 +90,7 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
             )
             if sample is None:
                 continue
-            image_split = "heldout" if (source_pos + 1) % args.heldout_stride == 0 else "fit"
+            image_split = "heldout" if args.heldout_stride > 1 and (source_pos + 1) % args.heldout_stride == 0 else "fit"
             sample["image_split"] = image_split
             samples.append(sample)
             records.append(
@@ -109,7 +109,7 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
         raise RuntimeError("No usable samples found for photometric refinement.")
     if not any(sample["image_split"] == "fit" for sample in samples):
         raise RuntimeError("Image-level split produced no fit samples.")
-    if not any(sample["image_split"] == "heldout" for sample in samples):
+    if args.heldout_stride > 1 and not any(sample["image_split"] == "heldout" for sample in samples):
         raise RuntimeError("Image-level split produced no held-out samples.")
     return samples, records
 
