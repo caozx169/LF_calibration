@@ -86,9 +86,15 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
     records: list[tuple[int, int, int, float, float, float, float, float, float, float]] = []
     nx, ny = fielda.shape
     sum_sq = np.zeros((nx, ny), dtype=np.float64)
+    raw_sum_sq = np.zeros((nx, ny), dtype=np.float64)
     sum_abs_count = np.zeros((nx, ny), dtype=np.int64)
     residual_values: list[list[list[float]]] = [[[] for _ in range(ny)] for _ in range(nx)]
+    raw_residual_values: list[list[list[float]]] = [[[] for _ in range(ny)] for _ in range(nx)]
+    residual_pairs: list[list[list[tuple[float, float, float]]]] = [[[] for _ in range(ny)] for _ in range(nx)]
     vec_sum = np.zeros((nx, ny, 2), dtype=np.float64)
+    global_raw_residuals: list[float] = []
+    global_residuals: list[float] = []
+    global_depths: list[float] = []
 
     for point_idx in np.where(valid_points)[0]:
         bx = int(block_x[point_idx])
@@ -100,17 +106,26 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
             uv_len = float(np.hypot(uv_v, uv_u))
             if uv_len <= 0:
                 continue
+            raw = disparitys[local_view, point_idx, :]
             corrected = disparitys[local_view, point_idx, :] + fieldoffset[bx, by, local_view, :]
-            if not np.all(np.isfinite(corrected)):
+            if not np.all(np.isfinite(raw)) or not np.all(np.isfinite(corrected)):
                 continue
+            raw_norm_disp = (raw[0] * (uv_u / uv_len) + raw[1] * (uv_v / uv_len)) / uv_len
+            raw_residual = float(raw_norm_disp - pred)
             norm_disp = (corrected[0] * (uv_u / uv_len) + corrected[1] * (uv_v / uv_len)) / uv_len
             residual = float(norm_disp - pred)
             ideal = np.asarray([pred * uv_u, pred * uv_v], dtype=np.float64)
             vec_residual = corrected - ideal
             sum_sq[bx, by] += residual * residual
+            raw_sum_sq[bx, by] += raw_residual * raw_residual
             sum_abs_count[bx, by] += 1
             residual_values[bx][by].append(abs(residual))
+            raw_residual_values[bx][by].append(abs(raw_residual))
+            residual_pairs[bx][by].append((depth, raw_residual, residual))
             vec_sum[bx, by, :] += vec_residual
+            global_depths.append(depth)
+            global_raw_residuals.append(raw_residual)
+            global_residuals.append(residual)
             records.append(
                 (
                     point_idx,
@@ -127,7 +142,9 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
             )
 
     rms = np.full((nx, ny), np.nan, dtype=np.float64)
+    raw_rms = np.full((nx, ny), np.nan, dtype=np.float64)
     p95 = np.full((nx, ny), np.nan, dtype=np.float64)
+    raw_p95 = np.full((nx, ny), np.nan, dtype=np.float64)
     mean_vec = np.full((nx, ny, 2), np.nan, dtype=np.float64)
     for bx in range(nx):
         for by in range(ny):
@@ -135,7 +152,9 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
             if count <= 0:
                 continue
             rms[bx, by] = np.sqrt(sum_sq[bx, by] / count)
+            raw_rms[bx, by] = np.sqrt(raw_sum_sq[bx, by] / count)
             p95[bx, by] = np.percentile(residual_values[bx][by], 95)
+            raw_p95[bx, by] = np.percentile(raw_residual_values[bx][by], 95)
             mean_vec[bx, by, :] = vec_sum[bx, by, :] / count
 
     return {
@@ -147,8 +166,14 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
         "non_center": non_center,
         "records": records,
         "rms": rms,
+        "raw_rms": raw_rms,
         "p95": p95,
+        "raw_p95": raw_p95,
         "mean_vec": mean_vec,
+        "residual_pairs": residual_pairs,
+        "global_depths": np.asarray(global_depths, dtype=np.float64),
+        "global_raw_residuals": np.asarray(global_raw_residuals, dtype=np.float64),
+        "global_residuals": np.asarray(global_residuals, dtype=np.float64),
     }
 
 
@@ -185,60 +210,86 @@ def _save_corner_coverage(mat: dict[str, Any], payload: dict[str, Any], out: Pat
 
 def _save_depth_disparity_fit(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
     plt, _Rectangle = _setup_matplotlib()
-    depths = payload["depths"]
-    bx_arr = payload["block_x"]
-    by_arr = payload["block_y"]
     fielda = np.asarray(mat["fielda"], dtype=np.float64)
     fieldb = np.asarray(mat["fieldb"], dtype=np.float64)
     fieldc = np.asarray(mat["fieldc"], dtype=np.float64)
-    norm_raw = np.asarray(mat["norm_disparitys"], dtype=np.float64)
-    fieldoffset = np.asarray(mat["fieldoffset"], dtype=np.float64)
-    disparitys = np.asarray(mat["disparitys"], dtype=np.float64)
-    uv_offsets = np.asarray(mat["uv_offsets"], dtype=np.float64)
-    non_center = payload["non_center"]
-
-    nx, ny = fielda.shape
-    fig, axes = plt.subplots(ny, nx, figsize=(4 * nx, 3 * ny), constrained_layout=True, squeeze=False)
+    rms = payload["rms"]
+    raw_rms = payload["raw_rms"]
+    residual_pairs = payload["residual_pairs"]
     rng = np.random.default_rng(17)
-    for by in range(ny):
-        for bx in range(nx):
-            ax = axes[by, bx]
-            points = np.where((bx_arr == bx) & (by_arr == by))[0]
-            if points.size == 0:
+    blocks = _select_representative_blocks(rms)
+    fig, axes = plt.subplots(len(blocks), 3, figsize=(15, 4.2 * len(blocks)), constrained_layout=True, squeeze=False)
+    for row, (label, bx, by) in enumerate(blocks):
+        pairs = np.asarray(residual_pairs[bx][by], dtype=np.float64)
+        if pairs.size == 0:
+            for ax in axes[row]:
                 ax.set_axis_off()
-                continue
-            xs: list[np.ndarray] = []
-            ys: list[np.ndarray] = []
-            for local_view in non_center:
-                uv_v, uv_u = uv_offsets[local_view]
-                uv_len = float(np.hypot(uv_v, uv_u))
-                corrected = disparitys[local_view, points, :] + fieldoffset[bx, by, local_view, :]
-                norm_after = (corrected[:, 0] * (uv_u / uv_len) + corrected[:, 1] * (uv_v / uv_len)) / uv_len
-                xs.append(depths[points])
-                ys.append(norm_after)
-            x_all = np.concatenate(xs)
-            y_all = np.concatenate(ys)
-            ok = np.isfinite(x_all) & np.isfinite(y_all)
-            x_all = x_all[ok]
-            y_all = y_all[ok]
-            if x_all.size > 1800:
-                keep = rng.choice(x_all.size, size=1800, replace=False)
-                x_all = x_all[keep]
-                y_all = y_all[keep]
-            ax.scatter(x_all, y_all, s=2, alpha=0.25, color="#1f77b4")
-            x_line = np.linspace(np.nanpercentile(depths[points], 2), np.nanpercentile(depths[points], 98), 160)
-            y_line = fielda[bx, by] / (x_line + fieldb[bx, by]) + fieldc[bx, by]
-            ax.plot(x_line, y_line, color="#d62728", linewidth=1.4)
-            raw_points = points[: min(points.size, 250)]
-            raw_sample = norm_raw[non_center[:, None], raw_points].reshape(-1)
-            raw_depth = np.tile(depths[raw_points], len(non_center))
-            ax.scatter(raw_depth, raw_sample, s=1, alpha=0.07, color="#7f7f7f")
-            ax.set_title(f"Block ({bx},{by})")
-            ax.set_xlabel("depth")
-            ax.set_ylabel("norm disparity")
-    fig.suptitle("a/(z+b)+c fit per block: corrected scatter, raw in gray", y=1.01)
+            continue
+        if pairs.shape[0] > 6000:
+            pairs = pairs[rng.choice(pairs.shape[0], size=6000, replace=False)]
+        depth = pairs[:, 0]
+        raw_residual = pairs[:, 1]
+        corrected_residual = pairs[:, 2]
+        pred = fielda[bx, by] / (depth + fieldb[bx, by]) + fieldc[bx, by]
+        x_line = np.linspace(np.nanpercentile(depth, 1), np.nanpercentile(depth, 99), 200)
+        y_line = fielda[bx, by] / (x_line + fieldb[bx, by]) + fieldc[bx, by]
+
+        ax = axes[row, 0]
+        ax.scatter(depth, pred + raw_residual, s=2, alpha=0.12, color="#7f7f7f", label="raw")
+        ax.scatter(depth, pred + corrected_residual, s=2, alpha=0.22, color="#1f77b4", label="corner offset")
+        ax.plot(x_line, y_line, color="#d62728", linewidth=1.3, label="a/(z+b)+c")
+        ax.set_title(f"{label} block ({bx},{by}) norm disparity")
+        ax.set_xlabel("depth")
+        ax.set_ylabel("norm disparity")
+        ax.legend(markerscale=4, fontsize=8)
+
+        ax = axes[row, 1]
+        if depth.size > 2500:
+            keep = rng.choice(depth.size, size=2500, replace=False)
+        else:
+            keep = np.arange(depth.size)
+        ax.scatter(depth[keep], raw_residual[keep], s=2, alpha=0.18, color="#7f7f7f", label="raw")
+        ax.scatter(depth[keep], corrected_residual[keep], s=2, alpha=0.25, color="#1f77b4", label="corner offset")
+        ax.axhline(0, color="#d62728", linewidth=1)
+        ax.set_title(f"Residual vs depth, RMS {raw_rms[bx, by]:.3f}->{rms[bx, by]:.3f}")
+        ax.set_xlabel("depth")
+        ax.set_ylabel("residual")
+        ax.legend(markerscale=4, fontsize=8)
+
+        ax = axes[row, 2]
+        lo, hi = np.nanpercentile(np.concatenate([raw_residual, corrected_residual]), [1, 99])
+        bins = np.linspace(lo, hi, 60)
+        ax.hist(raw_residual, bins=bins, color="#7f7f7f", alpha=0.45, density=True, label="raw")
+        ax.hist(corrected_residual, bins=bins, color="#1f77b4", alpha=0.55, density=True, label="corner offset")
+        ax.axvline(0, color="#d62728", linewidth=1)
+        ax.set_title("Residual distribution")
+        ax.set_xlabel("residual")
+        ax.set_ylabel("density")
+        ax.legend(fontsize=8)
+    fig.suptitle("Representative blocks: raw vs corner-fieldoffset corrected", y=0.995)
     fig.savefig(out / "02_depth_disparity_fit.png", dpi=160)
     plt.close(fig)
+
+
+def _select_representative_blocks(rms: np.ndarray) -> list[tuple[str, int, int]]:
+    valid = np.argwhere(np.isfinite(rms))
+    if valid.size == 0:
+        return []
+    values = np.asarray([rms[bx, by] for bx, by in valid], dtype=np.float64)
+    best = int(np.argmin(values))
+    worst = int(np.argmax(values))
+    median_value = float(np.median(values))
+    median = int(np.argmin(np.abs(values - median_value)))
+    picks = [("best", best), ("median", median), ("worst", worst)]
+    out: list[tuple[str, int, int]] = []
+    used: set[tuple[int, int]] = set()
+    for label, idx in picks:
+        bx, by = int(valid[idx, 0]), int(valid[idx, 1])
+        if (bx, by) in used:
+            continue
+        out.append((label, bx, by))
+        used.add((bx, by))
+    return out
 
 
 def _save_residual_summary(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
@@ -274,6 +325,50 @@ def _save_residual_summary(mat: dict[str, Any], payload: dict[str, Any], out: Pa
     )
     _draw_block_grid(ax, image_size, np.asarray(mat["block_size"]).reshape(-1))
     fig.savefig(out / "03_residual_block_summary.png", dpi=180)
+    plt.close(fig)
+
+
+def _save_overall_residual_comparison(payload: dict[str, Any], out: Path) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    depth = np.asarray(payload["global_depths"], dtype=np.float64)
+    raw = np.asarray(payload["global_raw_residuals"], dtype=np.float64)
+    corrected = np.asarray(payload["global_residuals"], dtype=np.float64)
+    ok = np.isfinite(depth) & np.isfinite(raw) & np.isfinite(corrected)
+    depth = depth[ok]
+    raw = raw[ok]
+    corrected = corrected[ok]
+    rng = np.random.default_rng(23)
+    if depth.size > 5000:
+        keep = rng.choice(depth.size, size=5000, replace=False)
+    else:
+        keep = np.arange(depth.size)
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), constrained_layout=True)
+    ax = axes[0]
+    lo, hi = np.nanpercentile(np.concatenate([raw, corrected]), [0.5, 99.5])
+    bins = np.linspace(lo, hi, 90)
+    ax.hist(raw, bins=bins, color="#7f7f7f", alpha=0.45, density=True, label=f"raw RMS={np.sqrt(np.mean(raw**2)):.3f}")
+    ax.hist(corrected, bins=bins, color="#1f77b4", alpha=0.55, density=True, label=f"corner RMS={np.sqrt(np.mean(corrected**2)):.3f}")
+    ax.axvline(0, color="#d62728", linewidth=1)
+    ax.set_title("Overall residual distribution")
+    ax.set_xlabel("residual")
+    ax.set_ylabel("density")
+    ax.legend(fontsize=8)
+
+    ax = axes[1]
+    ax.scatter(depth[keep], raw[keep], s=2, alpha=0.15, color="#7f7f7f")
+    ax.axhline(0, color="#d62728", linewidth=1)
+    ax.set_title("Raw residual vs depth")
+    ax.set_xlabel("depth")
+    ax.set_ylabel("residual")
+
+    ax = axes[2]
+    ax.scatter(depth[keep], corrected[keep], s=2, alpha=0.18, color="#1f77b4")
+    ax.axhline(0, color="#d62728", linewidth=1)
+    ax.set_title("Corrected residual vs depth")
+    ax.set_xlabel("depth")
+    ax.set_ylabel("residual")
+    fig.savefig(out / "06_overall_residual_before_after.png", dpi=180)
     plt.close(fig)
 
 
@@ -383,6 +478,7 @@ def generate_field_diagnostics(
     _save_residual_summary(field_mat, payload, output_dir)
     _save_fieldoffset_map(field_mat, photometric_mat, output_dir)
     _save_outlier_topk(field_mat, payload, output_dir, top_k)
+    _save_overall_residual_comparison(payload, output_dir)
 
     result = {
         "field_mat": str(field_mat_path),
@@ -394,8 +490,11 @@ def generate_field_diagnostics(
             "03_residual_block_summary.png",
             "04_fieldoffset_corner_vs_photometric.png",
             "05_outlier_topk.png",
+            "06_overall_residual_before_after.png",
         ],
+        "raw_residual_rms_mean": float(np.nanmean(payload["raw_rms"])),
         "residual_rms_mean": float(np.nanmean(payload["rms"])),
+        "raw_residual_p95_mean": float(np.nanmean(payload["raw_p95"])),
         "residual_p95_mean": float(np.nanmean(payload["p95"])),
         "top_abs_residual": float(max((abs(item[-1]) for item in payload["records"]), default=float("nan"))),
     }
