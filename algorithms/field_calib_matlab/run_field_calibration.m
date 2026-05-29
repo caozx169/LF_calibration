@@ -197,6 +197,16 @@ function run_field_calibration(stageConfigPath)
     vmask_center = (sum(isnan(y_center), [2, 3]) == 0) & (sum(vmask_center, [2]) == numNonCenter) & (x_center(:, 1) > depthMin) & (x_center(:, 1) < depthMax);
     x_center = x_center(vmask_center, :);
     y_center = y_center(vmask_center, :, :);
+    % --- Layer 2: pre-fit outlier rejection for center block (3x MAD) ---
+    if size(x_center, 1) > 10
+        nd_raw_c = compute_norm_disp(y_center, uv_offsets, nonCenterIdx);
+        med_nd_c = median(nd_raw_c, 1, 'omitnan');
+        dev_c = abs(nd_raw_c - med_nd_c);
+        mad_nd_c = median(dev_c, 1, 'omitnan');
+        bad_mask_c = any(dev_c > 3 * max(mad_nd_c, 0.05), 2);
+        x_center = x_center(~bad_mask_c, :);
+        y_center = y_center(~bad_mask_c, :, :);
+    end
     [center_a, center_b, center_c, center_offset] = obj_aberration(double(x_center), double(y_center), uv_offsets);
     center_norm_disp_before = compute_norm_disp(y_center, uv_offsets, nonCenterIdx);
     center_y_offset = y_center + reshape(center_offset, 1, [], 2);
@@ -227,8 +237,18 @@ function run_field_calibration(stageConfigPath)
             vmask = (sum(isnan(y), [2, 3]) == 0) & (sum(vmask, [2]) == numNonCenter) & (x(:, 1) > depthMin) & (x(:, 1) < depthMax);
             x = double(x(vmask, :));
             y = double(y(vmask, :, :));
+            % --- Layer 2: pre-fit outlier rejection (3x MAD) ---
+            if size(x, 1) > 10
+                nd_raw = compute_norm_disp(y, uv_offsets, nonCenterIdx);
+                med_nd = median(nd_raw, 1, 'omitnan');
+                dev = abs(nd_raw - med_nd);
+                mad_nd = median(dev, 1, 'omitnan');
+                bad_mask = any(dev > 3 * max(mad_nd, 0.05), 2);
+                x = x(~bad_mask, :);
+                y = y(~bad_mask, :, :);
+            end
             block_fit_sample_count(i, j) = size(x, 1);
-            if isempty(x)
+            if size(x, 1) < 3
                 fielda(i, j) = center_a;
                 fieldb(i, j) = center_b;
                 fieldc(i, j) = center_c;
@@ -243,6 +263,7 @@ function run_field_calibration(stageConfigPath)
             [xData, yData] = prepareCurveData(reshape(repmat(x(:, 1), [1, numNonCenter]), [], 1), norm_disp(:));
             ft = fittype('a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y');
             opts = fitoptions('Method', 'NonlinearLeastSquares');
+            opts.Robust = 'Bisquare';
             opts.Display = 'Off';
             opts.Lower = [center_a 0 -Inf];
             opts.Upper = [center_a 0 Inf];

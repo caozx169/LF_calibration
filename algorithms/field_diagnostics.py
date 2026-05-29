@@ -95,6 +95,7 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
     global_raw_residuals: list[float] = []
     global_residuals: list[float] = []
     global_depths: list[float] = []
+    global_preds: list[float] = []
 
     for point_idx in np.where(valid_points)[0]:
         bx = int(block_x[point_idx])
@@ -124,6 +125,7 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
             residual_pairs[bx][by].append((depth, raw_residual, residual))
             vec_sum[bx, by, :] += vec_residual
             global_depths.append(depth)
+            global_preds.append(pred)
             global_raw_residuals.append(raw_residual)
             global_residuals.append(residual)
             records.append(
@@ -172,6 +174,7 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
         "mean_vec": mean_vec,
         "residual_pairs": residual_pairs,
         "global_depths": np.asarray(global_depths, dtype=np.float64),
+        "global_preds": np.asarray(global_preds, dtype=np.float64),
         "global_raw_residuals": np.asarray(global_raw_residuals, dtype=np.float64),
         "global_residuals": np.asarray(global_residuals, dtype=np.float64),
     }
@@ -331,20 +334,39 @@ def _save_residual_summary(mat: dict[str, Any], payload: dict[str, Any], out: Pa
 def _save_overall_residual_comparison(payload: dict[str, Any], out: Path) -> None:
     plt, _Rectangle = _setup_matplotlib()
     depth = np.asarray(payload["global_depths"], dtype=np.float64)
+    pred = np.asarray(payload["global_preds"], dtype=np.float64)
     raw = np.asarray(payload["global_raw_residuals"], dtype=np.float64)
     corrected = np.asarray(payload["global_residuals"], dtype=np.float64)
-    ok = np.isfinite(depth) & np.isfinite(raw) & np.isfinite(corrected)
+    ok = np.isfinite(depth) & np.isfinite(pred) & np.isfinite(raw) & np.isfinite(corrected)
     depth = depth[ok]
+    pred = pred[ok]
     raw = raw[ok]
     corrected = corrected[ok]
+    raw_disp = pred + raw
+    corrected_disp = pred + corrected
     rng = np.random.default_rng(23)
     if depth.size > 5000:
         keep = rng.choice(depth.size, size=5000, replace=False)
     else:
         keep = np.arange(depth.size)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), constrained_layout=True)
-    ax = axes[0]
+    def binned_median(x: np.ndarray, y: np.ndarray, bins: int = 42) -> tuple[np.ndarray, np.ndarray]:
+        edges = np.nanpercentile(x, np.linspace(1, 99, bins + 1))
+        edges = np.unique(edges)
+        if edges.size < 3:
+            return np.asarray([], dtype=np.float64), np.asarray([], dtype=np.float64)
+        centers: list[float] = []
+        values: list[float] = []
+        for lo_edge, hi_edge in zip(edges[:-1], edges[1:]):
+            mask = (x >= lo_edge) & (x < hi_edge)
+            if int(mask.sum()) < 16:
+                continue
+            centers.append(float(np.median(x[mask])))
+            values.append(float(np.median(y[mask])))
+        return np.asarray(centers, dtype=np.float64), np.asarray(values, dtype=np.float64)
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 8), constrained_layout=True)
+    ax = axes[0, 0]
     lo, hi = np.nanpercentile(np.concatenate([raw, corrected]), [0.5, 99.5])
     bins = np.linspace(lo, hi, 90)
     ax.hist(raw, bins=bins, color="#7f7f7f", alpha=0.45, density=True, label=f"raw RMS={np.sqrt(np.mean(raw**2)):.3f}")
@@ -355,19 +377,43 @@ def _save_overall_residual_comparison(payload: dict[str, Any], out: Path) -> Non
     ax.set_ylabel("density")
     ax.legend(fontsize=8)
 
-    ax = axes[1]
-    ax.scatter(depth[keep], raw[keep], s=2, alpha=0.15, color="#7f7f7f")
+    ax = axes[0, 1]
+    ax.scatter(depth[keep], raw_disp[keep], s=2, alpha=0.10, color="#7f7f7f", label="raw")
+    ax.scatter(depth[keep], corrected_disp[keep], s=2, alpha=0.14, color="#1f77b4", label="corner offset")
+    for y, color, label, linewidth in [
+        (pred, "#d62728", "model median", 1.6),
+        (raw_disp, "#4d4d4d", "raw median", 1.1),
+        (corrected_disp, "#1f77b4", "corrected median", 1.1),
+    ]:
+        xs, ys = binned_median(depth, y)
+        if xs.size:
+            ax.plot(xs, ys, color=color, linewidth=linewidth, label=label)
+    ax.set_title("Overall norm disparity vs depth")
+    ax.set_xlabel("depth")
+    ax.set_ylabel("norm disparity")
+    ax.legend(markerscale=4, fontsize=8)
+
+    ax = axes[1, 0]
+    ax.scatter(depth[keep], raw[keep], s=2, alpha=0.15, color="#7f7f7f", label="raw")
+    xs, ys = binned_median(depth, raw)
+    if xs.size:
+        ax.plot(xs, ys, color="#4d4d4d", linewidth=1.3, label="raw median")
     ax.axhline(0, color="#d62728", linewidth=1)
     ax.set_title("Raw residual vs depth")
     ax.set_xlabel("depth")
     ax.set_ylabel("residual")
+    ax.legend(markerscale=4, fontsize=8)
 
-    ax = axes[2]
-    ax.scatter(depth[keep], corrected[keep], s=2, alpha=0.18, color="#1f77b4")
+    ax = axes[1, 1]
+    ax.scatter(depth[keep], corrected[keep], s=2, alpha=0.18, color="#1f77b4", label="corner offset")
+    xs, ys = binned_median(depth, corrected)
+    if xs.size:
+        ax.plot(xs, ys, color="#1f77b4", linewidth=1.3, label="corrected median")
     ax.axhline(0, color="#d62728", linewidth=1)
     ax.set_title("Corrected residual vs depth")
     ax.set_xlabel("depth")
     ax.set_ylabel("residual")
+    ax.legend(markerscale=4, fontsize=8)
     fig.savefig(out / "06_overall_residual_before_after.png", dpi=180)
     plt.close(fig)
 

@@ -21,6 +21,7 @@ function [fitresult, gof] = createFit(depth, disp)
 ft = fittype( 'a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y' );
 % ft = fittype( 'a*x^(-1)+c', 'independent', 'x', 'dependent', 'y' );
 opts = fitoptions( 'Method', 'NonlinearLeastSquares' );
+opts.Robust = 'Bisquare';
 opts.Display = 'Off';
 opts.Lower = [-Inf -0, -Inf];
 opts.Upper = [Inf 0, Inf];

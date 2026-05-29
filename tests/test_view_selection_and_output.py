@@ -48,7 +48,7 @@ def test_default_view_specs_split_output_white_and_field_ranges(tmp_path) -> Non
     assert resolve_viewidxs(config["preprocess"]["view_spec"], 9) == list(range(81))
     assert resolve_viewidxs(config["checkerboard"]["view_spec"], 9) == list(range(81))
     assert resolve_viewidxs(config["preprocess"]["white_view_spec"], 9) == resolve_viewidxs("center5x5", 9)
-    assert resolve_viewidxs(config["checkerboard"]["field_view_spec"], 9) == resolve_viewidxs("center5x5", 9)
+    assert resolve_viewidxs(config["checkerboard"]["field_view_spec"], 9) == resolve_viewidxs("circle3.5", 9)
     assert config["preprocess"]["enable_highlight_processing"] is True
 
 

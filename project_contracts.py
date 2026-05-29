@@ -267,7 +267,7 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     checkerboard.setdefault("grid_size", preprocess["Nnum"])
     checkerboard.setdefault("view_grid_size", preprocess["Nnum"])
     checkerboard.setdefault("view_spec", "all")
-    checkerboard.setdefault("field_view_spec", "center5x5")
+    checkerboard.setdefault("field_view_spec", "circle3.5")
     checkerboard.setdefault("center_uv", [5, 5])
     checkerboard.setdefault("center_focal_m", 105e-3)
     checkerboard.setdefault("pixel_size_m", 3.2e-6)

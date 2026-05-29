@@ -11,7 +11,7 @@ function [a, b, c, offset] = obj_aberration(x, y, uv_offsets, fa, fb, fc)
             uv = uv_offsets(vidx,:);
             uv_len = norm(uv);
             uv_dir = uv / uv_len;
-            dxy = squeeze(y_2d(:, vidx, :));
+            dxy = reshape(y_2d(:, vidx, :), [], 2);
             nd(:, kk) = (dxy(:,1) * uv_dir(2) + dxy(:,2) * uv_dir(1)) / uv_len;
         end
     end
@@ -21,8 +21,16 @@ function [a, b, c, offset] = obj_aberration(x, y, uv_offsets, fa, fb, fc)
         y_offset = y + offset_val;
         nd = local_norm_disp(y_offset);
         xr = reshape(repmat(x(:,1), [1, numNonCenter]), [], 1);
-        [fitresult_l, gof_l] = createFit(xr, nd(:));
-        error = gof_l.sse;
+        [fitresult_l, ~] = createFit(xr, nd(:));
+        residuals = nd(:) - fitresult_l(xr);
+        % Huber loss: quadratic for |r| < delta, linear otherwise
+        huber_delta = 0.3;
+        abs_r = abs(residuals);
+        huber_loss = zeros(size(residuals));
+        small = abs_r <= huber_delta;
+        huber_loss(small) = 0.5 * residuals(small).^2;
+        huber_loss(~small) = huber_delta * (abs_r(~small) - 0.5 * huber_delta);
+        error = sum(huber_loss);
     end
 
     function error = objective2(offset_val)
@@ -68,6 +76,7 @@ function [a, b, c, offset] = obj_aberration(x, y, uv_offsets, fa, fb, fc)
             [xData, yData] = prepareCurveData(reshape(x(:,1), [], 1), nd(:, i));
             ft = fittype('a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y');
             opts = fitoptions('Method', 'NonlinearLeastSquares');
+            opts.Robust = 'Bisquare';
             opts.Display = 'Off';
             opts.Lower = [fa 0, -Inf];
             opts.Upper = [fa 0, Inf];
@@ -87,6 +96,7 @@ function [a, b, c, offset] = obj_aberration(x, y, uv_offsets, fa, fb, fc)
         [xData, yData] = prepareCurveData(xr, nd(:));
         ft = fittype('a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y');
         opts = fitoptions('Method', 'NonlinearLeastSquares');
+        opts.Robust = 'Bisquare';
         opts.Display = 'Off';
         opts.Lower = [fa 0, -Inf];
         opts.Upper = [fa 0, Inf];
