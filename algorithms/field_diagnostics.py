@@ -1,0 +1,403 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.io import loadmat
+
+
+def _setup_matplotlib():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    return plt, Rectangle
+
+
+def _as_strings(value: Any) -> list[str]:
+    arr = np.asarray(value, dtype=object).reshape(-1)
+    out: list[str] = []
+    for item in arr:
+        if isinstance(item, np.ndarray):
+            if item.dtype.kind in {"U", "S"}:
+                out.append("".join(item.reshape(-1).astype(str).tolist()).strip())
+            elif item.size == 1:
+                out.append(str(item.reshape(-1)[0]).strip())
+            else:
+                out.append(str(item).strip())
+        else:
+            out.append(str(item).strip())
+    return out
+
+
+def _block_point_indices(block_points: np.ndarray, num_points: int) -> tuple[np.ndarray, np.ndarray]:
+    ny, nx = block_points.shape
+    block_x = np.full(num_points, -1, dtype=np.int64)
+    block_y = np.full(num_points, -1, dtype=np.int64)
+    for y in range(ny):
+        for x in range(nx):
+            raw = np.asarray(block_points[y, x]).reshape(-1)
+            if raw.size == 0:
+                continue
+            indices = raw.astype(np.int64) - 1
+            indices = indices[(indices >= 0) & (indices < num_points)]
+            block_x[indices] = x
+            block_y[indices] = y
+    return block_x, block_y
+
+
+def _draw_block_grid(ax: Any, image_size: np.ndarray, block_size: np.ndarray) -> None:
+    _plt, Rectangle = _setup_matplotlib()
+    height, width = int(image_size[0]), int(image_size[1])
+    bh, bw = int(block_size[0]), int(block_size[1])
+    for y0 in range(0, height, bh):
+        for x0 in range(0, width, bw):
+            ax.add_patch(
+                Rectangle(
+                    (x0, y0),
+                    min(bw, width - x0),
+                    min(bh, height - y0),
+                    fill=False,
+                    edgecolor="#d62728",
+                    linewidth=0.8,
+                    alpha=0.7,
+                )
+            )
+
+
+def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
+    impts = np.asarray(mat["impts2d_valid"], dtype=np.float64)
+    depths = np.asarray(mat["depths_valid"], dtype=np.float64).reshape(-1)
+    disparitys = np.asarray(mat["disparitys"], dtype=np.float64)
+    uv_offsets = np.asarray(mat["uv_offsets"], dtype=np.float64)
+    fielda = np.asarray(mat["fielda"], dtype=np.float64)
+    fieldb = np.asarray(mat["fieldb"], dtype=np.float64)
+    fieldc = np.asarray(mat["fieldc"], dtype=np.float64)
+    fieldoffset = np.asarray(mat["fieldoffset"], dtype=np.float64)
+    block_x, block_y = _block_point_indices(np.asarray(mat["blockPoints"], dtype=object), len(depths))
+    valid_points = (block_x >= 0) & (block_y >= 0) & np.isfinite(depths)
+    center_local = int(np.where(np.all(uv_offsets == 0, axis=1))[0][0])
+    non_center = np.where(np.any(uv_offsets != 0, axis=1))[0]
+
+    records: list[tuple[int, int, int, float, float, float, float, float, float, float]] = []
+    nx, ny = fielda.shape
+    sum_sq = np.zeros((nx, ny), dtype=np.float64)
+    sum_abs_count = np.zeros((nx, ny), dtype=np.int64)
+    residual_values: list[list[list[float]]] = [[[] for _ in range(ny)] for _ in range(nx)]
+    vec_sum = np.zeros((nx, ny, 2), dtype=np.float64)
+
+    for point_idx in np.where(valid_points)[0]:
+        bx = int(block_x[point_idx])
+        by = int(block_y[point_idx])
+        depth = float(depths[point_idx])
+        pred = float(fielda[bx, by] / (depth + fieldb[bx, by]) + fieldc[bx, by])
+        for local_view in non_center:
+            uv_v, uv_u = uv_offsets[local_view]
+            uv_len = float(np.hypot(uv_v, uv_u))
+            if uv_len <= 0:
+                continue
+            corrected = disparitys[local_view, point_idx, :] + fieldoffset[bx, by, local_view, :]
+            if not np.all(np.isfinite(corrected)):
+                continue
+            norm_disp = (corrected[0] * (uv_u / uv_len) + corrected[1] * (uv_v / uv_len)) / uv_len
+            residual = float(norm_disp - pred)
+            ideal = np.asarray([pred * uv_u, pred * uv_v], dtype=np.float64)
+            vec_residual = corrected - ideal
+            sum_sq[bx, by] += residual * residual
+            sum_abs_count[bx, by] += 1
+            residual_values[bx][by].append(abs(residual))
+            vec_sum[bx, by, :] += vec_residual
+            records.append(
+                (
+                    point_idx,
+                    bx,
+                    by,
+                    int(np.asarray(mat["viewidxs"]).reshape(-1)[local_view]) - 1,
+                    depth,
+                    float(impts[point_idx, 0, center_local]),
+                    float(impts[point_idx, 1, center_local]),
+                    float(uv_v),
+                    float(uv_u),
+                    residual,
+                )
+            )
+
+    rms = np.full((nx, ny), np.nan, dtype=np.float64)
+    p95 = np.full((nx, ny), np.nan, dtype=np.float64)
+    mean_vec = np.full((nx, ny, 2), np.nan, dtype=np.float64)
+    for bx in range(nx):
+        for by in range(ny):
+            count = sum_abs_count[bx, by]
+            if count <= 0:
+                continue
+            rms[bx, by] = np.sqrt(sum_sq[bx, by] / count)
+            p95[bx, by] = np.percentile(residual_values[bx][by], 95)
+            mean_vec[bx, by, :] = vec_sum[bx, by, :] / count
+
+    return {
+        "impts": impts,
+        "depths": depths,
+        "block_x": block_x,
+        "block_y": block_y,
+        "center_local": center_local,
+        "non_center": non_center,
+        "records": records,
+        "rms": rms,
+        "p95": p95,
+        "mean_vec": mean_vec,
+    }
+
+
+def _save_corner_coverage(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    image_size = np.asarray(mat["image_size"]).reshape(-1)
+    block_size = np.asarray(mat["block_size"]).reshape(-1)
+    impts = payload["impts"]
+    center = payload["center_local"]
+    valid_files = np.asarray(mat["valid_files"]).reshape(-1).astype(bool)
+    reasons = _as_strings(mat["invalid_reasons"])
+    reason_names = sorted(set(reasons))
+    counts = [sum(reason == name for reason in reasons) for name in reason_names]
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5), constrained_layout=True)
+    ax = axes[0]
+    ax.scatter(impts[:, 0, center], impts[:, 1, center], s=4, alpha=0.45)
+    _draw_block_grid(ax, image_size, block_size)
+    ax.set_title("Center-view detected corner coverage")
+    ax.set_xlim(0, int(image_size[1]))
+    ax.set_ylim(int(image_size[0]), 0)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+
+    ax = axes[1]
+    colors = ["#2ca02c" if name == "valid" else "#d62728" for name in reason_names]
+    ax.barh(reason_names, counts, color=colors)
+    ax.set_title(f"Stack validity: {int(valid_files.sum())}/{len(valid_files)} valid")
+    ax.set_xlabel("count")
+    fig.savefig(out / "01_corner_detection_coverage.png", dpi=180)
+    plt.close(fig)
+
+
+def _save_depth_disparity_fit(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    depths = payload["depths"]
+    bx_arr = payload["block_x"]
+    by_arr = payload["block_y"]
+    fielda = np.asarray(mat["fielda"], dtype=np.float64)
+    fieldb = np.asarray(mat["fieldb"], dtype=np.float64)
+    fieldc = np.asarray(mat["fieldc"], dtype=np.float64)
+    norm_raw = np.asarray(mat["norm_disparitys"], dtype=np.float64)
+    fieldoffset = np.asarray(mat["fieldoffset"], dtype=np.float64)
+    disparitys = np.asarray(mat["disparitys"], dtype=np.float64)
+    uv_offsets = np.asarray(mat["uv_offsets"], dtype=np.float64)
+    non_center = payload["non_center"]
+
+    nx, ny = fielda.shape
+    fig, axes = plt.subplots(ny, nx, figsize=(4 * nx, 3 * ny), constrained_layout=True, squeeze=False)
+    rng = np.random.default_rng(17)
+    for by in range(ny):
+        for bx in range(nx):
+            ax = axes[by, bx]
+            points = np.where((bx_arr == bx) & (by_arr == by))[0]
+            if points.size == 0:
+                ax.set_axis_off()
+                continue
+            xs: list[np.ndarray] = []
+            ys: list[np.ndarray] = []
+            for local_view in non_center:
+                uv_v, uv_u = uv_offsets[local_view]
+                uv_len = float(np.hypot(uv_v, uv_u))
+                corrected = disparitys[local_view, points, :] + fieldoffset[bx, by, local_view, :]
+                norm_after = (corrected[:, 0] * (uv_u / uv_len) + corrected[:, 1] * (uv_v / uv_len)) / uv_len
+                xs.append(depths[points])
+                ys.append(norm_after)
+            x_all = np.concatenate(xs)
+            y_all = np.concatenate(ys)
+            ok = np.isfinite(x_all) & np.isfinite(y_all)
+            x_all = x_all[ok]
+            y_all = y_all[ok]
+            if x_all.size > 1800:
+                keep = rng.choice(x_all.size, size=1800, replace=False)
+                x_all = x_all[keep]
+                y_all = y_all[keep]
+            ax.scatter(x_all, y_all, s=2, alpha=0.25, color="#1f77b4")
+            x_line = np.linspace(np.nanpercentile(depths[points], 2), np.nanpercentile(depths[points], 98), 160)
+            y_line = fielda[bx, by] / (x_line + fieldb[bx, by]) + fieldc[bx, by]
+            ax.plot(x_line, y_line, color="#d62728", linewidth=1.4)
+            raw_points = points[: min(points.size, 250)]
+            raw_sample = norm_raw[non_center[:, None], raw_points].reshape(-1)
+            raw_depth = np.tile(depths[raw_points], len(non_center))
+            ax.scatter(raw_depth, raw_sample, s=1, alpha=0.07, color="#7f7f7f")
+            ax.set_title(f"Block ({bx},{by})")
+            ax.set_xlabel("depth")
+            ax.set_ylabel("norm disparity")
+    fig.suptitle("a/(z+b)+c fit per block: corrected scatter, raw in gray", y=1.01)
+    fig.savefig(out / "02_depth_disparity_fit.png", dpi=160)
+    plt.close(fig)
+
+
+def _save_residual_summary(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    rms = payload["rms"]
+    p95 = payload["p95"]
+    mean_vec = payload["mean_vec"]
+    centers = np.asarray(mat["block_centers_xy"], dtype=np.float64)
+    image_size = np.asarray(mat["image_size"]).reshape(-1)
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), constrained_layout=True)
+    for ax, data, title in [(axes[0], rms.T, "Residual RMS"), (axes[1], p95.T, "Residual abs p95")]:
+        im = ax.imshow(data, origin="upper", cmap="magma")
+        ax.set_title(title)
+        ax.set_xlabel("block x")
+        ax.set_ylabel("block y")
+        fig.colorbar(im, ax=ax, shrink=0.82)
+    ax = axes[2]
+    arrow_gain = 2400.0
+    ax.set_title(f"Mean vector residual (x{arrow_gain:g})")
+    ax.set_xlim(0, int(image_size[1]))
+    ax.set_ylim(int(image_size[0]), 0)
+    ax.set_aspect("equal", adjustable="box")
+    ax.quiver(
+        centers[:, :, 0].reshape(-1),
+        centers[:, :, 1].reshape(-1),
+        (mean_vec[:, :, 0] * arrow_gain).reshape(-1),
+        (mean_vec[:, :, 1] * arrow_gain).reshape(-1),
+        angles="xy",
+        scale_units="xy",
+        scale=1,
+        color="#1f77b4",
+    )
+    _draw_block_grid(ax, image_size, np.asarray(mat["block_size"]).reshape(-1))
+    fig.savefig(out / "03_residual_block_summary.png", dpi=180)
+    plt.close(fig)
+
+
+def _save_fieldoffset_map(field_mat: dict[str, Any], photometric_mat: dict[str, Any] | None, out: Path) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    if photometric_mat is not None and "fieldoffset_corner_init" in photometric_mat:
+        corner = np.asarray(photometric_mat["fieldoffset_corner_init"], dtype=np.float64)
+        final = np.asarray(photometric_mat["fieldoffset"], dtype=np.float64)
+        title_prefix = "Photometric final - corner init"
+    else:
+        corner = np.zeros_like(np.asarray(field_mat["fieldoffset"], dtype=np.float64))
+        final = np.asarray(field_mat["fieldoffset"], dtype=np.float64)
+        title_prefix = "Fieldoffset"
+    diff = final - corner
+    norm = np.linalg.norm(diff, axis=-1)
+    mean_norm = np.nanmean(norm, axis=2)
+    p95_norm = np.nanpercentile(norm, 95, axis=2)
+    mean_vec = np.nanmean(diff, axis=2)
+    centers = np.asarray(field_mat["block_centers_xy"], dtype=np.float64)
+    image_size = np.asarray(field_mat["image_size"]).reshape(-1)
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5), constrained_layout=True)
+    for ax, data, title in [
+        (axes[0], mean_norm.T, "Mean norm"),
+        (axes[1], p95_norm.T, "P95 norm"),
+    ]:
+        im = ax.imshow(data, origin="upper", cmap="viridis")
+        ax.set_title(f"{title_prefix}: {title}")
+        ax.set_xlabel("block x")
+        ax.set_ylabel("block y")
+        fig.colorbar(im, ax=ax, shrink=0.82)
+    ax = axes[2]
+    arrow_gain = 2400.0
+    ax.set_title(f"Mean xy delta (x{arrow_gain:g})")
+    ax.set_xlim(0, int(image_size[1]))
+    ax.set_ylim(int(image_size[0]), 0)
+    ax.set_aspect("equal", adjustable="box")
+    ax.quiver(
+        centers[:, :, 0].reshape(-1),
+        centers[:, :, 1].reshape(-1),
+        (mean_vec[:, :, 0] * arrow_gain).reshape(-1),
+        (mean_vec[:, :, 1] * arrow_gain).reshape(-1),
+        angles="xy",
+        scale_units="xy",
+        scale=1,
+        color="#2ca02c",
+    )
+    _draw_block_grid(ax, image_size, np.asarray(field_mat["block_size"]).reshape(-1))
+    fig.savefig(out / "04_fieldoffset_corner_vs_photometric.png", dpi=180)
+    plt.close(fig)
+
+
+def _save_outlier_topk(mat: dict[str, Any], payload: dict[str, Any], out: Path, top_k: int) -> None:
+    plt, _Rectangle = _setup_matplotlib()
+    records = sorted(payload["records"], key=lambda item: abs(item[-1]), reverse=True)[:top_k]
+    image_size = np.asarray(mat["image_size"]).reshape(-1)
+    block_size = np.asarray(mat["block_size"]).reshape(-1)
+    impts = payload["impts"]
+    center = payload["center_local"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6), constrained_layout=True)
+    ax = axes[0]
+    ax.scatter(impts[:, 0, center], impts[:, 1, center], s=3, color="#c7c7c7", alpha=0.4)
+    _draw_block_grid(ax, image_size, block_size)
+    if records:
+        xs = [item[5] for item in records]
+        ys = [item[6] for item in records]
+        colors = [abs(item[-1]) for item in records]
+        sc = ax.scatter(xs, ys, s=38, c=colors, cmap="Reds", edgecolor="black", linewidth=0.4)
+        for rank, item in enumerate(records, start=1):
+            ax.text(item[5] + 4, item[6] + 4, str(rank), fontsize=8, color="black")
+        fig.colorbar(sc, ax=ax, shrink=0.75, label="abs residual")
+    ax.set_title("Top residual point locations")
+    ax.set_xlim(0, int(image_size[1]))
+    ax.set_ylim(int(image_size[0]), 0)
+    ax.set_aspect("equal", adjustable="box")
+
+    ax = axes[1]
+    ax.axis("off")
+    lines = ["rank  block  view  depth  uv(v,u)  residual"]
+    for rank, item in enumerate(records, start=1):
+        _point, bx, by, viewidx, depth, _x, _y, uv_v, uv_u, residual = item
+        lines.append(f"{rank:>2}    ({bx},{by})  {viewidx:>3}  {depth:7.1f}  ({uv_v:>4.1f},{uv_u:>4.1f})  {residual:+.4f}")
+    ax.text(0, 1, "\n".join(lines), va="top", family="monospace", fontsize=10)
+    ax.set_title("Top-K outlier records")
+    fig.savefig(out / "05_outlier_topk.png", dpi=180)
+    plt.close(fig)
+
+
+def generate_field_diagnostics(
+    field_mat_path: Path,
+    output_dir: Path,
+    photometric_mat_path: Path | None = None,
+    top_k: int = 12,
+) -> dict[str, Any]:
+    field_mat_path = Path(field_mat_path)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    field_mat = loadmat(field_mat_path)
+    photometric_mat = None
+    if photometric_mat_path is not None and Path(photometric_mat_path).exists():
+        photometric_mat = loadmat(photometric_mat_path)
+
+    payload = _compute_residual_payload(field_mat)
+    _save_corner_coverage(field_mat, payload, output_dir)
+    _save_depth_disparity_fit(field_mat, payload, output_dir)
+    _save_residual_summary(field_mat, payload, output_dir)
+    _save_fieldoffset_map(field_mat, photometric_mat, output_dir)
+    _save_outlier_topk(field_mat, payload, output_dir, top_k)
+
+    result = {
+        "field_mat": str(field_mat_path),
+        "photometric_mat": str(photometric_mat_path) if photometric_mat_path is not None else None,
+        "output_dir": str(output_dir),
+        "pngs": [
+            "01_corner_detection_coverage.png",
+            "02_depth_disparity_fit.png",
+            "03_residual_block_summary.png",
+            "04_fieldoffset_corner_vs_photometric.png",
+            "05_outlier_topk.png",
+        ],
+        "residual_rms_mean": float(np.nanmean(payload["rms"])),
+        "residual_p95_mean": float(np.nanmean(payload["p95"])),
+        "top_abs_residual": float(max((abs(item[-1]) for item in payload["records"]), default=float("nan"))),
+    }
+    (output_dir / "field_diagnostics_summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    return result

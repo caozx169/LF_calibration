@@ -21,6 +21,7 @@ from algorithms.photometric_field_refine import (
     prepare_sample_tensors,
     select_field_views,
 )
+from algorithms.field_diagnostics import generate_field_diagnostics
 from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set
 
 
@@ -45,6 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-mat", type=Path, default=None)
     parser.add_argument("--summary-json", type=Path, default=None)
     parser.add_argument("--compare-debug-mat", type=Path, default=None)
+    parser.add_argument("--diagnostics-dir", type=Path, default=None)
+    parser.add_argument("--skip-diagnostics", action="store_true")
     return parser
 
 
@@ -324,6 +327,13 @@ def main() -> None:
     )
     summary["asset"] = asset_info
     summary["debug_asset_compare"] = compare_debug_asset(output_mat, args.compare_debug_mat)
+    if not args.skip_diagnostics:
+        diagnostics_dir = args.diagnostics_dir or (field_asset_dir / "diagnostics_compact")
+        summary["field_diagnostics"] = generate_field_diagnostics(
+            field_asset_dir / "field_calibration.mat",
+            diagnostics_dir,
+            output_mat,
+        )
     summary_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
