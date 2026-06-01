@@ -74,9 +74,9 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
     depths = np.asarray(mat["depths_valid"], dtype=np.float64).reshape(-1)
     disparitys = np.asarray(mat["disparitys"], dtype=np.float64)
     uv_offsets = np.asarray(mat["uv_offsets"], dtype=np.float64)
-    fielda = np.asarray(mat["fielda"], dtype=np.float64)
-    fieldb = np.asarray(mat["fieldb"], dtype=np.float64)
-    fieldc = np.asarray(mat["fieldc"], dtype=np.float64)
+    model_a = np.asarray(mat["a"], dtype=np.float64)
+    model_b = np.asarray(mat["b"], dtype=np.float64)
+    model_c = np.asarray(mat["c"], dtype=np.float64)
     fieldoffset = np.asarray(mat["fieldoffset"], dtype=np.float64)
     block_x, block_y = _block_point_indices(np.asarray(mat["blockPoints"], dtype=object), len(depths))
     valid_points = (block_x >= 0) & (block_y >= 0) & np.isfinite(depths)
@@ -84,7 +84,7 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
     non_center = np.where(np.any(uv_offsets != 0, axis=1))[0]
 
     records: list[tuple[int, int, int, float, float, float, float, float, float, float]] = []
-    nx, ny = fielda.shape
+    nx, ny = model_a.shape
     sum_sq = np.zeros((nx, ny), dtype=np.float64)
     raw_sum_sq = np.zeros((nx, ny), dtype=np.float64)
     sum_abs_count = np.zeros((nx, ny), dtype=np.int64)
@@ -101,7 +101,7 @@ def _compute_residual_payload(mat: dict[str, Any]) -> dict[str, Any]:
         bx = int(block_x[point_idx])
         by = int(block_y[point_idx])
         depth = float(depths[point_idx])
-        pred = float(fielda[bx, by] / (depth + fieldb[bx, by]) + fieldc[bx, by])
+        pred = float(model_a[bx, by] / (depth + model_b[bx, by]) + model_c[bx, by])
         for local_view in non_center:
             uv_v, uv_u = uv_offsets[local_view]
             uv_len = float(np.hypot(uv_v, uv_u))
@@ -213,9 +213,9 @@ def _save_corner_coverage(mat: dict[str, Any], payload: dict[str, Any], out: Pat
 
 def _save_depth_disparity_fit(mat: dict[str, Any], payload: dict[str, Any], out: Path) -> None:
     plt, _Rectangle = _setup_matplotlib()
-    fielda = np.asarray(mat["fielda"], dtype=np.float64)
-    fieldb = np.asarray(mat["fieldb"], dtype=np.float64)
-    fieldc = np.asarray(mat["fieldc"], dtype=np.float64)
+    model_a = np.asarray(mat["a"], dtype=np.float64)
+    model_b = np.asarray(mat["b"], dtype=np.float64)
+    model_c = np.asarray(mat["c"], dtype=np.float64)
     rms = payload["rms"]
     raw_rms = payload["raw_rms"]
     residual_pairs = payload["residual_pairs"]
@@ -233,9 +233,9 @@ def _save_depth_disparity_fit(mat: dict[str, Any], payload: dict[str, Any], out:
         depth = pairs[:, 0]
         raw_residual = pairs[:, 1]
         corrected_residual = pairs[:, 2]
-        pred = fielda[bx, by] / (depth + fieldb[bx, by]) + fieldc[bx, by]
+        pred = model_a[bx, by] / (depth + model_b[bx, by]) + model_c[bx, by]
         x_line = np.linspace(np.nanpercentile(depth, 1), np.nanpercentile(depth, 99), 200)
-        y_line = fielda[bx, by] / (x_line + fieldb[bx, by]) + fieldc[bx, by]
+        y_line = model_a[bx, by] / (x_line + model_b[bx, by]) + model_c[bx, by]
 
         ax = axes[row, 0]
         ax.scatter(depth, pred + raw_residual, s=2, alpha=0.12, color="#7f7f7f", label="raw")

@@ -1,6 +1,10 @@
 function run_center_calibration(stageConfigPath)
     cfg = load(stageConfigPath);
     rootpath = as_char(cfg.rootpath);
+    if ~isfield(cfg, 'depthCacheRoot')
+        error('center calibration requires cfg.depthCacheRoot for private .png/_x/_y/_z cache');
+    end
+    depthCacheRoot = as_char(cfg.depthCacheRoot);
     squareSize = as_scalar(cfg.squareSize);
     focal = as_scalar(cfg.focal);
     savename = as_char(cfg.savename);
@@ -15,22 +19,26 @@ function run_center_calibration(stageConfigPath)
     end
     figVisible = ternary(showFigures, 'on', 'off');
 
-    imageFiles = dir(fullfile(rootpath, '*.png'));
-    imageFiles = imageFiles(~endsWith({imageFiles.name}, '_wigner.png'));
-    if isempty(imageFiles)
-        error('No checkerboard png files found under %s', rootpath);
+    stackFiles = dir(fullfile(rootpath, '*.tif'));
+    stackFiles = filter_public_tif_stacks(stackFiles);
+    if isempty(stackFiles)
+        error('No checkerboard tif stacks found under %s', rootpath);
     end
 
-    filenum = length(imageFiles);
+    filenum = length(stackFiles);
     images_centerview = cell(1, filenum);
-    info = imfinfo(fullfile(rootpath, replace(imageFiles(1).name, '.png', '.tif')));
+    baseNames = cell(1, filenum);
+    for i = 1:filenum
+        baseNames{i} = erase(stackFiles(i).name, '.tif');
+    end
+    info = imfinfo(fullfile(rootpath, stackFiles(1).name));
     if isfield(cfg, 'centerViewStackIndex')
         centeridx = as_scalar(cfg.centerViewStackIndex);
     else
         centeridx = floor(length(info) / 2) + 1;
     end
     for i = 1:filenum
-        tifPath = fullfile(rootpath, replace(imageFiles(i).name, '.png', '.tif'));
+        tifPath = fullfile(rootpath, stackFiles(i).name);
         tmp = im2double(imread(tifPath, centeridx));
         tmp(tmp > 1) = 1;
         tmp(tmp < 0) = 0;
@@ -59,22 +67,40 @@ function run_center_calibration(stageConfigPath)
     Ys = cell(1, filenum);
     Zs = cell(1, filenum);
     for i = 1:filenum
-        img = imread(fullfile(rootpath, imageFiles(i).name));
+        imgPath = fullfile(depthCacheRoot, [baseNames{i} '.png']);
+        xPath = fullfile(depthCacheRoot, [baseNames{i} '_x.tif']);
+        yPath = fullfile(depthCacheRoot, [baseNames{i} '_y.tif']);
+        zPath = fullfile(depthCacheRoot, [baseNames{i} '_z.tif']);
+        assert_file_exists(imgPath);
+        assert_file_exists(xPath);
+        assert_file_exists(yPath);
+        assert_file_exists(zPath);
+        img = imread(imgPath);
         images_depthview{i} = single(img);
-        Xs{i} = imread(fullfile(rootpath, replace(imageFiles(i).name, '.png', '_x.tif')));
-        Ys{i} = imread(fullfile(rootpath, replace(imageFiles(i).name, '.png', '_y.tif')));
-        Zs{i} = imread(fullfile(rootpath, replace(imageFiles(i).name, '.png', '_z.tif')));
+        Xs{i} = imread(xPath);
+        Ys{i} = imread(yPath);
+        Zs{i} = imread(zPath);
     end
     images_depthview = single(cat(4, images_depthview{:}));
     Xs = cat(3, Xs{:});
     Ys = cat(3, Ys{:});
     Zs = cat(3, Zs{:});
 
-    [images_points_centerview, ~, valid_centerview] = detectCheckerboardPoints(images_centerview, 'MinCornerMetric', 0.1);
-    [images_points_depthview, ~, valid_depthview] = detectCheckerboardPoints(images_depthview);
-    valid_center = squeeze(all(all(~isnan(images_points_centerview), 1), 2));
-    valid_depth = squeeze(all(all(~isnan(images_points_depthview), 1), 2));
-    valid_mask = valid_center' & valid_depth' & valid_centerview(:)' & valid_depthview(:)';
+    expectedPointCount = size(imagePoints, 1);
+    images_points_centerview = nan(expectedPointCount, 2, filenum);
+    images_points_depthview = nan(expectedPointCount, 2, filenum);
+    valid_mask = false(1, filenum);
+    for i = 1:filenum
+        [centerPoints, ~, valid_centerview] = detectCheckerboardPoints(images_centerview(:, :, :, i), 'MinCornerMetric', 0.1);
+        [depthPoints, ~, valid_depthview] = detectCheckerboardPoints(images_depthview(:, :, :, i));
+        valid_center = valid_centerview && size(centerPoints, 1) == expectedPointCount && all(isfinite(centerPoints), 'all');
+        valid_depth = valid_depthview && size(depthPoints, 1) == expectedPointCount && all(isfinite(depthPoints), 'all');
+        if valid_center && valid_depth
+            images_points_centerview(:, :, i) = centerPoints;
+            images_points_depthview(:, :, i) = depthPoints;
+            valid_mask(i) = true;
+        end
+    end
 
     images_centerview = images_centerview(:, :, :, valid_mask);
     images_points_centerview = images_points_centerview(:, :, valid_mask);
@@ -173,6 +199,25 @@ function value = as_char(value)
         value = char(value);
     elseif iscell(value)
         value = char(value{1});
+    end
+end
+
+function files = filter_public_tif_stacks(files)
+    if isempty(files)
+        return;
+    end
+    names = {files.name};
+    sidecarMask = endsWith(names, '_interp.tif') | ...
+        endsWith(names, '_z_proj.tif') | ...
+        endsWith(names, '_x.tif') | ...
+        endsWith(names, '_y.tif') | ...
+        endsWith(names, '_z.tif');
+    files = files(~sidecarMask);
+end
+
+function assert_file_exists(path)
+    if ~exist(path, 'file')
+        error('Required center depth cache file is missing: %s', path);
     end
 end
 

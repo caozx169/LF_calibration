@@ -13,7 +13,6 @@ if str(ROOT) not in sys.path:
 
 from scipy.io import savemat
 
-from algorithms.depth_projection.project_depth import project_depth_file
 from project_contracts import (
     ROOT as REPO_ROOT,
     checkerboard_set,
@@ -34,23 +33,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def ensure_projected_depths(preprocess_dir: Path, center_calibration_mat: Path, width: int, height: int) -> None:
-    for z_path in sorted(preprocess_dir.glob('*_z.tif')):
-        stem = z_path.name[:-6]
-        proj_path = preprocess_dir / f'{stem}_z_proj.tif'
-        if proj_path.exists():
-            continue
-        project_depth_file(
-            preprocess_dir / f'{stem}_x.tif',
-            preprocess_dir / f'{stem}_y.tif',
-            z_path,
-            center_calibration_mat,
-            width,
-            height,
-            proj_path,
-        )
-
-
 def matlab_cellstr_column(values: list[str]) -> np.ndarray:
     """Build a MATLAB-friendly column cell array payload for savemat."""
     payload = np.empty((len(values), 1), dtype=object)
@@ -59,10 +41,15 @@ def matlab_cellstr_column(values: list[str]) -> np.ndarray:
     return payload
 
 
+def public_stack_paths(preprocess_dir: Path) -> list[Path]:
+    sidecar_suffixes = ("_interp.tif", "_z_proj.tif", "_x.tif", "_y.tif", "_z.tif")
+    return [path for path in sorted(preprocess_dir.glob("*.tif")) if not path.name.endswith(sidecar_suffixes)]
+
+
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
-    center_assets = validate_center_calib_assets(config)
+    validate_center_calib_assets(config)
     field_assets = field_asset_paths(config)
     ensure_dir(field_assets['asset_dir'])
     diagnostics_dir = ensure_dir(field_assets['asset_dir'] / 'diagnostics')
@@ -78,12 +65,24 @@ def main() -> None:
     source_dirs: list[str] = []
     for name in checkerboard_cfg['field_calib_sources']:
         dataset = checkerboard_set(config, name)
-        ensure_projected_depths(
-            dataset['preprocess_dir'],
-            center_assets['calibration_mat'],
-            preprocess_cfg['crop_w'],
-            preprocess_cfg['crop_h'],
-        )
+        stack_paths = public_stack_paths(dataset['preprocess_dir'])
+        if not stack_paths:
+            raise FileNotFoundError(
+                "field calibration requires public prefield .tif stacks. "
+                "Run pipelines/run_extract_prefield.py before field calibration. "
+                f"No public .tif stacks found in {dataset['preprocess_dir']}"
+            )
+        missing_depths = [
+            str(stack_path.with_name(f"{stack_path.stem}_z_proj.tif"))
+            for stack_path in stack_paths
+            if not stack_path.with_name(f"{stack_path.stem}_z_proj.tif").exists()
+        ]
+        if missing_depths:
+            raise FileNotFoundError(
+                "field calibration requires projected prefield depths. "
+                "Run pipelines/run_project_prefield_depths.py after center calibration. "
+                f"Missing examples: {missing_depths[:5]}"
+            )
         source_dirs.append(str(dataset['preprocess_dir']))
 
     stage_config = {

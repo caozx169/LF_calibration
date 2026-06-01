@@ -52,47 +52,48 @@ CONFIG = {
             "min_grid_occupancy": 0.85,
         },
         "ext_bad_pixels": {
-            "dead_slope_min": None,
-            "dead_slope_max": None,
-            "hot_slope_threshold": 40.0,
+            "dead_slope_min": 0.0,
+            "dead_slope_max": 15.0,
+            "hot_slope_threshold": 60.0,
             "hot_bias_threshold": 50.0,
             "unstable_fit_threshold": 0.95,
-            "patch_radius": 4,
             "context_size": 51,
             "output_size": 25,
-            "abs_residual_threshold": 3.0,
-            "robust_z_threshold": 4.0,
             "peak_dark_ratio": 0.8,
             "peak_bright_ratio": 1.45,
         },
     },
     "preprocess": {
         "Nnum": 9,
-        "view_spec": "all",
-        "white_view_spec": "circle3.5",
         "crop_h": 400,
         "crop_w": 608,
         "flip_h": False,
         "flip_w": False,
         "input_postfix": ".bmp",
-        "output_scale": 320.0,
-        "output_dtype": "uint8",
         "overexposed_grid_size": 5,
         "enable_highlight_processing": False,
     },
     "checkerboard": {
-        # checkerboard uses 20 mm squares. checkerboard2 was shot with a
-        # 25 mm board, but the current field-calibration path does not use
-        # square_size for that source.
-        "square_size": 20,
+        "square_size": 25,
         "grid_size": 9,
         "view_grid_size": 5,
-        "field_view_spec": "circle3.5",
         "center_uv": [5, 5],
         "center_focal_m": 50e-3,
         "pixel_size_m": 2.4e-6,
         "center_calib_source": "checkerboard",
         "field_calib_sources": ["checkerboard", "checkerboard2"],
+    },
+    "prefield": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+    },
+    "photometric_refine": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+    },
+    "apply_fieldoffset": {
+        "sets": ["pointboard", "real1"],
+    },
+    "depth_cache": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
     },
     "extract_options": {
         "enable_white_balance": True,

@@ -31,15 +31,13 @@ function run_field_calibration(stageConfigPath)
         if ~isfolder(rootpath)
             error('Field calibration rootpath does not exist: %s', rootpath);
         end
-        files = dir(fullfile(rootpath, '*.png'));
-        files = files(~endsWith({files.name}, '_wigner.png'));
+        files = dir(fullfile(rootpath, '*.tif'));
+        files = filter_public_tif_stacks(files);
         for i = 1:length(files)
-            baseName = erase(files(i).name, '.png');
+            baseName = erase(files(i).name, '.tif');
             tifPath = fullfile(rootpath, [baseName '.tif']);
-            if ~exist(tifPath, 'file')
-                tifPath = fullfile(rootpath, [baseName '_interp.tif']);
-            end
-            if exist(tifPath, 'file')
+            depthPath = fullfile(rootpath, [baseName '_z_proj.tif']);
+            if exist(tifPath, 'file') && exist(depthPath, 'file')
                 files_path{end + 1, 1} = tifPath; %#ok<AGROW>
             end
         end
@@ -176,9 +174,9 @@ function run_field_calibration(stageConfigPath)
         end
     end
 
-    fielda = zeros(numBlocksX, numBlocksY);
-    fieldb = zeros(numBlocksX, numBlocksY);
-    fieldc = zeros(numBlocksX, numBlocksY);
+    model_a = zeros(numBlocksX, numBlocksY);
+    model_b = zeros(numBlocksX, numBlocksY);
+    model_c = zeros(numBlocksX, numBlocksY);
     fieldoffset = zeros(numBlocksX, numBlocksY, numViews, 2);
     block_fit_sample_count = zeros(numBlocksX, numBlocksY);
     block_fallback_mask = false(numBlocksX, numBlocksY);
@@ -224,9 +222,9 @@ function run_field_calibration(stageConfigPath)
         for j = 1:numBlocksY
             points = blockPoints{j, i};
             if isempty(points)
-                fielda(i, j) = center_a;
-                fieldb(i, j) = center_b;
-                fieldc(i, j) = center_c;
+                model_a(i, j) = center_a;
+                model_b(i, j) = center_b;
+                model_c(i, j) = center_c;
                 fieldoffset(i, j, :, :) = center_offset;
                 block_fallback_mask(i, j) = true;
                 continue;
@@ -249,9 +247,9 @@ function run_field_calibration(stageConfigPath)
             end
             block_fit_sample_count(i, j) = size(x, 1);
             if size(x, 1) < 3
-                fielda(i, j) = center_a;
-                fieldb(i, j) = center_b;
-                fieldc(i, j) = center_c;
+                model_a(i, j) = center_a;
+                model_b(i, j) = center_b;
+                model_c(i, j) = center_c;
                 fieldoffset(i, j, :, :) = center_offset;
                 block_fallback_mask(i, j) = true;
                 continue;
@@ -273,9 +271,9 @@ function run_field_calibration(stageConfigPath)
             prediction = repmat(prediction, [1, numNonCenter]);
             residual = norm_disp - prediction;
 
-            fielda(i, j) = fitresult.a;
-            fieldb(i, j) = fitresult.b;
-            fieldc(i, j) = fitresult.c;
+            model_a(i, j) = fitresult.a;
+            model_b(i, j) = fitresult.b;
+            model_c(i, j) = fitresult.c;
             fieldoffset(i, j, :, :) = offset;
             block_residual_rms(i, j) = sqrt(mean(residual(:) .^ 2, 'omitnan'));
 
@@ -333,9 +331,9 @@ function run_field_calibration(stageConfigPath)
     save_heatmap_figure(double(block_fallback_mask), 'Block fallback mask', diagnosticsDir, 'block_fallback_mask.png', saveFigures, showFigures);
     save_heatmap_figure(block_residual_rms, 'Block residual RMS', diagnosticsDir, 'block_residual_rms.png', saveFigures, showFigures);
 
-    save_heatmap_figure(fielda, 'fielda', diagnosticsDir, 'fielda_heatmap.png', saveFigures, showFigures);
-    save_heatmap_figure(fieldb, 'fieldb', diagnosticsDir, 'fieldb_heatmap.png', saveFigures, showFigures);
-    save_heatmap_figure(fieldc, 'fieldc', diagnosticsDir, 'fieldc_heatmap.png', saveFigures, showFigures);
+    save_heatmap_figure(model_a, 'a', diagnosticsDir, 'a_heatmap.png', saveFigures, showFigures);
+    save_heatmap_figure(model_b, 'b', diagnosticsDir, 'b_heatmap.png', saveFigures, showFigures);
+    save_heatmap_figure(model_c, 'c', diagnosticsDir, 'c_heatmap.png', saveFigures, showFigures);
 
     fig = figure('Visible', figVisible);
     tiledlayout(1, 2);
@@ -381,18 +379,22 @@ function run_field_calibration(stageConfigPath)
         save_diagnostic_figure(fig, diagnosticsDir, 'global_residual_vs_depth.png', saveFigures, showFigures);
     end
 
-    coefname = fullfile(fileparts(savename), 'coef.mat');
-    a = -fielda(centerx, centery);
-    b = fieldb(centerx, centery);
-    c = -fieldc(centerx, centery);
-    save(coefname, 'a', 'b', 'c');
-
-    save(savename, 'fielda', 'fieldb', 'fieldc', 'fieldoffset', 'disparitys', 'norm_disparitys', ...
+    a = model_a;
+    b = model_b;
+    c = model_c;
+    save(savename, 'a', 'b', 'c', 'fieldoffset', 'disparitys', 'norm_disparitys', ...
         'norm_disparitys_valid', 'depths_valid', 'impts2d_valid', 'blockPoints', 'files_path', 'valid_files', ...
         'valid_files_path', 'invalid_reasons', 'block_sample_count', 'block_fit_sample_count', 'block_fallback_mask', ...
         'block_residual_rms', 'center_norm_disp_before', 'center_norm_disp', 'center_residual', ...
         'uvs', 'viewidxs', 'uv_offsets', 'uv_index_base', 'uv_order', 'offset_component_order', 'block_axis_order', ...
         'image_size', 'block_size', 'block_centers_xy');
+
+    coefname = fullfile(fileparts(savename), 'coef.mat');
+    coef = struct();
+    coef.a = -model_a(centerx, centery);
+    coef.b = model_b(centerx, centery);
+    coef.c = -model_c(centerx, centery);
+    save(coefname, '-struct', 'coef');
 end
 
 function summaryLines = build_summary_lines(files_path, invalid_reasons, valid_files, block_sample_count, block_fit_sample_count, block_fallback_mask, depths_valid, depthMin, depthMax)
@@ -464,12 +466,21 @@ function save_diagnostic_figure(fig, diagnosticsDir, filename, saveFigures, show
     end
 end
 
-function value = resolve_depth_proj(tifPath)
-    if endsWith(tifPath, '_interp.tif')
-        depthPath = replace(tifPath, '_interp.tif', '_z_proj.tif');
-    else
-        depthPath = replace(tifPath, '.tif', '_z_proj.tif');
+function files = filter_public_tif_stacks(files)
+    if isempty(files)
+        return;
     end
+    names = {files.name};
+    sidecarMask = endsWith(names, '_interp.tif') | ...
+        endsWith(names, '_z_proj.tif') | ...
+        endsWith(names, '_x.tif') | ...
+        endsWith(names, '_y.tif') | ...
+        endsWith(names, '_z.tif');
+    files = files(~sidecarMask);
+end
+
+function value = resolve_depth_proj(tifPath)
+    depthPath = replace(tifPath, '.tif', '_z_proj.tif');
     value = imread(depthPath);
 end
 

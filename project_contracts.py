@@ -31,9 +31,9 @@ FIELD_ASSET_NAMES = {
 }
 
 FIELD_REQUIRED_KEYS = (
-    "fielda",
-    "fieldb",
-    "fieldc",
+    "a",
+    "b",
+    "c",
     "fieldoffset",
     "uvs",
     "uv_offsets",
@@ -240,7 +240,7 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     preprocess.setdefault("Nnum", 9)
     preprocess.setdefault("view_grid_size", 9)
     preprocess.setdefault("view_spec", "all")
-    preprocess.setdefault("white_view_spec", "center5x5")
+    preprocess.setdefault("white_view_spec", "circle3.5")
     preprocess.setdefault("crop_h", 768)
     preprocess.setdefault("crop_w", 1024)
     preprocess.setdefault("flip_h", False)
@@ -274,6 +274,20 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     checkerboard.setdefault("center_calib_source", checkerboard_sets[0]["name"] if checkerboard_sets else None)
     checkerboard.setdefault("field_calib_sources", [entry["name"] for entry in checkerboard_sets])
 
+    prefield = config.setdefault("prefield", {})
+    prefield.setdefault("sets", [entry["name"] for entry in checkerboard_sets])
+
+    photometric_refine = config.setdefault("photometric_refine", {})
+    photometric_refine.setdefault("sets", list(checkerboard.get("field_calib_sources", [])))
+
+    apply_fieldoffset = config.setdefault("apply_fieldoffset", {})
+    apply_fieldoffset.setdefault("sets", [entry["name"] for entry in real_sets])
+
+    depth_cache = config.setdefault("depth_cache", {})
+    depth_cache["root"] = _to_path(depth_cache.get("root")) or output_root / "depth_cache"
+    if "sets" in depth_cache:
+        depth_cache["sets"] = [str(value) for value in depth_cache["sets"]]
+
     extract_options = config.setdefault("extract_options", {})
     extract_options.setdefault("enable_white_balance", True)
     extract_options.setdefault("enable_bad_pixel_mask", True)
@@ -300,6 +314,20 @@ def center_asset_paths(config: dict[str, Any]) -> dict[str, Path]:
 def field_asset_paths(config: dict[str, Any]) -> dict[str, Path]:
     asset_dir = config["paths"]["field_calib"]["asset_dir"]
     return {"asset_dir": asset_dir, **{key: asset_dir / name for key, name in FIELD_ASSET_NAMES.items()}}
+
+
+def depth_cache_root(config: dict[str, Any]) -> Path:
+    return config["depth_cache"]["root"]
+
+
+def depth_cache_dir(config: dict[str, Any], set_name: str) -> Path:
+    return depth_cache_root(config) / set_name
+
+
+def depth_cache_sets(config: dict[str, Any]) -> list[str]:
+    if "sets" not in config["depth_cache"]:
+        raise KeyError("depth_cache.sets must be configured explicitly.")
+    return list(config["depth_cache"]["sets"])
 
 
 def checkerboard_set(config: dict[str, Any], name: str) -> dict[str, Any]:
@@ -387,9 +415,9 @@ def load_field_calibration(config: dict[str, Any], calibration_mat: Path | None 
     if viewidxs is None:
         viewidxs = np.asarray([int(uv[0]) * int(config["preprocess"]["Nnum"]) + int(uv[1]) for uv in uvs], dtype=np.int64)
     return {
-        "fielda": np.asarray(mat["fielda"]),
-        "fieldb": np.asarray(mat["fieldb"]),
-        "fieldc": np.asarray(mat["fieldc"]),
+        "a": np.asarray(mat["a"]),
+        "b": np.asarray(mat["b"]),
+        "c": np.asarray(mat["c"]),
         "fieldoffset": np.asarray(mat["fieldoffset"]),
         "uvs": uvs,
         "viewidxs": viewidxs,

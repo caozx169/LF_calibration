@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:
 
 from scipy.io import savemat
 
-from project_contracts import ROOT as REPO_ROOT, center_asset_paths, checkerboard_set, ensure_dir, load_config, matlab_quote, resolve_viewidxs, validate_center_calib_assets, validate_raw_calib_assets
+from project_contracts import ROOT as REPO_ROOT, center_asset_paths, checkerboard_set, depth_cache_dir, ensure_dir, load_config, matlab_quote, resolve_viewidxs, validate_center_calib_assets, validate_raw_calib_assets
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,12 +30,16 @@ def main() -> None:
     checkerboard_cfg = config['checkerboard']
     matlab_cfg = config['matlab']
     source = checkerboard_set(config, checkerboard_cfg['center_calib_source'])
+    cache_dir = depth_cache_dir(config, source['name'])
+    if not cache_dir.exists():
+        raise FileNotFoundError(f"center calibration requires private depth cache: {cache_dir}")
     viewidxs = resolve_viewidxs(checkerboard_cfg['view_spec'], config['preprocess']['Nnum'])
     center_viewidx = (config['preprocess']['Nnum'] // 2) * config['preprocess']['Nnum'] + config['preprocess']['Nnum'] // 2
     if center_viewidx not in viewidxs:
         raise ValueError(f"checkerboard.view_spec must include the center viewidx {center_viewidx} for center calibration")
     stage_config = {
         'rootpath': str(source['preprocess_dir']),
+        'depthCacheRoot': str(cache_dir),
         'squareSize': checkerboard_cfg['square_size'],
         'Nnum': config['preprocess']['Nnum'],
         'viewSpec': checkerboard_cfg['view_spec'],

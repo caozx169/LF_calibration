@@ -28,13 +28,11 @@ from project_contracts import checkerboard_set, load_config, load_field_calibrat
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Generate a photometric-refined field calibration asset.")
     parser.add_argument("--config", default="configs.dataset_20251222")
-    parser.add_argument("--set-names", nargs="+", default=["pointboard"])
-    parser.add_argument("--stack-postfix", default=".tif")
-    parser.add_argument("--allow-interp-fallback", action="store_true")
+    parser.add_argument("--set-names", nargs="+", default=None)
     parser.add_argument("--sample-offset", type=int, default=0)
     parser.add_argument("--max-samples", type=int, default=0, help="Per-source cap. 0 means all available samples.")
     parser.add_argument("--max-views", type=int, default=0, help="Non-center field view cap. 0 means all non-center field views.")
-    parser.add_argument("--heldout-stride", type=int, default=0, help="Image-level held-out split per source. 0 disables held-out and uses all samples for fitting.")
+    parser.add_argument("--heldout-stride", type=int, default=0, help="Optional image-level held-out split per source. 0 is the production default: use all samples for fitting.")
     parser.add_argument("--points-per-cell", type=int, default=256)
     parser.add_argument("--gradient-percentile", type=float, default=88.0)
     parser.add_argument("--depth-edge-mm", type=float, default=35.0)
@@ -62,9 +60,16 @@ def resolve_remap_dir(config: dict, set_name: str) -> Path:
         raise KeyError(f"Unknown real/checkerboard set for photometric refinement: {set_name}") from exc
 
 
-def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum: int) -> tuple[list[dict], list[dict]]:
+def load_samples(
+    args: argparse.Namespace,
+    config: dict,
+    nx: int,
+    ny: int,
+    nnum: int,
+    selected_viewidxs: np.ndarray,
+) -> tuple[list[dict], list[dict]]:
     if args.heldout_stride == 1 or args.heldout_stride < 0:
-        raise ValueError("--heldout-stride must be 0 to disable held-out or greater than 1 for independent image-level validation.")
+        raise ValueError("--heldout-stride must be 0 for full-sample fitting or greater than 1 for explicit image-level validation.")
     rng = np.random.default_rng(args.seed)
     samples: list[dict] = []
     records: list[dict] = []
@@ -74,8 +79,6 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
             remap_dir,
             args.max_samples,
             args.sample_offset,
-            args.stack_postfix,
-            args.allow_interp_fallback,
         )
         for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
             sample = prepare_sample_points(
@@ -83,6 +86,7 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
                 depth_path,
                 set_name=set_name,
                 sample_name=name,
+                selected_viewidxs=selected_viewidxs,
                 nnum=nnum,
                 nx=nx,
                 ny=ny,
@@ -102,8 +106,6 @@ def load_samples(args: argparse.Namespace, config: dict, nx: int, ny: int, nnum:
                     "name": name,
                     "image_split": image_split,
                     "points": int(len(sample["x"])),
-                    "train_points": int(np.sum(sample["train"])),
-                    "val_points": int(np.sum(~sample["train"])),
                     "stack_path": str(stack_path),
                     "depth_path": str(depth_path),
                 }
@@ -125,22 +127,14 @@ def save_photometric_asset(
     selected_uv: np.ndarray,
     delta_np: np.ndarray,
     summary: dict,
-    stack_postfix: str,
 ) -> dict:
     mat = loadmat(str(source_mat_path))
     corner = np.asarray(mat["fieldoffset"], dtype=np.float64)
     final = corner.copy()
     delta_field = np.zeros_like(corner, dtype=np.float64)
-    residual = delta_np.transpose(2, 1, 0, 3).astype(np.float64)
-    delta_field[:, :, selected_local, :] = residual
-    if stack_postfix == ".tif":
-        final[:, :, selected_local, :] = -residual
-        update_sign = "pre-fieldoffset domain: selected fieldoffset = -learned raw photometric residual; unselected views keep corner init"
-    elif stack_postfix == "_interp.tif":
-        final[:, :, selected_local, :] = corner[:, :, selected_local, :] - residual
-        update_sign = "post-fieldoffset debug domain: selected fieldoffset = corner init - learned residual; unselected views keep corner init"
-    else:
-        raise ValueError(f"Unsupported stack_postfix for fieldoffset save semantics: {stack_postfix}")
+    photometric_delta = delta_np.transpose(2, 1, 0, 3).astype(np.float64)
+    delta_field[:, :, selected_local, :] = photometric_delta
+    final[:, :, selected_local, :] = corner[:, :, selected_local, :] + photometric_delta
 
     mat["fieldoffset_corner_init"] = corner
     mat["fieldoffset_photometric_delta"] = delta_field
@@ -150,7 +144,10 @@ def save_photometric_asset(
     mat["photometric_selected_local_indices"] = selected_local.astype(np.int32) + 1
     mat["photometric_selected_viewidxs_zero_based"] = selected_viewidxs.astype(np.int32)
     mat["photometric_selected_uv_offsets"] = selected_uv.astype(np.float32)
-    mat["photometric_update_sign"] = np.asarray([update_sign], dtype=object)
+    mat["photometric_refine_semantics"] = np.asarray(
+        ["input .tif is pre-fieldoffset; optimize photometric_delta around corner fieldoffset; final fieldoffset = corner + photometric_delta"],
+        dtype=object,
+    )
     mat["photometric_summary_json"] = np.asarray([json.dumps(summary, sort_keys=True)], dtype=object)
 
     output_mat_path.parent.mkdir(parents=True, exist_ok=True)
@@ -187,6 +184,7 @@ def compare_debug_asset(output_mat: Path, debug_mat: Path | None) -> dict | None
 
 def evaluate_by_source(
     samples: list[dict],
+    corner_offsets: torch.Tensor,
     selected_viewidxs: np.ndarray,
     selected_uv: np.ndarray,
     delta: torch.Tensor,
@@ -197,27 +195,23 @@ def evaluate_by_source(
     for set_name in sorted({str(sample["set"]) for sample in samples}):
         subset = [sample for sample in samples if sample["set"] == set_name]
         with torch.no_grad():
-            base_train, base_train_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "train", device)
-            base_val, base_val_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "val", device)
-            final_train, final_train_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "train", device)
-            final_val, final_val_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "val", device)
-        base_val_float = float(base_val.detach().cpu())
-        final_val_float = float(final_val.detach().cpu())
+            initial, initial_obs = evaluate_loss(subset, corner_offsets, baseline_delta, selected_viewidxs, selected_uv, device)
+            final, final_obs = evaluate_loss(subset, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        initial_float = float(initial.detach().cpu())
+        final_float = float(final.detach().cpu())
         out[set_name] = {
             "sample_count": int(len(subset)),
-            "initial_train": float(base_train.detach().cpu()),
-            "initial_held_out": base_val_float,
-            "final_train": float(final_train.detach().cpu()),
-            "final_held_out": final_val_float,
-            "train_obs": int(final_train_obs or base_train_obs),
-            "held_out_obs": int(final_val_obs or base_val_obs),
-            "held_out_improvement_fraction": float((base_val_float - final_val_float) / max(base_val_float, 1e-9)),
+            "initial_loss": initial_float,
+            "final_loss": final_float,
+            "obs": int(final_obs or initial_obs),
+            "improvement_fraction": float((initial_float - final_float) / max(initial_float, 1e-9)),
         }
     return out
 
 
 def evaluate_image_heldout(
     samples: list[dict],
+    corner_offsets: torch.Tensor,
     selected_viewidxs: np.ndarray,
     selected_uv: np.ndarray,
     delta: torch.Tensor,
@@ -236,8 +230,8 @@ def evaluate_image_heldout(
         if not subset:
             continue
         with torch.no_grad():
-            base, base_obs = evaluate_loss(subset, baseline_delta, selected_viewidxs, selected_uv, "all", device)
-            final, final_obs = evaluate_loss(subset, delta, selected_viewidxs, selected_uv, "all", device)
+            base, base_obs = evaluate_loss(subset, corner_offsets, baseline_delta, selected_viewidxs, selected_uv, device)
+            final, final_obs = evaluate_loss(subset, corner_offsets, delta, selected_viewidxs, selected_uv, device)
         base_float = float(base.detach().cpu())
         final_float = float(final.detach().cpu())
         out[name] = {
@@ -253,22 +247,29 @@ def evaluate_image_heldout(
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
+    photometric_cfg = config["photometric_refine"]
+    set_names = args.set_names if args.set_names is not None else photometric_cfg["sets"]
     preprocess = config["preprocess"]
     nnum = int(preprocess["Nnum"])
     field = load_field_calibration(config)
-    fielda = np.asarray(field["fielda"], dtype=np.float32)
-    fieldb = np.asarray(field["fieldb"], dtype=np.float32)
-    fieldc = np.asarray(field["fieldc"], dtype=np.float32)
-    nx, ny = fielda.shape
+    model_a = np.asarray(field["a"], dtype=np.float32)
+    model_b = np.asarray(field["b"], dtype=np.float32)
+    model_c = np.asarray(field["c"], dtype=np.float32)
+    fieldoffset = np.asarray(field["fieldoffset"], dtype=np.float32)
+    nx, ny = model_a.shape
     selected_local, selected_viewidxs, selected_uv = select_field_views(field, nnum, args.max_views)
+    corner_offsets_np = fieldoffset[:, :, selected_local, :].transpose(2, 1, 0, 3).copy()
 
-    samples, sample_records = load_samples(args, config, nx, ny, nnum)
+    args.set_names = set_names
+    samples, sample_records = load_samples(args, config, nx, ny, nnum, selected_viewidxs)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    prepare_sample_tensors(samples, selected_viewidxs, fielda, fieldb, fieldc, device)
+    prepare_sample_tensors(samples, selected_viewidxs, model_a, model_b, model_c, device)
+    corner_offsets = torch.as_tensor(corner_offsets_np, dtype=torch.float32, device=device)
     fit_samples = [sample for sample in samples if sample["image_split"] == "fit"]
 
     result = fit_cell_offsets(
         fit_samples,
+        corner_offsets,
         selected_viewidxs,
         selected_uv,
         ny,
@@ -286,9 +287,9 @@ def main() -> None:
 
     summary = {
         "config": args.config,
-        "set_names": args.set_names,
-        "stack_postfix": args.stack_postfix,
-        "allow_interp_fallback": bool(args.allow_interp_fallback),
+        "set_names": set_names,
+        "input_stack_semantics": ".tif is the pre-fieldoffset input domain",
+        "fieldoffset_refine_semantics": "corner init plus photometric_delta",
         "heldout_stride": int(args.heldout_stride),
         "samples": sample_records,
         "device": str(device),
@@ -298,19 +299,16 @@ def main() -> None:
         ],
         "cell_grid": {"nx": int(nx), "ny": int(ny)},
         "fit": {
-            "initial_train": float(result["initial_train"]),
-            "initial_held_out": float(result["initial_held_out"]),
-            "final_train": float(result["final_train"]),
-            "final_held_out": float(result["final_held_out"]),
+            "initial_loss": float(result["initial_loss"]),
+            "final_loss": float(result["final_loss"]),
             "best_iter": int(result["best_iter"]),
-            "held_out_improvement_fraction": float(
-                (float(result["initial_held_out"]) - float(result["final_held_out"]))
-                / max(float(result["initial_held_out"]), 1e-9)
-            ),
+            "obs": int(result["obs"]),
+            "improvement_fraction": float((float(result["initial_loss"]) - float(result["final_loss"])) / max(float(result["initial_loss"]), 1e-9)),
         },
-        "fit_by_source": evaluate_by_source(fit_samples, selected_viewidxs, selected_uv, delta, device),
-        "image_heldout": evaluate_image_heldout(samples, selected_viewidxs, selected_uv, delta, device),
+        "fit_by_source": evaluate_by_source(fit_samples, corner_offsets, selected_viewidxs, selected_uv, delta, device),
     }
+    if args.heldout_stride > 1:
+        summary["image_heldout"] = evaluate_image_heldout(samples, corner_offsets, selected_viewidxs, selected_uv, delta, device)
 
     field_asset_dir = config["paths"]["field_calib"]["asset_dir"]
     output_mat = args.output_mat or (field_asset_dir / "field_calibration_photometric.mat")
@@ -323,7 +321,6 @@ def main() -> None:
         selected_uv,
         delta_np,
         summary,
-        args.stack_postfix,
     )
     summary["asset"] = asset_info
     summary["debug_asset_compare"] = compare_debug_asset(output_mat, args.compare_debug_mat)

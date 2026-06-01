@@ -13,15 +13,11 @@ def list_depth_samples(
     remap_dir: Path,
     max_count: int,
     sample_offset: int = 0,
-    stack_postfix: str = ".tif",
-    allow_interp_fallback: bool = False,
 ) -> list[tuple[str, Path, Path]]:
     samples: list[tuple[str, Path, Path]] = []
     for z_path in sorted(remap_dir.glob("*_z_proj.tif"))[max(0, sample_offset):]:
         name = z_path.name.replace("_z_proj.tif", "")
-        stack_path = remap_dir / f"{name}{stack_postfix}"
-        if not stack_path.exists() and allow_interp_fallback:
-            stack_path = remap_dir / f"{name}_interp.tif"
+        stack_path = remap_dir / f"{name}.tif"
         if stack_path.exists():
             samples.append((name, stack_path, z_path))
         if max_count > 0 and len(samples) >= max_count:
@@ -63,6 +59,7 @@ def prepare_sample_points(
     depth_path: Path,
     set_name: str,
     sample_name: str,
+    selected_viewidxs: np.ndarray,
     nnum: int,
     nx: int,
     ny: int,
@@ -88,7 +85,6 @@ def prepare_sample_points(
     refs: list[np.ndarray] = []
     cell_xs: list[np.ndarray] = []
     cell_ys: list[np.ndarray] = []
-    splits: list[np.ndarray] = []
     margin = 6
     for cy in range(ny):
         y0 = int(round(cy * height / ny))
@@ -112,7 +108,6 @@ def prepare_sample_points(
             refs.append(center[yy, xx].astype(np.float32))
             cell_xs.append(np.full(count, cx, dtype=np.int64))
             cell_ys.append(np.full(count, cy, dtype=np.int64))
-            splits.append((rng.random(count) < 0.7).astype(bool))
     if not xs:
         return None
     return {
@@ -120,8 +115,7 @@ def prepare_sample_points(
         "name": sample_name,
         "stack_path": str(stack_path),
         "depth_path": str(depth_path),
-        "stack": stack,
-        "depth": depth,
+        "stack": stack[selected_viewidxs].astype(np.float16),
         "height": height,
         "width": width,
         "x": np.concatenate(xs),
@@ -130,31 +124,27 @@ def prepare_sample_points(
         "ref": np.concatenate(refs),
         "cell_x": np.concatenate(cell_xs),
         "cell_y": np.concatenate(cell_ys),
-        "train": np.concatenate(splits),
     }
 
 
 def prepare_sample_tensors(
     samples: list[dict[str, Any]],
     selected_viewidxs: np.ndarray,
-    fielda: np.ndarray,
-    fieldb: np.ndarray,
-    fieldc: np.ndarray,
+    model_a: np.ndarray,
+    model_b: np.ndarray,
+    model_c: np.ndarray,
     device: torch.device,
 ) -> None:
     for sample in samples:
-        sample["stack_t"] = torch.as_tensor(sample["stack"][selected_viewidxs], dtype=torch.float32, device=device)
         sample["x_t"] = torch.as_tensor(sample["x"], dtype=torch.float32, device=device)
         sample["y_t"] = torch.as_tensor(sample["y"], dtype=torch.float32, device=device)
         sample["z_t"] = torch.as_tensor(sample["z"], dtype=torch.float32, device=device)
         sample["ref_t"] = torch.as_tensor(sample["ref"], dtype=torch.float32, device=device)
         sample["cell_x_t"] = torch.as_tensor(sample["cell_x"], dtype=torch.long, device=device)
         sample["cell_y_t"] = torch.as_tensor(sample["cell_y"], dtype=torch.long, device=device)
-        sample["train_t"] = torch.as_tensor(sample["train"], dtype=torch.bool, device=device)
-        sample["val_t"] = ~sample["train_t"]
-        sample["fielda_t"] = torch.as_tensor(fielda[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
-        sample["fieldb_t"] = torch.as_tensor(fieldb[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
-        sample["fieldc_t"] = torch.as_tensor(fieldc[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
+        sample["a_t"] = torch.as_tensor(model_a[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
+        sample["b_t"] = torch.as_tensor(model_b[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
+        sample["c_t"] = torch.as_tensor(model_c[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
 
 
 def robust_affine_loss(sampled: torch.Tensor, ref: torch.Tensor) -> torch.Tensor:
@@ -179,42 +169,35 @@ def delta_regularizer(delta: torch.Tensor, smooth_weight: float, mag_weight: flo
 
 def evaluate_loss(
     samples: list[dict[str, Any]],
+    corner_offsets: torch.Tensor,
     delta: torch.Tensor,
     selected_viewidxs: np.ndarray,
     selected_uv: np.ndarray,
-    split: str,
     device: torch.device,
 ) -> tuple[torch.Tensor, int]:
     losses: list[torch.Tensor] = []
     point_total = 0
-    if split not in {"train", "val", "all"}:
-        raise ValueError(f"Unsupported split: {split}")
-    use_train = split == "train"
     for sample in samples:
-        if split == "all":
-            split_mask = torch.ones_like(sample["train_t"], dtype=torch.bool)
-        else:
-            split_mask = sample["train_t"] if use_train else sample["val_t"]
-        if int(split_mask.sum()) < 64:
+        if int(sample["x_t"].numel()) < 64:
             continue
-        x = sample["x_t"][split_mask]
-        y = sample["y_t"][split_mask]
-        z = sample["z_t"][split_mask]
-        ref = sample["ref_t"][split_mask]
-        cx = sample["cell_x_t"][split_mask]
-        cy = sample["cell_y_t"][split_mask]
-        a = sample["fielda_t"][split_mask]
-        b = sample["fieldb_t"][split_mask]
-        c = sample["fieldc_t"][split_mask]
-        stack = sample["stack_t"]
+        x = sample["x_t"]
+        y = sample["y_t"]
+        z = sample["z_t"]
+        ref = sample["ref_t"]
+        cx = sample["cell_x_t"]
+        cy = sample["cell_y_t"]
+        a = sample["a_t"]
+        b = sample["b_t"]
+        c = sample["c_t"]
+        stack = torch.as_tensor(sample["stack"], dtype=torch.float32, device=device)
         _, height, width = stack.shape
         pred = a / (z + b) + c
         for view_pos, _viewidx in enumerate(selected_viewidxs):
             uv_v = float(selected_uv[view_pos, 0])
             uv_u = float(selected_uv[view_pos, 1])
-            dxy = delta[view_pos, cy, cx, :]
-            wx = x + pred * uv_u + dxy[:, 0]
-            wy = y + pred * uv_v + dxy[:, 1]
+            total_offset = corner_offsets[view_pos, cy, cx, :] + delta[view_pos, cy, cx, :]
+            wx = x + pred * uv_u - total_offset[:, 0]
+            wy = y + pred * uv_v - total_offset[:, 1]
             ok = (wx >= 1.0) & (wx <= width - 2.0) & (wy >= 1.0) & (wy <= height - 2.0)
             if int(ok.sum()) < 64:
                 continue
@@ -238,6 +221,7 @@ def evaluate_loss(
 
 def fit_cell_offsets(
     samples: list[dict[str, Any]],
+    corner_offsets: torch.Tensor,
     selected_viewidxs: np.ndarray,
     selected_uv: np.ndarray,
     ny: int,
@@ -251,42 +235,37 @@ def fit_cell_offsets(
     delta = torch.zeros((len(selected_viewidxs), ny, nx, 2), dtype=torch.float32, device=device, requires_grad=True)
     opt = torch.optim.Adam([delta], lr=lr)
     with torch.no_grad():
-        base_train, train_obs = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "train", device)
-        base_val, val_obs = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "val", device)
-    history = [{"iter": 0, "train": float(base_train.detach().cpu()), "val": float(base_val.detach().cpu())}]
-    best_val = history[0]["val"]
+        base_loss, base_obs = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+    history = [{"iter": 0, "loss": float(base_loss.detach().cpu())}]
+    best_loss = history[0]["loss"]
     best_iter = 0
     best_delta = delta.detach().clone()
     for it in range(1, iterations + 1):
         opt.zero_grad()
-        train_loss, _ = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "train", device)
-        loss = train_loss + delta_regularizer(delta, smooth_weight, mag_weight)
+        data_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        loss = data_loss + delta_regularizer(delta, smooth_weight, mag_weight)
         loss.backward()
         opt.step()
         with torch.no_grad():
             delta.clamp_(-2.0, 2.0)
         if it == iterations or it % max(1, iterations // 10) == 0:
             with torch.no_grad():
-                val_loss, _ = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "val", device)
-            val_float = float(val_loss.detach().cpu())
-            if val_float < best_val:
-                best_val = val_float
+                current_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+            loss_float = float(current_loss.detach().cpu())
+            if loss_float < best_loss:
+                best_loss = loss_float
                 best_iter = it
                 best_delta = delta.detach().clone()
-            history.append({"iter": it, "train": float(train_loss.detach().cpu()), "val": val_float})
-            print(f"cell_offset iter={it:04d} train={history[-1]['train']:.6f} val={history[-1]['val']:.6f}")
+            history.append({"iter": it, "loss": loss_float})
+            print(f"cell_offset iter={it:04d} loss={loss_float:.6f}")
     with torch.no_grad():
         delta.copy_(best_delta)
-        final_train, _ = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "train", device)
-        final_val, _ = evaluate_loss(samples, delta, selected_viewidxs, selected_uv, "val", device)
+        final_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
     return {
         "delta": delta,
         "history": history,
         "best_iter": int(best_iter),
-        "train_obs": int(train_obs),
-        "held_out_obs": int(val_obs),
-        "initial_train": history[0]["train"],
-        "initial_held_out": history[0]["val"],
-        "final_train": float(final_train.detach().cpu()),
-        "final_held_out": float(final_val.detach().cpu()),
+        "obs": int(base_obs),
+        "initial_loss": history[0]["loss"],
+        "final_loss": float(final_loss.detach().cpu()),
     }

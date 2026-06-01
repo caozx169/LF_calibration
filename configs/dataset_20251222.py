@@ -62,6 +62,18 @@ CONFIG = {
         "center_calib_source": "checkerboard",
         "field_calib_sources": ["checkerboard", "checkerboard2"],
     },
+    "prefield": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+    },
+    "photometric_refine": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+    },
+    "apply_fieldoffset": {
+        "sets": ["pointboard", "real1"],
+    },
+    "depth_cache": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
+    },
     "extract_options": {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,
