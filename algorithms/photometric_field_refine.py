@@ -59,6 +59,7 @@ def prepare_sample_points(
     depth_path: Path,
     set_name: str,
     sample_name: str,
+    stack_viewidxs: np.ndarray,
     selected_viewidxs: np.ndarray,
     nnum: int,
     nx: int,
@@ -75,7 +76,20 @@ def prepare_sample_points(
         stack /= 255.0
     depth = tif.imread(str(depth_path)).astype(np.float32)
     center_viewidx = (nnum // 2) * nnum + nnum // 2
-    center = stack[center_viewidx]
+    stack_viewidxs = np.asarray(stack_viewidxs, dtype=np.int64).reshape(-1)
+    if len(stack_viewidxs) != stack.shape[0]:
+        raise ValueError(
+            f"stack_viewidxs length {len(stack_viewidxs)} does not match stack pages {stack.shape[0]}: {stack_path}"
+        )
+    page_by_viewidx = {int(viewidx): page for page, viewidx in enumerate(stack_viewidxs)}
+    missing_viewidxs = [
+        int(viewidx)
+        for viewidx in np.concatenate(([center_viewidx], np.asarray(selected_viewidxs, dtype=np.int64).reshape(-1)))
+        if int(viewidx) not in page_by_viewidx
+    ]
+    if missing_viewidxs:
+        raise ValueError(f"Stack is missing required viewidxs {missing_viewidxs}: {stack_path}")
+    center = stack[page_by_viewidx[center_viewidx]]
     height, width = center.shape
     mask = safe_gradient_mask(center, depth, grad_percentile, depth_edge_mm)
 
@@ -115,7 +129,8 @@ def prepare_sample_points(
         "name": sample_name,
         "stack_path": str(stack_path),
         "depth_path": str(depth_path),
-        "stack": stack[selected_viewidxs].astype(np.float16),
+        "stack": stack[[page_by_viewidx[int(viewidx)] for viewidx in selected_viewidxs]].astype(np.float16),
+        "stack_viewidxs": stack_viewidxs.astype(np.int64),
         "height": height,
         "width": width,
         "x": np.concatenate(xs),

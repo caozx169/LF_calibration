@@ -37,9 +37,13 @@ function run_field_calibration(stageConfigPath)
             baseName = erase(files(i).name, '.tif');
             tifPath = fullfile(rootpath, [baseName '.tif']);
             depthPath = fullfile(rootpath, [baseName '_z_proj.tif']);
-            if exist(tifPath, 'file') && exist(depthPath, 'file')
-                files_path{end + 1, 1} = tifPath; %#ok<AGROW>
+            if ~exist(tifPath, 'file')
+                error('Field calibration stack is missing: %s', tifPath);
             end
+            if ~exist(depthPath, 'file')
+                error('Field calibration stack is missing projected depth sidecar: %s', depthPath);
+            end
+            files_path{end + 1, 1} = tifPath; %#ok<AGROW>
         end
     end
     if isempty(files_path)

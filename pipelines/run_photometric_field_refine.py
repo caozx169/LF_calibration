@@ -22,7 +22,7 @@ from algorithms.photometric_field_refine import (
     select_field_views,
 )
 from algorithms.field_diagnostics import generate_field_diagnostics
-from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set
+from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -60,6 +60,16 @@ def resolve_remap_dir(config: dict, set_name: str) -> Path:
         raise KeyError(f"Unknown real/checkerboard set for photometric refinement: {set_name}") from exc
 
 
+def resolve_stack_viewidxs(config: dict, set_name: str, nnum: int) -> np.ndarray:
+    try:
+        real_set(config, set_name)
+        view_spec = config["preprocess"]["view_spec"]
+    except KeyError:
+        checkerboard_set(config, set_name)
+        view_spec = config["checkerboard"]["view_spec"]
+    return np.asarray(resolve_viewidxs(view_spec, nnum), dtype=np.int64)
+
+
 def load_samples(
     args: argparse.Namespace,
     config: dict,
@@ -75,6 +85,7 @@ def load_samples(
     records: list[dict] = []
     for set_name in args.set_names:
         remap_dir = resolve_remap_dir(config, set_name)
+        stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
         source_samples = list_depth_samples(
             remap_dir,
             args.max_samples,
@@ -86,6 +97,7 @@ def load_samples(
                 depth_path,
                 set_name=set_name,
                 sample_name=name,
+                stack_viewidxs=stack_viewidxs,
                 selected_viewidxs=selected_viewidxs,
                 nnum=nnum,
                 nx=nx,
@@ -108,6 +120,7 @@ def load_samples(
                     "points": int(len(sample["x"])),
                     "stack_path": str(stack_path),
                     "depth_path": str(depth_path),
+                    "stack_viewidxs_zero_based": stack_viewidxs.astype(int).tolist(),
                 }
             )
     if not samples:
