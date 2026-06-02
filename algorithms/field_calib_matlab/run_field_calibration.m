@@ -183,8 +183,21 @@ function run_field_calibration(stageConfigPath)
     model_c = zeros(numBlocksX, numBlocksY);
     fieldoffset = zeros(numBlocksX, numBlocksY, numViews, 2);
     block_fit_sample_count = zeros(numBlocksX, numBlocksY);
+    block_initial_fit_sample_count = zeros(numBlocksX, numBlocksY);
+    block_residual_reject_count = zeros(numBlocksX, numBlocksY);
+    block_residual_reject_ratio = zeros(numBlocksX, numBlocksY);
+    block_residual_reject_applied = false(numBlocksX, numBlocksY);
+    block_depth_bin_count_before = zeros(numBlocksX, numBlocksY, 5);
+    block_depth_bin_count_after = zeros(numBlocksX, numBlocksY, 5);
     block_fallback_mask = false(numBlocksX, numBlocksY);
     block_residual_rms = nan(numBlocksX, numBlocksY);
+
+    residualRejectMadK = 3;
+    residualRejectAbsFloor = 0.05;
+    residualRejectMaxRatio = 0.20;
+    residualRejectMinSamples = 20;
+    residualRejectMinBadViews = 2;
+    depthBinCount = 5;
 
     centerx = round(numBlocksX / 2);
     centery = round(numBlocksY / 2);
@@ -199,17 +212,23 @@ function run_field_calibration(stageConfigPath)
     vmask_center = (sum(isnan(y_center), [2, 3]) == 0) & (sum(vmask_center, [2]) == numNonCenter) & (x_center(:, 1) > depthMin) & (x_center(:, 1) < depthMax);
     x_center = x_center(vmask_center, :);
     y_center = y_center(vmask_center, :, :);
-    % --- Layer 2: pre-fit outlier rejection for center block (3x MAD) ---
-    if size(x_center, 1) > 10
-        nd_raw_c = compute_norm_disp(y_center, uv_offsets, nonCenterIdx);
-        med_nd_c = median(nd_raw_c, 1, 'omitnan');
-        dev_c = abs(nd_raw_c - med_nd_c);
-        mad_nd_c = median(dev_c, 1, 'omitnan');
-        bad_mask_c = any(dev_c > 3 * max(mad_nd_c, 0.05), 2);
-        x_center = x_center(~bad_mask_c, :);
-        y_center = y_center(~bad_mask_c, :, :);
-    end
+    center_initial_fit_sample_count = size(x_center, 1);
     [center_a, center_b, center_c, center_offset] = obj_aberration(double(x_center), double(y_center), uv_offsets);
+    [~, center_norm_disp_initial, center_residual_initial] = compute_field_residual( ...
+        x_center, y_center, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c, center_offset);
+    [center_keep_mask, center_reject_stats] = residual_outlier_keep_mask( ...
+        center_residual_initial, x_center(:, 1), residualRejectMadK, residualRejectAbsFloor, ...
+        residualRejectMaxRatio, residualRejectMinSamples, residualRejectMinBadViews, depthBinCount);
+    if center_reject_stats.applied
+        x_center = x_center(center_keep_mask, :);
+        y_center = y_center(center_keep_mask, :, :);
+        [center_a, center_b, center_c, center_offset] = obj_aberration(double(x_center), double(y_center), uv_offsets);
+    end
+    center_depth_bin_count_before = center_reject_stats.depth_bin_count_before;
+    center_depth_bin_count_after = center_reject_stats.depth_bin_count_after;
+    center_residual_reject_count = center_reject_stats.reject_count;
+    center_residual_reject_ratio = center_reject_stats.reject_ratio;
+    center_residual_reject_applied = center_reject_stats.applied;
     center_norm_disp_before = compute_norm_disp(y_center, uv_offsets, nonCenterIdx);
     center_y_offset = y_center + reshape(center_offset, 1, [], 2);
     center_norm_disp = compute_norm_disp(center_y_offset, uv_offsets, nonCenterIdx);
@@ -239,16 +258,7 @@ function run_field_calibration(stageConfigPath)
             vmask = (sum(isnan(y), [2, 3]) == 0) & (sum(vmask, [2]) == numNonCenter) & (x(:, 1) > depthMin) & (x(:, 1) < depthMax);
             x = double(x(vmask, :));
             y = double(y(vmask, :, :));
-            % --- Layer 2: pre-fit outlier rejection (3x MAD) ---
-            if size(x, 1) > 10
-                nd_raw = compute_norm_disp(y, uv_offsets, nonCenterIdx);
-                med_nd = median(nd_raw, 1, 'omitnan');
-                dev = abs(nd_raw - med_nd);
-                mad_nd = median(dev, 1, 'omitnan');
-                bad_mask = any(dev > 3 * max(mad_nd, 0.05), 2);
-                x = x(~bad_mask, :);
-                y = y(~bad_mask, :, :);
-            end
+            block_initial_fit_sample_count(i, j) = size(x, 1);
             block_fit_sample_count(i, j) = size(x, 1);
             if size(x, 1) < 3
                 model_a(i, j) = center_a;
@@ -258,22 +268,23 @@ function run_field_calibration(stageConfigPath)
                 block_fallback_mask(i, j) = true;
                 continue;
             end
-            [~, ~, ~, offset] = obj_aberration(x, y, uv_offsets, center_a, center_b, center_c);
-            y_offset = y + reshape(offset, 1, [], 2);
-            norm_disp_before = compute_norm_disp(y, uv_offsets, nonCenterIdx);
-            norm_disp = compute_norm_disp(y_offset, uv_offsets, nonCenterIdx);
-            [xData, yData] = prepareCurveData(reshape(repmat(x(:, 1), [1, numNonCenter]), [], 1), norm_disp(:));
-            ft = fittype('a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y');
-            opts = fitoptions('Method', 'NonlinearLeastSquares');
-            opts.Robust = 'Bisquare';
-            opts.Display = 'Off';
-            opts.Lower = [center_a 0 -Inf];
-            opts.Upper = [center_a 0 Inf];
-            opts.StartPoint = [center_a, center_b, center_c];
-            fitresult = fit(xData, yData, ft, opts);
-            prediction = fitresult.a * (x(:, 1) + fitresult.b) .^ (-1) + fitresult.c;
-            prediction = repmat(prediction, [1, numNonCenter]);
-            residual = norm_disp - prediction;
+            [fitresult, offset, norm_disp_before, norm_disp, residual] = fit_block_field_model( ...
+                x, y, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c);
+            [keep_mask, reject_stats] = residual_outlier_keep_mask( ...
+                residual, x(:, 1), residualRejectMadK, residualRejectAbsFloor, ...
+                residualRejectMaxRatio, residualRejectMinSamples, residualRejectMinBadViews, depthBinCount);
+            block_residual_reject_count(i, j) = reject_stats.reject_count;
+            block_residual_reject_ratio(i, j) = reject_stats.reject_ratio;
+            block_residual_reject_applied(i, j) = reject_stats.applied;
+            block_depth_bin_count_before(i, j, :) = reject_stats.depth_bin_count_before;
+            block_depth_bin_count_after(i, j, :) = reject_stats.depth_bin_count_after;
+            if reject_stats.applied
+                x = x(keep_mask, :);
+                y = y(keep_mask, :, :);
+                block_fit_sample_count(i, j) = size(x, 1);
+                [fitresult, offset, norm_disp_before, norm_disp, residual] = fit_block_field_model( ...
+                    x, y, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c);
+            end
 
             model_a(i, j) = fitresult.a;
             model_b(i, j) = fitresult.b;
@@ -305,7 +316,12 @@ function run_field_calibration(stageConfigPath)
         end
     end
 
-    summaryLines = build_summary_lines(files_path, invalid_reasons, valid_files, block_sample_count, block_fit_sample_count, block_fallback_mask, depths_valid, depthMin, depthMax);
+    summaryLines = build_summary_lines( ...
+        files_path, invalid_reasons, valid_files, block_sample_count, block_initial_fit_sample_count, ...
+        block_fit_sample_count, block_residual_reject_count, block_residual_reject_ratio, ...
+        block_residual_reject_applied, block_fallback_mask, depths_valid, depthMin, depthMax, ...
+        center_initial_fit_sample_count, center_residual_reject_count, center_residual_reject_ratio, ...
+        center_residual_reject_applied, center_depth_bin_count_before, center_depth_bin_count_after);
     save_summary_text(diagnosticsDir, 'sample_validity_summary.txt', summaryLines, saveFigures);
 
     fig = figure('Visible', figVisible);
@@ -331,7 +347,11 @@ function run_field_calibration(stageConfigPath)
     save_diagnostic_figure(fig, diagnosticsDir, 'depth_histogram.png', saveFigures, showFigures);
 
     save_heatmap_figure(block_sample_count, 'Block sample count', diagnosticsDir, 'block_sample_count.png', saveFigures, showFigures);
+    save_heatmap_figure(block_initial_fit_sample_count, 'Block initial fit sample count', diagnosticsDir, 'block_initial_fit_sample_count.png', saveFigures, showFigures);
     save_heatmap_figure(block_fit_sample_count, 'Block fit sample count', diagnosticsDir, 'block_fit_sample_count.png', saveFigures, showFigures);
+    save_heatmap_figure(block_residual_reject_count, 'Block residual reject count', diagnosticsDir, 'block_residual_reject_count.png', saveFigures, showFigures);
+    save_heatmap_figure(block_residual_reject_ratio, 'Block residual reject ratio', diagnosticsDir, 'block_residual_reject_ratio.png', saveFigures, showFigures);
+    save_heatmap_figure(double(block_residual_reject_applied), 'Block residual reject applied', diagnosticsDir, 'block_residual_reject_applied.png', saveFigures, showFigures);
     save_heatmap_figure(double(block_fallback_mask), 'Block fallback mask', diagnosticsDir, 'block_fallback_mask.png', saveFigures, showFigures);
     save_heatmap_figure(block_residual_rms, 'Block residual RMS', diagnosticsDir, 'block_residual_rms.png', saveFigures, showFigures);
 
@@ -388,8 +408,14 @@ function run_field_calibration(stageConfigPath)
     c = model_c;
     save(savename, 'a', 'b', 'c', 'fieldoffset', 'disparitys', 'norm_disparitys', ...
         'norm_disparitys_valid', 'depths_valid', 'impts2d_valid', 'blockPoints', 'files_path', 'valid_files', ...
-        'valid_files_path', 'invalid_reasons', 'block_sample_count', 'block_fit_sample_count', 'block_fallback_mask', ...
-        'block_residual_rms', 'center_norm_disp_before', 'center_norm_disp', 'center_residual', ...
+        'valid_files_path', 'invalid_reasons', 'block_sample_count', 'block_initial_fit_sample_count', ...
+        'block_fit_sample_count', 'block_residual_reject_count', 'block_residual_reject_ratio', ...
+        'block_residual_reject_applied', 'block_depth_bin_count_before', 'block_depth_bin_count_after', ...
+        'block_fallback_mask', 'block_residual_rms', 'center_initial_fit_sample_count', ...
+        'center_residual_reject_count', 'center_residual_reject_ratio', 'center_residual_reject_applied', ...
+        'center_depth_bin_count_before', 'center_depth_bin_count_after', ...
+        'center_norm_disp_initial', 'center_residual_initial', ...
+        'center_norm_disp_before', 'center_norm_disp', 'center_residual', ...
         'uvs', 'viewidxs', 'uv_offsets', 'uv_index_base', 'uv_order', 'offset_component_order', 'block_axis_order', ...
         'image_size', 'block_size', 'block_centers_xy');
 
@@ -401,7 +427,106 @@ function run_field_calibration(stageConfigPath)
     save(coefname, '-struct', 'coef');
 end
 
-function summaryLines = build_summary_lines(files_path, invalid_reasons, valid_files, block_sample_count, block_fit_sample_count, block_fallback_mask, depths_valid, depthMin, depthMax)
+function [fitresult, offset, norm_disp_before, norm_disp, residual] = fit_block_field_model(x, y, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c)
+    [~, ~, ~, offset] = obj_aberration(x, y, uv_offsets, center_a, center_b, center_c);
+    [norm_disp_before, norm_disp, residual] = compute_field_residual( ...
+        x, y, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c, offset);
+    [xData, yData] = prepareCurveData(reshape(repmat(x(:, 1), [1, numNonCenter]), [], 1), norm_disp(:));
+    ft = fittype('a*(x+b)^(-1)+c', 'independent', 'x', 'dependent', 'y');
+    opts = fitoptions('Method', 'NonlinearLeastSquares');
+    opts.Robust = 'Bisquare';
+    opts.Display = 'Off';
+    opts.Lower = [center_a 0 -Inf];
+    opts.Upper = [center_a 0 Inf];
+    opts.StartPoint = [center_a, center_b, center_c];
+    fitresult = fit(xData, yData, ft, opts);
+    prediction = fitresult.a * (x(:, 1) + fitresult.b) .^ (-1) + fitresult.c;
+    prediction = repmat(prediction, [1, numNonCenter]);
+    residual = norm_disp - prediction;
+end
+
+function [norm_disp_before, norm_disp, residual] = compute_field_residual(x, y, uv_offsets, nonCenterIdx, numNonCenter, a, b, c, offset)
+    norm_disp_before = compute_norm_disp(y, uv_offsets, nonCenterIdx);
+    y_offset = y + reshape(offset, 1, [], 2);
+    norm_disp = compute_norm_disp(y_offset, uv_offsets, nonCenterIdx);
+    prediction = a * (x(:, 1) + b) .^ (-1) + c;
+    prediction = repmat(prediction, [1, numNonCenter]);
+    residual = norm_disp - prediction;
+end
+
+function [keepMask, stats] = residual_outlier_keep_mask(residual, depths, madK, absFloor, maxRejectRatio, minSamples, minBadViews, depthBinCount)
+    depths = depths(:);
+    numSamples = size(residual, 1);
+    stats = struct();
+    stats.attempted = numSamples >= minSamples;
+    stats.applied = false;
+    stats.reject_count = 0;
+    stats.reject_ratio = 0;
+    stats.depth_bin_count_before = depth_bin_counts(depths, true(numSamples, 1), depthBinCount);
+    stats.depth_bin_count_after = stats.depth_bin_count_before;
+    keepMask = true(numSamples, 1);
+    if ~stats.attempted
+        return;
+    end
+
+    residualMedian = median(residual, 1, 'omitnan');
+    residualDev = abs(residual - residualMedian);
+    residualMad = median(residualDev, 1, 'omitnan');
+    thresholds = madK * max(residualMad, absFloor);
+    badByView = residualDev > thresholds;
+    badMask = sum(badByView, 2) >= minBadViews;
+    rejectCount = sum(badMask);
+    rejectRatio = rejectCount / numSamples;
+    candidateKeep = ~badMask;
+
+    stats.reject_count = rejectCount;
+    stats.reject_ratio = rejectRatio;
+    stats.depth_bin_count_after = depth_bin_counts(depths, candidateKeep, depthBinCount);
+
+    if rejectCount == 0
+        return;
+    end
+    if rejectRatio > maxRejectRatio
+        return;
+    end
+    if sum(candidateKeep) < 3
+        return;
+    end
+    keepMask = candidateKeep;
+    stats.applied = true;
+end
+
+function counts = depth_bin_counts(depths, mask, depthBinCount)
+    counts = zeros(1, depthBinCount);
+    depths = depths(:);
+    mask = mask(:) & isfinite(depths);
+    finiteDepths = depths(isfinite(depths));
+    if isempty(finiteDepths)
+        return;
+    end
+    lo = min(finiteDepths);
+    hi = max(finiteDepths);
+    if lo == hi
+        counts(1) = sum(mask);
+        return;
+    end
+    edges = linspace(lo, hi, depthBinCount + 1);
+    for idx = 1:depthBinCount
+        if idx == depthBinCount
+            inBin = depths >= edges(idx) & depths <= edges(idx + 1);
+        else
+            inBin = depths >= edges(idx) & depths < edges(idx + 1);
+        end
+        counts(idx) = sum(mask & inBin);
+    end
+end
+
+function summaryLines = build_summary_lines( ...
+    files_path, invalid_reasons, valid_files, block_sample_count, block_initial_fit_sample_count, ...
+    block_fit_sample_count, block_residual_reject_count, block_residual_reject_ratio, ...
+    block_residual_reject_applied, block_fallback_mask, depths_valid, depthMin, depthMax, ...
+    center_initial_fit_sample_count, center_residual_reject_count, center_residual_reject_ratio, ...
+    center_residual_reject_applied, center_depth_bin_count_before, center_depth_bin_count_after)
     numFiles = length(files_path);
     numValid = sum(valid_files > 0);
     numNan = sum(strcmp(invalid_reasons, 'too_many_nans'));
@@ -416,8 +541,18 @@ function summaryLines = build_summary_lines(files_path, invalid_reasons, valid_f
         sprintf('Depth range used for fitting: [%.3f, %.3f]', depthMin, depthMax)
         sprintf('Observed depth range: [%.3f, %.3f]', min(depths_valid), max(depths_valid))
         sprintf('Total raw block samples: %d', sum(block_sample_count(:)))
+        sprintf('Total initial fit block samples: %d', sum(block_initial_fit_sample_count(:)))
         sprintf('Total fit block samples: %d', sum(block_fit_sample_count(:)))
+        sprintf('Total residual-domain rejected samples: %d', sum(block_residual_reject_count(:)))
+        sprintf('Max block residual reject ratio: %.4f', max(block_residual_reject_ratio(:)))
+        sprintf('Blocks with residual rejection applied: %d', sum(block_residual_reject_applied(:)))
         sprintf('Fallback block count: %d', sum(block_fallback_mask(:)))
+        sprintf('Center initial fit samples: %d', center_initial_fit_sample_count)
+        sprintf('Center residual reject count: %d', center_residual_reject_count)
+        sprintf('Center residual reject ratio: %.4f', center_residual_reject_ratio)
+        sprintf('Center residual rejection applied: %d', center_residual_reject_applied)
+        sprintf('Center depth bins before residual rejection: %s', mat2str(center_depth_bin_count_before))
+        sprintf('Center depth bins after residual rejection candidate: %s', mat2str(center_depth_bin_count_after))
         ''
         'Per-file status:'
     };

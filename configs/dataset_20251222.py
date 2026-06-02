@@ -71,6 +71,9 @@ CONFIG = {
     "apply_fieldoffset": {
         "sets": ["pointboard", "real1"],
     },
+    "fieldoffset_quality": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+    },
     "depth_cache": {
         "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
     },

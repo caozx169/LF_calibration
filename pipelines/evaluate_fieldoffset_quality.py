@@ -20,7 +20,7 @@ from project_contracts import checkerboard_set, load_config, load_field_calibrat
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate post-calibration fieldoffset quality from pre-fieldoffset .tif stacks.")
     parser.add_argument("--config", required=True)
-    parser.add_argument("--sets", nargs="+", default=["checkerboard", "checkerboard2", "pointboard"])
+    parser.add_argument("--sets", nargs="+", default=None, help="Lambertian/calibration sets to evaluate. Defaults to config fieldoffset_quality.sets.")
     parser.add_argument("--field-calibration-mat", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--max-samples", type=int, default=0)
@@ -30,6 +30,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--depth-edge-mm", type=float, default=35.0)
     parser.add_argument("--checkerboard-patterns", default="11x8,8x11,10x7,7x10,9x6,6x9")
     return parser
+
+
+def resolve_requested_sets(config: dict[str, Any], requested: list[str] | None) -> list[str]:
+    allowed = [str(value) for value in config["fieldoffset_quality"]["sets"]]
+    if not allowed:
+        raise ValueError("config fieldoffset_quality.sets must list at least one Lambertian/calibration evaluation set.")
+    if requested is None:
+        return allowed
+    unknown = [set_name for set_name in requested if set_name not in allowed]
+    if unknown:
+        raise ValueError(
+            "evaluate_fieldoffset_quality only accepts sets listed in config fieldoffset_quality.sets; "
+            f"got {unknown}, allowed {allowed}."
+        )
+    return [str(value) for value in requested]
 
 
 def parse_patterns(value: str) -> list[tuple[int, int]]:
@@ -413,9 +428,10 @@ def main() -> None:
         "field_calibration_mat": str(field_mat),
         "output_dir": str(output_dir),
         "generated_corrected_stacks": True,
+        "configured_quality_sets": list(config["fieldoffset_quality"]["sets"]),
         "sets": {},
     }
-    for set_name in args.sets:
+    for set_name in resolve_requested_sets(config, args.sets):
         remap_dir, set_kind = resolve_set_dir(config, set_name)
         stack_viewidxs = resolve_viewidxs(
             config["checkerboard"]["view_spec"] if set_kind == "checkerboard" else config["preprocess"]["view_spec"],

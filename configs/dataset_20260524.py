@@ -74,7 +74,7 @@ CONFIG = {
         "enable_highlight_processing": False,
     },
     "checkerboard": {
-        "square_size": 25,
+        "square_size": 20,
         "grid_size": 9,
         "view_grid_size": 5,
         "center_uv": [5, 5],
@@ -91,6 +91,9 @@ CONFIG = {
     },
     "apply_fieldoffset": {
         "sets": ["pointboard", "real1"],
+    },
+    "fieldoffset_quality": {
+        "sets": ["checkerboard", "checkerboard2", "pointboard"],
     },
     "depth_cache": {
         "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],

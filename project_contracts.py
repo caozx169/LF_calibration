@@ -283,6 +283,16 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     apply_fieldoffset = config.setdefault("apply_fieldoffset", {})
     apply_fieldoffset.setdefault("sets", [entry["name"] for entry in real_sets])
 
+    fieldoffset_quality = config.setdefault("fieldoffset_quality", {})
+    if "sets" in fieldoffset_quality:
+        fieldoffset_quality["sets"] = [str(value) for value in fieldoffset_quality["sets"]]
+    else:
+        quality_sets = list(checkerboard.get("field_calib_sources", []))
+        real_set_names = {entry["name"] for entry in real_sets}
+        if "pointboard" in real_set_names:
+            quality_sets.append("pointboard")
+        fieldoffset_quality["sets"] = quality_sets
+
     depth_cache = config.setdefault("depth_cache", {})
     depth_cache["root"] = _to_path(depth_cache.get("root")) or output_root / "depth_cache"
     if "sets" in depth_cache:

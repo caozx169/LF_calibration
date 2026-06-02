@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy.io import savemat
 
-from pipelines.evaluate_fieldoffset_quality import build_corrected_stack, write_corrected_stack
+from pipelines.evaluate_fieldoffset_quality import build_corrected_stack, resolve_requested_sets, write_corrected_stack
 from project_contracts import depth_cache_dir, depth_cache_sets, load_field_calibration, normalize_config
 
 
@@ -128,6 +128,31 @@ def test_depth_cache_sets_are_explicit(tmp_path) -> None:
     assert depth_cache_dir(config, "checkerboard") == tmp_path / "depth_cache" / "checkerboard"
     with pytest.raises(KeyError, match="depth_cache.sets"):
         depth_cache_sets(config)
+
+
+def test_fieldoffset_quality_sets_are_lambertian_only(tmp_path) -> None:
+    config = normalize_config(
+        {
+            "dataset_name": "unit",
+            "paths": {
+                "output_root": tmp_path,
+                "field_calib": {"asset_dir": tmp_path},
+                "raw_calib": {},
+                "checkerboard_sets": [
+                    {"name": "checkerboard", "raw_dir": tmp_path / "checker_raw", "preprocess_dir": tmp_path / "checker_remap"}
+                ],
+                "real_sets": [
+                    {"name": "pointboard", "raw_dir": tmp_path / "point_raw", "output_dir": tmp_path / "point_remap"},
+                    {"name": "real1", "raw_dir": tmp_path / "real_raw", "output_dir": tmp_path / "real_remap"},
+                ],
+            },
+        }
+    )
+
+    assert config["apply_fieldoffset"]["sets"] == ["pointboard", "real1"]
+    assert resolve_requested_sets(config, None) == ["checkerboard", "pointboard"]
+    with pytest.raises(ValueError, match="fieldoffset_quality.sets"):
+        resolve_requested_sets(config, ["real1"])
 
 
 def test_depth_cache_script_writes_private_cache_only() -> None:
