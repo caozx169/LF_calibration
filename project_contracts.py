@@ -216,6 +216,8 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
 
     center_cfg = paths.setdefault("center_calib", {})
     center_cfg["asset_dir"] = _to_path(center_cfg.get("asset_dir")) or output_root / "center_calib_assets"
+    top_center = config.setdefault("center_calib", {})
+    center_cfg.setdefault("intrinsic_source", top_center.get("intrinsic_source"))
 
     field_cfg = paths.setdefault("field_calib", {})
     field_cfg["asset_dir"] = _to_path(field_cfg.get("asset_dir")) or output_root / "field_calib_assets"
@@ -297,12 +299,25 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     depth_cache["root"] = _to_path(depth_cache.get("root")) or output_root / "depth_cache"
     if "sets" in depth_cache:
         depth_cache["sets"] = [str(value) for value in depth_cache["sets"]]
+    else:
+        # Default: only checkerboard sets need cache (.png for MATLAB center_calib).
+        depth_cache["sets"] = [entry["name"] for entry in checkerboard_sets]
+
+    projection = config.setdefault("projection", {})
+    if "sets" in projection:
+        projection["sets"] = [str(value) for value in projection["sets"]]
+    else:
+        # Default: all checkerboard + real sets that have _z_proj.tif needs.
+        projection["sets"] = (
+            [entry["name"] for entry in checkerboard_sets]
+            + [entry["name"] for entry in real_sets]
+        )
+    projection.setdefault("source", "auto")
 
     extract_options = config.setdefault("extract_options", {})
     extract_options.setdefault("enable_white_balance", True)
     extract_options.setdefault("enable_bad_pixel_mask", True)
     extract_options.setdefault("enable_field_offset", True)
-    extract_options.setdefault("export_projected_depth", True)
 
     matlab = config.setdefault("matlab", {})
     matlab.setdefault("show_figures", False)
@@ -326,6 +341,24 @@ def field_asset_paths(config: dict[str, Any]) -> dict[str, Path]:
     return {"asset_dir": asset_dir, **{key: asset_dir / name for key, name in FIELD_ASSET_NAMES.items()}}
 
 
+def resolve_intrinsic_source(config: dict[str, Any]) -> Path | None:
+    """If ``center_calib.intrinsic_source`` is set, return the source K mat path.
+
+    Returns ``None`` when the current dataset should calibrate its own
+    intrinsics via the normal MATLAB flow.
+    """
+    source_spec = config["paths"]["center_calib"].get("intrinsic_source")
+    if source_spec is None:
+        return None
+    source_config = load_config(source_spec)
+    source_assets = center_asset_paths(source_config)
+    require_files(
+        [source_assets["calibration_mat"]],
+        f"intrinsic_source ({source_spec})",
+    )
+    return source_assets["calibration_mat"]
+
+
 def depth_cache_root(config: dict[str, Any]) -> Path:
     return config["depth_cache"]["root"]
 
@@ -335,9 +368,15 @@ def depth_cache_dir(config: dict[str, Any], set_name: str) -> Path:
 
 
 def depth_cache_sets(config: dict[str, Any]) -> list[str]:
-    if "sets" not in config["depth_cache"]:
-        raise KeyError("depth_cache.sets must be configured explicitly.")
     return list(config["depth_cache"]["sets"])
+
+
+def projection_sets(config: dict[str, Any]) -> list[str]:
+    return list(config["projection"]["sets"])
+
+
+def projection_source(config: dict[str, Any]) -> str:
+    return str(config["projection"]["source"])
 
 
 def checkerboard_set(config: dict[str, Any], name: str) -> dict[str, Any]:
@@ -352,6 +391,28 @@ def real_set(config: dict[str, Any], name: str) -> dict[str, Any]:
         if entry["name"] == name:
             return entry
     raise KeyError(f"Unknown real data set: {name}")
+
+
+def resolve_set(config: dict[str, Any], name: str) -> tuple[dict[str, Any], str]:
+    """Look up a set by name across checkerboard and real sets.
+
+    Returns:
+        ``(dataset_entry, kind)`` where *kind* is ``"checkerboard"`` or
+        ``"real"``.
+    """
+    for entry in config["paths"]["checkerboard_sets"]:
+        if entry["name"] == name:
+            return entry, "checkerboard"
+    for entry in config["paths"]["real_sets"]:
+        if entry["name"] == name:
+            return entry, "real"
+    raise KeyError(f"Unknown checkerboard/real set: {name}")
+
+
+def resolve_set_public_dir(config: dict[str, Any], name: str) -> Path:
+    """Return the public output directory for a named set."""
+    dataset, kind = resolve_set(config, name)
+    return dataset["preprocess_dir"] if kind == "checkerboard" else dataset["output_dir"]
 
 
 def ensure_dir(path: Path) -> Path:

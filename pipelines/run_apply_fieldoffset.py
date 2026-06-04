@@ -15,7 +15,7 @@ import torch
 import torch.nn.functional as F
 from loguru import logger
 
-from project_contracts import checkerboard_set, field_asset_paths, load_config, load_field_calibration, real_set, resolve_viewidxs
+from project_contracts import field_asset_paths, load_config, load_field_calibration, resolve_set, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,16 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def resolve_stack_source(config: dict[str, Any], name: str) -> tuple[dict[str, Any], Path, str]:
-    try:
-        dataset = checkerboard_set(config, name)
+    dataset, kind = resolve_set(config, name)
+    if kind == "checkerboard":
         return dataset, dataset["preprocess_dir"], config["checkerboard"]["view_spec"]
-    except KeyError:
-        pass
-    try:
-        dataset = real_set(config, name)
-        return dataset, dataset["output_dir"], config["preprocess"]["view_spec"]
-    except KeyError as exc:
-        raise KeyError(f"Unknown fieldoffset application set: {name}") from exc
+    return dataset, dataset["output_dir"], config["preprocess"]["view_spec"]
 
 
 def default_field_calibration_mat(config: dict[str, Any]) -> Path:

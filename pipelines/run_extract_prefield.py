@@ -15,11 +15,10 @@ from loguru import logger
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2
 from project_contracts import (
-    checkerboard_set,
     ensure_dir,
     load_config,
     raw_asset_paths,
-    real_set,
+    resolve_set,
     resolve_viewidxs,
     validate_raw_calib_assets,
 )
@@ -33,16 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def resolve_prefield_source(config: dict[str, Any], name: str) -> tuple[dict[str, Any], str, Path, str]:
-    try:
-        dataset = checkerboard_set(config, name)
-        return dataset, "checkerboard", dataset["preprocess_dir"], config["checkerboard"]["view_spec"]
-    except KeyError:
-        pass
-    try:
-        dataset = real_set(config, name)
-        return dataset, "real", dataset["output_dir"], config["preprocess"]["view_spec"]
-    except KeyError as exc:
-        raise KeyError(f"Unknown prefield source set: {name}") from exc
+    dataset, kind = resolve_set(config, name)
+    if kind == "checkerboard":
+        return dataset, kind, dataset["preprocess_dir"], config["checkerboard"]["view_spec"]
+    return dataset, kind, dataset["output_dir"], config["preprocess"]["view_spec"]
 
 
 def format_view_output(viewimg: np.ndarray, output_dtype: str) -> np.ndarray:

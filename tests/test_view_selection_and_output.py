@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from algorithms.preprocess.no_scan_preprocess import _format_output
-from pipelines.run_real_extract import apply_field_offsets
+from pipelines.run_apply_fieldoffset import apply_field_offsets
 from project_contracts import normalize_config, resolve_viewidxs
 
 
@@ -47,7 +47,7 @@ def test_default_view_specs_split_output_white_and_field_ranges(tmp_path) -> Non
 
     assert resolve_viewidxs(config["preprocess"]["view_spec"], 9) == list(range(81))
     assert resolve_viewidxs(config["checkerboard"]["view_spec"], 9) == list(range(81))
-    assert resolve_viewidxs(config["preprocess"]["white_view_spec"], 9) == resolve_viewidxs("center5x5", 9)
+    assert resolve_viewidxs(config["preprocess"]["white_view_spec"], 9) == resolve_viewidxs("circle3.5", 9)
     assert resolve_viewidxs(config["checkerboard"]["field_view_spec"], 9) == resolve_viewidxs("circle3.5", 9)
     assert config["preprocess"]["enable_highlight_processing"] is True
 
@@ -91,7 +91,7 @@ def test_apply_field_offsets_keeps_uncalibrated_views_unchanged() -> None:
         "viewidxs": np.array([40], dtype=np.int64),
     }
 
-    out = apply_field_offsets(viewimg, field_data, nnum=9, viewidxs=list(range(81)), device=torch.device("cpu"))
+    out = apply_field_offsets(viewimg, field_data, stack_viewidxs=list(range(81)), device=torch.device("cpu"))
 
     np.testing.assert_allclose(out[40], viewimg[40])
     np.testing.assert_allclose(out[41], viewimg[41])

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -17,12 +18,13 @@ from algorithms.photometric_field_refine import (
     evaluate_loss,
     fit_cell_offsets,
     list_depth_samples,
+    prepare_batched_data,
     prepare_sample_points,
     prepare_sample_tensors,
     select_field_views,
 )
 from algorithms.field_diagnostics import generate_field_diagnostics
-from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set, resolve_viewidxs
+from project_contracts import load_config, load_field_calibration, resolve_set, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -61,23 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def resolve_remap_dir(config: dict, set_name: str) -> Path:
-    try:
-        return real_set(config, set_name)["output_dir"]
-    except KeyError:
-        pass
-    try:
-        return checkerboard_set(config, set_name)["preprocess_dir"]
-    except KeyError as exc:
-        raise KeyError(f"Unknown real/checkerboard set for photometric refinement: {set_name}") from exc
+    dataset, kind = resolve_set(config, set_name)
+    return dataset["output_dir"] if kind == "real" else dataset["preprocess_dir"]
 
 
 def resolve_stack_viewidxs(config: dict, set_name: str, nnum: int) -> np.ndarray:
-    try:
-        real_set(config, set_name)
-        view_spec = config["preprocess"]["view_spec"]
-    except KeyError:
-        checkerboard_set(config, set_name)
-        view_spec = config["checkerboard"]["view_spec"]
+    _dataset, kind = resolve_set(config, set_name)
+    view_spec = config["preprocess"]["view_spec"] if kind == "real" else config["checkerboard"]["view_spec"]
     return np.asarray(resolve_viewidxs(view_spec, nnum), dtype=np.int64)
 
 
@@ -227,10 +219,12 @@ def load_samples(
     rng = np.random.default_rng(args.seed)
     samples: list[dict] = []
     records: list[dict] = []
+    total_loaded = 0
     for set_name in args.set_names:
         remap_dir = resolve_remap_dir(config, set_name)
         stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
         source_samples, selection = select_source_samples(args, set_name, remap_dir)
+        print(f"  [{set_name}] {len(source_samples)} samples from {remap_dir}", flush=True)
         for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
             sample = prepare_sample_points(
                 stack_path,
@@ -248,10 +242,13 @@ def load_samples(
                 rng=rng,
             )
             if sample is None:
+                print(f"    {source_pos+1}/{len(source_samples)} {name} -> skipped", flush=True)
                 continue
             image_split = "heldout" if args.heldout_stride > 1 and (source_pos + 1) % args.heldout_stride == 0 else "fit"
             sample["image_split"] = image_split
             samples.append(sample)
+            total_loaded += 1
+            print(f"    {source_pos+1}/{len(source_samples)} {name} -> {len(sample['x'])} pts ({image_split})", flush=True)
             records.append(
                 {
                     "set": set_name,
@@ -344,18 +341,28 @@ def evaluate_by_source(
     selected_uv: np.ndarray,
     delta: torch.Tensor,
     device: torch.device,
+    batch: dict | None = None,
 ) -> dict:
+    from algorithms.photometric_field_refine import evaluate_loss_batched
     baseline_delta = torch.zeros_like(delta)
     out = {}
     for set_name in sorted({str(sample["set"]) for sample in samples}):
-        subset = [sample for sample in samples if sample["set"] == set_name]
-        with torch.no_grad():
-            initial, initial_obs = evaluate_loss(subset, corner_offsets, baseline_delta, selected_viewidxs, selected_uv, device)
-            final, final_obs = evaluate_loss(subset, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        if batch is not None:
+            mask = torch.tensor(
+                [s["set"] == set_name for s in samples], dtype=torch.bool, device=device,
+            )
+            with torch.no_grad():
+                initial, initial_obs = evaluate_loss_batched(batch, corner_offsets, baseline_delta, selected_uv, device, sample_mask=mask)
+                final, final_obs = evaluate_loss_batched(batch, corner_offsets, delta, selected_uv, device, sample_mask=mask)
+        else:
+            subset = [sample for sample in samples if sample["set"] == set_name]
+            with torch.no_grad():
+                initial, initial_obs = evaluate_loss(subset, corner_offsets, baseline_delta, selected_viewidxs, selected_uv, device)
+                final, final_obs = evaluate_loss(subset, corner_offsets, delta, selected_viewidxs, selected_uv, device)
         initial_float = float(initial.detach().cpu())
         final_float = float(final.detach().cpu())
         out[set_name] = {
-            "sample_count": int(len(subset)),
+            "sample_count": int(sum(1 for s in samples if s["set"] == set_name)),
             "initial_loss": initial_float,
             "final_loss": final_float,
             "obs": int(final_obs or initial_obs),
@@ -427,6 +434,8 @@ def main() -> None:
         )
         return
 
+    t0 = time.time()
+    print(f"Loading field calibration ...", flush=True)
     field = load_field_calibration(config)
     model_a = np.asarray(field["a"], dtype=np.float32)
     model_b = np.asarray(field["b"], dtype=np.float32)
@@ -435,13 +444,36 @@ def main() -> None:
     nx, ny = model_a.shape
     selected_local, selected_viewidxs, selected_uv = select_field_views(field, nnum, args.max_views)
     corner_offsets_np = fieldoffset[:, :, selected_local, :].transpose(2, 1, 0, 3).copy()
+    print(f"  grid {nx}x{ny}, {len(selected_viewidxs)} views selected [{time.time()-t0:.1f}s]", flush=True)
 
+    print(f"Loading samples ...", flush=True)
     samples, sample_records = load_samples(args, config, nx, ny, nnum, selected_viewidxs)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    prepare_sample_tensors(samples, selected_viewidxs, model_a, model_b, model_c, device)
-    corner_offsets = torch.as_tensor(corner_offsets_np, dtype=torch.float32, device=device)
-    fit_samples = [sample for sample in samples if sample["image_split"] == "fit"]
+    print(f"  {len(samples)} samples loaded [{time.time()-t0:.1f}s]", flush=True)
 
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    fit_samples = [sample for sample in samples if sample["image_split"] == "fit"]
+    corner_offsets = torch.as_tensor(corner_offsets_np, dtype=torch.float32, device=device)
+
+    # Try vectorized batch path first; fall back to legacy streaming if OOM
+    batch = None
+    if device.type == "cuda":
+        V_est = len(selected_viewidxs)
+        mem_gb = len(fit_samples) * V_est * 768 * 1024 * 2 / 1e9  # fp16 stacks estimate
+        print(f"Attempting batched eval ({len(fit_samples)} samples, ~{mem_gb:.1f} GB stacks) ...", flush=True)
+        try:
+            batch = prepare_batched_data(fit_samples, model_a, model_b, model_c, device)
+            print(f"  batched: {batch['N']}x{batch['V']}x{batch['H']}x{batch['W']} fp16 on {device} [{time.time()-t0:.1f}s]", flush=True)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            batch = None
+            print(f"  CUDA OOM — falling back to legacy streaming eval", flush=True)
+
+    if batch is None:
+        print(f"Preparing legacy per-sample tensors on {device} ...", flush=True)
+        prepare_sample_tensors(samples, selected_viewidxs, model_a, model_b, model_c, device)
+        print(f"  done [{time.time()-t0:.1f}s]", flush=True)
+
+    print(f"Fitting ({args.iterations} iterations, {len(fit_samples)} fit samples) ...", flush=True)
     result = fit_cell_offsets(
         fit_samples,
         corner_offsets,
@@ -454,10 +486,12 @@ def main() -> None:
         args.smooth_weight,
         args.mag_weight,
         device,
+        batch=batch,
     )
     delta = result["delta"]
     if delta is None:
         raise RuntimeError("cell_offset fit did not produce a delta tensor.")
+    print(f"  fit done: loss {result['initial_loss']:.6f} -> {result['final_loss']:.6f} [{time.time()-t0:.1f}s]", flush=True)
     delta_np = delta.detach().cpu().numpy()
 
     summary = {
@@ -481,9 +515,14 @@ def main() -> None:
             "obs": int(result["obs"]),
             "improvement_fraction": float((float(result["initial_loss"]) - float(result["final_loss"])) / max(float(result["initial_loss"]), 1e-9)),
         },
-        "fit_by_source": evaluate_by_source(fit_samples, corner_offsets, selected_viewidxs, selected_uv, delta, device),
+        "fit_by_source": evaluate_by_source(fit_samples, corner_offsets, selected_viewidxs, selected_uv, delta, device, batch=batch),
     }
     if args.heldout_stride > 1:
+        # Heldout eval uses ALL samples (fit + heldout) via legacy evaluate_loss,
+        # which requires per-sample tensors (x_t, y_t, ...).  When the batch
+        # path was used for fitting, these were never created — prepare them now.
+        if batch is not None:
+            prepare_sample_tensors(samples, selected_viewidxs, model_a, model_b, model_c, device)
         summary["image_heldout"] = evaluate_image_heldout(samples, corner_offsets, selected_viewidxs, selected_uv, delta, device)
 
     field_asset_dir = config["paths"]["field_calib"]["asset_dir"]

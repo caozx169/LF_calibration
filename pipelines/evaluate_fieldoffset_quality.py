@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import tifffile as tif
 
-from project_contracts import checkerboard_set, load_config, load_field_calibration, real_set, resolve_viewidxs
+from project_contracts import load_config, load_field_calibration, resolve_set, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,14 +56,10 @@ def parse_patterns(value: str) -> list[tuple[int, int]]:
 
 
 def resolve_set_dir(config: dict[str, Any], set_name: str) -> tuple[Path, str]:
-    try:
-        return checkerboard_set(config, set_name)["preprocess_dir"], "checkerboard"
-    except KeyError:
-        pass
-    try:
-        return real_set(config, set_name)["output_dir"], "real"
-    except KeyError as exc:
-        raise KeyError(f"Unknown checkerboard/real set: {set_name}") from exc
+    dataset, kind = resolve_set(config, set_name)
+    if kind == "checkerboard":
+        return dataset["preprocess_dir"], kind
+    return dataset["output_dir"], kind
 
 
 def list_samples(remap_dir: Path, max_count: int, sample_offset: int) -> list[tuple[str, Path, Path]]:

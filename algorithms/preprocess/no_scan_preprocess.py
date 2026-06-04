@@ -10,6 +10,7 @@ from loguru import logger
 import PyMps as mps
 
 from algorithms.preprocess.view_sampling import build_lattice_sampling_maps
+from project_contracts import build_center_grid_viewidxs
 
 
 def fill_nan_weighted(arr):
@@ -54,12 +55,6 @@ def process_mpdat(mpdat_path):
     return img, depth, x, y
 
 
-def build_center_grid_viewidxs(nnum, grid_size=5):
-    if grid_size <= 0 or grid_size > nnum:
-        raise ValueError(f'grid_size out of range: {grid_size}')
-    start = (nnum - grid_size) // 2
-    end = start + grid_size
-    return [v * nnum + u for v in range(start, end) for u in range(start, end)]
 
 
 def _normalize_slope_views(slope_views, percentile):

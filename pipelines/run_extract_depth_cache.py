@@ -16,17 +16,24 @@ from loguru import logger
 
 from algorithms.preprocess.no_scan_preprocess import process_mpdat
 from project_contracts import (
-    checkerboard_set,
     depth_cache_dir,
     depth_cache_sets,
     ensure_dir,
     load_config,
-    real_set,
+    resolve_set,
 )
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Extract private MPDAT depth cache for center/depth projection.")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Extract private depth cache from MPDAT sidecar files.  "
+            "Outputs per sample: .png (grayscale intensity for MATLAB center_calib "
+            "corner detection), _x.tif/_y.tif/_z.tif (3D coordinates for depth projection).  "
+            "Primarily needed for checkerboard sets whose .png feeds MATLAB center_calib; "
+            "real sets can use this cache as an optional acceleration path for projection."
+        ),
+    )
     parser.add_argument("--config", required=True)
     parser.add_argument("--sets", nargs="*", default=None, help="Configured checkerboard/real set names. Defaults to depth_cache.sets.")
     parser.add_argument("--overwrite", action="store_true", help="Regenerate existing private depth cache files.")
@@ -34,14 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def resolve_source(config: dict[str, Any], name: str) -> dict[str, Any]:
-    try:
-        return checkerboard_set(config, name)
-    except KeyError:
-        pass
-    try:
-        return real_set(config, name)
-    except KeyError as exc:
-        raise KeyError(f"Unknown depth cache source set: {name}") from exc
+    dataset, _kind = resolve_set(config, name)
+    return dataset
 
 
 def output_paths(cache_dir: Path, stem: str) -> list[Path]:

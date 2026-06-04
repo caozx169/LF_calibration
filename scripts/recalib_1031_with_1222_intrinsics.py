@@ -1,5 +1,11 @@
 """Re-estimate 1031's camera pose using 1222's intrinsics (K matrix).
 
+.. deprecated::
+    This script is superseded by the ``center_calib.intrinsic_source`` config
+    field.  Use ``python pipelines/run_center_calib.py --config dataset_20251031``
+    instead, which reads ``intrinsic_source`` from the config and runs the PnP
+    path automatically.  This script is kept for reference only.
+
 Rationale: 1031's K was calibrated with a printed checkerboard (low precision),
 resulting in ~7% fx bias. Since both datasets use the same camera+lens, 1222's K
 (calibrated with a precision board) is more trustworthy.

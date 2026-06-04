@@ -81,11 +81,9 @@ CONFIG = {
         "enable_white_balance": False,
         "enable_bad_pixel_mask": False,
         "enable_field_offset": True,
-        "export_projected_depth": True,
     },
     "matlab": {
         "show_figures": False,
         "save_figures": True,
     },
 }
-

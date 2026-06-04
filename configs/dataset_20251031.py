@@ -45,6 +45,9 @@ CONFIG = {
         "enable_highlight_processing": False,
         "overexposed_grid_size": 5,
     },
+    "center_calib": {
+        "intrinsic_source": "dataset_20251222",
+    },
     "checkerboard": {
         "square_size": 20,
         "grid_size": 9,
@@ -67,7 +70,6 @@ CONFIG = {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,
         "enable_field_offset": True,
-        "export_projected_depth": True,
     },
     "matlab": {
         "show_figures": False,

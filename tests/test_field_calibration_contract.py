@@ -7,7 +7,7 @@ import pytest
 from scipy.io import savemat
 
 from pipelines.evaluate_fieldoffset_quality import build_corrected_stack, resolve_requested_sets, write_corrected_stack
-from project_contracts import depth_cache_dir, depth_cache_sets, load_field_calibration, normalize_config
+from project_contracts import depth_cache_dir, depth_cache_sets, load_field_calibration, normalize_config, projection_sets, projection_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,11 +123,27 @@ def test_extract_prefield_does_not_project_depths() -> None:
     assert ".png" not in text
 
 
-def test_depth_cache_sets_are_explicit(tmp_path) -> None:
-    config = _config(tmp_path)
-    assert depth_cache_dir(config, "checkerboard") == tmp_path / "depth_cache" / "checkerboard"
-    with pytest.raises(KeyError, match="depth_cache.sets"):
-        depth_cache_sets(config)
+def test_depth_cache_sets_default_to_checkerboard_only(tmp_path) -> None:
+    config = normalize_config(
+        {
+            "dataset_name": "unit",
+            "paths": {
+                "output_root": tmp_path,
+                "field_calib": {"asset_dir": tmp_path},
+                "raw_calib": {},
+                "checkerboard_sets": [
+                    {"name": "cb1", "input_root": tmp_path, "preprocess_dir": tmp_path / "cb1"},
+                    {"name": "cb2", "input_root": tmp_path, "preprocess_dir": tmp_path / "cb2"},
+                ],
+                "real_sets": [
+                    {"name": "real1", "input_root": tmp_path, "output_dir": tmp_path / "real1"},
+                ],
+            },
+        }
+    )
+    assert depth_cache_sets(config) == ["cb1", "cb2"]
+    assert "real1" not in depth_cache_sets(config)
+    assert depth_cache_dir(config, "cb1") == tmp_path / "depth_cache" / "cb1"
 
 
 def test_fieldoffset_quality_sets_are_lambertian_only(tmp_path) -> None:
@@ -164,12 +180,43 @@ def test_depth_cache_script_writes_private_cache_only() -> None:
     assert "_z.tif" in text
 
 
-def test_center_and_projection_use_private_depth_cache() -> None:
-    center_text = (ROOT / "pipelines" / "run_center_calib.py").read_text(encoding="utf-8")
-    matlab_text = (ROOT / "algorithms" / "center_calib_matlab" / "run_center_calibration.m").read_text(encoding="utf-8")
+def test_projection_supports_dual_source_and_public_enumeration() -> None:
     project_text = (ROOT / "pipelines" / "run_project_prefield_depths.py").read_text(encoding="utf-8")
-    assert "depthCacheRoot" in center_text
-    assert "depthCacheRoot" in matlab_text
-    assert "depth_cache_dir" in project_text
-    assert 'public_dir / f"{stem}_z_proj.tif"' in project_text
-    assert 'public_dir / f"{stem}_x.tif"' not in project_text
+    # Reads projection.sets, not depth_cache.sets
+    assert "projection_sets" in project_text
+    assert "projection_source" in project_text
+    # Enumerates from public stacks, not from cache
+    assert "list_public_stacks" in project_text
+    # Supports both source paths
+    assert "_try_cache_source" in project_text
+    assert "_try_mpdat_source" in project_text
+    # Raises on failures or stale outputs
+    assert "RuntimeError" in project_text
+    # Cache eligibility guard: only uses cache for sets in depth_cache.sets
+    assert "cache_eligible" in project_text
+    assert "depth_cache_sets" in project_text
+    # Freshness: stale _z_proj is fatal, checks both stack and calib mtime
+    assert "stale_existing" in project_text
+    assert "freshness_floor" in project_text
+    assert "calib_mtime" in project_text
+    assert "all_stale" in project_text
+
+
+def test_projection_config_defaults(tmp_path) -> None:
+    config = normalize_config(
+        {
+            "dataset_name": "unit",
+            "paths": {
+                "output_root": tmp_path,
+                "raw_calib": {},
+                "checkerboard_sets": [
+                    {"name": "cb1", "input_root": tmp_path, "preprocess_dir": tmp_path / "cb1"},
+                ],
+                "real_sets": [
+                    {"name": "real1", "input_root": tmp_path, "output_dir": tmp_path / "real1"},
+                ],
+            },
+        }
+    )
+    assert projection_sets(config) == ["cb1", "real1"]
+    assert projection_source(config) == "auto"

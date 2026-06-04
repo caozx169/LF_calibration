@@ -66,7 +66,10 @@ CONFIG = {
         "sets": ["checkerboard", "checkerboard2", "pointboard"],
     },
     "photometric_refine": {
-        "sets": ["checkerboard", "checkerboard2", "pointboard"],
+        "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
+        "sample_lists": {
+            "real1": r"configs\sample_lists\20251222_real1_lambertian_strict.txt",
+        },
     },
     "apply_fieldoffset": {
         "sets": ["pointboard", "real1"],
@@ -75,13 +78,12 @@ CONFIG = {
         "sets": ["checkerboard", "checkerboard2", "pointboard"],
     },
     "depth_cache": {
-        "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
+        "sets": ["checkerboard", "checkerboard2"],
     },
     "extract_options": {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,
         "enable_field_offset": True,
-        "export_projected_depth": True,
     },
     "matlab": {
         "show_figures": False,

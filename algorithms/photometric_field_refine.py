@@ -162,6 +162,55 @@ def prepare_sample_tensors(
         sample["c_t"] = torch.as_tensor(model_c[sample["cell_x"], sample["cell_y"]], dtype=torch.float32, device=device)
 
 
+def prepare_batched_data(
+    samples: list[dict[str, Any]],
+    model_a: np.ndarray,
+    model_b: np.ndarray,
+    model_c: np.ndarray,
+    device: torch.device,
+) -> dict[str, Any]:
+    """Pre-batch all sample data into padded GPU tensors for vectorized evaluation."""
+    N = len(samples)
+    max_pts = max(len(s["x"]) for s in samples)
+    first_stack = np.asarray(samples[0]["stack"])
+    V, H, W = first_stack.shape
+
+    x = torch.zeros(N, max_pts, device=device)
+    y = torch.zeros(N, max_pts, device=device)
+    z = torch.zeros(N, max_pts, device=device)
+    ref = torch.zeros(N, max_pts, device=device)
+    cell_x = torch.zeros(N, max_pts, dtype=torch.long, device=device)
+    cell_y = torch.zeros(N, max_pts, dtype=torch.long, device=device)
+    a_vals = torch.zeros(N, max_pts, device=device)
+    b_vals = torch.zeros(N, max_pts, device=device)
+    c_vals = torch.zeros(N, max_pts, device=device)
+    valid = torch.zeros(N, max_pts, dtype=torch.bool, device=device)
+    stacks = torch.zeros(N, V, H, W, dtype=torch.float16, device=device)
+
+    for i, s in enumerate(samples):
+        n = len(s["x"])
+        x[i, :n] = torch.as_tensor(s["x"], dtype=torch.float32)
+        y[i, :n] = torch.as_tensor(s["y"], dtype=torch.float32)
+        z[i, :n] = torch.as_tensor(s["z"], dtype=torch.float32)
+        ref[i, :n] = torch.as_tensor(s["ref"], dtype=torch.float32)
+        cx_np, cy_np = s["cell_x"], s["cell_y"]
+        cell_x[i, :n] = torch.as_tensor(cx_np, dtype=torch.long)
+        cell_y[i, :n] = torch.as_tensor(cy_np, dtype=torch.long)
+        a_vals[i, :n] = torch.as_tensor(model_a[cx_np, cy_np], dtype=torch.float32)
+        b_vals[i, :n] = torch.as_tensor(model_b[cx_np, cy_np], dtype=torch.float32)
+        c_vals[i, :n] = torch.as_tensor(model_c[cx_np, cy_np], dtype=torch.float32)
+        valid[i, :n] = True
+        stacks[i] = torch.as_tensor(np.asarray(s["stack"]), dtype=torch.float16)
+
+    return {
+        "x": x, "y": y, "z": z, "ref": ref,
+        "cell_x": cell_x, "cell_y": cell_y,
+        "a": a_vals, "b": b_vals, "c": c_vals,
+        "valid": valid, "stacks": stacks,
+        "N": N, "V": V, "H": H, "W": W, "max_pts": max_pts,
+    }
+
+
 def robust_affine_loss(sampled: torch.Tensor, ref: torch.Tensor) -> torch.Tensor:
     sampled_mean = sampled.mean()
     ref_mean = ref.mean()
@@ -182,6 +231,82 @@ def delta_regularizer(delta: torch.Tensor, smooth_weight: float, mag_weight: flo
     return reg
 
 
+def evaluate_loss_batched(
+    batch: dict[str, Any],
+    corner_offsets: torch.Tensor,
+    delta: torch.Tensor,
+    selected_uv: np.ndarray,
+    device: torch.device,
+    sample_mask: torch.Tensor | None = None,
+) -> tuple[torch.Tensor, int]:
+    """Vectorized loss: loops over V views, batches all N samples per view."""
+    x, y, z, ref = batch["x"], batch["y"], batch["z"], batch["ref"]
+    cx, cy = batch["cell_x"], batch["cell_y"]
+    a, b, c = batch["a"], batch["b"], batch["c"]
+    base_valid = batch["valid"]
+    stacks = batch["stacks"]
+    N, V, H, W = batch["N"], batch["V"], batch["H"], batch["W"]
+
+    if sample_mask is not None:
+        # Mask out excluded samples by zeroing their valid flags
+        valid = base_valid & sample_mask[:, None]
+    else:
+        valid = base_valid
+
+    pred = a / (z + b) + c  # (N, P)
+    total = corner_offsets + delta  # (V, ny, nx, 2)
+
+    uv_t = torch.as_tensor(selected_uv, dtype=torch.float32, device=device)  # (V, 2)
+
+    losses: list[torch.Tensor] = []
+    total_obs = 0
+
+    for v in range(V):
+        off = total[v, cy, cx, :]  # (N, P, 2)
+        wx = x + pred * uv_t[v, 1] - off[:, :, 0]  # (N, P)
+        wy = y + pred * uv_t[v, 0] - off[:, :, 1]  # (N, P)
+
+        ok = valid & (wx >= 1.0) & (wx <= W - 2.0) & (wy >= 1.0) & (wy <= H - 2.0)
+        ok_count = ok.float().sum(dim=1)  # (N,)
+        pair_valid = ok_count >= 64  # (N,)
+
+        if not pair_valid.any():
+            continue
+
+        gx = 2.0 * wx / (W - 1) - 1.0
+        gy = 2.0 * wy / (H - 1) - 1.0
+        grid = torch.stack((gx, gy), dim=-1).unsqueeze(1)  # (N, 1, P, 2)
+
+        view_imgs = stacks[:, v].float().unsqueeze(1)  # (N, 1, H, W)
+        sampled = F.grid_sample(
+            view_imgs, grid, mode="bilinear", padding_mode="border", align_corners=True,
+        ).squeeze(1).squeeze(1)  # (N, P)
+
+        # Vectorized robust affine loss per sample
+        ok_f = ok.float()
+        ok_c = ok_count.clamp(min=1)
+        s_mean = (sampled * ok_f).sum(1) / ok_c  # (N,)
+        r_mean = (ref * ok_f).sum(1) / ok_c  # (N,)
+
+        s_c = (sampled - s_mean[:, None]) * ok_f
+        r_c = (ref - r_mean[:, None]) * ok_f
+
+        alpha = (s_c * r_c).sum(1) / (r_c.square().sum(1) + 1e-5)  # (N,)
+        beta = s_mean - alpha * r_mean
+
+        residual = (sampled - alpha[:, None] * ref - beta[:, None]) * ok_f
+        robust = torch.sqrt(residual.square() + 1e-4)
+        per_sample = (robust * ok_f).sum(1) / ok_c  # (N,)
+
+        valid_losses = per_sample[pair_valid]
+        losses.append(valid_losses)
+        total_obs += int((ok_count * pair_valid.float()).sum().item())
+
+    if not losses:
+        return torch.tensor(float("nan"), device=device), 0
+    return torch.cat(losses).mean(), total_obs
+
+
 def evaluate_loss(
     samples: list[dict[str, Any]],
     corner_offsets: torch.Tensor,
@@ -190,6 +315,7 @@ def evaluate_loss(
     selected_uv: np.ndarray,
     device: torch.device,
 ) -> tuple[torch.Tensor, int]:
+    """Legacy per-sample loop version, kept for evaluate_by_source / evaluate_image_heldout."""
     losses: list[torch.Tensor] = []
     point_total = 0
     for sample in samples:
@@ -246,18 +372,27 @@ def fit_cell_offsets(
     smooth_weight: float,
     mag_weight: float,
     device: torch.device,
+    batch: dict[str, Any] | None = None,
+    batch_sample_mask: torch.Tensor | None = None,
 ) -> dict[str, Any]:
+    use_batched = batch is not None
     delta = torch.zeros((len(selected_viewidxs), ny, nx, 2), dtype=torch.float32, device=device, requires_grad=True)
     opt = torch.optim.Adam([delta], lr=lr)
+
+    def _eval(d: torch.Tensor) -> tuple[torch.Tensor, int]:
+        if use_batched:
+            return evaluate_loss_batched(batch, corner_offsets, d, selected_uv, device, batch_sample_mask)
+        return evaluate_loss(samples, corner_offsets, d, selected_viewidxs, selected_uv, device)
+
     with torch.no_grad():
-        base_loss, base_obs = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        base_loss, base_obs = _eval(delta)
     history = [{"iter": 0, "loss": float(base_loss.detach().cpu())}]
     best_loss = history[0]["loss"]
     best_iter = 0
     best_delta = delta.detach().clone()
     for it in range(1, iterations + 1):
         opt.zero_grad()
-        data_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        data_loss, _ = _eval(delta)
         loss = data_loss + delta_regularizer(delta, smooth_weight, mag_weight)
         loss.backward()
         opt.step()
@@ -265,17 +400,17 @@ def fit_cell_offsets(
             delta.clamp_(-2.0, 2.0)
         if it == iterations or it % max(1, iterations // 10) == 0:
             with torch.no_grad():
-                current_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+                current_loss, _ = _eval(delta)
             loss_float = float(current_loss.detach().cpu())
             if loss_float < best_loss:
                 best_loss = loss_float
                 best_iter = it
                 best_delta = delta.detach().clone()
             history.append({"iter": it, "loss": loss_float})
-            print(f"cell_offset iter={it:04d} loss={loss_float:.6f}")
+            print(f"cell_offset iter={it:04d} loss={loss_float:.6f}", flush=True)
     with torch.no_grad():
         delta.copy_(best_delta)
-        final_loss, _ = evaluate_loss(samples, corner_offsets, delta, selected_viewidxs, selected_uv, device)
+        final_loss, _ = _eval(delta)
     return {
         "delta": delta,
         "history": history,

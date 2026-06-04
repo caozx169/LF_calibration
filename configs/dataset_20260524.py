@@ -96,13 +96,12 @@ CONFIG = {
         "sets": ["checkerboard", "checkerboard2", "pointboard"],
     },
     "depth_cache": {
-        "sets": ["checkerboard", "checkerboard2", "pointboard", "real1"],
+        "sets": ["checkerboard", "checkerboard2"],
     },
     "extract_options": {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,
         "enable_field_offset": True,
-        "export_projected_depth": True,
     },
     "matlab": {
         "show_figures": False,
