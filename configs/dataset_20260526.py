@@ -53,6 +53,7 @@ CONFIG = {
         "field_calib_sources": ["checkerboard"],
         "depth_min": 500,
         "depth_max": 1800,
+        "block_size": [768, 1024],
     },
     "extract_options": {
         "enable_white_balance": True,

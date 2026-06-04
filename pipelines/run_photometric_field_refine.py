@@ -29,6 +29,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Generate a photometric-refined field calibration asset.")
     parser.add_argument("--config", default="configs.dataset_20251222")
     parser.add_argument("--set-names", nargs="+", default=None)
+    parser.add_argument(
+        "--sample-list",
+        action="append",
+        default=[],
+        metavar="SET=PATH",
+        help=(
+            "Per-set sample allowlist override. May be repeated. "
+            "Sets with an allowlist use only listed sample names; unlisted sets use all samples."
+        ),
+    )
     parser.add_argument("--sample-offset", type=int, default=0)
     parser.add_argument("--max-samples", type=int, default=0, help="Per-source cap. 0 means all available samples.")
     parser.add_argument("--max-views", type=int, default=0, help="Non-center field view cap. 0 means all non-center field views.")
@@ -46,6 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--compare-debug-mat", type=Path, default=None)
     parser.add_argument("--diagnostics-dir", type=Path, default=None)
     parser.add_argument("--skip-diagnostics", action="store_true")
+    parser.add_argument("--dry-run-samples", action="store_true", help="Print selected sample records and exit before loading images or fitting.")
     return parser
 
 
@@ -70,6 +81,139 @@ def resolve_stack_viewidxs(config: dict, set_name: str, nnum: int) -> np.ndarray
     return np.asarray(resolve_viewidxs(view_spec, nnum), dtype=np.int64)
 
 
+def normalize_sample_name(raw: str) -> str:
+    name = Path(raw.strip()).name
+    for suffix in ("_z_proj.tif", "_interp.tif", ".tif"):
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+            break
+    return name.strip()
+
+
+def read_sample_list(path: Path) -> list[str]:
+    if not path.exists():
+        raise FileNotFoundError(f"Sample list does not exist: {path}")
+    samples: list[str] = []
+    seen: set[str] = set()
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        value = line.split("#", 1)[0].strip()
+        if not value:
+            continue
+        name = normalize_sample_name(value)
+        if not name:
+            continue
+        if name in seen:
+            raise ValueError(f"Duplicate sample '{name}' in {path} line {line_number}")
+        seen.add(name)
+        samples.append(name)
+    if not samples:
+        raise ValueError(f"Sample list is empty: {path}")
+    return samples
+
+
+def resolve_repo_path(path_value: str | Path) -> Path:
+    path = Path(path_value)
+    if not path.is_absolute():
+        path = ROOT / path
+    return path.resolve()
+
+
+def load_sample_lists(photometric_cfg: dict, overrides: list[str]) -> dict[str, dict]:
+    entries: dict[str, Path] = {}
+    for set_name, path_value in photometric_cfg.get("sample_lists", {}).items():
+        entries[str(set_name)] = resolve_repo_path(path_value)
+    for override in overrides:
+        if "=" not in override:
+            raise ValueError(f"--sample-list must use SET=PATH format, got: {override}")
+        set_name, path_value = override.split("=", 1)
+        set_name = set_name.strip()
+        if not set_name:
+            raise ValueError(f"--sample-list missing set name: {override}")
+        entries[set_name] = resolve_repo_path(path_value.strip())
+
+    return {
+        set_name: {
+            "path": path,
+            "samples": read_sample_list(path),
+        }
+        for set_name, path in entries.items()
+    }
+
+
+def sample_selection_summary(sample_lists: dict[str, dict]) -> dict:
+    return {
+        "mode": "per_set_allowlist",
+        "default_for_unlisted_sets": "all",
+        "constrained_sets": sorted(sample_lists),
+        "sample_lists": {set_name: str(entry["path"]) for set_name, entry in sorted(sample_lists.items())},
+    }
+
+
+def select_source_samples(
+    args: argparse.Namespace,
+    set_name: str,
+    remap_dir: Path,
+) -> tuple[list[tuple[str, Path, Path]], dict]:
+    sample_lists: dict[str, dict] = getattr(args, "sample_lists", {})
+    allowlist = sample_lists.get(set_name)
+    if allowlist is None:
+        return (
+            list_depth_samples(remap_dir, args.max_samples, args.sample_offset),
+            {
+                "mode": "all",
+                "sample_list_path": None,
+            },
+        )
+
+    all_samples = list_depth_samples(remap_dir, 0, 0)
+    by_name = {name: (name, stack_path, depth_path) for name, stack_path, depth_path in all_samples}
+    listed_names = list(allowlist["samples"])
+    missing = [name for name in listed_names if name not in by_name]
+    if missing:
+        raise FileNotFoundError(
+            f"Sample list for set '{set_name}' contains samples without matching .tif/_z_proj.tif pairs "
+            f"in {remap_dir}: {missing}"
+        )
+
+    selected = [by_name[name] for name in listed_names]
+    if args.sample_offset > 0:
+        selected = selected[args.sample_offset :]
+    if args.max_samples > 0:
+        selected = selected[: args.max_samples]
+
+    return (
+        selected,
+        {
+            "mode": "allowlist",
+            "sample_list_path": str(allowlist["path"]),
+            "listed_count": len(listed_names),
+        },
+    )
+
+
+def collect_selected_sample_records(args: argparse.Namespace, config: dict, nnum: int) -> list[dict]:
+    records: list[dict] = []
+    for set_name in args.set_names:
+        remap_dir = resolve_remap_dir(config, set_name)
+        stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
+        source_samples, selection = select_source_samples(args, set_name, remap_dir)
+        for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
+            image_split = "heldout" if args.heldout_stride > 1 and (source_pos + 1) % args.heldout_stride == 0 else "fit"
+            records.append(
+                {
+                    "set": set_name,
+                    "name": name,
+                    "image_split": image_split,
+                    "selection_mode": selection["mode"],
+                    "sample_list_path": selection["sample_list_path"],
+                    "stack_path": str(stack_path),
+                    "depth_path": str(depth_path),
+                    "stack_viewidxs_zero_based": stack_viewidxs.astype(int).tolist(),
+                }
+            )
+    return records
+
+
 def load_samples(
     args: argparse.Namespace,
     config: dict,
@@ -86,11 +230,7 @@ def load_samples(
     for set_name in args.set_names:
         remap_dir = resolve_remap_dir(config, set_name)
         stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
-        source_samples = list_depth_samples(
-            remap_dir,
-            args.max_samples,
-            args.sample_offset,
-        )
+        source_samples, selection = select_source_samples(args, set_name, remap_dir)
         for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
             sample = prepare_sample_points(
                 stack_path,
@@ -117,6 +257,8 @@ def load_samples(
                     "set": set_name,
                     "name": name,
                     "image_split": image_split,
+                    "selection_mode": selection["mode"],
+                    "sample_list_path": selection["sample_list_path"],
                     "points": int(len(sample["x"])),
                     "stack_path": str(stack_path),
                     "depth_path": str(depth_path),
@@ -262,8 +404,29 @@ def main() -> None:
     config = load_config(args.config)
     photometric_cfg = config["photometric_refine"]
     set_names = args.set_names if args.set_names is not None else photometric_cfg["sets"]
+    args.set_names = set_names
+    args.sample_lists = load_sample_lists(photometric_cfg, args.sample_list)
     preprocess = config["preprocess"]
     nnum = int(preprocess["Nnum"])
+    if args.dry_run_samples:
+        sample_records = collect_selected_sample_records(args, config, nnum)
+        print(
+            json.dumps(
+                {
+                    "config": args.config,
+                    "set_names": set_names,
+                    "sample_selection": sample_selection_summary(args.sample_lists),
+                    "sample_count_by_source": {
+                        set_name: sum(1 for record in sample_records if record["set"] == set_name)
+                        for set_name in set_names
+                    },
+                    "samples": sample_records,
+                },
+                indent=2,
+            )
+        )
+        return
+
     field = load_field_calibration(config)
     model_a = np.asarray(field["a"], dtype=np.float32)
     model_b = np.asarray(field["b"], dtype=np.float32)
@@ -273,7 +436,6 @@ def main() -> None:
     selected_local, selected_viewidxs, selected_uv = select_field_views(field, nnum, args.max_views)
     corner_offsets_np = fieldoffset[:, :, selected_local, :].transpose(2, 1, 0, 3).copy()
 
-    args.set_names = set_names
     samples, sample_records = load_samples(args, config, nx, ny, nnum, selected_viewidxs)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     prepare_sample_tensors(samples, selected_viewidxs, model_a, model_b, model_c, device)
@@ -301,6 +463,7 @@ def main() -> None:
     summary = {
         "config": args.config,
         "set_names": set_names,
+        "sample_selection": sample_selection_summary(args.sample_lists),
         "input_stack_semantics": ".tif is the pre-fieldoffset input domain",
         "fieldoffset_refine_semantics": "corner init plus photometric_delta",
         "heldout_stride": int(args.heldout_stride),

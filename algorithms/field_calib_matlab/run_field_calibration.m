@@ -49,6 +49,7 @@ function run_field_calibration(stageConfigPath)
     if isempty(files_path)
         error('No checkerboard tif stacks found for field calibration.');
     end
+    fprintf('[field] collected %d public tif stacks from %d roots.\n', length(files_path), length(rootpaths));
 
     if isfield(cfg, 'preprocessViewidxs') && isfield(cfg, 'fieldViewidxs') && isfield(cfg, 'fieldUvs')
         preprocessViewidxs = double(cfg.preprocessViewidxs(:)');
@@ -81,7 +82,9 @@ function run_field_calibration(stageConfigPath)
     invalid_reasons = repmat({'unprocessed'}, length(files_path), 1);
     imageSize = [];
 
+    fprintf('[field] starting checkerboard corner detection on %d stacks and %d views.\n', length(files_path), numViews);
     for i = 1:length(files_path)
+        fprintf('[field] detect corners %d/%d: %s\n', i, length(files_path), files_path{i});
         viewsimgs = cell(1, numViews);
         for idx = 1:numViews
             tmp = im2double(imread(files_path{i}, viewsidx(idx)));
@@ -116,12 +119,15 @@ function run_field_calibration(stageConfigPath)
         end
         impts2d{i} = imagePoints2D;
     end
+    fprintf('[field] corner detection done: valid=%d invalid=%d.\n', sum(valid_files > 0), sum(valid_files == 0));
 
     depths = cell(length(files_path), 1);
+    fprintf('[field] sampling projected depths for valid stacks.\n');
     for i = 1:length(files_path)
         if valid_files(i) == 0
             continue;
         end
+        fprintf('[field] sample depths %d/%d: %s\n', i, length(files_path), files_path{i});
         depth_img = resolve_depth_proj(files_path{i});
         subs = impts2d{i}(:, :, centerViewLocalIdx);
         subs(isnan(subs)) = 1;
@@ -137,6 +143,7 @@ function run_field_calibration(stageConfigPath)
     end
     impts2d_valid = cat(1, impts2d_valid{:});
     depths_valid = cat(1, depths_valid{:});
+    fprintf('[field] concatenated valid corners: points=%d, valid_sources=%d.\n', size(impts2d_valid, 1), length(valid_files_path));
 
     disparitys = zeros(numViews, size(impts2d_valid, 1), 2);
     disparitys_valid = zeros(numViews, size(impts2d_valid, 1), 2);
@@ -205,6 +212,7 @@ function run_field_calibration(stageConfigPath)
     if isempty(center_points)
         error('Center block is empty; cannot fit center field model.');
     end
+    fprintf('[field] fitting center block (%d,%d) with %d raw points.\n', centerx, centery, numel(center_points));
 
     x_center = repmat(depths_valid(center_points), [1, numViews]);
     y_center = permute(disparitys(:, center_points, :), [2, 1, 3]);
@@ -229,6 +237,8 @@ function run_field_calibration(stageConfigPath)
     center_residual_reject_count = center_reject_stats.reject_count;
     center_residual_reject_ratio = center_reject_stats.reject_ratio;
     center_residual_reject_applied = center_reject_stats.applied;
+    fprintf('[field] center fit done: initial=%d final=%d rejected=%d applied=%d.\n', ...
+        center_initial_fit_sample_count, size(x_center, 1), center_reject_stats.reject_count, center_reject_stats.applied);
     center_norm_disp_before = compute_norm_disp(y_center, uv_offsets, nonCenterIdx);
     center_y_offset = y_center + reshape(center_offset, 1, [], 2);
     center_norm_disp = compute_norm_disp(center_y_offset, uv_offsets, nonCenterIdx);
@@ -244,12 +254,14 @@ function run_field_calibration(stageConfigPath)
     for i = 1:numBlocksX
         for j = 1:numBlocksY
             points = blockPoints{j, i};
+            fprintf('[field] fitting block x=%d/%d y=%d/%d raw_points=%d.\n', i, numBlocksX, j, numBlocksY, numel(points));
             if isempty(points)
                 model_a(i, j) = center_a;
                 model_b(i, j) = center_b;
                 model_c(i, j) = center_c;
                 fieldoffset(i, j, :, :) = center_offset;
                 block_fallback_mask(i, j) = true;
+                fprintf('[field] block x=%d y=%d fallback: empty block.\n', i, j);
                 continue;
             end
             x = repmat(depths_valid(points), [1, numViews]);
@@ -266,6 +278,7 @@ function run_field_calibration(stageConfigPath)
                 model_c(i, j) = center_c;
                 fieldoffset(i, j, :, :) = center_offset;
                 block_fallback_mask(i, j) = true;
+                fprintf('[field] block x=%d y=%d fallback: fit_samples=%d < 3.\n', i, j, size(x, 1));
                 continue;
             end
             [fitresult, offset, norm_disp_before, norm_disp, residual] = fit_block_field_model( ...
@@ -296,8 +309,12 @@ function run_field_calibration(stageConfigPath)
             global_norm_disp_before = [global_norm_disp_before; norm_disp_before(:)]; %#ok<AGROW>
             global_norm_disp_after = [global_norm_disp_after; norm_disp(:)]; %#ok<AGROW>
             global_residuals = [global_residuals; residual(:)]; %#ok<AGROW>
+            fprintf('[field] block x=%d y=%d fit done: initial=%d final=%d rejected=%d fallback=%d rms=%.6f.\n', ...
+                i, j, block_initial_fit_sample_count(i, j), block_fit_sample_count(i, j), ...
+                block_residual_reject_count(i, j), block_fallback_mask(i, j), block_residual_rms(i, j));
         end
     end
+    fprintf('[field] block fitting complete. Generating diagnostics and saving outputs.\n');
 
     uv_index_base = 1;
     uv_order = 'vu';
@@ -406,6 +423,7 @@ function run_field_calibration(stageConfigPath)
     a = model_a;
     b = model_b;
     c = model_c;
+    fprintf('[field] saving field calibration mat: %s\n', savename);
     save(savename, 'a', 'b', 'c', 'fieldoffset', 'disparitys', 'norm_disparitys', ...
         'norm_disparitys_valid', 'depths_valid', 'impts2d_valid', 'blockPoints', 'files_path', 'valid_files', ...
         'valid_files_path', 'invalid_reasons', 'block_sample_count', 'block_initial_fit_sample_count', ...
@@ -424,7 +442,9 @@ function run_field_calibration(stageConfigPath)
     coef.a = -model_a(centerx, centery);
     coef.b = model_b(centerx, centery);
     coef.c = -model_c(centerx, centery);
+    fprintf('[field] saving coef mat: %s\n', coefname);
     save(coefname, '-struct', 'coef');
+    fprintf('[field] field calibration complete.\n');
 end
 
 function [fitresult, offset, norm_disp_before, norm_disp, residual] = fit_block_field_model(x, y, uv_offsets, nonCenterIdx, numNonCenter, center_a, center_b, center_c)

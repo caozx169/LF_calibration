@@ -56,6 +56,13 @@ CONFIG = {
         "center_calib_source": "checkerboard",
         "field_calib_sources": ["checkerboard", "checkerboard2"],
     },
+    "photometric_refine": {
+        "sets": ["checkerboard", "checkerboard2", "real1", "real2"],
+        "sample_lists": {
+            "real1": r"configs\sample_lists\20251031_real1_lambertian_strict.txt",
+            "real2": r"configs\sample_lists\20251031_real2_lambertian_strict.txt",
+        },
+    },
     "extract_options": {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,
