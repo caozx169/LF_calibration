@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import tifffile as tif
 
-from project_contracts import load_config, load_field_calibration, resolve_set, resolve_viewidxs
+from project_contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -55,13 +55,6 @@ def parse_patterns(value: str) -> list[tuple[int, int]]:
     return patterns
 
 
-def resolve_set_dir(config: dict[str, Any], set_name: str) -> tuple[Path, str]:
-    dataset, kind = resolve_set(config, set_name)
-    if kind == "checkerboard":
-        return dataset["preprocess_dir"], kind
-    return dataset["output_dir"], kind
-
-
 def list_samples(remap_dir: Path, max_count: int, sample_offset: int) -> list[tuple[str, Path, Path]]:
     samples: list[tuple[str, Path, Path]] = []
     for depth_path in sorted(remap_dir.glob("*_z_proj.tif"))[max(0, sample_offset):]:
@@ -82,6 +75,8 @@ def normalize_stack(stack: np.ndarray) -> np.ndarray:
 
 
 def build_corrected_stack(prefield_stack: np.ndarray, field_data: dict[str, Any], stack_viewidxs: list[int]) -> np.ndarray:
+    # CPU/cv2 implementation that keeps the quality evaluator torch-free
+    # (run_apply_fieldoffset is the GPU/torch production path).
     corrected = normalize_stack(prefield_stack).copy()
     _, height, width = corrected.shape
     yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
@@ -428,11 +423,8 @@ def main() -> None:
         "sets": {},
     }
     for set_name in resolve_requested_sets(config, args.sets):
-        remap_dir, set_kind = resolve_set_dir(config, set_name)
-        stack_viewidxs = resolve_viewidxs(
-            config["checkerboard"]["view_spec"] if set_kind == "checkerboard" else config["preprocess"]["view_spec"],
-            nnum,
-        )
+        remap_dir = resolve_set_public_dir(config, set_name)
+        stack_viewidxs = resolve_viewidxs(resolve_set_view_spec(config, set_name), nnum)
         sample_results: list[dict[str, Any]] = []
         for name, stack_path, depth_path in list_samples(remap_dir, args.max_samples, args.sample_offset):
             prefield_stack_disk = tif.imread(stack_path)

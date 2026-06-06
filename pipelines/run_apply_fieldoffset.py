@@ -15,7 +15,16 @@ import torch
 import torch.nn.functional as F
 from loguru import logger
 
-from project_contracts import field_asset_paths, load_config, load_field_calibration, resolve_set, resolve_viewidxs
+from project_contracts import (
+    field_asset_paths,
+    load_config,
+    load_field_calibration,
+    public_stack_paths,
+    resolve_requested_sets,
+    resolve_set_public_dir,
+    resolve_set_view_spec,
+    resolve_viewidxs,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,13 +33,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sets", nargs="*", default=None, help="Configured checkerboard/real set names. Defaults to config apply_fieldoffset.sets.")
     parser.add_argument("--field-calibration-mat", type=Path, default=None)
     return parser
-
-
-def resolve_stack_source(config: dict[str, Any], name: str) -> tuple[dict[str, Any], Path, str]:
-    dataset, kind = resolve_set(config, name)
-    if kind == "checkerboard":
-        return dataset, dataset["preprocess_dir"], config["checkerboard"]["view_spec"]
-    return dataset, dataset["output_dir"], config["preprocess"]["view_spec"]
 
 
 def default_field_calibration_mat(config: dict[str, Any]) -> Path:
@@ -103,18 +105,15 @@ def main() -> None:
     config = load_config(args.config)
     field_mat = args.field_calibration_mat or default_field_calibration_mat(config)
     field_data = load_field_calibration(config, field_mat)
-    requested_sets = args.sets if args.sets is not None else config["apply_fieldoffset"]["sets"]
-    if not requested_sets:
-        raise ValueError("No apply_fieldoffset sets requested; configure apply_fieldoffset.sets or pass --sets.")
+    requested_sets = resolve_requested_sets(args.sets, config["apply_fieldoffset"]["sets"], "apply_fieldoffset")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info(f"Applying fieldoffset from {field_mat} on device {device}")
 
     for set_name in requested_sets:
-        _dataset, stack_dir, view_spec = resolve_stack_source(config, set_name)
+        stack_dir = resolve_set_public_dir(config, set_name)
+        view_spec = resolve_set_view_spec(config, set_name)
         stack_viewidxs = resolve_viewidxs(view_spec, config["preprocess"]["Nnum"])
-        for stack_path in sorted(stack_dir.glob("*.tif")):
-            if stack_path.name.endswith(("_interp.tif", "_x.tif", "_y.tif", "_z.tif", "_z_proj.tif")):
-                continue
+        for stack_path in public_stack_paths(stack_dir):
             stack_disk = tif.imread(stack_path)
             corrected = apply_field_offsets(stack_disk, field_data, stack_viewidxs, device)
             out_path = stack_path.with_name(f"{stack_path.stem}_interp.tif")

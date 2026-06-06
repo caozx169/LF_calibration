@@ -45,6 +45,11 @@ FIELD_REQUIRED_KEYS = (
     "image_size",
 )
 
+# Per-sample sidecar outputs that share the public stack directory but are not
+# themselves public prefield ``.tif`` stacks. Single source of truth for the
+# "list public stacks, excluding sidecars" filter used across pipelines.
+SIDECAR_SUFFIXES = ("_interp.tif", "_z_proj.tif", "_x.tif", "_y.tif", "_z.tif")
+
 
 def build_center_grid_viewidxs(nnum: int, grid_size: int) -> list[int]:
     """Return row-major view indices for a centered square angular grid."""
@@ -413,6 +418,42 @@ def resolve_set_public_dir(config: dict[str, Any], name: str) -> Path:
     """Return the public output directory for a named set."""
     dataset, kind = resolve_set(config, name)
     return dataset["preprocess_dir"] if kind == "checkerboard" else dataset["output_dir"]
+
+
+def resolve_set_view_spec(config: dict[str, Any], name: str) -> Any:
+    """Return the view selection spec for a named set.
+
+    Checkerboard sets follow ``checkerboard.view_spec``; real sets follow
+    ``preprocess.view_spec``.
+    """
+    _dataset, kind = resolve_set(config, name)
+    if kind == "checkerboard":
+        return config["checkerboard"]["view_spec"]
+    return config["preprocess"]["view_spec"]
+
+
+def public_stack_paths(directory: Path) -> list[Path]:
+    """Sorted public prefield ``.tif`` stacks in *directory*, excluding sidecars."""
+    return [path for path in sorted(directory.glob("*.tif")) if not path.name.endswith(SIDECAR_SUFFIXES)]
+
+
+def resolve_requested_sets(
+    cli_sets: list[str] | None,
+    default_sets: list[str],
+    label: str,
+    config_key: str | None = None,
+) -> list[str]:
+    """Resolve the set list for a stage from CLI args or the config default.
+
+    Falls back to *default_sets* when ``--sets`` was not passed, and rejects an
+    empty result with a stage-specific message. *config_key* names the config
+    section in the error (defaults to *label*).
+    """
+    config_key = config_key or label
+    requested = list(cli_sets) if cli_sets is not None else list(default_sets)
+    if not requested:
+        raise ValueError(f"No {label} sets requested; configure {config_key}.sets or pass --sets.")
+    return requested
 
 
 def ensure_dir(path: Path) -> Path:

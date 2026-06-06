@@ -20,6 +20,7 @@ from project_contracts import (
     field_asset_paths,
     load_config,
     matlab_quote,
+    public_stack_paths,
     resolve_viewidxs,
     validate_center_calib_assets,
     validate_field_calib_assets,
@@ -39,11 +40,6 @@ def matlab_cellstr_column(values: list[str]) -> np.ndarray:
     for index, value in enumerate(values):
         payload[index, 0] = value
     return payload
-
-
-def public_stack_paths(preprocess_dir: Path) -> list[Path]:
-    sidecar_suffixes = ("_interp.tif", "_z_proj.tif", "_x.tif", "_y.tif", "_z.tif")
-    return [path for path in sorted(preprocess_dir.glob("*.tif")) if not path.name.endswith(sidecar_suffixes)]
 
 
 def main() -> None:

@@ -24,7 +24,7 @@ from algorithms.photometric_field_refine import (
     select_field_views,
 )
 from algorithms.field_diagnostics import generate_field_diagnostics
-from project_contracts import load_config, load_field_calibration, resolve_set, resolve_viewidxs
+from project_contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -62,14 +62,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def resolve_remap_dir(config: dict, set_name: str) -> Path:
-    dataset, kind = resolve_set(config, set_name)
-    return dataset["output_dir"] if kind == "real" else dataset["preprocess_dir"]
-
-
 def resolve_stack_viewidxs(config: dict, set_name: str, nnum: int) -> np.ndarray:
-    _dataset, kind = resolve_set(config, set_name)
-    view_spec = config["preprocess"]["view_spec"] if kind == "real" else config["checkerboard"]["view_spec"]
+    view_spec = resolve_set_view_spec(config, set_name)
     return np.asarray(resolve_viewidxs(view_spec, nnum), dtype=np.int64)
 
 
@@ -186,7 +180,7 @@ def select_source_samples(
 def collect_selected_sample_records(args: argparse.Namespace, config: dict, nnum: int) -> list[dict]:
     records: list[dict] = []
     for set_name in args.set_names:
-        remap_dir = resolve_remap_dir(config, set_name)
+        remap_dir = resolve_set_public_dir(config, set_name)
         stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
         source_samples, selection = select_source_samples(args, set_name, remap_dir)
         for source_pos, (name, stack_path, depth_path) in enumerate(source_samples):
@@ -221,7 +215,7 @@ def load_samples(
     records: list[dict] = []
     total_loaded = 0
     for set_name in args.set_names:
-        remap_dir = resolve_remap_dir(config, set_name)
+        remap_dir = resolve_set_public_dir(config, set_name)
         stack_viewidxs = resolve_stack_viewidxs(config, set_name, nnum)
         source_samples, selection = select_source_samples(args, set_name, remap_dir)
         print(f"  [{set_name}] {len(source_samples)} samples from {remap_dir}", flush=True)

@@ -20,13 +20,12 @@ from project_contracts import (
     load_config,
     projection_sets,
     projection_source,
+    public_stack_paths,
+    resolve_requested_sets,
     resolve_set,
     resolve_set_public_dir,
     validate_center_calib_assets,
 )
-
-
-_SIDECAR_SUFFIXES = ("_interp.tif", "_z_proj.tif", "_x.tif", "_y.tif", "_z.tif")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,12 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def list_public_stacks(public_dir: Path) -> list[tuple[str, Path]]:
     """List public prefield .tif stacks (excluding sidecars)."""
-    stacks: list[tuple[str, Path]] = []
-    for path in sorted(public_dir.glob("*.tif")):
-        if path.name.endswith(_SIDECAR_SUFFIXES):
-            continue
-        stacks.append((path.stem, path))
-    return stacks
+    return [(path.stem, path) for path in public_stack_paths(public_dir)]
 
 
 def _try_cache_source(
@@ -202,10 +196,8 @@ def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
     center_assets = validate_center_calib_assets(config)
-    requested_sets = args.sets if args.sets is not None else projection_sets(config)
+    requested_sets = resolve_requested_sets(args.sets, projection_sets(config), "projection")
     source_mode = args.source if args.source is not None else projection_source(config)
-    if not requested_sets:
-        raise ValueError("No projection sets requested; configure projection.sets or pass --sets.")
 
     preprocess_cfg = config["preprocess"]
     summary = {

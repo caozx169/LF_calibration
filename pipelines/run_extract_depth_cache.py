@@ -20,6 +20,7 @@ from project_contracts import (
     depth_cache_sets,
     ensure_dir,
     load_config,
+    resolve_requested_sets,
     resolve_set,
 )
 
@@ -91,9 +92,7 @@ def extract_set_cache(config: dict[str, Any], set_name: str, overwrite: bool) ->
 def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
-    requested_sets = args.sets if args.sets is not None else depth_cache_sets(config)
-    if not requested_sets:
-        raise ValueError("No depth cache sets requested; configure depth_cache.sets or pass --sets.")
+    requested_sets = resolve_requested_sets(args.sets, depth_cache_sets(config), "depth cache", "depth_cache")
 
     summary = {
         "config": args.config,

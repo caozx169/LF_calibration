@@ -18,7 +18,10 @@ from project_contracts import (
     ensure_dir,
     load_config,
     raw_asset_paths,
+    resolve_requested_sets,
     resolve_set,
+    resolve_set_public_dir,
+    resolve_set_view_spec,
     resolve_viewidxs,
     validate_raw_calib_assets,
 )
@@ -33,9 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def resolve_prefield_source(config: dict[str, Any], name: str) -> tuple[dict[str, Any], str, Path, str]:
     dataset, kind = resolve_set(config, name)
-    if kind == "checkerboard":
-        return dataset, kind, dataset["preprocess_dir"], config["checkerboard"]["view_spec"]
-    return dataset, kind, dataset["output_dir"], config["preprocess"]["view_spec"]
+    return dataset, kind, resolve_set_public_dir(config, name), resolve_set_view_spec(config, name)
 
 
 def format_view_output(viewimg: np.ndarray, output_dtype: str) -> np.ndarray:
@@ -108,9 +109,7 @@ def main() -> None:
     args = build_parser().parse_args()
     config = load_config(args.config)
     raw_assets = validate_raw_calib_assets(config)
-    requested_sets = args.sets if args.sets is not None else config["prefield"]["sets"]
-    if not requested_sets:
-        raise ValueError("No prefield sets requested; configure prefield.sets or pass --sets.")
+    requested_sets = resolve_requested_sets(args.sets, config["prefield"]["sets"], "prefield")
 
     preprocessors: dict[str, NoScanPreprocessorV2] = {}
     for set_name in requested_sets:
