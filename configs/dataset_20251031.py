@@ -66,6 +66,9 @@ CONFIG = {
             "real2": r"configs\sample_lists\20251031_real2_lambertian_strict.txt",
         },
     },
+    "apply_fieldoffset": {
+        "sets": ["real1", "real2"],
+    },
     "extract_options": {
         "enable_white_balance": True,
         "enable_bad_pixel_mask": True,

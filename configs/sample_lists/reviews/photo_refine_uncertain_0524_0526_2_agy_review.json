@@ -1,0 +1,894 @@
+{
+  "json_count": 33,
+  "errors": [],
+  "groups": {
+    "0524_real1|relaxed": [
+      "00001",
+      "00002",
+      "00003",
+      "00004",
+      "00005",
+      "00006",
+      "00007",
+      "00008"
+    ],
+    "0526_2_real1|reject": [
+      "00030",
+      "00031"
+    ],
+    "0526_2_real1|relaxed": [
+      "00001",
+      "00002",
+      "00003",
+      "00004",
+      "00005",
+      "00006",
+      "00007",
+      "00008",
+      "00009",
+      "00010"
+    ],
+    "0526_2_real1|relaxed_calibration_board": [
+      "00017",
+      "00018",
+      "00019",
+      "00020",
+      "00021",
+      "00022",
+      "00024",
+      "00025",
+      "00026",
+      "00027",
+      "00028",
+      "00029"
+    ],
+    "0526_2_real1|strict": [
+      "00011"
+    ]
+  },
+  "details": [
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00001",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "polyhedron",
+        "dotted pumpkin",
+        "books",
+        "stage mount"
+      ],
+      "visible_materials": [
+        "stone",
+        "ceramic",
+        "paper",
+        "concrete",
+        "anodized metal",
+        "silver metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the black anodized metal mount",
+        "specular reflection from the small silver metal knob/screw on the right support"
+      ],
+      "quality_risks": [
+        "slight background blur"
+      ],
+      "decision": "relaxed",
+      "reason": "The primary objects (a marbled stone polyhedron and a dotted ceramic/plaster pumpkin) are Lambertian. However, the pumpkin is supported by a black anodized metal rotation stage with a visible silver metal knob/screw on the bottom right, introducing minor specular reflection risks. Therefore, the decision is set to relaxed.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00002",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "stellated polyhedron",
+        "dotted pumpkin",
+        "books",
+        "textured background wall"
+      ],
+      "visible_materials": [
+        "stone or printed matte material",
+        "ceramic or plaster",
+        "paper",
+        "concrete",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "metal support base under the pumpkin",
+        "very minor specular reflections on the pumpkin surface"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The main subjects (textured polyhedron, dotted pumpkin, and concrete-like background) are mostly Lambertian. A small black metal support plate is visible underneath the pumpkin, which justifies a relaxed classification rather than strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00003",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "stellated polyhedron",
+        "dotted pumpkin",
+        "white platform",
+        "textured background wall",
+        "black support plate"
+      ],
+      "visible_materials": [
+        "stone or printed matte material",
+        "ceramic or plaster",
+        "paper or wood",
+        "concrete",
+        "metal or plastic"
+      ],
+      "non_lambertian_risks": [
+        "minor specular reflections from the black support plate under the pumpkin",
+        "minor specular reflection from the small black metal card on the platform"
+      ],
+      "quality_risks": [
+        "slight background blur"
+      ],
+      "decision": "relaxed",
+      "reason": "The primary subjects (the textured polyhedron, dotted pumpkin, and concrete-patterned background) exhibit excellent Lambertian characteristics. However, a small black metal support plate is visible under the pumpkin, and a small black card/plate is present on the platform, introducing minor non-Lambertian risks. This warrants a relaxed decision rather than strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00004",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "spotted pumpkin model",
+        "stellated polyhedron with marble texture",
+        "textured background wall"
+      ],
+      "visible_materials": [
+        "ceramic",
+        "stone",
+        "concrete",
+        "paper",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "black metal support base at the bottom right"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The main objects (spotted pumpkin and textured polyhedron) and the background wall are highly Lambertian matte materials. However, a small black metal support/base is visible under the polyhedron, so the sample is marked as relaxed."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00005",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "spotted pumpkin sculpture",
+        "marbled stellated polyhedron sculpture",
+        "concrete wall background",
+        "mounting stage plate"
+      ],
+      "visible_materials": [
+        "ceramic",
+        "stone",
+        "concrete",
+        "anodized metal"
+      ],
+      "non_lambertian_risks": [
+        "metal mounting stage and screw threads visible at the bottom"
+      ],
+      "quality_risks": [
+        "defocus blur on the foreground spotted pumpkin"
+      ],
+      "decision": "relaxed",
+      "reason": "The primary subjects (dotted pumpkin and marbled stellated polyhedron) and background concrete wall are mostly matte/Lambertian. The decision is relaxed because of the presence of a small metal/plastic mounting stage support at the bottom."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00006",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "spotted pumpkin sculpture",
+        "marbled stellated polyhedron sculpture",
+        "concrete wall background",
+        "mounting stage plate"
+      ],
+      "visible_materials": [
+        "ceramic",
+        "stone",
+        "concrete",
+        "anodized metal"
+      ],
+      "non_lambertian_risks": [
+        "anodized metal mounting plate visible at the bottom right",
+        "minor specular highlights on the glossy surface of the pumpkin lobes"
+      ],
+      "quality_risks": [
+        "significant defocus blur on the foreground spotted pumpkin"
+      ],
+      "decision": "relaxed",
+      "reason": "The primary subjects (dotted pumpkin and marbled stellated polyhedron) and the background concrete wall are mostly matte/Lambertian. The decision is set to relaxed due to the presence of an anodized metal mounting plate at the bottom right, minor specular highlights on the pumpkin, and significant defocus blur on the foreground pumpkin.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00007",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "dotted pumpkin figurine",
+        "marbled stellated polyhedron sculpture",
+        "textured background wall"
+      ],
+      "visible_materials": [
+        "ceramic",
+        "stone",
+        "concrete",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "minor specular highlights on the ceramic pumpkin surface",
+        "small black metal support plate with holes visible under the pumpkin"
+      ],
+      "quality_risks": [
+        "significant defocus blur on the foreground marbled stellated polyhedron"
+      ],
+      "decision": "relaxed",
+      "reason": "The main objects (dotted ceramic pumpkin and marbled stone polyhedron) and the background wall are mostly Lambertian. A relaxed decision is made due to the presence of a small black metal mounting stage/breadboard visible at the bottom edge under the pumpkin, and strong defocus blur on the foreground polyhedron."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0524",
+      "set": "real1",
+      "sample_id": "00008",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "spotted pumpkin sculpture",
+        "marbled stellated polyhedron sculpture",
+        "textured background wall"
+      ],
+      "visible_materials": [
+        "ceramic",
+        "stone",
+        "concrete",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "minor specular highlights on the pumpkin surface",
+        "small black metal support plate visible at the bottom edge under the pumpkin"
+      ],
+      "quality_risks": [
+        "significant defocus blur on the foreground marbled stellated polyhedron"
+      ],
+      "decision": "relaxed",
+      "reason": "The primary subjects (dotted ceramic pumpkin and marbled stone polyhedron) and the concrete background wall are highly Lambertian. The decision is relaxed because of the presence of a small black metal mounting stage visible at the bottom edge under the pumpkin, and significant defocus blur on the foreground polyhedron."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00001",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "support stage"
+      ],
+      "visible_materials": [
+        "concrete/stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard at the bottom",
+        "specular reflection from the metal stage/rails at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary visible content is a large, matte textured concrete/stone planar board which is highly Lambertian. However, the metal optical breadboard table and support stage/rails are visible at the bottom of the frame, introducing minor specular reflection risks. Thus, the decision is relaxed.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00002",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "support stage"
+      ],
+      "visible_materials": [
+        "concrete/stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard at the bottom",
+        "specular reflection from the metal stage/rails at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary visible content is a large, matte textured concrete/stone planar board which is highly Lambertian. However, the metal optical breadboard table and support stage/rails are visible at the bottom of the frame, introducing minor specular reflection risks. Thus, the decision is relaxed.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00003",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "support stage"
+      ],
+      "visible_materials": [
+        "concrete/stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard at the bottom",
+        "specular reflection from the metal stage/rails at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary visible content is a large, matte textured concrete/stone planar board which is highly Lambertian. However, the metal optical breadboard table and support stage/rails are visible at the bottom of the frame, introducing minor specular reflection risks. Thus, the decision is relaxed.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00004",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard",
+        "mounting rails"
+      ],
+      "visible_materials": [
+        "stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflections on metal breadboard",
+        "specular reflections on anodized metal rails"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The main object is a highly Lambertian textured planar board (stone or plaster-like material). However, a metal optical breadboard and mounting rails are visible as support structures at the bottom of the scene. Per guidelines, when the main object is Lambertian but a small metal support or background is visible, the decision should be relaxed."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00005",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard",
+        "mounting rails"
+      ],
+      "visible_materials": [
+        "stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflections on metal breadboard",
+        "specular reflections on anodized metal rails"
+      ],
+      "quality_risks": [
+        "clipped highlights on metal breadboard grid"
+      ],
+      "decision": "relaxed",
+      "reason": "The main foreground object is a Lambertian textured planar board with stone or plaster-like material. However, the background/support structures at the bottom consist of a metal optical breadboard and mounting rails, which introduce specular reflection and highlight clipping risks. Since the main object is Lambertian but a small metal support is visible, the decision is set to relaxed."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00006",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard",
+        "translation stage"
+      ],
+      "visible_materials": [
+        "stone/concrete textured board",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflections from the metal breadboard and stage rails"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary object is a highly textured matte planar board with a stone-like surface, which is Lambertian and suitable. However, a small metal support system (optical breadboard and translation stages with specular screw holes/rails) is visible at the bottom of the frame, which calls for a relaxed classification instead of strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00007",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard",
+        "translation stage"
+      ],
+      "visible_materials": [
+        "stone/concrete textured board",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflections from the metal breadboard and stage rails"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary object is a highly textured matte planar board with a stone-like surface, which is Lambertian and suitable. However, a small metal support system (optical breadboard and translation stages with specular screw holes/rails) is visible at the bottom of the frame, which calls for a relaxed classification instead of strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00008",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard"
+      ],
+      "visible_materials": [
+        "stone/concrete textured board",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from metal breadboard at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The main object is a highly Lambertian textured planar board with a stone/concrete pattern. A small portion of the metal optical breadboard is visible at the bottom edge, requiring a relaxed classification rather than strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00009",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "optical breadboard"
+      ],
+      "visible_materials": [
+        "stone/concrete textured board",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from metal breadboard at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The main object is a highly Lambertian textured planar board with a stone/concrete pattern. A small portion of the metal optical breadboard is visible at the bottom edge, requiring a relaxed classification rather than strict."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00010",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "textured planar board",
+        "support stage"
+      ],
+      "visible_materials": [
+        "concrete/stone",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from support stage at the bottom"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed",
+      "reason": "The primary visible content is a highly Lambertian matte textured planar board. However, a small portion of the support stage/mounting base is visible at the bottom edge, introducing minor specular reflection risks. Therefore, the decision is set to relaxed."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00011",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "concrete wall",
+        "rough stone slab"
+      ],
+      "visible_materials": [
+        "concrete",
+        "stone",
+        "plaster"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [],
+      "decision": "strict",
+      "reason": "The sample is a highly textured, matte concrete/stone wall surface that is completely Lambertian. There are no transparent, glossy, refractive, or metallic elements, and no visible supports or background structures."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00017",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration board",
+        "dot grid pattern",
+        "mounting board",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "adhesive tape",
+        "wood",
+        "composite board"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [
+        "severe background overexposure/clipping on the upper right background"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The sample is a dot grid calibration board taped onto a backing board rather than a real object. The calibration sheet itself is matte and Lambertian, with no strong specular reflection or clipping on the board itself, though there is severe overexposure/clipping in the upper right background. Therefore, it is categorized as a relaxed calibration board.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00018",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration board",
+        "dot grid pattern",
+        "mounting board",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "adhesive tape",
+        "wood",
+        "composite board",
+        "concrete"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [],
+      "decision": "relaxed_calibration_board",
+      "reason": "The sample is a dot grid calibration board taped onto a backing board, not a real scene object. The calibration sheet and the backing board are matte and Lambertian, with no strong specular reflection or clipping on the board itself, warranting a relaxed_calibration_board classification."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00019",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration board",
+        "dot grid pattern",
+        "mounting board",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "adhesive tape",
+        "wood",
+        "composite board",
+        "concrete",
+        "fabric"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [
+        "background overexposure/clipping on the bottom-left and bottom-right"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The sample contains a dot grid calibration board taped onto a wooden backing board instead of a real object. The calibration board and paper are matte and Lambertian, and there is no strong specular reflection or clipping on the board itself, despite some background overexposure in the bottom-left and bottom-right corners. Thus, it is classified as a relaxed calibration board.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00020",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration board",
+        "dot grid pattern",
+        "mounting board",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "adhesive tape",
+        "wood",
+        "concrete",
+        "fabric"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [
+        "background overexposure/clipping on the bottom-left and bottom-right"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The sample is a dot grid calibration board taped onto a backing board, not a real scene object. The calibration paper, mounting board, and tape are matte and Lambertian, and there is no strong specular reflection or clipping on the board itself, despite some background overexposure in the bottom-left and bottom-right corners.",
+      "confidence": 0.95
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00021",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration_board",
+        "dot_grid"
+      ],
+      "visible_materials": [
+        "paper",
+        "tape",
+        "wood"
+      ],
+      "non_lambertian_risks": [],
+      "quality_risks": [],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene is a calibration board (dot grid) printed on paper and taped to a flat backing board. There are no strong metal, specular, or clipped regions on the board itself."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00022",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "dot grid calibration board",
+        "backing plate",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape"
+      ],
+      "non_lambertian_risks": [
+        "minor specular sheen on the backing board edges"
+      ],
+      "quality_risks": [
+        "overexposure in the background table area on the left"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene contains a dot grid calibration board taped to a backing plate. Since the calibration pattern itself is matte paper without strong specular reflections, highlights, or clipping on its surface, it is classified as relaxed_calibration_board."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00024",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration_board",
+        "dot_grid"
+      ],
+      "visible_materials": [
+        "paper",
+        "wood",
+        "tape",
+        "metal"
+      ],
+      "non_lambertian_risks": [
+        "specular_reflection_on_supporting_optical_table"
+      ],
+      "quality_risks": [
+        "foreground_and_background_overexposure"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The main object is a printed dot grid calibration board taped to a backer board, which has a matte/Lambertian surface. While the supporting optical breadboard table in the foreground has metal highlights and some overexposure/clipping, the target grid itself does not suffer from specular reflections or clipping."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00025",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration board",
+        "dot grid pattern",
+        "backing plate",
+        "tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape",
+        "concrete",
+        "fabric"
+      ],
+      "non_lambertian_risks": [
+        "minor specular sheen on the backing board",
+        "specular reflections on the metal optical table"
+      ],
+      "quality_risks": [
+        "clipping and overexposure on the foreground optical table surface"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The main object is a printed dot grid calibration board taped to a metal backing plate, which has a matte paper surface. Although the backing plate has a minor specular sheen and the supporting optical table in the foreground has metal highlights and overexposure, the target dot grid itself is free from specular reflections and clipping."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00026",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration dot grid",
+        "metal backing plate",
+        "optical breadboard table",
+        "adhesive tape"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape"
+      ],
+      "non_lambertian_risks": [
+        "metallic backing plate has brushed surface reflectivity",
+        "optical breadboard table at the bottom has specular reflections"
+      ],
+      "quality_risks": [],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene is a calibration dot grid printed on paper and taped to a metal backing plate. It is a calibration board rather than a real object, and it does not have strong specular highlights or clipping on the grid itself, although there is some specularity on the supporting optical table at the bottom."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00027",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "dot grid calibration board",
+        "backing plate",
+        "tape",
+        "optical breadboard table",
+        "background wall"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape",
+        "concrete/stone",
+        "fabric"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard table at the bottom",
+        "minor specular sheen on the backing board edges"
+      ],
+      "quality_risks": [
+        "overexposure/clipping in the bottom-left table/cabinet area"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene contains a printed dot grid calibration board taped onto a metal backing plate. The calibration pattern sheet itself is matte paper and Lambertian, with no strong specular reflections or clipping on its surface, although there are specular reflection risks from the metal optical breadboard at the bottom and background clipping in the bottom-left corner."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00028",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "dot grid calibration board",
+        "backing plate",
+        "tape",
+        "optical breadboard table",
+        "background wall"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape",
+        "concrete/stone",
+        "fabric"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard table at the bottom",
+        "minor specular sheen on the backing board edges"
+      ],
+      "quality_risks": [
+        "overexposure/clipping in the bottom-left table/cabinet area"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene contains a printed dot grid calibration board taped onto a metal backing plate. The calibration pattern sheet itself is matte paper and Lambertian, with no strong specular reflections or clipping on its surface, although there are specular reflection risks from the metal optical breadboard at the bottom and background clipping in the bottom-left corner."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00029",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "dot grid calibration board",
+        "backing plate",
+        "tape",
+        "optical breadboard table",
+        "background wall"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "adhesive tape",
+        "concrete/stone",
+        "fabric"
+      ],
+      "non_lambertian_risks": [
+        "specular reflection from the metal optical breadboard table at the bottom",
+        "minor specular sheen on the backing board edges"
+      ],
+      "quality_risks": [
+        "overexposure/clipping on the bottom-right table surface and the bottom-left cabinet area"
+      ],
+      "decision": "relaxed_calibration_board",
+      "reason": "The scene contains a printed dot grid calibration board taped onto a metal backing plate. The calibration pattern sheet itself is matte paper and Lambertian, with no strong specular reflections or clipping on its surface, although there are specular reflection risks from the metal optical breadboard at the bottom and background clipping in the bottom-right and bottom-left peripheral areas."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00030",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration_board",
+        "dot_grid",
+        "metal_breadboard",
+        "table_surface"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "tape"
+      ],
+      "non_lambertian_risks": [
+        "specular_reflection_on_metal_breadboard",
+        "metallic_backing_plate_border"
+      ],
+      "quality_risks": [
+        "clipping_on_table_surface",
+        "clipping_on_left_desk_area"
+      ],
+      "decision": "reject",
+      "reason": "The scene is a calibration dot grid board. While normally classified as relaxed_calibration_board, it features strong specular highlights on the metal breadboard in the foreground/table surface, a metallic backing plate behind the calibration sheet, and significant highlight clipping (overexposure) on both the table surface and the background desk, which warrants rejection."
+    },
+    {
+      "schema_version": "photo_refine_uncertain_review.v1",
+      "dataset_label": "0526_2",
+      "set": "real1",
+      "sample_id": "00031",
+      "can_view_image": true,
+      "primary_visible_content": [
+        "calibration_board",
+        "dot_grid",
+        "metal_breadboard",
+        "metal_rails",
+        "table_surface"
+      ],
+      "visible_materials": [
+        "paper",
+        "metal",
+        "tape"
+      ],
+      "non_lambertian_risks": [
+        "specular_reflection_on_metal_breadboard",
+        "specular_reflection_on_metal_rails",
+        "specular_reflection_on_metal_backing_plate"
+      ],
+      "quality_risks": [
+        "clipping_on_table_surface"
+      ],
+      "decision": "reject",
+      "reason": "The scene displays a calibration dot grid rather than a real-world object. It is taped to a large metal backing plate and mounted above a metal optical breadboard and metal rails, all of which introduce specular reflections. Additionally, the foreground and right side of the table surface exhibit severe overexposure and highlight clipping, necessitating a reject decision."
+    }
+  ]
+}

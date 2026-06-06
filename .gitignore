@@ -5,6 +5,15 @@
 *.txt
 *.npy
 
+# Runtime / local working artifacts.
+tmp/
+cache/
+
+# Debug top-level scripts are versioned; generated probe output directories are not.
+debug/**/
+!debug/block_granularity_probe/
+!debug/block_granularity_probe/summary.json
+
 !archive/**/*.py
 !archive/**/*.m
 !archive/**/*.md
@@ -15,3 +24,6 @@
 
 !configs/sample_lists/
 !configs/sample_lists/*.txt
+!configs/sample_lists/reviews/
+!configs/sample_lists/reviews/*.md
+!configs/sample_lists/reviews/*.json

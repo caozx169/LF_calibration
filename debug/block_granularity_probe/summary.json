@@ -1,0 +1,918 @@
+{
+  "config": "configs.dataset_20251222",
+  "output_dir": "debug\\block_granularity_probe",
+  "corner": [],
+  "photometric": [
+    {
+      "candidate": "4x3",
+      "mode": "constant",
+      "grid_xy": [
+        4,
+        3
+      ],
+      "block_count": 12,
+      "points_per_cell": 256,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3067,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.02316816709935665,
+        "final_loss": 0.019192513078451157,
+        "obs": 1321071,
+        "improvement_fraction": 0.17159985094444064
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.025583233684301376,
+        "final_loss": 0.020391523838043213,
+        "obs": 441718,
+        "improvement_fraction": 0.2029340743365038
+      },
+      "train_val_points": {
+        "initial_train": 0.023259542882442474,
+        "final_train": 0.019283080473542213,
+        "initial_val": 0.022992655634880066,
+        "final_val": 0.019041825085878372,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5607926845550537,
+        "p95": 1.241300708055496,
+        "max": 1.4534990787506104
+      },
+      "selected_view_count": 36
+    },
+    {
+      "candidate": "4x3",
+      "mode": "bilinear",
+      "grid_xy": [
+        4,
+        3
+      ],
+      "block_count": 12,
+      "points_per_cell": 256,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3067,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 256
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 256
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.02316816709935665,
+        "final_loss": 0.01919141598045826,
+        "obs": 1321074,
+        "improvement_fraction": 0.17164720462538535
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.025583233684301376,
+        "final_loss": 0.020421406254172325,
+        "obs": 441737,
+        "improvement_fraction": 0.20176602746260727
+      },
+      "train_val_points": {
+        "initial_train": 0.023259542882442474,
+        "final_train": 0.019284270703792572,
+        "initial_val": 0.022992655634880066,
+        "final_val": 0.01903555542230606,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5614492893218994,
+        "p95": 1.2459123492240904,
+        "max": 1.4534039497375488
+      },
+      "selected_view_count": 36
+    },
+    {
+      "candidate": "6x4",
+      "mode": "constant",
+      "grid_xy": [
+        6,
+        4
+      ],
+      "block_count": 24,
+      "points_per_cell": 128,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 2944,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.023843346163630486,
+        "final_loss": 0.019405638799071312,
+        "obs": 1321619,
+        "improvement_fraction": 0.1861193195830979
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.02483021281659603,
+        "final_loss": 0.01921306736767292,
+        "obs": 437310,
+        "improvement_fraction": 0.22622220318501338
+      },
+      "train_val_points": {
+        "initial_train": 0.02381659857928753,
+        "final_train": 0.019385026767849922,
+        "initial_val": 0.02392544597387314,
+        "final_val": 0.019489439204335213,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5764955878257751,
+        "p95": 1.3815025806427,
+        "max": 1.638839840888977
+      },
+      "selected_view_count": 36
+    },
+    {
+      "candidate": "6x4",
+      "mode": "bilinear",
+      "grid_xy": [
+        6,
+        4
+      ],
+      "block_count": 24,
+      "points_per_cell": 128,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 2944,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 128
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 128
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.023843346163630486,
+        "final_loss": 0.01937534287571907,
+        "obs": 1321625,
+        "improvement_fraction": 0.18738994339337725
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.02483021281659603,
+        "final_loss": 0.019162414595484734,
+        "obs": 437310,
+        "improvement_fraction": 0.22826216847094646
+      },
+      "train_val_points": {
+        "initial_train": 0.02381659857928753,
+        "final_train": 0.019355228170752525,
+        "initial_val": 0.02392544597387314,
+        "final_val": 0.019458139315247536,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5758479237556458,
+        "p95": 1.384153068065643,
+        "max": 1.646454095840454
+      },
+      "selected_view_count": 36
+    },
+    {
+      "candidate": "8x6",
+      "mode": "constant",
+      "grid_xy": [
+        8,
+        6
+      ],
+      "block_count": 48,
+      "points_per_cell": 64,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3008,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 2986,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 2951,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.023593273013830185,
+        "final_loss": 0.018986161798238754,
+        "obs": 1315814,
+        "improvement_fraction": 0.1952722376793919
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.025624671950936317,
+        "final_loss": 0.019759250804781914,
+        "obs": 437436,
+        "improvement_fraction": 0.22889741407753253
+      },
+      "train_val_points": {
+        "initial_train": 0.023482397198677063,
+        "final_train": 0.018870094791054726,
+        "initial_val": 0.02388339675962925,
+        "final_val": 0.01930045895278454,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5763227939605713,
+        "p95": 1.4136892199516295,
+        "max": 1.858154296875
+      },
+      "selected_view_count": 36
+    },
+    {
+      "candidate": "8x6",
+      "mode": "bilinear",
+      "grid_xy": [
+        8,
+        6
+      ],
+      "block_count": 48,
+      "points_per_cell": 64,
+      "sample_records": [
+        {
+          "set": "pointboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00004",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00005",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00006",
+          "image_split": "fit",
+          "points": 3008,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 2986,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "pointboard",
+          "name": "00009",
+          "image_split": "heldout",
+          "points": 2951,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00002",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00003",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00005",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00006",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00007",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00008",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00009",
+          "image_split": "fit",
+          "points": 3072,
+          "points_per_cell": 64
+        },
+        {
+          "set": "checkerboard",
+          "name": "00010",
+          "image_split": "heldout",
+          "points": 3072,
+          "points_per_cell": 64
+        }
+      ],
+      "fit": {
+        "sample_count": 12,
+        "initial_loss": 0.023593273013830185,
+        "final_loss": 0.018971620127558708,
+        "obs": 1315819,
+        "improvement_fraction": 0.19588858585081864
+      },
+      "image_heldout": {
+        "sample_count": 4,
+        "initial_loss": 0.025624671950936317,
+        "final_loss": 0.01972796581685543,
+        "obs": 437441,
+        "improvement_fraction": 0.23011830728492205
+      },
+      "train_val_points": {
+        "initial_train": 0.023482397198677063,
+        "final_train": 0.018856819719076157,
+        "initial_val": 0.02388339675962925,
+        "final_val": 0.01928233727812767,
+        "best_iter": 30
+      },
+      "delta_norm_px": {
+        "mean": 0.5767979025840759,
+        "p95": 1.413916152715683,
+        "max": 1.8614304065704346
+      },
+      "selected_view_count": 36
+    }
+  ],
+  "photometric_device": "cuda",
+  "artifacts": [
+    "summary.json",
+    "photometric_block_metrics.png"
+  ]
+}
