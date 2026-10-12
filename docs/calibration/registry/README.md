@@ -1,8 +1,8 @@
 # 标定知识登记（试点）
 
-返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC），以及跨硬件派生检查X-01（名义模型）与X-02（镜头指纹）。** 其余结论仍以原文件为准，转换前不删改原文。
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）。** 其余结论仍以原文件为准，转换前不删改原文。
 
-转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)。
+转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)。
 
 ## 四层登记
 
@@ -14,7 +14,7 @@
 | [results.yaml](results.yaml) | 结果行：报告写出的数值＋指向实验输出的取数规则 | 某实验在某批上的一组数 |
 | [claims.yaml](claims.yaml) | 原子结论、范围规则（SR）、已登记文档问题（KI） | 一个可检验陈述 |
 
-生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/reference_chain_by_hardware.md](views/reference_chain_by_hardware.md) 参考链×硬件、[views/lens_fingerprint.md](views/lens_fingerprint.md) 镜头指纹、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
+生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/reference_chain_by_hardware.md](views/reference_chain_by_hardware.md) 参考链×硬件、[views/lens_fingerprint.md](views/lens_fingerprint.md) 镜头指纹、[views/frontend_candidates.md](views/frontend_candidates.md) MLA中心候选×批次、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
 
 ## 词表
 
@@ -40,7 +40,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 ```
 
 - **V1 结构**：ID唯一；硬件/批次/证据/规则引用可解析；报告存在；E编号的报告路径与 coverage_matrix.json 一致；workgroup 存在于覆盖矩阵；统计 docs/calibration 指向未版本化 tmp/ 的链接数。
-- **V2 数值**：按 results.yaml 的取数规则重读实验输出，把报告数值按其书写精度比较（`11.73` 容差0.005；`6.1e-5` 容差0.05e-5；`0.27–0.35` 为区间）。状态：verified / mismatch / source_problem / source_only（只从源导入）/ unverified_report_only（尚无机器可读源）。
+- **V2 数值**：按 results.yaml 的取数规则重读实验输出，把报告数值按其书写精度比较（`11.73` 容差0.005；`6.1e-5` 容差0.05e-5；`0.27–0.35` 为区间）。状态：verified / verified_double_rounding（只在先取多一位再取整时一致，误差≤末位0.55单位，单列不算错误）/ mismatch / source_problem / source_only（只从源导入）/ unverified_report_only（尚无机器可读源）。
 - **V3 文档问题**：claims.yaml 的 known_issues 用固定文本判断是否仍存在，修好后自动变为 resolved。
 - **V4 硬件覆盖**：每条结论的结果行按 MLA 分组统计结局。
 - **V5 范围规则**：列出受 SR 规则约束的结果行及其结局。

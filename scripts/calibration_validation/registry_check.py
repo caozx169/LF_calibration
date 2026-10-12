@@ -63,6 +63,8 @@ def parse_reported(text):
 
 def get_path(obj, path):
     for part in path.split(".") if path else []:
+        if isinstance(obj, str) and obj.lstrip().startswith("{"):
+            obj = json.loads(obj)  # JSON stored inside a CSV cell
         if isinstance(obj, dict):
             obj = obj[part]
         else:
@@ -145,11 +147,17 @@ def source_value(record, field_spec, field_name=None):
 
 
 def compare(reported, value):
+    """True if value rounds to the reported text; "rounding" if it only does via an
+    intermediate extra digit (double rounding, error <= 0.55 of the last unit)."""
     parsed = parse_reported(reported)
     if parsed is None or not isinstance(value, float) or math.isnan(value):
         return False
     lo, hi, tol = parsed
-    return lo - tol - 1e-12 <= value <= hi + tol + 1e-12
+    if lo - tol - 1e-12 <= value <= hi + tol + 1e-12:
+        return True
+    if lo - 1.1 * tol - 1e-12 <= value <= hi + 1.1 * tol + 1e-12:
+        return "rounding"
+    return False
 
 
 # ---------------------------------------------------------------- V1
@@ -273,7 +281,8 @@ def check_numbers(results):
                 try:
                     value = source_value(record, field_spec, field)
                 except KeyError as exc:
-                    entry["problems"].append(f"{name}.{field}: column {exc} missing")
+                    if field in reported:
+                        entry["problems"].append(f"{name}.{field}: column {exc} missing")
                     continue
                 entry["source"][field] = value
                 if field in reported:
@@ -294,8 +303,10 @@ def check_numbers(results):
             entry["problems"].append(f"reported fields without a source mapping: {sorted(missing)}")
         if entry["problems"]:
             entry["status"] = "source_problem"
-        elif any(not f["ok"] for f in entry["fields"].values()):
+        elif any(f["ok"] is False for f in entry["fields"].values()):
             entry["status"] = "mismatch"
+        elif any(f["ok"] == "rounding" for f in entry["fields"].values()):
+            entry["status"] = "verified_double_rounding"
         elif entry["fields"]:
             entry["status"] = "verified"
         else:
@@ -340,6 +351,9 @@ def outcome(values, metric=None):
             return "n/a"
         z_better, px_better = values["z_3d"] < values["z_pix"], values["rp_3d"] < values["rp_pix"]
         return {(True, False): "取舍", (True, True): "双改善", (False, True): "反向取舍", (False, False): "双变差"}[(z_better, px_better)]
+    if metric == "candidate_vs_ideal":
+        delta = values.get("delta")
+        return "n/a" if delta is None else ("Δ<0" if delta < 0 else "Δ≥0")
     if metric == "error_modes":
         slope = values.get("slope")
         return "n/a" if slope is None else ("斜率−" if slope < 0 else "斜率+")
@@ -441,6 +455,14 @@ def check_counts(claims, results, v2_by_id):
         pool = [r for r in rows if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc.get("where", []))]
         hits = [r for r in pool if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc["numerator"])]
         computed = f"{len(hits)}/{len(pool)}"
+        if cc.get("group_by"):
+            # count groups (e.g. candidates) whose rows ALL satisfy the numerator
+            groups = defaultdict(list)
+            for r in pool:
+                groups[tuple(str(r.get(k)) for k in cc["group_by"])].append(r)
+            good = [g for g, members in groups.items() if all(m in hits for m in members)]
+            computed = f"{len(good)}/{len(groups)}"
+            hits = [m for g in good for m in groups[g]]
         out.append({"id": cc["id"], "claim": cc["claim"], "text": cc["text"], "reported": cc["reported"],
                     "computed": computed, "ok": computed == cc["reported"],
                     "numerator_datasets": sorted(r["dataset"] or r["id"] for r in hits)})
@@ -736,6 +758,61 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
     lines.append("")
     (VIEWS / "lens_fingerprint.md").write_text("\n".join(lines), encoding="utf-8")
 
+    # --- frontend candidates (FE cluster)
+    batches = ["DS-20251031", "DS-20251222", "DS-20260524", "DS-20260526", "DS-20260526_2"]
+    lens_ids = {l["id"]: l for l in hw["lenses"]}
+
+    def batch_label(ds_id):
+        ds = ds_by_id[ds_id]
+        lens = (ds.get("lens") or {}).get("id")
+        focal = f"{lens_ids[lens]['focal_mm']}mm" if lens else "?"
+        white = (ds.get("white") or {}).get("source")
+        mirror = "镜面" if (ds.get("optics") or {}).get("mirror") is True else ""
+        return f"{ds_id[3:]}（{focal}{mirror}{'，White借' + white[3:] if white else ''}）"
+
+    lines = ["# MLA中心候选 × 批次（FE簇）", "", GEN,
+             "Δ = 候选 − 现役ideal 的帧等权MAE（mm），负值为候选更好；同一实验内全候选共同支持（all_candidates_common）。",
+             "各实验观察器与协议见E40–E44；跨实验的现役值略有不同（共同支持不同），只在实验内比较。", ""]
+    for set_type, state, title in [("checker", "field", "棋盘留出，曲线＋二维field"), ("real", "field", "未拟合场景，曲线＋二维field"),
+                                   ("checker", "curve", "棋盘留出，仅曲线")]:
+        cand = [r for r in rows if r.get("metric") == "candidate_vs_ideal" and r.get("set_type") == set_type and r.get("state") == state]
+        if not cand:
+            continue
+        lines += [f"## {title}", "", "| 实验 | 候选 | " + " | ".join(batch_label(b) for b in batches) + " | 优于现役批数 |",
+                  "|---|---|" + "---:|" * len(batches) + "---:|"]
+        inc = [r for r in rows if r.get("metric") == "frontend_incumbent" and r.get("set_type") == set_type and r.get("state") == state]
+        for ev in sorted({r["evidence"] for r in inc}):
+            cells = [fmt(vals(f"R-{ev}-{set_type}-{state}-ideal_current-{b[3:]}").get("mae"), 3) for b in batches]
+            lines.append(f"| {ev} | 现役ideal（MAE） | " + " | ".join(cells) + " | — |")
+        per_batch = defaultdict(int)
+        groups = defaultdict(dict)
+        for r in cand:
+            groups[(r["evidence"], r["variant"])][r["dataset"]] = vals(r["id"]).get("delta")
+        for (ev, variant), deltas in sorted(groups.items()):
+            wins = sum(1 for b in batches if deltas.get(b) is not None and deltas[b] < 0)
+            for b in batches:
+                if deltas.get(b) is not None and deltas[b] < 0:
+                    per_batch[b] += 1
+            cells = [(f"**{deltas[b]:+.3f}**" if deltas.get(b) is not None and deltas[b] < 0 else
+                      (f"{deltas[b]:+.3f}" if deltas.get(b) is not None else "")) for b in batches]
+            lines.append(f"| {ev} | {variant} | " + " | ".join(cells) + f" | {wins}/5 |")
+        lines.append("| | 候选优于现役的个数 | " + " | ".join(f"{per_batch[b]}/{len(groups)}" for b in batches) + " | |")
+        lines.append("")
+    lines += ["## White响应、坏点与镜头（FE-06/FE-08）", "",
+              "| 批次 | 镜头 | 四角/中心White响应（E26） | sensor坏点ppm（E26） | 被标像素落在低响应区比例（E47） |", "|---|---|---:|---:|---:|"]
+    for b in ["DS-20251222", "DS-20260526_2", "DS-20260526", "DS-20260524", "DS-20260319"]:
+        e26, e47 = vals(f"R-E26-asset-{b[3:]}"), vals(f"R-E47-{b[3:]}")
+        lens = (ds_by_id[b].get("lens") or {})
+        lens_text = lens.get("id") or (f"{lens.get('nominal_focal_mm')}mm?" if lens.get("nominal_focal_mm") else "?")
+        lines.append(f"| {b} | {lens_text} | {fmt(e26.get('edge_over_center'), 3)} | {fmt(e26.get('ppm'), 2)} | {fmt(e47.get('frac_resp025'), 3)} |")
+    fe_counts = [c for c in counts if c["id"].startswith("CC-FE")]
+    if fe_counts:
+        lines += ["", "## 计数复核", "", "| ID | 内容 | 报告 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in fe_counts:
+            lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+    lines.append("")
+    (VIEWS / "frontend_candidates.md").write_text("\n".join(lines), encoding="utf-8")
+
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}
     lines = ["# 结论卡片", "", GEN]
@@ -786,12 +863,13 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
         lines += ["## V1 错误", ""] + [f"- {e}" for e in errors] + [""]
     if warnings:
         lines += ["## V1 提示", ""] + [f"- {w}" for w in warnings] + [""]
-    bad = [e for e in v2 if e["status"] in ("mismatch", "source_problem")]
+    bad = [e for e in v2 if e["status"] in ("mismatch", "source_problem", "verified_double_rounding")]
     if bad:
         lines += ["## V2 不一致与取数问题", "", "| 结果行 | 状态 | 明细 |", "|---|---|---|"]
         for entry in bad:
             detail = "; ".join(f"{k}: 报告{f['reported']} vs 源{fmt(f['source'], 4)}"
-                               for k, f in entry["fields"].items() if not f["ok"])
+                               + ("（两次取整）" if f["ok"] == "rounding" else "")
+                               for k, f in entry["fields"].items() if f["ok"] is not True)
             detail = "; ".join(filter(None, [detail] + entry["problems"]))
             lines.append(f"| {entry['id']} | {entry['status']} | {detail} |")
         lines.append("")

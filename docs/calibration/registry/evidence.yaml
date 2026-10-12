@@ -444,3 +444,96 @@ evidence:
     datasets: [DS-20251031, DS-20251222, DS-20260526_2]
     summary: 1284候选/1096可计算记录/866原生观测簇；修正IRLS重复加权后0526_2恢复475角点；S0/S1逐值保持
     limits: 41个模板集合仍可能部分重叠；平面残差不约束绝对Z
+
+  # ---------- 前端 / White / MLA簇（2026-10-12转换） ----------
+  - id: E21
+    title: 0524 vs 0526_2前端线首个切片（White/MLA、中心K/D、光度细化、EPI）
+    date: 2026-10-07
+    report: docs/calibration/experiments/20261007_frontend_line_e21.md
+    outputs: [tmp/calibration/20261007_frontend_line]
+    design: 两家族四类前端指标分报，与2026-09审计逐值锚定
+    datasets: [DS-20260524, DS-20260526_2]
+    summary: 聚合指标互有优劣：0526_2边缘/中心响应0.351对0.681、坏点率9.74对7.33ppm，但MLA中心偏离中位0.235对0.268px；没有统一解释收益差异
+    limits: EPI每族3栈；横纵接近不排除共同偏差
+    revisions:
+      - {date: 2026-10-08, change: 复审收窄为“前端机制仍开放”；坏点率按ppm归一}
+
+  - id: E26
+    title: 全历史前端资产横向检查与White曝光档位留出
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_historical_frontend_checks_e26.md
+    outputs: [tmp/calibration/20261009_historical_frontend_checks]
+    design: 15个White/MLA目录、7配置、36份K；143张有效曝光图两折留出
+    datasets: [DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 1031/1222 White/MLA数组相同；四角/中心响应1222 0.703、0526 0.158、0526_2 0.351；曝光异常帧进入生产slope拟合，代码缺exposure_time时用文件名
+    limits: White CV、网格偏离或photo loss都不是深度精度
+
+  - id: E39
+    title: 已有RAW上的平场、MLA格与几何链联合验证
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_flatfield_lattice_e39.md
+    outputs: [tmp/calibration/20261010_flatfield_lattice_e39]
+    observer: 编码观察器（17十字视角）
+    reference: [SL, PnP]
+    design: 五White源143曝光两折留出；389 RAW×12前端；各前端训练折内K/T
+    datasets: [DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-20251031]
+    summary: 平场使五源留出亮度误差2.59–5.37%→0.43–1.33%，五批场景有效跟踪点均增加，但共同点深度MAE不普遍下降（1222未改善）
+    limits: 增益²是确定性放大，不是时间噪声实测；0319只White/MLA
+
+  - id: E40
+    title: 微透镜中心定位改进与现役网格对照（五候选冻结）
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mla_refinement_e40.md
+    outputs: [tmp/calibration/20261010_mla_refinement_e40]
+    observer: 编码观察器（核心9）
+    reference: [PnP, SL]
+    design: 局部halo/受约束网格与全局频谱，同389 RAW，A/C＋二维field，各自K/T
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2, DS-20260319]
+    summary: 窗口不变性与合成定位明显改善，真实跨曝光重复性退化；加同一field后棋盘收益大多消失，没有统一替代现役ideal的方案
+    limits: 旧circle代理与生产ideal不同；局部中心不是已认证光轴
+
+  - id: E41
+    title: 现役MLA组件复用的实际增益（六组合）
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mla_components_e41.md
+    outputs: [tmp/calibration/20261010_mla_components_e41]
+    observer: 编码观察器（核心9）
+    reference: [PnP, SL]
+    design: NCC/circle重标控制、频谱初值/格距、多曝光聚合六候选；25真实问题求解计时
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2, DS-20260319]
+    summary: 几何变化小且跨批不统一；同目标Python求解速度比中位3.95倍，逆解mask不变
+    limits: 速度不是精度或模型FPS；多曝光不消除共享像素相位偏差
+
+  - id: E42
+    title: 整数窗口归因、连续MLA中心与硬件对应
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mla_phase_e42.md
+    outputs: [tmp/calibration/20261010_mla_phase_e42]
+    observer: 编码观察器（核心9）
+    reference: [PnP, SL]
+    design: 五White源四窗交叉反事实；连续NCC/迭代circle/面积积分瞳像三新观察器；硬件格对应
+    datasets: [DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 同图换窗复现0.62–0.86px中心跳变，连续定位使White重复性提高约4–8倍；深度没有统一收益；0526/0526_2同MLA 802125格对应而White响应不同
+    limits: 照明梯度/非对称瞳像与像素相位未全部分离
+
+  - id: E44
+    title: White局部中心与二维角域几何联合检验
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mla_local_joint_e44.md
+    outputs: [tmp/calibration/20261010_mla_local_joint_e44]
+    observer: 编码观察器（核心9）
+    reference: [PnP, SL]
+    design: 五源5×7局部模板，三幅度（0/0.5/1）389 RAW；55split训练侧选择
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2, DS-20260319]
+    summary: White空间留出改善，棋盘field态变化<0.2mm；实际检测位移能量65–96%为九视图共同分量，求差抵消
+    limits: 三幅度profile不是连续联合解；数值秩不认证物理可辨识
+
+  - id: E47
+    title: 0526“坏点”的位置检查：渐晕区微像间隙未受光像素
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mask_vignetting_e47.md
+    outputs: [docs/calibration/experiments/20261012_mask_vignetting_e47, tmp/calibration/20261012_mask_vignetting_e47]
+    design: 只读既有sensor_bad_mask/slope_map/理想中心；被标像素与全体像素的半径、局部响应、到中心距离分布对照
+    datasets: [DS-20251222, DS-20260526, DS-20260526_2]
+    summary: 0526的26268个被标像素99.8%为slope≤0，98.5%在局部响应<25%且距中心>4px处；1222/0526_2不集中于低响应区
+    limits: 只描述位置，不逐像素判定物理缺陷

@@ -1,0 +1,94 @@
+{
+ "experiment": "E47",
+ "block_px": 16,
+ "results": [
+  {
+   "batch": "20251222",
+   "sensor_bad_count": 505,
+   "ppm": 7.720768101761252,
+   "pixel_pitch_note": "raw sensor coordinates; centres from mla_centers_ideal.npy (y, x)",
+   "flagged": {
+    "n": 505,
+    "radius_norm_median": 0.6552205417226448,
+    "fraction_radius_gt_0p8": 0.17623762376237623,
+    "local_response_rel_median": 0.745041012763977,
+    "fraction_local_response_lt_0p25": 0.0,
+    "center_distance_px_median": 3.960485910408647,
+    "fraction_center_distance_gt_4px": 0.48316831683168315
+   },
+   "all_pixels_reference": {
+    "n": 255792,
+    "radius_norm_median": 0.564494597403092,
+    "fraction_radius_gt_0p8": 0.08893163195096015,
+    "local_response_rel_median": 0.8653784990310669,
+    "fraction_local_response_lt_0p25": 0.0,
+    "center_distance_px_median": 3.5976101039259234,
+    "fraction_center_distance_gt_4px": 0.382865765934822
+   },
+   "flagged_slope": {
+    "nonfinite": 0,
+    "le_zero": 258,
+    "positive": 247
+   }
+  },
+  {
+   "batch": "20260526",
+   "sensor_bad_count": 26268,
+   "ppm": 401.60225048923684,
+   "pixel_pitch_note": "raw sensor coordinates; centres from mla_centers_ideal.npy (y, x)",
+   "flagged": {
+    "n": 26268,
+    "radius_norm_median": 0.887305731446965,
+    "fraction_radius_gt_0p8": 0.8364930714176946,
+    "local_response_rel_median": 0.1566699743270874,
+    "fraction_local_response_lt_0p25": 0.9852672453174965,
+    "center_distance_px_median": 5.649327767290856,
+    "fraction_center_distance_gt_4px": 0.9850388305162174
+   },
+   "all_pixels_reference": {
+    "n": 255792,
+    "radius_norm_median": 0.564494597403092,
+    "fraction_radius_gt_0p8": 0.08893163195096015,
+    "local_response_rel_median": 0.4364786744117737,
+    "fraction_local_response_lt_0p25": 0.18992775379996246,
+    "center_distance_px_median": 3.6079896885207994,
+    "fraction_center_distance_gt_4px": 0.3859112091073998
+   },
+   "flagged_slope": {
+    "nonfinite": 0,
+    "le_zero": 26209,
+    "positive": 59
+   }
+  },
+  {
+   "batch": "20260526_2",
+   "sensor_bad_count": 637,
+   "ppm": 9.738869863013699,
+   "pixel_pitch_note": "raw sensor coordinates; centres from mla_centers_ideal.npy (y, x)",
+   "flagged": {
+    "n": 637,
+    "radius_norm_median": 0.6615427400307454,
+    "fraction_radius_gt_0p8": 0.17582417582417584,
+    "local_response_rel_median": 0.5744714736938477,
+    "fraction_local_response_lt_0p25": 0.0,
+    "center_distance_px_median": 4.030963978120381,
+    "fraction_center_distance_gt_4px": 0.5102040816326531
+   },
+   "all_pixels_reference": {
+    "n": 255792,
+    "radius_norm_median": 0.564494597403092,
+    "fraction_radius_gt_0p8": 0.08893163195096015,
+    "local_response_rel_median": 0.6537910103797913,
+    "fraction_local_response_lt_0p25": 0.00285779070494777,
+    "center_distance_px_median": 3.6087720499048954,
+    "fraction_center_distance_gt_4px": 0.38562973040595483
+   },
+   "flagged_slope": {
+    "nonfinite": 0,
+    "le_zero": 221,
+    "positive": 416
+   }
+  }
+ ],
+ "boundary": "Location statistics only; does not decide which pixels are physically defective."
+}

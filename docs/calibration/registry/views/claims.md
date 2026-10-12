@@ -314,3 +314,127 @@
 - 下一步：逐会话的镜头绑定仍为fingerprint；如有采集记录可把0514/0515_1/0515_2/0802升为file_verified
 - 修订 2026-10-12：由fx指纹提出0514/0515_1约35mm（hypothesis）
 - 修订 2026-10-12：用户确认2025年5月使用过35mm镜头，先于确认作出的预测得到支持；状态改为supported_in_scope，镜头绑定按fingerprint登记
+
+## FE-01 · supported
+
+**White平场在全部五个White源上改善留出曝光的亮度一致性；减截距并不总是更好**
+
+- 范围：hardware=1222/0319/0524/0526/0526_2五个White源（1031复用1222，0604复用0526_2）
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批；MLA-20MP-9x9: n/a 2行/2批
+- 支持：[E39](../../experiments/20261010_flatfield_lattice_e39.md)；[E26](../../experiments/20261009_historical_frontend_checks_e26.md)
+- 边界：亮度一致性不是几何或深度指标；增益²是确定性放大，不是时间噪声实测
+
+## FE-02 · supported_in_scope
+
+**平场在五批都扩大了场景可用跟踪支持，但共同点深度误差只在部分批小幅下降（1222反而略升）**
+
+- 范围：hardware=1031/1222/0524/0526/0526_2，编码观察器17十字视角，radius≤3，field态
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 4行/4批；MLA-20MP-9x9: n/a 1行/1批
+- 支持：[E39](../../experiments/20261010_flatfield_lattice_e39.md)
+- 边界：覆盖收益与共同点误差是不同指标；17视角重细化与E38的9视角MAT观察器不同，绝对MAE不作前后比较
+
+## FE-03 · supported_in_scope
+
+**15个MLA中心/格点候选（E40/E41/E42/E44）都没有带来统一的深度收益：在棋盘field态与未拟合场景上，没有任何候选在五批全部优于现役ideal，多数变化小于0.1mm**
+
+- 范围：hardware=6500万9×9四批＋小面阵0524；编码观察器核心9；固定参考链
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 44行/4批, Δ<0 64行/4批, Δ≥0 88行/4批；MLA-20MP-9x9: n/a 11行/1批, Δ<0 26行/1批, Δ≥0 12行/1批
+- 支持：[E40](../../experiments/20261010_mla_refinement_e40.md)；[E41](../../experiments/20261010_mla_components_e41.md)；[E42](../../experiments/20261010_mla_phase_e42.md)；[E44](../../experiments/20261010_mla_local_joint_e44.md)
+- 边界：例外幅度较大的只有存量local（五批全差，+0.29~+4.46mm）与面积积分瞳像（0526 −0.32mm、0526_2 +0.39mm）；不按测试选每批最佳
+
+## FE-04 · supported
+
+**White侧的定位重复性收益不会自动转为深度收益：连续NCC/circle使五源跨曝光重复性约提高4–8倍，而同一候选的棋盘field态变化不超过0.03mm**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批, Δ<0 14行/4批, Δ≥0 18行/4批；MLA-20MP-9x9: n/a 2行/2批, Δ<0 5行/1批, Δ≥0 3行/1批
+- 支持：[E41](../../experiments/20261010_mla_components_e41.md)；[E42](../../experiments/20261010_mla_phase_e42.md)
+- 边界：重复性高不等于物理中心正确；照明梯度/非对称瞳像未全部分离
+
+## FE-05 · supported
+
+**现役circle中心的大跳变主要可由整数裁窗起点复现（同图换窗0.62–0.86px，固定窗换图0.005–0.057px）**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-20MP-9x9: n/a 1行/1批
+- 支持：[E42](../../experiments/20261010_mla_phase_e42.md)；[E39](../../experiments/20261010_flatfield_lattice_e39.md)
+- 边界：曝光仍可触发粗峰切换；窗口不变性改进不等于更准的射线原点（FE-12）
+
+## FE-06 · supported_in_scope
+
+**同一6500万传感器与MLA上，White四角/中心响应随主镜头焦距缩短而急剧下降（105mm 0.703、50mm 0.351、25mm 0.158）；格点身份可跨镜头复用，平场不可**
+
+- 范围：hardware=CAM-MARS-GMAX3265＋MLA-65MP-9x9配105/50/25mm（F/2.8）；对照小面阵50mm F1.8为0.68
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批；MLA-20MP-9x9: n/a 2行/2批
+- 支持：[E26](../../experiments/20261009_historical_frontend_checks_e26.md)；[E42](../../experiments/20261010_mla_phase_e42.md)
+- 边界：光圈与照明未独立受控；不把响应差归为MLA缺陷
+
+## FE-07 · supported_in_scope
+
+**局部中心候选造成的实际检测位移以九视图共同移动为主（65–96%），在求相对视差时抵消**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 4行/4批；MLA-20MP-9x9: n/a 1行/1批
+- 支持：[E44](../../experiments/20261010_mla_local_joint_e44.md)
+- 边界：共同移动会改变中心图K/T指标，与深度无统一改善并不矛盾
+
+## FE-08 · supported_in_scope
+
+**按批“坏点率”不能跨镜头比较：0526的401.6ppm几乎全是25mm重渐晕下外圈微像间隙的未受光像素（slope≤0），不是传感器缺陷**
+
+- 范围：hardware=6500万传感器1222/0526/0526_2
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 6行/3批；MLA-20MP-9x9: n/a 2行/2批
+- 支持：[E47](../../experiments/20261012_mask_vignetting_e47.md)；[E26](../../experiments/20261009_historical_frontend_checks_e26.md)
+- 边界：同一传感器真实缺陷量级约500–640个（7.7–9.7ppm）；不建议改生产判据，只修正解读
+
+## FE-09 · supported
+
+**前端参数须核实际输入元数据：曝光档位异常帧进入了生产slope拟合，代码在缺exposure_time时用文件名作曝光值**
+
+- 支持：[E26](../../experiments/20261009_historical_frontend_checks_e26.md)
+- 边界：单帧剔除只是条件性灵敏度，不是已确认坏数据
+
+## FE-10 · supported_in_scope
+
+**0524与0526_2的前端聚合指标互有优劣，不能统一解释两者空间校正收益的差异**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-20MP-9x9: n/a 1行/1批；MLA-65MP-9x9: n/a 1行/1批
+- 支持：[E21](../../experiments/20261007_frontend_line_e21.md)
+- 边界：前端机制仍开放；主点偏移量不等于标定质量差
+
+## FE-11 · supported_in_scope
+
+**扩大角域的收益由增益、可用支持与几何质量共同决定：ideal_full＋field的radius4−radius2场景误差四批变差、0526改善**
+
+- 支持：[E39](../../experiments/20261010_flatfield_lattice_e39.md)
+- 边界：每候选自身mask与跨候选共同mask分列；不外推13×13
+
+## FE-12 · supported
+
+**定位窗口不变性可以改进，但不等于找到了更准的射线原点：halo边缘法消除裁窗依赖、合成误差下降，真实跨曝光重复性却在五源均退化**
+
+- 支持：[E40](../../experiments/20261010_mla_refinement_e40.md)
+- 边界：旧circle代理与生产ideal不同
+
+## FE-13 · supported
+
+**同目标的小矩阵Python求解组件可复用，25个真实问题速度比中位3.95倍且数值等价**
+
+- 支持：[E41](../../experiments/20261010_mla_components_e41.md)
+- 边界：是标定求解速度，不是精度或模型FPS；不替换不同目标的MATLAB GA
+
+## FE-14 · mixed
+
+**检验“借用1222 White的1031上中心改进失效”的设想：棋盘field态14/15个候选使1031略变差，但未拟合场景10/15个候选使1031改善**
+
+- 范围：hardware=1031（105mm＋镜面，White/MLA借用1222，file_verified）
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: Δ<0 14行/1批, Δ≥0 24行/1批
+- 支持：[E41](../../experiments/20261010_mla_components_e41.md)：棋盘field态1031几乎所有候选Δ≥0
+- 反例/限制：[E41](../../experiments/20261010_mla_components_e41.md)：场景field态1031多数候选Δ<0
+- 边界：两种集合方向相反，现有数据不支持“借用White”这一简单解释；1031棋盘变差幅度多在0.03mm以内（存量local与面积积分除外）
+
+## X-03 · supported_in_scope
+
+**三条MLA线上一致：更贴White或孔径像的中心定义都没有带来统一的相对几何收益**
+
+- 范围：hardware=6500万9×9（E40–E44）、小面阵0524（同实验）、MER3 7×7（M08）
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: Δ<0 64行/4批, Δ≥0 88行/4批；MLA-20MP-9x9: Δ<0 26行/1批, Δ≥0 12行/1批
+- 支持：[E42](../../experiments/20261010_mla_phase_e42.md)：6500万与0524：15候选无一五批全胜；[M08](../../experiments/20261012_mer3_centers_geometry_validation.md)：MER3小光圈孔径像格点与宽白场相位全场P95差2.826px，但中心十字R²略低、未改善棋盘几何
+- 边界：观察器、视角范围与指标在两类硬件上不同，只比较“是否出现统一收益”这一定性结论

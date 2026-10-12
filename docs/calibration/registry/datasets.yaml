@@ -146,6 +146,7 @@ datasets:
     camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户：1031与1222同一相机、MLA和主镜头（families.md §1）}
     mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同上}
     lens: {id: LENS-105-F2.8, grade: user_confirmed, basis: 同上}
+    white: {source: DS-20251222, grade: file_verified, basis: E26：1031与1222的White/MLA数组相同；config的raw_calib指向E:/rawdata/20251222（dataset_inventory.md）；1031自身White存在但未被引用}
     optics: {mirror: true, scan: 原采集3×3空间扫描，现役noscan3取首帧, focus_state: 与1222相同（user_recollection，“应该没有漂移”）}
     board: {nominal_mm: 20, grade: historical_config, entity: A4纸目标（用户补充）}
     stack: {pages: 81, shape: [768, 1024]}
@@ -224,6 +225,7 @@ datasets:
     camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户09/26确认与0526/0526_2同相机/MLA}
     mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同上；White/MLA借用0526_2}
     lens: {id: LENS-50-F2.8, grade: user_confirmed, basis: 同上}
+    white: {source: DS-20260526_2, grade: file_verified, basis: 资产路径复用0526_2 White/MLA（E26/E42）}
     optics: {mirror: false, scan: noscan, focus_state: unknown（是否相对0526_2调焦未知）}
     board: {nominal_mm: 25, grade: historical_config}
     stack: {pages: 81, shape: [768, 1024]}
@@ -283,7 +285,7 @@ datasets:
   # ---------- MER3 7×7 新硬件线（P16Gen2采集） ----------
   - id: DS-MER3-20261010-white
     date: 2026-10-10
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: file_verified, basis: SDK DeviceModelName/序列号（M01）}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: 用户提供器件参数（M05）}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
@@ -295,7 +297,7 @@ datasets:
 
   - id: DS-MER3-20261010-foam-dark
     date: 2026-10-10
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: file_verified, basis: M02 serial一致}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
@@ -306,7 +308,7 @@ datasets:
 
   - id: DS-MER3-20261010-checker-trial
     date: 2026-10-10
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: file_verified, basis: M03}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
@@ -316,7 +318,7 @@ datasets:
 
   - id: DS-MER3-20261012-checker
     date: 2026-10-12
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: 文件无内嵌元数据；用户确认同相机（M04）}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
@@ -329,7 +331,7 @@ datasets:
 
   - id: DS-MER3-20261012-aperture
     date: 2026-10-12
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: M06（READONLY读取设置失败，未验证）}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
@@ -339,7 +341,7 @@ datasets:
 
   - id: DS-MER3-20261012-pupil-mask
     date: 2026-10-12
-    workgroup: null
+    workgroup: mer3-7x7
     camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: M07}
     mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
     lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}

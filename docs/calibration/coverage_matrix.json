@@ -1,6 +1,6 @@
 {
   "schema": "lf-calibration-conclusion-coverage/v1",
-  "updated": "2026-10-11",
+  "updated": "2026-10-12",
   "scope": "Historical offline synthesis and newly executed E24-E46 on existing D/E/H and named Ubuntu assets; V6 inference on isolated A1003 outputs; no acquisition, robot/camera operation, production or raw-asset overwrite. P16 live SSH not refreshed; partial source identities and physical-reference ambiguities remain explicit.",
   "authority": {
     "family_facts": "D:\\BBNC\\LF_calibration_v2\\docs\\calibration\\families.md",
@@ -5062,7 +5062,8 @@
             "E40",
             "E41",
             "E42",
-            "E44"
+            "E44",
+            "E47"
           ],
           "qualification": "已执行只指该行current_experiment_subsets中的实际子集；最新E44: 五源24619/24705 White格固定5x7局部模板，alpha0/.5/1真实389 RAW、150曲线/场参数和200 K/T/1040点包；55split训练侧归一White+二维几何离散选择及有限响应自由度诊断。White空间留出五源均改善，固定field态棋盘MAE变化<0.2mm、未有统一几何增益；实际全幅检测位移能量65–96%为视图共同分量，不能简单归为field吸收或认证物理中心。0319仅White；0524旧小面阵异常与0526大面阵分报，不削弱空间标定一般作用，不替换生产包。",
           "executed_subsets": {
@@ -5690,7 +5691,8 @@
         "E43",
         "E44",
         "E45",
-        "E46"
+        "E46",
+        "E47"
       ],
       "limitations": "70棋盘、61fieldaccepted、Z1249.9–2338.7；pointboard36有MPDAT，00033排除。本轮SL原生坐标长度中位25.08051mm对名义25；44 LF帧/3863角点完整5折整帧留出radial2 Z逐帧等权MAE7.425mm。无认证长度标准；近重复物理姿态和同session系统误差未证明独立。storedKD_trainT 7.490mm与存量KD/T同批3.191mm均仅诊断，不能按完整留出精度比较。旧scaled-to-SL PnP非独立，旧2x2撤回，模型2x2本轮尚未执行。",
       "next_offline_step": "Use E04/E05 for executed subsets. Resolve nominal scale/source pairing and unexplained residuals before model2x2; other subsets remain subject to original source limitations.",
@@ -7057,7 +7059,8 @@
             "E40",
             "E41",
             "E42",
-            "E44"
+            "E44",
+            "E47"
           ],
           "qualification": "已执行只指该行current_experiment_subsets中的实际子集；最新E44: 五源24619/24705 White格固定5x7局部模板，alpha0/.5/1真实389 RAW、150曲线/场参数和200 K/T/1040点包；55split训练侧归一White+二维几何离散选择及有限响应自由度诊断。White空间留出五源均改善，固定field态棋盘MAE变化<0.2mm、未有统一几何增益；实际全幅检测位移能量65–96%为视图共同分量，不能简单归为field吸收或认证物理中心。0319仅White；0524旧小面阵异常与0526大面阵分报，不削弱空间标定一般作用，不替换生产包。",
           "executed_subsets": {
@@ -7665,7 +7668,8 @@
         "E43",
         "E44",
         "E45",
-        "E46"
+        "E46",
+        "E47"
       ],
       "limitations": "16/16field、Z635.1–1513.2；空间仅6/12且深度联合18/60；photo21fit/7heldout只能覆盖该子集。",
       "next_offline_step": "Use E04/E05 for executed subsets. Resolve nominal scale/source pairing and unexplained residuals before model2x2; other subsets remain subject to original source limitations.",
@@ -7816,7 +7820,8 @@
             "E40",
             "E41",
             "E42",
-            "E44"
+            "E44",
+            "E47"
           ],
           "qualification": "已执行只指该行current_experiment_subsets中的实际子集；最新E44: 五源24619/24705 White格固定5x7局部模板，alpha0/.5/1真实389 RAW、150曲线/场参数和200 K/T/1040点包；55split训练侧归一White+二维几何离散选择及有限响应自由度诊断。White空间留出五源均改善，固定field态棋盘MAE变化<0.2mm、未有统一几何增益；实际全幅检测位移能量65–96%为视图共同分量，不能简单归为field吸收或认证物理中心。0319仅White；0524旧小面阵异常与0526大面阵分报，不削弱空间标定一般作用，不替换生产包。",
           "executed_subsets": {
@@ -8435,7 +8440,8 @@
         "E43",
         "E44",
         "E45",
-        "E46"
+        "E46",
+        "E47"
       ],
       "limitations": "32/32field，2792/2816正深度，Z698.4–1303.9；右上/低深度缺点；real00023坏RAW明确排除。",
       "next_offline_step": "Use E04/E05 for executed subsets. Resolve nominal scale/source pairing and unexplained residuals before model2x2; other subsets remain subject to original source limitations.",
@@ -13829,6 +13835,117 @@
           "report": "D:\\BBNC\\LF_calibration_v2\\docs\\calibration\\experiments\\20261009_unclassified_reconciliation_e34.md"
         }
       }
+    },
+    {
+      "id": "mer3-7x7",
+      "title": "MER3 7×7新硬件线（P16Gen2，2026-10-10/12）",
+      "date_members": [
+        "20261010",
+        "20261012"
+      ],
+      "modalities": [
+        "LF RAW BayerRG8",
+        "White多曝光＋盖帽暗场",
+        "收光圈/卡片遮挡White"
+      ],
+      "processing_domain": "4504×4504 BayerRG8原生阵列；642×643格点；CFA感知试解码；中心十字cross3×3/5×5（另±3诊断）；无SL",
+      "scope_is_independent_hardware": true,
+      "acquisition_family_or_branch": true,
+      "checks": {
+        "white_mla": {
+          "status": "E",
+          "evidence_ids": [
+            "M01",
+            "M02",
+            "M06",
+            "M07",
+            "M08"
+          ],
+          "qualification": "首张白场格点、9档泡沫白场与暗场响应、7档收光圈与卡片遮挡；小光圈孔径像与宽白场相位格点为两种中心定义（P95差2.826px）；对焦在两次采集之间改变"
+        },
+        "kd": {
+          "status": "E",
+          "evidence_ids": [
+            "M08"
+          ],
+          "qualification": "仅受限中心K（fx=fy、主点固定、零切向、拟合f与k1），20张棋盘全部参与，无留出；不是完整K/D标定"
+        },
+        "independent_pnp": {
+          "status": "E",
+          "evidence_ids": [
+            "M04",
+            "M08"
+          ],
+          "qualification": "受限中心K下逐帧PnP，棋盘中心Z约0.65–1.35m；20mm格距为用户确认，未独立尺量"
+        },
+        "native_reference": {
+          "status": "B",
+          "evidence_ids": [],
+          "qualification": "MER3无结构光或其他原生深度参考；需要新的参考采集或协议"
+        },
+        "lf_reference_transform": {
+          "status": "B",
+          "evidence_ids": [],
+          "qualification": "MER3无结构光或其他原生深度参考；需要新的参考采集或协议"
+        },
+        "corner_epi": {
+          "status": "E",
+          "evidence_ids": [
+            "M03",
+            "M04",
+            "M08",
+            "M09"
+          ],
+          "qualification": "中心十字±1/±2视角相对位移对逆PnP距离可重复（R²约0.84–0.91）；幅度仅名义模型约10–17%；不是全部49视角"
+        },
+        "model_depth": {
+          "status": "B",
+          "evidence_ids": [],
+          "qualification": "未运行深度模型"
+        },
+        "inverse_depth": {
+          "status": "E",
+          "evidence_ids": [
+            "M08",
+            "M09"
+          ],
+          "qualification": "Δxy=a+b/Z描述性拟合与留一棋盘；未求深度转换曲线或深度留出"
+        },
+        "field": {
+          "status": "B",
+          "evidence_ids": [],
+          "qualification": "未做空间标定；登记SF-11以此作为首个跨相机本体可判别对象"
+        },
+        "photometric": {
+          "status": "M",
+          "evidence_ids": [
+            "M02"
+          ],
+          "qualification": "已有响应斜率/暗场资产；未做光度一致性或留出评价"
+        },
+        "cd": {
+          "status": "B",
+          "evidence_ids": [],
+          "qualification": "无球面数据"
+        }
+      },
+      "evidence_ids": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09"
+      ],
+      "limitations": "新硬件、彩色CFA；对焦在白场（FS-MER3-A）与棋盘/光圈/遮挡（FS-MER3-B）之间改变；无SL参考；中心十字之外的视角只作诊断",
+      "next_offline_step": "补当前对焦态White后做中心5视角几何标定；具备参考后按E25或37角点协议做空间校正（SF-11）",
+      "full_chain_independent_metric_coverage": "none",
+      "latest_experiment_index": "docs/calibration/registry/evidence.yaml M01–M09",
+      "latest_native_index": "none",
+      "current_experiment_subsets": {}
     }
   ],
   "inventory_scope": {
@@ -13856,7 +13973,7 @@
     "root_refresh_date": "2026-10-09",
     "root_refresh_report": "D:\\BBNC\\LF_calibration_v2\\docs\\calibration\\experiments\\20261009_unclassified_reconciliation_e34.md",
     "new_top_level_entries": 46,
-    "workgroup_rows": 59,
+    "workgroup_rows": 60,
     "workgroups_are_not_independent_hardware": true
   },
   "root_reconciliation": [
@@ -43064,6 +43181,38 @@
           "20251031",
           "20251222",
           "20260524",
+          "20260526",
+          "20260526_2"
+        ]
+      }
+    },
+    {
+      "id": "E47",
+      "status": "executed",
+      "date": "2026-10-12",
+      "title": "0526坏点位置检查：渐晕区微像间隙未受光像素",
+      "families": [
+        "1222",
+        "0526",
+        "0526-2"
+      ],
+      "batches": [
+        "20251222",
+        "20260526",
+        "20260526_2"
+      ],
+      "validation_design": "Read-only location statistics of existing sensor_bad_mask against normalised radius, local White response and distance to ideal MLA centres; no asset regenerated",
+      "checks": [
+        "white_mla"
+      ],
+      "qualification": "0526的26268个被标像素99.8%为slope≤0，98.5%位于局部响应<25%且距中心>4px；1222/0526_2不集中于低响应区。只描述位置，不逐像素判定缺陷，不改生产判据。",
+      "report": "D:\\BBNC\\LF_calibration_v2\\docs\\calibration\\experiments\\20261012_mask_vignetting_e47.md",
+      "artifact_directory": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261012_mask_vignetting_e47",
+      "not_independent_metric_truth": true,
+      "unbound_batch_keys": [],
+      "check_batch_scopes": {
+        "white_mla": [
+          "20251222",
           "20260526",
           "20260526_2"
         ]

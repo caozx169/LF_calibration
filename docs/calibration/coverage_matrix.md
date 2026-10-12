@@ -1,6 +1,6 @@
 # 标定结论覆盖矩阵
 
-更新：2026-10-11。结构化来源：[coverage_matrix.json](coverage_matrix.json)。
+更新：2026-10-12（新增mer3-7x7工作组与E47，共60个工作组）。结构化来源：[coverage_matrix.json](coverage_matrix.json)。
 先读[历史综合讨论](historical_synthesis.md)，硬件事实见[家族登记](families.md)。
 
 **E表示已执行特定子集，包含正例、负例和诊断，不表示通过精度验收。** 没有任何家族已获得全链独立公制认证。模型2×2已实际执行；其范围由E09/E10及E30名册限定。
@@ -55,6 +55,7 @@ M=元数据/表示复核，H=历史数值，E=已执行注明子集，R=输入�
 | 0526 | E | E | E | E | E |
 | 0526-2 | E | E | E | E | E |
 | 0604 | E | M | R | E | E |
+| mer3-7x7 | E | E | E | B | B |
 | ubuntu-june | M | E | E | U | U |
 | ubuntu-0703 | M | E | E | U | U |
 | ubuntu-0704 | M | E | E | U | U |
@@ -117,6 +118,7 @@ M=元数据/表示复核，H=历史数值，E=已执行注明子集，R=输入�
 | 0526 | E | E | E | E | E | B |
 | 0526-2 | E | E | E | E | E | B |
 | 0604 | E | B | B | B | B | B |
+| mer3-7x7 | E | B | E | B | M | B |
 | ubuntu-june | E | B | E | E | B | B |
 | ubuntu-0703 | E | H | E | E | H | B |
 | ubuntu-0704 | E | H | E | E | H | B |
@@ -494,6 +496,19 @@ M=元数据/表示复核，H=历史数值，E=已执行注明子集，R=输入�
 - [E31](experiments/20261009_lf_only_angular_checks_e31.md)：20260604。169页角域与64页页一致性、PSF代理和page0虚拟相机K分开；无独立深度。
 
 原有限定：焦点unknown；32vs14K姿态、1408vs176LF–SL对应，T差非调焦；多数PSF仅1–2px，形状拟合不可靠。
+
+### mer3-7x7 — MER3 7×7新硬件线（P16Gen2，2026-10-10/12）
+
+2026-10-12新增工作组（KI-04），覆盖矩阵由59行增至60行。登记成员：20261010、20261012（采集明细见[登记datasets.yaml](registry/datasets.yaml) DS-MER3-*）。
+
+处理域：4504×4504 BayerRG8原生阵列；642×643格点；中心十字cross3×3/5×5；无SL。
+
+- [M01](experiments/20261010_mer3_7x7_white_initial.md)–[M02](experiments/20261010_mer3_7x7_foam_exposure_dark.md)：白场格点初始化、9档泡沫白场与盖帽暗场。
+- [M03](experiments/20261010_mer3_7x7_checkerboard_trial.md)/[M04](experiments/20261012_mer3_7x7_checkerboard_batch.md)：49视图试检测与20张棋盘批次。
+- [M05](experiments/20261012_mer3_assembly_check_protocol.md)–[M07](experiments/20261012_mer3_pupil_mask_sweep.md)：装配检查、收光圈与卡片遮挡。
+- [M08](experiments/20261012_mer3_centers_geometry_validation.md)/[M09](experiments/20261012_mer3_disparity_theory_comparison.md)：两种中心定义、中心十字距离规律与名义理论（约10–17%）。
+
+原有限定：对焦在白场与棋盘之间改变；无SL参考；受限中心K无留出；空间标定未做（登记SF-11）。
 
 ### ubuntu-june — Ubuntu0620/0625/0701 Piper
 

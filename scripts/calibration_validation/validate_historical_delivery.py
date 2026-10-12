@@ -38,11 +38,15 @@ def main():
     roots = coverage["root_reconciliation"]
     experiments = coverage["current_experiment_evidence"]
     by_id = {entry["id"]: entry for entry in experiments}
-    check("59_unique_workgroups", len({x["id"] for x in families}) == len(families) == 59)
+    # Counts that grow with new work are read from the matrix itself (KI-05); the
+    # 2026-10-09 root snapshot sizes below are fixed historical facts.
+    check("unique_workgroups_match_inventory_scope", len({x["id"] for x in families}) == len(families)
+          == coverage["inventory_scope"]["workgroup_rows"], {"workgroups": len(families)})
     check("204_unique_old_roots", len({x["root"] for x in roots}) == len(roots) == 204)
     check("46_separate_new_top_entries", len(coverage["new_top_level_entries_20261009"]) == 46)
-    check("E01_to_E46_registry", set(by_id) == {f"E{i:02d}" for i in range(1, 47)}
-          and len(experiments) == 46)
+    last = max(int(e["id"][1:]) for e in experiments)
+    check("contiguous_E_registry", set(by_id) == {f"E{i:02d}" for i in range(1, last + 1)}
+          and len(experiments) == last, {"last": f"E{last:02d}"})
     check("E17_not_executed", by_id["E17"]["status"] == "future_optional_not_executed")
     definitions = set(coverage["check_definitions"])
     check("11_checks_per_workgroup", len(definitions) == 11
@@ -53,10 +57,11 @@ def main():
         bool(r.get("bounded_refresh_20261009", {}).get("was_unclassified")) for r in roots) == 96)
 
     reports = []
-    for number in range(24, 47):
+    for number in range(24, last + 1):
         entry = by_id[f"E{number}"]
         reports.append(Path(entry["report"]))
-    check("23_new_reports_exist", len(reports) == 23 and all(p.is_file() for p in reports))
+    check("reports_from_E24_exist", len(reports) == last - 23 and all(p.is_file() for p in reports),
+          {"reports": len(reports)})
     current = [DOC / name for name in ["README.md", "historical_synthesis.md", "spatial_calibration_routes.md", "families.md",
                "coverage_matrix.md", "conclusions.md", "next_experiments.md",
                "offline_cross_family_handoff.md"]]

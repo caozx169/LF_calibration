@@ -452,6 +452,136 @@ claims:
       - {date: 2026-10-12, change: 由fx指纹提出0514/0515_1约35mm（hypothesis）}
       - {date: 2026-10-12, change: 用户确认2025年5月使用过35mm镜头，先于确认作出的预测得到支持；状态改为supported_in_scope，镜头绑定按fingerprint登记}
 
+  # ===================== 前端 / White / MLA簇（2026-10-12转换） =====================
+  - id: FE-01
+    cluster: frontend
+    statement: White平场在全部五个White源上改善留出曝光的亮度一致性；减截距并不总是更好
+    status: supported
+    scope: {hardware: 1222/0319/0524/0526/0526_2五个White源（1031复用1222，0604复用0526_2）}
+    results: [{evidence: E39, metric: white_holdout_percent}]
+    support: [E39, E26]
+    boundary: 亮度一致性不是几何或深度指标；增益²是确定性放大，不是时间噪声实测
+
+  - id: FE-02
+    cluster: frontend
+    statement: 平场在五批都扩大了场景可用跟踪支持，但共同点深度误差只在部分批小幅下降（1222反而略升）
+    status: supported_in_scope
+    scope: {hardware: 1031/1222/0524/0526/0526_2，编码观察器17十字视角，radius≤3，field态}
+    results: [{evidence: E39, metric: e39_scene}]
+    support: [E39]
+    boundary: 覆盖收益与共同点误差是不同指标；17视角重细化与E38的9视角MAT观察器不同，绝对MAE不作前后比较
+
+  - id: FE-03
+    cluster: frontend
+    statement: 15个MLA中心/格点候选（E40/E41/E42/E44）都没有带来统一的深度收益：在棋盘field态与未拟合场景上，没有任何候选在五批全部优于现役ideal，多数变化小于0.1mm
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（候选×批次矩阵与CC-FE-05/06，见views/frontend_candidates.md）
+    scope: {hardware: 6500万9×9四批＋小面阵0524；编码观察器核心9；固定参考链}
+    results: [{metric: candidate_vs_ideal}, {metric: frontend_incumbent}]
+    support: [E40, E41, E42, E44]
+    boundary: 例外幅度较大的只有存量local（五批全差，+0.29~+4.46mm）与面积积分瞳像（0526 −0.32mm、0526_2 +0.39mm）；不按测试选每批最佳
+
+  - id: FE-04
+    cluster: frontend
+    statement: White侧的定位重复性收益不会自动转为深度收益：连续NCC/circle使五源跨曝光重复性约提高4–8倍，而同一候选的棋盘field态变化不超过0.03mm
+    status: supported
+    results: [{evidence: E42, metric: white_repeatability_rms_px}, {evidence: E42, metric: candidate_vs_ideal}]
+    support: [E41, E42]
+    boundary: 重复性高不等于物理中心正确；照明梯度/非对称瞳像未全部分离
+
+  - id: FE-05
+    cluster: frontend
+    statement: 现役circle中心的大跳变主要可由整数裁窗起点复现（同图换窗0.62–0.86px，固定窗换图0.005–0.057px）
+    status: supported
+    results: [{id: R-E42-window-0524}]
+    support: [E42, E39]
+    boundary: 曝光仍可触发粗峰切换；窗口不变性改进不等于更准的射线原点（FE-12）
+
+  - id: FE-06
+    cluster: frontend
+    statement: 同一6500万传感器与MLA上，White四角/中心响应随主镜头焦距缩短而急剧下降（105mm 0.703、50mm 0.351、25mm 0.158）；格点身份可跨镜头复用，平场不可
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（按镜头重排E26资产表并与E42格对应合并）
+    scope: {hardware: CAM-MARS-GMAX3265＋MLA-65MP-9x9配105/50/25mm（F/2.8）；对照小面阵50mm F1.8为0.68}
+    results: [{evidence: E26, metric: white_asset}]
+    support: [E26, E42]
+    boundary: 光圈与照明未独立受控；不把响应差归为MLA缺陷
+
+  - id: FE-07
+    cluster: frontend
+    statement: 局部中心候选造成的实际检测位移以九视图共同移动为主（65–96%），在求相对视差时抵消
+    status: supported_in_scope
+    results: [{evidence: E44, metric: center_motion}]
+    support: [E44]
+    boundary: 共同移动会改变中心图K/T指标，与深度无统一改善并不矛盾
+
+  - id: FE-08
+    cluster: frontend
+    statement: 按批“坏点率”不能跨镜头比较：0526的401.6ppm几乎全是25mm重渐晕下外圈微像间隙的未受光像素（slope≤0），不是传感器缺陷
+    status: supported_in_scope
+    derived_by: E47（2026-10-12，由登记转换时的跨批对照触发）
+    scope: {hardware: 6500万传感器1222/0526/0526_2}
+    results: [{evidence: E47}, {evidence: E26, metric: white_asset}]
+    support: [E47, E26]
+    boundary: 同一传感器真实缺陷量级约500–640个（7.7–9.7ppm）；不建议改生产判据，只修正解读
+
+  - id: FE-09
+    cluster: frontend
+    statement: 前端参数须核实际输入元数据：曝光档位异常帧进入了生产slope拟合，代码在缺exposure_time时用文件名作曝光值
+    status: supported
+    support: [E26]
+    boundary: 单帧剔除只是条件性灵敏度，不是已确认坏数据
+
+  - id: FE-10
+    cluster: frontend
+    statement: 0524与0526_2的前端聚合指标互有优劣，不能统一解释两者空间校正收益的差异
+    status: supported_in_scope
+    results: [{evidence: E21}]
+    support: [E21]
+    boundary: 前端机制仍开放；主点偏移量不等于标定质量差
+
+  - id: FE-11
+    cluster: frontend
+    statement: 扩大角域的收益由增益、可用支持与几何质量共同决定：ideal_full＋field的radius4−radius2场景误差四批变差、0526改善
+    status: supported_in_scope
+    support: [E39]
+    boundary: 每候选自身mask与跨候选共同mask分列；不外推13×13
+
+  - id: FE-12
+    cluster: frontend
+    statement: 定位窗口不变性可以改进，但不等于找到了更准的射线原点：halo边缘法消除裁窗依赖、合成误差下降，真实跨曝光重复性却在五源均退化
+    status: supported
+    support: [E40]
+    boundary: 旧circle代理与生产ideal不同
+
+  - id: FE-13
+    cluster: frontend
+    statement: 同目标的小矩阵Python求解组件可复用，25个真实问题速度比中位3.95倍且数值等价
+    status: supported
+    support: [E41]
+    boundary: 是标定求解速度，不是精度或模型FPS；不替换不同目标的MATLAB GA
+
+  - id: FE-14
+    cluster: frontend
+    statement: 检验“借用1222 White的1031上中心改进失效”的设想：棋盘field态14/15个候选使1031略变差，但未拟合场景10/15个候选使1031改善
+    status: mixed
+    derived_by: registry 2026-10-12（CC-FE-07/08）
+    scope: {hardware: 1031（105mm＋镜面，White/MLA借用1222，file_verified）}
+    results: [{dataset: DS-20251031, metric: candidate_vs_ideal}]
+    support: [{evidence: E41, note: 棋盘field态1031几乎所有候选Δ≥0}]
+    contra: [{evidence: E41, note: 场景field态1031多数候选Δ<0}]
+    boundary: 两种集合方向相反，现有数据不支持“借用White”这一简单解释；1031棋盘变差幅度多在0.03mm以内（存量local与面积积分除外）
+
+  - id: X-03
+    cluster: cross_hardware
+    statement: 三条MLA线上一致：更贴White或孔径像的中心定义都没有带来统一的相对几何收益
+    status: supported_in_scope
+    derived_by: registry 2026-10-12
+    scope: {hardware: 6500万9×9（E40–E44）、小面阵0524（同实验）、MER3 7×7（M08）}
+    results: [{metric: candidate_vs_ideal}]
+    support: [{evidence: E42, note: 6500万与0524：15候选无一五批全胜}, {evidence: M08, note: MER3小光圈孔径像格点与宽白场相位全场P95差2.826px，但中心十字R²略低、未改善棋盘几何}]
+    boundary: 观察器、视角范围与指标在两类硬件上不同，只比较“是否出现统一收益”这一定性结论
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -477,11 +607,13 @@ known_issues:
     file: docs/calibration/coverage_matrix.json
     absent_pattern: "MER3"
     suggested_fix: 增加工作组；需同步修改validate_historical_delivery.py中59工作组的硬编码
+    resolution: 2026-10-12 覆盖矩阵新增mer3-7x7（60个工作组）与E47；登记中MER3批次指向该工作组
   - id: KI-05
     title: 交付校验器硬编码E01–E46与59工作组
     file: scripts/calibration_validation/validate_historical_delivery.py
     present_pattern: "range(1, 47)"
     suggested_fix: 改为从登记读取ID集合
+    resolution: 2026-10-12 工作组数改读inventory_scope.workgroup_rows，E编号改为连续E01..E末号，报告检查随末号扩展；交付校验60项通过
   - id: KI-06
     title: 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8”
     file: docs/calibration/conclusions.md
@@ -509,3 +641,11 @@ count_checks:
   - {id: CC-RC-04, claim: RC-09, text: 非冲突批中|斜率|>40mm/m者帧间份额>0.6（登记派生）, rows: {evidence: E18, metric: error_modes}, where: [[stratum, "!=", excluded_nominal_conflict], [stratum, "!=", excluded_param_branch], [slope, "abs>", 40]], numerator: [[interframe, ">", 0.6]], reported: "5/5"}
   - {id: CC-RC-05, claim: RC-11, text: 加切向项后留出像素均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[pnp_delta, "<", 0]], reported: "13/22"}
   - {id: CC-RC-06, claim: RC-11, text: 加切向项后参考Z均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[z_delta, "<", 0]], reported: "8/22"}
+  - {id: CC-FE-01, claim: FE-01, text: White全逆响应留出误差低于不补偿的源数, rows: {evidence: E39, metric: white_holdout_percent}, numerator: [[full, "<", none]], reported: "5/5"}
+  - {id: CC-FE-02, claim: FE-01, text: 减截距＋全逆优于全逆的源数, rows: {evidence: E39, metric: white_holdout_percent}, numerator: [[bias_full, "<", full]], reported: "4/5"}
+  - {id: CC-FE-03, claim: FE-02, text: 现役平场使场景自身有效点增加的批数, rows: {evidence: E39, metric: e39_scene}, numerator: [[pts_current, ">", pts_none]], reported: "5/5"}
+  - {id: CC-FE-04, claim: FE-02, text: 现役平场使共同点场景MAE下降的批数, rows: {evidence: E39, metric: e39_scene}, numerator: [[mae_current, "<", mae_none]], reported: "4/5"}
+  - {id: CC-FE-05, claim: FE-03, text: 棋盘field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15"}
+  - {id: CC-FE-06, claim: FE-03, text: 未拟合场景field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15"}
+  - {id: CC-FE-07, claim: FE-14, text: 1031棋盘field态候选不优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field, dataset: DS-20251031}, numerator: [[delta, ">=", 0]], reported: "14/15"}
+  - {id: CC-FE-08, claim: FE-14, text: 1031场景field态候选优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field, dataset: DS-20251031}, numerator: [[delta, "<", 0]], reported: "10/15"}
