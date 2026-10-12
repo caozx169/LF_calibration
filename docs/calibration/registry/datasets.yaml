@@ -176,6 +176,7 @@ datasets:
     optics: {mirror: false, scan: noscan, focus_state: unknown}
     board: {nominal_mm: 20, grade: historical_config}
     stack: {pages: 81, shape: [407, 609]}
+    installation: {id: INST-20MP-A, grade: user_confirmed, basis: 用户2026-10-12确认0319为严重未对准的安装，之后重新调整安装座}
     notes: 用户：0319与0524换过相机/MLA/主镜头，这套安装不好、可能MLA歪（原因待验证）；crop配置768×1024与实存407×609冲突（C04）
 
   - id: DS-20260524
@@ -189,6 +190,7 @@ datasets:
     board: {nominal_mm: 20, grade: historical_config}
     stack: {pages: 81, shape: [400, 608]}
     sets: {checker: 27, checker2: 22, pointboard: 11, real1: 32}
+    installation: {id: INST-20MP-B, grade: user_confirmed, basis: 用户2026-10-12确认0524为0319之后重新调整安装座的另一次安装}
     notes: White右上/左下微像边界比中央模糊（families.md §4）；主/次板SL折算约20/25mm
 
   # ---------- 6500万 25/50mm ----------
