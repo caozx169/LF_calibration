@@ -1,0 +1,70 @@
+[
+  {
+    "dataset": "20240511",
+    "source": "D:\\BBNC\\Dataset\\20240511\\LF\\calibration\\01\\01_scan.tif",
+    "page_zero_based": 0,
+    "selection_basis": "First page only; center mapping unknown",
+    "source_shape": [
+      3024,
+      3992
+    ],
+    "display_percentiles_0p2_99p8": [
+      4.0,
+      102.0
+    ],
+    "output": "docs\\calibration_audit_20260925\\family_evidence\\20240511_historical_board.png",
+    "visible_observation": "Visual review: printed www.calib.io | 18x27 | Checker Size: 11 mm. Printed label is nominal, not independently measured physical spacing.",
+    "note": "Display-only contrast/resizing; no physical size inference, fitting or source writes."
+  },
+  {
+    "dataset": "20250317",
+    "source": "D:\\BBNC\\Dataset\\20250317\\checkboard\\01.tif",
+    "page_zero_based": 0,
+    "selection_basis": "Single saved target image",
+    "source_shape": [
+      1836,
+      2744
+    ],
+    "display_percentiles_0p2_99p8": [
+      0.23998157680034637,
+      0.9660064578056335
+    ],
+    "output": "docs\\calibration_audit_20260925\\family_evidence\\20250317_historical_board.png",
+    "visible_observation": "Visual review after correct float scaling: dense plain checker; no readable physical size label. Earlier simple uint8 clipping was unsuitable for board identification.",
+    "note": "Display-only contrast/resizing; no physical size inference, fitting or source writes."
+  },
+  {
+    "dataset": "20250820",
+    "source": "D:\\BBNC\\Dataset\\20250820\\lf\\checkboard\\chosenviews\\01.tif",
+    "page_zero_based": 4,
+    "selection_basis": "Page 5 of selected-view stack; no new ray-domain verification",
+    "source_shape": [
+      2328,
+      3111
+    ],
+    "display_percentiles_0p2_99p8": [
+      0.034999177910387515,
+      0.7937783653736111
+    ],
+    "output": "docs\\calibration_audit_20260925\\family_evidence\\20250820_historical_board.png",
+    "visible_observation": "Visual review: checker with contrasting crosses, in front of USAF-1951 resolution patterns; not identified as the later plain 12x9 target.",
+    "note": "Display-only contrast/resizing; no physical size inference, fitting or source writes."
+  },
+  {
+    "dataset": "20251021",
+    "source": "D:\\BBNC\\Dataset\\20251021\\lf\\checkboard\\chosenviews\\01.tif",
+    "page_zero_based": 4,
+    "selection_basis": "Page 5 of selected-view stack; no new ray-domain verification",
+    "source_shape": [
+      537,
+      717
+    ],
+    "display_percentiles_0p2_99p8": [
+      0.04571208837628365,
+      0.9988052845001221
+    ],
+    "output": "docs\\calibration_audit_20260925\\family_evidence\\20251021_historical_board.png",
+    "visible_observation": "Visual review: outdoor scene with people holding a large checker; physical spacing/lens still requires provenance.",
+    "note": "Display-only contrast/resizing; no physical size inference, fitting or source writes."
+  }
+]

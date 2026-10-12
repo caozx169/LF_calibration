@@ -1,0 +1,2369 @@
+{
+  "date": "2026-09-25",
+  "scope": "bounded shallow audit; no full enumeration/hashes/large arrays",
+  "datasets": [
+    {
+      "dataset": "20240511",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20240511": [
+          "LF/",
+          "tmp/"
+        ],
+        "D:\\BBNC\\Dataset\\20240511\\lf": [
+          "calibration/",
+          "calibration_views/",
+          "illumination/",
+          "lenscorrect/",
+          "lenscorrect_views/",
+          "real/",
+          "real_views/"
+        ]
+      },
+      "scan_semantics": "scan明确：LF/calibration/01/01_scan.tif及8x8scan/8x16scan标定文件名",
+      "pairing": "structuredlight投影矩阵文件明确存在，但跨20240429/20240515版本；未证明当前逐样本配对",
+      "optics_provenance": "50mm/f2/8x8scan/HR仅来自LF29文件名，是历史命名证据，非本轮实物核验；8x16scan投影文件不可视为同一版本",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241013",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241013": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20241013\\lf": [
+          "calibration/",
+          "real/"
+        ],
+        "D:\\BBNC\\Dataset\\20241013\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241025",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241025": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20241025\\lf": [
+          "calibration/",
+          "real/"
+        ],
+        "D:\\BBNC\\Dataset\\20241025\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241111",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241111": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20241111\\lf": [
+          "calibration/",
+          "real/"
+        ],
+        "D:\\BBNC\\Dataset\\20241111\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241125",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241125": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20241125\\lf": [
+          "calibration/",
+          "real/",
+          "scan/"
+        ],
+        "D:\\BBNC\\Dataset\\20241125\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241126",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241126": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20241126\\lf": [
+          "calibration/",
+          "real/"
+        ],
+        "D:\\BBNC\\Dataset\\20241126\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241202",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241202": [
+          "checkboard/",
+          "depth/",
+          "iniCamPose.mat",
+          "psf/",
+          "real/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20241224",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20241224": [
+          "checkboard/",
+          "depth/",
+          "iniCamPose.mat",
+          "psf/",
+          "real/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250317",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250317": [
+          "aberration/",
+          "checkboard/",
+          "depth/",
+          "iniCamPose.mat",
+          "psf/",
+          "real/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距；aberration系数基底/单位仍未知，见专项",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250424",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250424": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250424\\lf": [
+          "calibration/",
+          "dark/",
+          "perlin/",
+          "white/"
+        ],
+        "D:\\BBNC\\Dataset\\20250424\\raw": [
+          "lf/"
+        ],
+        "E:\\rawdata\\20250424": [
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "浅层无成对SL证据，分别为光度/PSF/运动研究资产",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250429",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250429": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250429\\lf": [
+          "checkboard_png/"
+        ],
+        "D:\\BBNC\\Dataset\\20250429\\raw": [
+          "lf/"
+        ],
+        "E:\\rawdata\\20250429": [
+          "lf/"
+        ]
+      },
+      "scan_semantics": "raw中scan_3x3及scan_9x9明确共存，不能统一当non-scan",
+      "pairing": "浅层只见LF，未确认SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250505",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250505": [
+          "lf/",
+          "raw/",
+          "rect_calib.mat"
+        ],
+        "D:\\BBNC\\Dataset\\20250505\\lf": [
+          "calibration/",
+          "focus1/",
+          "focus2/"
+        ],
+        "D:\\BBNC\\Dataset\\20250505\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20250505": [
+          "lf/",
+          "lidar/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF+LiDAR链路（raw/lidar或PCD）；不是SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250506",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250506": [
+          "lf/",
+          "raw/",
+          "rect_calib.mat"
+        ],
+        "D:\\BBNC\\Dataset\\20250506\\lf": [
+          "calibration/",
+          "circle/"
+        ],
+        "D:\\BBNC\\Dataset\\20250506\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20250506": [
+          "lf/",
+          "lidar/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF+LiDAR链路（raw/lidar或PCD）；不是SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250514",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250514": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250514\\lf": [
+          "badlabels/",
+          "calibration/",
+          "goodlabels/"
+        ],
+        "D:\\BBNC\\Dataset\\20250514\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250515_1",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250515_1": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250515_1\\lf": [
+          "badlabels/",
+          "calibration/"
+        ],
+        "D:\\BBNC\\Dataset\\20250515_1\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250515_2",
+      "e_root_exists": false,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250515_2": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250515_2\\lf": [
+          "calibration/",
+          "goodlabels_action2_light_010/",
+          "goodlabels_action2_light_101/",
+          "goodlabels_action3_light_010/",
+          "goodlabels_action3_light_101/",
+          "goodlabels_noaction_light_111/"
+        ],
+        "D:\\BBNC\\Dataset\\20250515_2\\raw": [
+          "depth/",
+          "lf/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250521",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250521": [
+          "psf_b/",
+          "psf_g/",
+          "psf_r/",
+          "tmp/"
+        ],
+        "E:\\rawdata\\20250521": [
+          "depth.txt",
+          "PM/",
+          "psf/",
+          "psf_b/",
+          "psf_g/",
+          "psf_r/",
+          "tmp/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "浅层无成对SL证据，分别为光度/PSF/运动研究资产",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250529",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250529": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250529\\lf": [
+          "calibration/"
+        ],
+        "D:\\BBNC\\Dataset\\20250529\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20250529": [
+          "001_00001/",
+          "002_00001/",
+          "003_00001/",
+          "004_00001/",
+          "005_00001/",
+          "006_00002/",
+          "007_00002/",
+          "008_00002/",
+          "009_00002/",
+          "010_00002/",
+          "011_00002/",
+          "012_00002/",
+          "013_00002/",
+          "014_00002/",
+          "015_00002/",
+          "016_00002/",
+          "017_00002/",
+          "017_00002_1/",
+          "018_00002/",
+          "019_00002/",
+          "020_00002/",
+          "021_00002/",
+          "022_00002/",
+          "023_00002/",
+          "024_00002/",
+          "025_00002/",
+          "026_00002/",
+          "027_00002/",
+          "028_00002/",
+          "029_00002/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF+LiDAR链路（raw/lidar或PCD）；不是SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250606",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250606": [
+          "moving1/",
+          "moving2/",
+          "moving3/",
+          "moving4/"
+        ],
+        "E:\\rawdata\\20250606": [
+          "depth.txt",
+          "moving/",
+          "moving2/",
+          "moving3/",
+          "moving4/",
+          "Pic_19.bmp"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "浅层无成对SL证据，分别为光度/PSF/运动研究资产",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250702",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250702": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250702\\lf": [
+          "center/",
+          "random/"
+        ],
+        "D:\\BBNC\\Dataset\\20250702\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20250702": [
+          "center/",
+          "random/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "center两样本抽查PCD/PNG+多BMP共置；LF+LiDAR而非SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250711",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250711": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250711\\lf": [
+          "calibration/",
+          "center/",
+          "center1/",
+          "center2/",
+          "random/",
+          "random1/"
+        ],
+        "D:\\BBNC\\Dataset\\20250711\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20250711": [
+          "center/",
+          "center1/",
+          "center2/",
+          "random/",
+          "random1/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF+LiDAR链路（raw/lidar或PCD）；不是SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250802",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250802": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250802\\lf": [
+          "calibration/",
+          "checkboard_pose1/",
+          "checkboard_pose2/",
+          "checkboard_pose3/",
+          "checkboard_pose6/",
+          "checkboard_pose7/",
+          "continue/",
+          "continue_pose1/",
+          "continue_pose2/",
+          "continue_pose3/",
+          "continue_pose4/",
+          "continue_pose5/",
+          "continue_pose6/",
+          "continue_pose7/",
+          "mtf_pose3/"
+        ],
+        "D:\\BBNC\\Dataset\\20250802\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250802": [
+          "checkboard_pose1/",
+          "checkboard_pose2/",
+          "checkboard_pose3/",
+          "checkboard_pose6/",
+          "checkboard_pose7/",
+          "continue/",
+          "continue_pose1/",
+          "continue_pose2/",
+          "continue_pose3/",
+          "continue_pose4/",
+          "continue_pose5/",
+          "continue_pose6/",
+          "continue_pose7/",
+          "continue_pose8/",
+          "mtf_pose3/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250813",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250813": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250813\\lf": [
+          "board/",
+          "calibration/",
+          "checkboard/"
+        ],
+        "D:\\BBNC\\Dataset\\20250813\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250813": [
+          "board/",
+          "checkboard/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250814",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250814": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250814\\lf": [
+          "board/",
+          "calib/",
+          "calibration/",
+          "test2/"
+        ],
+        "D:\\BBNC\\Dataset\\20250814\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250814": [
+          "test2/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250820",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250820": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250820\\lf": [
+          "board/",
+          "board2/",
+          "calibration/",
+          "checkboard/"
+        ],
+        "D:\\BBNC\\Dataset\\20250820\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250820": [
+          "board/",
+          "board2/",
+          "checkboard/"
+        ]
+      },
+      "scan_semantics": "9 BMP序列明确；另有noscan实验资产，不可由noscan脚本名认定整批非扫描",
+      "pairing": "已抽查checkerboard两个样本各9 BMP+SizectorS_DataExport.mpdat同文件夹；证明样本级共置，不证明触发同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250901",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250901": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250901\\lf": [
+          "board/",
+          "calibration/",
+          "real/"
+        ],
+        "D:\\BBNC\\Dataset\\20250901\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250901": [
+          "board/",
+          "real/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF与depth目录共存，未证明逐样本严格配对/同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20250903",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20250903": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20250903\\lf": [
+          "calibration/",
+          "checkboard/",
+          "depth/",
+          "mtf/"
+        ],
+        "D:\\BBNC\\Dataset\\20250903\\raw": [
+          "depth/",
+          "lf/"
+        ],
+        "E:\\rawdata\\20250903": [
+          "checkboard/",
+          "depth/",
+          "mtf/"
+        ]
+      },
+      "scan_semantics": "9 BMP序列明确；另有noscan实验资产，不可由noscan脚本名认定整批非扫描",
+      "pairing": "已抽查checkerboard两个样本各9 BMP+SizectorS_DataExport.mpdat同文件夹；证明样本级共置，不证明触发同步",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    },
+    {
+      "dataset": "20251029",
+      "e_root_exists": true,
+      "shallow_evidence": {
+        "D:\\BBNC\\Dataset\\20251029": [
+          "lf/",
+          "raw/"
+        ],
+        "D:\\BBNC\\Dataset\\20251029\\lf": [
+          "calibration/",
+          "circle/"
+        ],
+        "D:\\BBNC\\Dataset\\20251029\\raw": [
+          "lf/",
+          "lidar/"
+        ],
+        "E:\\rawdata\\20251029": [
+          "circle/"
+        ]
+      },
+      "scan_semantics": "未知；多页LF/chosenviews名称本身不能证明扫描或非扫描",
+      "pairing": "LF+LiDAR链路（raw/lidar或PCD）；不是SL",
+      "optics_provenance": "光学硬件型号、焦距、F数、像元尺寸及扫描步长没有本轮可验证物理来源；K是图像坐标内参不能直接当毫米焦距",
+      "evidence_level": "当前浅层文件重核；部分语义为保守推断",
+      "not_verified": "全量stem parity/时间同步/标定与样本时效配套"
+    }
+  ],
+  "small_mat_fields": [
+    {
+      "path": "D:\\BBNC\\Dataset\\20241013\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 54007,
+      "small_numeric_fields": {
+        "K": [
+          [
+            3832.663858619078,
+            0.0,
+            424.3197135100061
+          ],
+          [
+            0.0,
+            3812.3667345214662,
+            184.2137817660689
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            -32.069783056229475,
+            -3839.8679722220672,
+            351.7740146116595,
+            495168.35716761503
+          ],
+          [
+            3791.4431696544643,
+            -11.78633361720367,
+            439.1976884032839,
+            -390721.5373052611
+          ],
+          [
+            -0.06702963632473256,
+            -0.01855478227475499,
+            0.9975784419828398,
+            -105.91267569211294
+          ]
+        ],
+        "T": [
+          [
+            -0.0009465445204855927,
+            -0.999825435696749,
+            -0.018660176507111062,
+            140.9226619651883
+          ],
+          [
+            0.9977505359094748,
+            -0.0021950372530399886,
+            0.06700037241547906,
+            -97.37021347335009
+          ],
+          [
+            -0.06702963632473256,
+            -0.01855478227475499,
+            0.9975784419828398,
+            -105.91267569211294
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241025\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 37735,
+      "small_numeric_fields": {
+        "K": [
+          [
+            4087.480690140968,
+            0.0,
+            548.5015949226333
+          ],
+          [
+            0.0,
+            4089.05193800609,
+            350.1235010777821
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            -28.565318507772705,
+            -4108.912525256949,
+            352.6673705817782,
+            566740.1651308706
+          ],
+          [
+            4069.576469980754,
+            -29.564108496857877,
+            529.7221311084631,
+            -366297.26604428387
+          ],
+          [
+            -0.04420282997114417,
+            -0.0475345503236724,
+            0.9978910643692871,
+            5.638674667783582
+          ]
+        ],
+        "T": [
+          [
+            -0.001056884691572002,
+            -0.9988645960917499,
+            -0.04762774054281976,
+            137.8960258923945
+          ],
+          [
+            0.9990220181844296,
+            -0.003159936706912142,
+            0.044102403366681156,
+            -90.0628077470652
+          ],
+          [
+            -0.04420282997114417,
+            -0.0475345503236724,
+            0.9978910643692871,
+            5.638674667783582
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241025\\lf\\calibration\\coef.mat",
+      "bytes": 320,
+      "small_numeric_fields": {
+        "a": [
+          [
+            14729.733899569273
+          ]
+        ],
+        "b": [
+          [
+            -99.99999784994448
+          ]
+        ],
+        "c": [
+          [
+            -7.1689019462168275
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241111\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 123805,
+      "small_numeric_fields": {
+        "K": [
+          [
+            13151.698225954286,
+            0.0,
+            1458.6373550855649
+          ],
+          [
+            0.0,
+            13145.143885241256,
+            1202.9428622846888
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            156.77978448384184,
+            -13187.129640204956,
+            1081.5826883901566,
+            921368.732673706
+          ],
+          [
+            13133.46189328037,
+            131.17471483378827,
+            1317.8965003207954,
+            -1331403.1559570741
+          ],
+          [
+            -0.00842080408280306,
+            -0.028729504127594313,
+            0.9995517523626183,
+            255.98952690007476
+          ]
+        ],
+        "T": [
+          [
+            0.01285481775617675,
+            -0.9995077051228147,
+            -0.028619941659274423,
+            41.665558075623736
+          ],
+          [
+            0.99988191488748,
+            0.012608052692913874,
+            0.008785971103876682,
+            -124.7109917147222
+          ],
+          [
+            -0.00842080408280306,
+            -0.028729504127594313,
+            0.9995517523626183,
+            255.98952690007476
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241111\\lf\\calibration\\coef.mat",
+      "bytes": 320,
+      "small_numeric_fields": {
+        "a": [
+          [
+            55155.099010167694
+          ]
+        ],
+        "b": [
+          [
+            -99.99999999999868
+          ]
+        ],
+        "c": [
+          [
+            -27.28831471806747
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241125\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 18155,
+      "small_numeric_fields": {
+        "K": [
+          [
+            11813.898018623231,
+            0.0,
+            1693.8506463291253
+          ],
+          [
+            0.0,
+            11816.135377349054,
+            1207.3934424714232
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            94.69872030586524,
+            -11843.933857361852,
+            1466.1443794216098,
+            2702716.468640129
+          ],
+          [
+            11660.793334749373,
+            199.15567463818542,
+            2250.575482468201,
+            -2111379.986197749
+          ],
+          [
+            -0.0883168597435543,
+            -0.020441381314856177,
+            0.9958826648832574,
+            215.0960926602748
+          ]
+        ],
+        "T": [
+          [
+            0.020678550794931694,
+            -0.9996115754337668,
+            -0.018684105433355608,
+            197.93431510738256
+          ],
+          [
+            0.9958777685148209,
+            0.018943288752588605,
+            0.08870525344745522,
+            -200.66506706771864
+          ],
+          [
+            -0.0883168597435543,
+            -0.020441381314856177,
+            0.9958826648832574,
+            215.0960926602748
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241125\\lf\\calibration\\coef.mat",
+      "bytes": 320,
+      "small_numeric_fields": {
+        "a": [
+          [
+            46857.943510313846
+          ]
+        ],
+        "b": [
+          [
+            -99.99999379264503
+          ]
+        ],
+        "c": [
+          [
+            -13.860467334935663
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241126\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 28038,
+      "small_numeric_fields": {
+        "K": [
+          [
+            12311.824286407928,
+            0.0,
+            1691.058520133408
+          ],
+          [
+            0.0,
+            12315.520433279902,
+            1212.6776545895048
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            155.62762778786066,
+            -12367.964401752328,
+            1204.1315444569304,
+            1019815.9422289124
+          ],
+          [
+            12231.426631046157,
+            170.39411431229865,
+            1872.3779136750695,
+            -1699348.1727770104
+          ],
+          [
+            -0.05303441834792416,
+            -0.0402533911973314,
+            0.9977810456045015,
+            226.4691773612381
+          ]
+        ],
+        "T": [
+          [
+            0.019924905285259642,
+            -0.9990309539409784,
+            -0.03924476037832997,
+            51.72615328888769
+          ],
+          [
+            0.9983938845064464,
+            0.017799369789228803,
+            0.053785070560849135,
+            -160.28411420454563
+          ],
+          [
+            -0.05303441834792416,
+            -0.0402533911973314,
+            0.9977810456045015,
+            226.4691773612381
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241126\\lf\\calibration\\coef.mat",
+      "bytes": 320,
+      "small_numeric_fields": {
+        "a": [
+          [
+            53633.130592284266
+          ]
+        ],
+        "b": [
+          [
+            -28.8185135765168
+          ]
+        ],
+        "c": [
+          [
+            -26.598642870666982
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241202\\iniCamPose.mat",
+      "bytes": 82417,
+      "small_numeric_fields": {
+        "K": [
+          [
+            13809.528433663634,
+            0.0,
+            808.3714863821775
+          ],
+          [
+            0.0,
+            13748.223072751358,
+            1111.24272942439
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            461.37645747546867,
+            -13781.904952254743,
+            1096.7076509552173,
+            1614081.119143112
+          ],
+          [
+            13726.081316857173,
+            494.92911928868386,
+            1264.2131591373409,
+            515336.43606151623
+          ],
+          [
+            -0.011857927229267526,
+            0.020502068289982744,
+            0.999719488035348,
+            162.15321701821316
+          ]
+        ],
+        "T": [
+          [
+            0.034104138312727184,
+            -0.9991998138064967,
+            0.02089592876635965,
+            107.38969757036163
+          ],
+          [
+            0.9993479360621966,
+            0.034342354096585814,
+            0.011149233306956469,
+            24.37732140537496
+          ],
+          [
+            -0.011857927229267526,
+            0.020502068289982744,
+            0.999719488035348,
+            162.15321701821316
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20241224\\iniCamPose.mat",
+      "bytes": 36261,
+      "small_numeric_fields": {
+        "K": [
+          [
+            13410.990989730557,
+            0.0,
+            1291.2247817789341
+          ],
+          [
+            0.0,
+            13404.615016052616,
+            958.331864804238
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            383.37215098745565,
+            -13424.863303634796,
+            1071.453142363829,
+            1553491.4311818334
+          ],
+          [
+            13366.922345320892,
+            395.75155045495336,
+            1330.740927512144,
+            435083.0277100124
+          ],
+          [
+            -0.027299682269261383,
+            -0.01719163278040234,
+            0.9994794520700968,
+            103.86966492298684
+          ]
+        ],
+        "T": [
+          [
+            0.03121485784225611,
+            -0.9993791697878677,
+            -0.016337308346242668,
+            105.83649984144205
+          ],
+          [
+            0.9991398100355549,
+            0.03075260568563634,
+            0.027819368175043935,
+            25.03178327956077
+          ],
+          [
+            -0.027299682269261383,
+            -0.01719163278040234,
+            0.9994794520700968,
+            103.86966492298684
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250317\\iniCamPose.mat",
+      "bytes": 36223,
+      "small_numeric_fields": {
+        "K": [
+          [
+            13081.243755431358,
+            0.0,
+            1003.601710464623
+          ],
+          [
+            0.0,
+            13056.641832686533,
+            935.6600703089553
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            120.1868734784995,
+            -13067.452675534163,
+            1163.3530291265506,
+            984402.3380392302
+          ],
+          [
+            13044.009207102907,
+            144.98907552324562,
+            1088.190097006969,
+            352238.0773283383
+          ],
+          [
+            -0.011816094517785342,
+            0.012103716150473953,
+            0.9998569297482992,
+            109.98299454597495
+          ]
+        ],
+        "T": [
+          [
+            0.010094263864835862,
+            -0.999874341484928,
+            0.01222321877037591,
+            66.81499350762975
+          ],
+          [
+            0.9998792355816646,
+            0.010237250384265983,
+            0.011692431620326293,
+            19.09613391511403
+          ],
+          [
+            -0.011816094517785342,
+            0.012103716150473953,
+            0.9998569297482992,
+            109.98299454597495
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250505\\rect_calib.mat",
+      "bytes": 22310,
+      "small_numeric_fields": {
+        "K": [
+          [
+            5190.823263583823,
+            0.0,
+            348.98467698676575
+          ],
+          [
+            0.0,
+            5222.282619228823,
+            261.023821118079
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            886.976210999045,
+            -5005.689092944442,
+            1105.7967102652326,
+            28641.53598941084
+          ],
+          [
+            5087.0251310908,
+            1024.9788141677302,
+            641.843389347039,
+            10525.762772074515
+          ],
+          [
+            -0.09945835325820945,
+            0.13057096398351078,
+            0.9864376611482257,
+            22.122815062940408
+          ]
+        ],
+        "T": [
+          [
+            0.17756059212236616,
+            -0.9731127611435211,
+            0.14670988455038558,
+            4.030384287479755
+          ],
+          [
+            0.9790711271875605,
+            0.18974397872936438,
+            0.07359993507898406,
+            0.9097901046111564
+          ],
+          [
+            -0.09945835325820945,
+            0.13057096398351078,
+            0.9864376611482257,
+            22.122815062940408
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250506\\rect_calib.mat",
+      "bytes": 22371,
+      "small_numeric_fields": {
+        "K": [
+          [
+            5190.823263583823,
+            0.0,
+            348.98467698676575
+          ],
+          [
+            0.0,
+            5222.282619228823,
+            261.023821118079
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            5190.014352289052,
+            19.439297260056826,
+            360.29098696783365,
+            2324.981519776901
+          ],
+          [
+            -16.233432587003247,
+            5224.76526345055,
+            204.77697086705174,
+            27.026157587771422
+          ],
+          [
+            -0.002214589269840768,
+            0.010760915729025529,
+            0.9999396473222965,
+            3.125011949696113
+          ]
+        ],
+        "T": [
+          [
+            0.9999930543630661,
+            0.0030214672632588612,
+            0.0021821918346302876,
+            0.237804327223457
+          ],
+          [
+            -0.002997802527181907,
+            0.999937534763172,
+            -0.010767532296592186,
+            -0.15102139429559067
+          ],
+          [
+            -0.002214589269840768,
+            0.010760915729025529,
+            0.9999396473222965,
+            3.125011949696113
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250514\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 13155,
+      "small_numeric_fields": {
+        "K": [
+          [
+            3767.2969232416453,
+            0.0,
+            1564.4615320308374
+          ],
+          [
+            0.0,
+            3767.2664737480163,
+            1143.6559525238124
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            -380.32175940972127,
+            -3929.6676922975903,
+            1026.2227733305645,
+            525805.8337651398
+          ],
+          [
+            3169.785453835858,
+            -153.60031957599105,
+            2330.045652008933,
+            96058.6034196704
+          ],
+          [
+            -0.3325459031228518,
+            -0.12170558120498542,
+            0.9352010339064878,
+            247.28356849103284
+          ]
+        ],
+        "T": [
+          [
+            0.03714427519560243,
+            -0.9925588740298739,
+            -0.11596199551897671,
+            36.880608613682696
+          ],
+          [
+            0.9423553072681242,
+            -0.0038253219611518174,
+            0.3345920527679843,
+            -49.57141283946254
+          ],
+          [
+            -0.3325459031228518,
+            -0.12170558120498542,
+            0.9352010339064878,
+            247.28356849103284
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250515_1\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 13119,
+      "small_numeric_fields": {
+        "K": [
+          [
+            3734.029071222861,
+            0.0,
+            1592.3726863443533
+          ],
+          [
+            0.0,
+            3733.689728907838,
+            1152.1288438736472
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            -406.84951092129813,
+            -3904.483723377049,
+            1033.4912705484223,
+            453158.1975963969
+          ],
+          [
+            3111.551112492046,
+            -170.12241202865357,
+            2357.360367850571,
+            -46124.662040761206
+          ],
+          [
+            -0.34210273514016265,
+            -0.12569735472415178,
+            0.9312174255376509,
+            209.08315390349338
+          ]
+        ],
+        "T": [
+          [
+            0.03693210144034326,
+            -0.9920454871433121,
+            -0.12034023151792984,
+            32.19575741181103
+          ],
+          [
+            0.9389364933225357,
+            -0.006776905926712429,
+            0.3440237419906375,
+            -76.87178508670706
+          ],
+          [
+            -0.34210273514016265,
+            -0.12569735472415178,
+            0.9312174255376509,
+            209.08315390349338
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250515_2\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 13279,
+      "small_numeric_fields": {
+        "K": [
+          [
+            5450.723803694589,
+            0.0,
+            1602.3766126461092
+          ],
+          [
+            0.0,
+            5451.665273760897,
+            1184.9219442234075
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            -474.51721698914747,
+            -5585.025655556214,
+            927.5357839338517,
+            380241.64830522134
+          ],
+          [
+            4719.459127787539,
+            -248.56901642919564,
+            2964.728192642115,
+            -619616.7433324143
+          ],
+          [
+            -0.3412788482526491,
+            -0.10274064478860882,
+            0.9343302990076723,
+            84.84282803015006
+          ]
+        ],
+        "T": [
+          [
+            0.013271637024181021,
+            -0.9944360867275521,
+            -0.10450231128874948,
+            44.81817346044361
+          ],
+          [
+            0.9398684010998797,
+            -0.023264335847240303,
+            0.340743538884515,
+            -132.09704483168105
+          ],
+          [
+            -0.3412788482526491,
+            -0.10274064478860882,
+            0.9343302990076723,
+            84.84282803015006
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250515_2\\lf\\calibration\\coef.mat",
+      "bytes": 272,
+      "small_numeric_fields": {
+        "a": [
+          [
+            11307.159201690149
+          ]
+        ],
+        "b": [
+          [
+            -0.0
+          ]
+        ],
+        "c": [
+          [
+            -5.006438702533426
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250802\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 22412,
+      "small_numeric_fields": {
+        "K": [
+          [
+            1851.1822119031062,
+            0.0,
+            489.9422076490614
+          ],
+          [
+            0.0,
+            1850.284835445733,
+            401.507584162128
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            6.2259996580466925,
+            -1884.3448597626339,
+            340.77064855546155,
+            81602.13275889211
+          ],
+          [
+            1823.718543642288,
+            -6.37469895058727,
+            508.6967163337044,
+            -113680.96702776915
+          ],
+          [
+            -0.05769006490720277,
+            -0.08023950155802737,
+            0.995104757701782,
+            60.78368298669194
+          ]
+        ],
+        "T": [
+          [
+            0.018631767956889034,
+            -0.9966777604954674,
+            -0.07928618389442271,
+            27.993808818028985
+          ],
+          [
+            0.9981606652407234,
+            0.01396653584318236,
+            0.05899340846855444,
+            -74.62963220306973
+          ],
+          [
+            -0.05769006490720277,
+            -0.08023950155802737,
+            0.995104757701782,
+            60.78368298669194
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250813\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 20081,
+      "small_numeric_fields": {
+        "K": [
+          [
+            12439.59868104025,
+            0.0,
+            1718.9692494504982
+          ],
+          [
+            0.0,
+            12450.452321326315,
+            1282.3469200090829
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            189.19746039948575,
+            -12504.883803165949,
+            1136.026415269912,
+            1683214.4714009683
+          ],
+          [
+            12501.136574793742,
+            68.50149053811089,
+            612.428373791367,
+            3848550.9996954505
+          ],
+          [
+            0.053964221315075736,
+            -0.04602954698240894,
+            0.9974814001385951,
+            246.47478914349006
+          ]
+        ],
+        "T": [
+          [
+            0.00775222946181614,
+            -0.9988875642970467,
+            -0.04651383483528706,
+            101.2518104798849
+          ],
+          [
+            0.9985127769619316,
+            0.010242787575032553,
+            -0.053547357978371624,
+            283.72341195400855
+          ],
+          [
+            0.053964221315075736,
+            -0.04602954698240894,
+            0.9974814001385951,
+            246.47478914349006
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250813\\lf\\calibration\\coef.mat",
+      "bytes": 272,
+      "small_numeric_fields": {
+        "a": [
+          [
+            54786.55821544231
+          ]
+        ],
+        "b": [
+          [
+            -0.0
+          ]
+        ],
+        "c": [
+          [
+            -27.184683302491127
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250814\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 19467,
+      "small_numeric_fields": {
+        "K": [
+          [
+            12374.32573127071,
+            0.0,
+            1702.6424040386287
+          ],
+          [
+            0.0,
+            12380.487211368378,
+            1245.957096582002
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            194.1721042642017,
+            -12439.027999225484,
+            1120.6284344192475,
+            1640626.3865473643
+          ],
+          [
+            12427.803117105166,
+            78.43061466346933,
+            610.271249964868,
+            1731414.014884558
+          ],
+          [
+            0.05155968664088437,
+            -0.04620065760537148,
+            0.9976006705843401,
+            234.0808148669391
+          ]
+        ],
+        "T": [
+          [
+            0.008597187253738425,
+            -0.99887178250502,
+            -0.04670385943975586,
+            100.37479957749994
+          ],
+          [
+            0.9986329090736087,
+            0.010984596127102342,
+            -0.05110432039570148,
+            116.29262547158396
+          ],
+          [
+            0.05155968664088437,
+            -0.04620065760537148,
+            0.9976006705843401,
+            234.0808148669391
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250814\\lf\\calibration\\coef.mat",
+      "bytes": 272,
+      "small_numeric_fields": {
+        "a": [
+          [
+            54541.16364960739
+          ]
+        ],
+        "b": [
+          [
+            -0.0
+          ]
+        ],
+        "c": [
+          [
+            -27.250040919009077
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250820\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 53195,
+      "small_numeric_fields": {
+        "K": [
+          [
+            10784.62485150576,
+            0.0,
+            1416.027795776319
+          ],
+          [
+            0.0,
+            10740.797763028539,
+            1352.7171065995246
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            156.02372777500315,
+            -10814.614812527,
+            1154.5695991016098,
+            1105168.714708064
+          ],
+          [
+            10790.148146003075,
+            71.75263833715977,
+            873.0032662962176,
+            1076725.4955144464
+          ],
+          [
+            0.044719519552651375,
+            -0.023667943345121234,
+            0.9987191762596694,
+            -32.12197097173792
+          ]
+        ],
+        "T": [
+          [
+            0.00859553729045507,
+            -0.9996731917268481,
+            -0.02407543314968985,
+            106.69395869606994
+          ],
+          [
+            0.9989626025581079,
+            0.009661169725708942,
+            -0.04450146615407912,
+            104.29182821051066
+          ],
+          [
+            0.044719519552651375,
+            -0.023667943345121234,
+            0.9987191762596694,
+            -32.12197097173792
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250901\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 181600,
+      "small_numeric_fields": {
+        "K": [
+          [
+            13853.263760397715,
+            0.0,
+            1494.7082649926933
+          ],
+          [
+            0.0,
+            13822.528654550631,
+            1208.2355327429957
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            188.00935955370767,
+            -13886.57728851964,
+            1129.023163303996,
+            2066781.3749127074
+          ],
+          [
+            13863.020784142207,
+            104.19803855929422,
+            572.6508671586181,
+            2388272.687792077
+          ],
+          [
+            0.04609928607310343,
+            -0.025823153060113024,
+            0.9986030345385418,
+            478.91012879444435
+          ]
+        ],
+        "T": [
+          [
+            0.008597567887970253,
+            -0.999618533778278,
+            -0.026246309328705655,
+            97.51856822916302
+          ],
+          [
+            0.9988998636750139,
+            0.009795493504685782,
+            -0.0458596844411054,
+            130.919349014794
+          ],
+          [
+            0.04609928607310343,
+            -0.025823153060113024,
+            0.9986030345385418,
+            478.91012879444435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250903\\lf\\calibration\\iniCamPose.mat",
+      "bytes": 37267,
+      "small_numeric_fields": {
+        "K": [
+          [
+            12485.711633166282,
+            0.0,
+            1714.361807798184
+          ],
+          [
+            0.0,
+            12489.154786508692,
+            1218.473528480766
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "P": [
+          [
+            175.78331922488377,
+            -12552.557571279014,
+            1111.0490713866777,
+            1686159.0876557832
+          ],
+          [
+            12527.968651520943,
+            72.1409958696058,
+            713.0653295489901,
+            1779487.1907974486
+          ],
+          [
+            0.040728854881316355,
+            -0.04766671430053443,
+            0.9980325870069813,
+            247.35307987064624
+          ]
+        ],
+        "T": [
+          [
+            0.008486446672333559,
+            -0.9988088739493368,
+            -0.04805011491074848,
+            101.08405924830997
+          ],
+          [
+            0.9991341954927447,
+            0.010426776484116718,
+            -0.040275820652296415,
+            118.35020352086408
+          ],
+          [
+            0.040728854881316355,
+            -0.04766671430053443,
+            0.9980325870069813,
+            247.35307987064624
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "path": "D:\\BBNC\\Dataset\\20250903\\lf\\calibration\\coef.mat",
+      "bytes": 272,
+      "small_numeric_fields": {
+        "a": [
+          [
+            55150.47118516504
+          ]
+        ],
+        "b": [
+          [
+            -0.0
+          ]
+        ],
+        "c": [
+          [
+            -27.37628795297681
+          ]
+        ]
+      }
+    }
+  ],
+  "identical_K_numeric_groups": [
+    [
+      "D:\\BBNC\\Dataset\\20250505\\rect_calib.mat",
+      "D:\\BBNC\\Dataset\\20250506\\rect_calib.mat"
+    ]
+  ],
+  "duplicate_policy": "相同K仅证明数值相同，不能证明整个MAT是duplicate，T/P及来源仍可能不同；不同K/coef保留为版本；未做全文件hash",
+  "special_claims": [
+    {
+      "claim_id": "LEG-40511",
+      "claim": "多标定版本不能合并",
+      "paths": [
+        "D:/BBNC/Dataset/20240511/tmp/LF29_calib_50mm_f2_8x8scan_HR_20240515.mat",
+        "D:/BBNC/Dataset/20240511/tmp/projectionMatrix_20240429_structuredlight_undist_8x16scan_HR_wo_LensCorrection.mat",
+        "D:/BBNC/Dataset/20240511/tmp/disp_depth_pairs_8x8_fit_2.mat"
+      ],
+      "observations": "LF29 MATLAB对象未展开；projection文件P 3x4；disp_depth_pairs为v7.3未读取；同目录多个scan_center_g_21/27/28/29/30/37/45保留候选版本",
+      "boundary": "文件名8x8与8x16、日期不同；没有来源链不能挑一个默认最新正确"
+    },
+    {
+      "claim_id": "LEG-50317",
+      "claim": "像差/defocus/phase PSF研究为独立资产家族",
+      "paths": [
+        "D:/BBNC/Dataset/20250317/aberration/data.mat",
+        "D:/BBNC/Dataset/20250317/aberration/aberration_coefs.mat",
+        "D:/BBNC/Dataset/20250317/aberration/defocus_coef.mat",
+        "D:/BBNC/Dataset/20250317/aberration/phase_mask_psf_20250317.mat"
+      ],
+      "observations": {
+        "whosmat_data": {
+          "centers": [
+            187,
+            2
+          ],
+          "offsets": [
+            13,
+            187,
+            2
+          ],
+          "psfs": [
+            45,
+            45,
+            187,
+            13
+          ],
+          "radiuss": [
+            13,
+            187
+          ],
+          "thetas": [
+            13,
+            187
+          ]
+        },
+        "aberration_coefs": [
+          187,
+          5
+        ],
+        "defocus_coef": [
+          1,
+          187
+        ],
+        "K_fx": 13081.2438,
+        "K_fy": 13056.6418
+      },
+      "boundary": "只读元数据和小数值，未加载psfs大数组；phase_mask v7.3未读；系数基底/单位和拟合精度未知；不能当作runtime深度coef"
+    },
+    {
+      "claim_id": "LEG-RECT",
+      "claim": "rect_calib是LF-LiDAR外参/投影研究",
+      "source": "D:/BBNC/LF_calibration/debug_rect_calib.m:1",
+      "source_detail": "line2-5 fov_h=16/4, fov_v=9/4, resolution_h=900/4；line13 filenum=6；line17 PCD；line156 save rect_calib.mat",
+      "datasets": [
+        "20250505",
+        "20250506"
+      ],
+      "observations": {
+        "script_lidar_fov_deg": [
+          4,
+          2.25
+        ],
+        "script_samples": 6,
+        "20250506_K_fx": 5190.82326,
+        "20250506_K_fy": 5222.28262
+      },
+      "boundary": "这些是脚本虚拟LiDAR投影参数，非LF镜头物理FOV；PCD单位需进一步核实"
+    },
+    {
+      "claim_id": "LEG-NS",
+      "claim": "20250820保留扫描/非扫描派生对照而非单一标定",
+      "source": "D:/BBNC/LF_calibration/debug_checkboard_noscan.m:2",
+      "paths": [
+        "D:/BBNC/Dataset/20250820/lf/checkboard/data_depthfromother.mat",
+        "D:/BBNC/Dataset/20250820/lf/checkboard/data_depthfromother_noscan.mat"
+      ],
+      "observations": "script squareSize=10 at line3, centeruv=[5,5] at line12；原raw样本9 BMP+MPDAT",
+      "boundary": "squareSize来源仅代码，物理板须核验；normal/noscan不可当duplicate；同名coef无法跨视角配置混用"
+    },
+    {
+      "claim_id": "LEG-PSF",
+      "claim": "20250521 RGB PSF与深度记事；20250606 motion",
+      "paths": [
+        "E:/rawdata/20250521/depth.txt",
+        "E:/rawdata/20250606/depth.txt"
+      ],
+      "observations": "0521 depth.txt有0 -0.7m及0:20:200,250:50:500,600:100:900；0606写0 70cm；无法由此建立每帧深度映射",
+      "boundary": "记事不是GT标注；RGB目录不代表已标定色差"
+    }
+  ],
+  "coverage_limits": [
+    "仅主agent列出的28批次；2023未有具体批次，本子任务未全盘搜",
+    "SciPy whosmat对MATLAB opaque对象TypeError，selective loadmat K/T/P成功；v7.3未展开",
+    "无README实验硬件权威来源，不把目录日期推为相同光学设置",
+    "LF+depth共存不自动等于严格SL配对",
+    "绝大多数scan/non-scan未知；不强行按年份分类"
+  ]
+}

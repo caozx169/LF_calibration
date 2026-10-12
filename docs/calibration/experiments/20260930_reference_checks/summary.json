@@ -1,0 +1,65 @@
+{
+  "dataset": "20251222",
+  "protocol": "Primary radial2/pinhole modes: 5-fold whole-frame split by sorted source key index mod5; each frame tested once; K/D and rigid T fitted on training frames only. stored* modes are diagnostics with full-data parameters, not fully held-out validation.",
+  "reference_independence": "PnP uses known nominal board dimensions and LF pixels only. SL uses directly sampled cached XYZ. Both share physical board; no independent traceable length certification.",
+  "pixel_convention": "Keep both K and LF xy in MATLAB 1-based numeric domain; no conversion used for projection/PnP. SL native detector has zero-based pixels only for XYZ sampling.",
+  "split_limit": "Frames are held out; near-duplicate physical poses and shared-session systematic errors are not proven independent. This is not cross-session validation.",
+  "SL_source": "SDK-filtered cache XYZ; source frame reflection maps (X,Y,1500-nativeZ) to (X,-Y,1500-nativeZ). No metric scale adjustment.",
+  "stored_mode_limit": "stored_all_data_diagnostic uses stored K/D and T; storedKD_trainT_diagnostic refits T on training frames only but K/D still include test images. Both diagnostic only, never fully held-out accuracy.",
+  "pairing": "4 rectangular-board order symmetries selected by rigid-transform 2D reprojection; test transform fixed from training; no depth-error selection or test ICP",
+  "self_checks": {
+    "synthetic_planar_PnP_with_distortion": "passed",
+    "rigid_SE3_no_scale": "passed"
+  },
+  "results": {
+    "pinhole": {
+      "frames": 44,
+      "points": 3863,
+      "frame_equal_mean_z_bias_mm": -7.577084275244683,
+      "frame_equal_z_mae_mm": 7.599246511914822,
+      "frame_median_abs_mean_z_difference_mm": 7.663440791043962,
+      "frame_p95_abs_mean_z_difference_mm": 14.287844261110017,
+      "median_relative_mean_z_difference_pct": -0.3801472446653641,
+      "median_normal_difference_deg": 0.24463271036382306,
+      "median_SL_LF_reprojection_rms_px": 0.31060670554777076,
+      "median_pnp_reprojection_rms_px": 0.06102291479713488
+    },
+    "radial2": {
+      "frames": 44,
+      "points": 3863,
+      "frame_equal_mean_z_bias_mm": -7.419658057816102,
+      "frame_equal_z_mae_mm": 7.424999773020034,
+      "frame_median_abs_mean_z_difference_mm": 7.544943871750434,
+      "frame_p95_abs_mean_z_difference_mm": 13.546433211307438,
+      "median_relative_mean_z_difference_pct": -0.3746753789449736,
+      "median_normal_difference_deg": 0.2565190546226656,
+      "median_SL_LF_reprojection_rms_px": 0.2766024680264186,
+      "median_pnp_reprojection_rms_px": 0.053200516391059674
+    },
+    "storedKD_trainT_diagnostic": {
+      "frames": 44,
+      "points": 3863,
+      "frame_equal_mean_z_bias_mm": -7.489854048162081,
+      "frame_equal_z_mae_mm": 7.490284964874613,
+      "frame_median_abs_mean_z_difference_mm": 7.716716609408998,
+      "frame_p95_abs_mean_z_difference_mm": 12.817862342360504,
+      "median_relative_mean_z_difference_pct": -0.4051588297027806,
+      "median_normal_difference_deg": 0.25428580519519617,
+      "median_SL_LF_reprojection_rms_px": 0.24941783108383048,
+      "median_pnp_reprojection_rms_px": 0.05212189583217306
+    },
+    "stored_all_data_diagnostic": {
+      "frames": 44,
+      "points": 3863,
+      "frame_equal_mean_z_bias_mm": -0.46171870502092927,
+      "frame_equal_z_mae_mm": 3.1905757394373677,
+      "frame_median_abs_mean_z_difference_mm": 3.1799163666833543,
+      "frame_p95_abs_mean_z_difference_mm": 5.807529953501225,
+      "median_relative_mean_z_difference_pct": -0.036232955272830145,
+      "median_normal_difference_deg": 0.29514694329384517,
+      "median_SL_LF_reprojection_rms_px": 1.0824793964948654,
+      "median_pnp_reprojection_rms_px": 0.05212189583217306
+    }
+  },
+  "seconds": 10.687000000034459
+}

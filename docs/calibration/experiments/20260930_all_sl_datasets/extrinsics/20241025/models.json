@@ -1,0 +1,4286 @@
+[
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/1",
+      "checkboard/14",
+      "checkboard/19",
+      "checkboard/23",
+      "checkboard/28",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4082.622990221804,
+        0.0,
+        565.1687579733151
+      ],
+      [
+        0.0,
+        4083.67500218664,
+        375.1248276790154
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07065839117631582,
+      -0.5752618172429302,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06860875837614126,
+    "pixel_R": [
+      [
+        0.9999545428850712,
+        0.002044533982728202,
+        -0.009313004042819659
+      ],
+      [
+        -0.002093662663579152,
+        0.9999839291579041,
+        -0.0052685863920803174
+      ],
+      [
+        0.009302082571082693,
+        0.005287845186193408,
+        0.9999427533379736
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.18331175163183,
+      137.7594320344732,
+      -3.212387854348475
+    ],
+    "rigid3d_R": [
+      [
+        0.9999515710493394,
+        0.0017697421898197063,
+        -0.009681093354597325
+      ],
+      [
+        -0.0018052355995180347,
+        0.9999916772969778,
+        -0.0036587513180443287
+      ],
+      [
+        0.009674537735162865,
+        0.0036760507829234346,
+        0.99994644355098
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -74.26674504729138,
+      119.75362233337256,
+      -537.2548625585985
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 606701980.5424445,
+        "pixel_sse_px2": 34.60464229363873
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3856775.4290037854,
+        "pixel_sse_px2": 12451138.726614121
+      }
+    },
+    "objective_rotation_difference_deg": 0.09606613751050436,
+    "objective_translation_difference_mm": 534.5271226047075,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.44065019113893
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/10",
+      "checkboard/15",
+      "checkboard/2",
+      "checkboard/24",
+      "checkboard/29",
+      "checkboard/6"
+    ],
+    "K": [
+      [
+        4077.5300251096583,
+        0.0,
+        566.1745654149653
+      ],
+      [
+        0.0,
+        4078.461727433408,
+        374.4162521745769
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.072280991388827,
+      -0.6338980764891778,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06820455523875948,
+    "pixel_R": [
+      [
+        0.9999516513130308,
+        0.0019888883481715696,
+        -0.009630127698089377
+      ],
+      [
+        -0.0020370911991289616,
+        0.9999854340084505,
+        -0.004998202714705228
+      ],
+      [
+        0.00962004655858963,
+        0.005017578506547033,
+        0.9999411375726779
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.03806078199035,
+      137.54953203573174,
+      -5.746437243529718
+    ],
+    "rigid3d_R": [
+      [
+        0.9999529237174243,
+        0.0018361627006032132,
+        -0.00952779384288752
+      ],
+      [
+        -0.0018719347396880881,
+        0.9999912281316455,
+        -0.0037469347597306746
+      ],
+      [
+        0.009520830284486853,
+        0.003764593776258235,
+        0.9999475894387634
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.1331358535657,
+      119.91175505350148,
+      -538.2495124823513
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 603416770.6937551,
+        "pixel_sse_px2": 28.91141876776245
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3791482.3692687606,
+        "pixel_sse_px2": 12803680.57659987
+      }
+    },
+    "objective_rotation_difference_deg": 0.07254918823719805,
+    "objective_translation_difference_mm": 533.0035394843068,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 162.54484832348322
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/11",
+      "checkboard/16",
+      "checkboard/20",
+      "checkboard/25",
+      "checkboard/3",
+      "checkboard/7"
+    ],
+    "K": [
+      [
+        4077.772595813361,
+        0.0,
+        568.0778370604573
+      ],
+      [
+        0.0,
+        4078.8660826745136,
+        375.22876623496563
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07359562945199796,
+      -0.8374701402503427,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06839442699005989,
+    "pixel_R": [
+      [
+        0.9999474569952438,
+        0.001999206642633473,
+        -0.010054174334336035
+      ],
+      [
+        -0.002052123449761955,
+        0.999984083558407,
+        -0.0052556083567813295
+      ],
+      [
+        0.010043507260519521,
+        0.005275964618245923,
+        0.9999356440087807
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.12262817393052,
+      137.67669067825338,
+      -5.618366954662373
+    ],
+    "rigid3d_R": [
+      [
+        0.9999477088319697,
+        0.002112811965312545,
+        -0.010005779694493207
+      ],
+      [
+        -0.002149315910728259,
+        0.9999910692413436,
+        -0.0036389392233050766
+      ],
+      [
+        0.009998001940957475,
+        0.00366025452041871,
+        0.9999433196406861
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.7115458024285,
+      121.25415865845676,
+      -536.8697213496055
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 600583998.9104993,
+        "pixel_sse_px2": 32.24650498065398
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3956031.5006850846,
+        "pixel_sse_px2": 13862077.042115979
+      }
+    },
+    "objective_rotation_difference_deg": 0.09283872314430196,
+    "objective_translation_difference_mm": 531.7285045624918,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 156.00750235864422
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 3,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/12",
+      "checkboard/17",
+      "checkboard/21",
+      "checkboard/26",
+      "checkboard/30",
+      "checkboard/8"
+    ],
+    "K": [
+      [
+        4074.8696496249213,
+        0.0,
+        564.6774920974116
+      ],
+      [
+        0.0,
+        4076.4008752310574,
+        380.14952850119244
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.0817639008701871,
+      -1.0178115855697554,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06255038974374745,
+    "pixel_R": [
+      [
+        0.9999552916255611,
+        0.0019930298797998748,
+        -0.009243515669771806
+      ],
+      [
+        -0.0020527655523014847,
+        0.99997704340647,
+        -0.006457461857581241
+      ],
+      [
+        0.009230433555709959,
+        0.006476147925507654,
+        0.999936427281465
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.08499261224027,
+      137.6729242148441,
+      -6.846628812921305
+    ],
+    "rigid3d_R": [
+      [
+        0.9999524638445276,
+        0.0021293490920976793,
+        -0.009515036715792017
+      ],
+      [
+        -0.002173859646477025,
+        0.9999867325078234,
+        -0.0046700259703584615
+      ],
+      [
+        0.009504966359556935,
+        0.004690488329629455,
+        0.9999438258891012
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -70.76020443379338,
+      119.69074763468998,
+      -534.5457379490404
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 592642186.2948947,
+        "pixel_sse_px2": 29.468598196890667
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3829868.871571059,
+        "pixel_sse_px2": 12898568.77575102
+      }
+    },
+    "objective_rotation_difference_deg": 0.10381454765517549,
+    "objective_translation_difference_mm": 528.289557669884,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.55056171075057
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 4,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8"
+    ],
+    "test_keys": [
+      "checkboard/13",
+      "checkboard/18",
+      "checkboard/22",
+      "checkboard/27",
+      "checkboard/4",
+      "checkboard/9"
+    ],
+    "K": [
+      [
+        4082.860425582425,
+        0.0,
+        566.7634130473385
+      ],
+      [
+        0.0,
+        4083.2236122643567,
+        373.06752420829025
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.0702970491238344,
+      -0.6355844633473652,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06673141877288945,
+    "pixel_R": [
+      [
+        0.9999511801806943,
+        0.0020070047350038926,
+        -0.00967518409283258
+      ],
+      [
+        -0.0020531774869603893,
+        0.9999865408692863,
+        -0.004764718510708148
+      ],
+      [
+        0.00966549106065324,
+        0.004784350768173024,
+        0.9999418424439911
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.23519726002286,
+      137.760513549995,
+      -3.2460516485581516
+    ],
+    "rigid3d_R": [
+      [
+        0.9999503286447202,
+        0.0020178281965421707,
+        -0.009760564158236597
+      ],
+      [
+        -0.0020483280351307753,
+        0.9999930479968668,
+        -0.003115816136617211
+      ],
+      [
+        0.009754209121108241,
+        0.003135654207011118,
+        0.9999475101609671
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -67.84967612541352,
+      121.32698710335193,
+      -534.6754830416944
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 601239780.0101168,
+        "pixel_sse_px2": 32.78360853651306
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3872869.804892878,
+        "pixel_sse_px2": 13470612.503341734
+      }
+    },
+    "objective_rotation_difference_deg": 0.09460275075554674,
+    "objective_translation_difference_mm": 532.0741215415708,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.42719885360347
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30"
+    ],
+    "test_keys": [
+      "checkboard/4",
+      "checkboard/3",
+      "checkboard/2",
+      "checkboard/1",
+      "checkboard/5",
+      "checkboard/10",
+      "checkboard/8",
+      "checkboard/7",
+      "checkboard/6",
+      "checkboard/9"
+    ],
+    "K": [
+      [
+        4063.3774025806115,
+        0.0,
+        570.0315971126403
+      ],
+      [
+        0.0,
+        4065.091596430268,
+        376.3417110133824
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.06568103838062156,
+      -0.33433094350229603,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.07581390583538332,
+    "pixel_R": [
+      [
+        0.9999398226387022,
+        0.0019510289182270758,
+        -0.010795581848197705
+      ],
+      [
+        -0.0020085136594549446,
+        0.9999838498886576,
+        -0.005316562304564926
+      ],
+      [
+        0.01078503473154709,
+        0.00533792544147813,
+        0.9999275921674632
+      ]
+    ],
+    "pixel_t_mm": [
+      -87.55703160412067,
+      137.20927031780448,
+      -12.999868391354314
+    ],
+    "rigid3d_R": [
+      [
+        0.9999439242594788,
+        0.0019109535327331006,
+        -0.010416169792655167
+      ],
+      [
+        -0.001935556345748185,
+        0.9999953598745364,
+        -0.0023524138730068866
+      ],
+      [
+        0.01041162610671939,
+        0.0023724430431973365,
+        0.99994298315245
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -71.57434444703101,
+      118.86191850333924,
+      -560.0146723997696
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 529351027.44739735,
+        "pixel_sse_px2": 26.744223186785625
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2449077.533551237,
+        "pixel_sse_px2": 10948897.54451444
+      }
+    },
+    "objective_rotation_difference_deg": 0.17127019399329446,
+    "objective_translation_difference_mm": 547.5557208282369,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.4165060826657
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/13",
+      "checkboard/12",
+      "checkboard/28",
+      "checkboard/11",
+      "checkboard/17",
+      "checkboard/14",
+      "checkboard/18",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/19"
+    ],
+    "K": [
+      [
+        4088.516890112813,
+        0.0,
+        565.4789133764889
+      ],
+      [
+        0.0,
+        4088.993806354707,
+        372.4800084242293
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07231609426636566,
+      -0.7544966609757028,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.07137081904836719,
+    "pixel_R": [
+      [
+        0.9999542009245445,
+        0.002034508269019812,
+        -0.009351835619762812
+      ],
+      [
+        -0.002078162380740129,
+        0.999986979810841,
+        -0.00466062763069067
+      ],
+      [
+        0.009342231771640596,
+        0.004679848811229997,
+        0.9999454093702461
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.26143987788303,
+      137.8452199179749,
+      -0.4050073652166548
+    ],
+    "rigid3d_R": [
+      [
+        0.9999520027600454,
+        0.0019921697947949124,
+        -0.009592884638256732
+      ],
+      [
+        -0.002025490938290103,
+        0.999991945321981,
+        -0.003465065312516641
+      ],
+      [
+        0.009585904372207247,
+        0.00348432929985297,
+        0.9999479835904953
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.05199504011466,
+      121.0858057292631,
+      -532.7232090392333
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 503240620.070341,
+        "pixel_sse_px2": 34.1395210718677
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3978313.3459906154,
+        "pixel_sse_px2": 11181254.522322368
+      }
+    },
+    "objective_rotation_difference_deg": 0.06994686546451422,
+    "objective_translation_difference_mm": 532.7990925383423,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.55546437645353
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/28",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/29",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/21",
+      "checkboard/30",
+      "checkboard/24",
+      "checkboard/26",
+      "checkboard/25",
+      "checkboard/27"
+    ],
+    "K": [
+      [
+        4077.031832904715,
+        0.0,
+        565.289476673384
+      ],
+      [
+        0.0,
+        4078.214857076431,
+        378.2831880644765
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08052605498401696,
+      -1.006050541839833,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.050783946555836054,
+    "pixel_R": [
+      [
+        0.9999549469860132,
+        0.0020309557588879742,
+        -0.009272497878395177
+      ],
+      [
+        -0.002086584748298868,
+        0.9999798611033833,
+        -0.005993625926466928
+      ],
+      [
+        0.009260138351427038,
+        0.006012703748205941,
+        0.9999390467580255
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.32246116001714,
+      137.659959201637,
+      -5.912137870526494
+    ],
+    "rigid3d_R": [
+      [
+        0.9999537691558388,
+        0.0018373458995590355,
+        -0.009438416767469543
+      ],
+      [
+        -0.001872394893192915,
+        0.9999913800111896,
+        -0.003705946664592674
+      ],
+      [
+        0.009431526302514643,
+        0.00372344777890532,
+        0.9999485898026171
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -70.75182393041604,
+      117.27348184572816,
+      -519.6926270404324
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 467415719.9027364,
+        "pixel_sse_px2": 20.521777838610287
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2178764.701664919,
+        "pixel_sse_px2": 10593135.628341943
+      }
+    },
+    "objective_rotation_difference_deg": 0.13199599758213656,
+    "objective_translation_difference_mm": 514.4849140677547,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.4188212678663
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/21",
+      "checkboard/15",
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/6",
+      "checkboard/19",
+      "checkboard/11",
+      "checkboard/14",
+      "checkboard/28",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4079.1845037192547,
+        0.0,
+        565.9718760317903
+      ],
+      [
+        0.0,
+        4080.142880354601,
+        374.1583371353222
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07051854847646423,
+      -0.6325694113755673,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06864279767828252,
+    "pixel_R": [
+      [
+        0.9999524697094506,
+        0.0020397545208144115,
+        -0.009534029760018877
+      ],
+      [
+        -0.0020873412089991513,
+        0.9999854014520685,
+        -0.004983963224445663
+      ],
+      [
+        0.009523724515509802,
+        0.0050036271084314445,
+        0.9999421295190599
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.13410739406069,
+      137.65132219181245,
+      -5.1150061404969716
+    ],
+    "rigid3d_R": [
+      [
+        0.9999457515531069,
+        0.0015553678018201955,
+        -0.010299261230420687
+      ],
+      [
+        -0.001592050981729487,
+        0.9999924154621822,
+        -0.0035544889622069475
+      ],
+      [
+        0.010293654577600564,
+        0.00357069308565372,
+        0.9999406436515745
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -80.67849786453048,
+      120.23289389561961,
+      -541.8487680883143
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 510336213.41390634,
+        "pixel_sse_px2": 28.45616103541826
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3196015.584785139,
+        "pixel_sse_px2": 8860275.17619181
+      }
+    },
+    "objective_rotation_difference_deg": 0.09719287025739003,
+    "objective_translation_difference_mm": 537.0680766647955,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 159.1359885765711
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/17",
+      "checkboard/19",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/7",
+      "checkboard/20",
+      "checkboard/2",
+      "checkboard/18",
+      "checkboard/30",
+      "checkboard/12",
+      "checkboard/27",
+      "checkboard/16"
+    ],
+    "K": [
+      [
+        4078.667397106734,
+        0.0,
+        565.5851040222987
+      ],
+      [
+        0.0,
+        4079.8493182122897,
+        377.5075752500223
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07867188500572778,
+      -0.868180518552269,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.066170818481971,
+    "pixel_R": [
+      [
+        0.9999534216095795,
+        0.002016000873254624,
+        -0.009438768551767255
+      ],
+      [
+        -0.0020710967576588707,
+        0.9999808544730725,
+        -0.005831058696699022
+      ],
+      [
+        0.009426832422145247,
+        0.005850335698314327,
+        0.9999384523072917
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.13092609932357,
+      137.7091527795381,
+      -5.085582652729467
+    ],
+    "rigid3d_R": [
+      [
+        0.9999538610401509,
+        0.002061385294047065,
+        -0.009382242885573187
+      ],
+      [
+        -0.0020970763889496084,
+        0.9999905967978919,
+        -0.0037958643829739125
+      ],
+      [
+        0.009374329923429854,
+        0.0038153645257708313,
+        0.9999487811543255
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.08464037547934,
+      119.56233422862073,
+      -529.181660422624
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 486962955.73727846,
+        "pixel_sse_px2": 26.3970075486033
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3085933.436725702,
+        "pixel_sse_px2": 12577746.473463766
+      }
+    },
+    "objective_rotation_difference_deg": 0.11666421494085188,
+    "objective_translation_difference_mm": 524.6259586328061,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.56235714345107
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/30",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7"
+    ],
+    "test_keys": [
+      "checkboard/9",
+      "checkboard/24",
+      "checkboard/22",
+      "checkboard/13",
+      "checkboard/23",
+      "checkboard/29",
+      "checkboard/8",
+      "checkboard/4",
+      "checkboard/17",
+      "checkboard/3"
+    ],
+    "K": [
+      [
+        4077.472334315708,
+        0.0,
+        570.1380764092149
+      ],
+      [
+        0.0,
+        4078.2691976934725,
+        373.6899446269197
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.06344509889762079,
+      -0.5321168808738089,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06599019714784717,
+    "pixel_R": [
+      [
+        0.9999424223356146,
+        0.0019118742319034338,
+        -0.010559202171787421
+      ],
+      [
+        -0.0019635894977781455,
+        0.9999861186755546,
+        -0.004889455233847671
+      ],
+      [
+        0.010549707572606547,
+        0.004909907648924638,
+        0.9999322959465863
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.13076141225399,
+      137.71081744858898,
+      -5.768765411870607
+    ],
+    "rigid3d_R": [
+      [
+        0.9999449787976951,
+        0.0021292176406857433,
+        -0.010271602091024318
+      ],
+      [
+        -0.0021655658910021414,
+        0.999991428594935,
+        -0.0035288894900057585
+      ],
+      [
+        0.010264000275208233,
+        0.003550939157397612,
+        0.9999410188253355
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -60.87585302515387,
+      121.01938667575655,
+      -538.8256920924368
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 504454094.50447166,
+        "pixel_sse_px2": 21.41192068214189
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2869799.264927974,
+        "pixel_sse_px2": 8286051.551991873
+      }
+    },
+    "objective_rotation_difference_deg": 0.08052473949950827,
+    "objective_translation_difference_mm": 534.0141580281969,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.42974400599633
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/26",
+      "checkboard/23",
+      "checkboard/21",
+      "checkboard/16",
+      "checkboard/27",
+      "checkboard/15",
+      "checkboard/12"
+    ],
+    "K": [
+      [
+        4092.4284435224417,
+        0.0,
+        564.8848399056458
+      ],
+      [
+        0.0,
+        4093.463206397535,
+        374.3181256608011
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07999824772291242,
+      -1.0939890957163751,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.060356541534309055,
+    "pixel_R": [
+      [
+        0.9999557170505471,
+        0.002093214423253353,
+        -0.009175096255874895
+      ],
+      [
+        -0.0021410083069157374,
+        0.9999841756170207,
+        -0.005202364748585803
+      ],
+      [
+        0.009164061400711104,
+        0.005221778329831184,
+        0.9999443749577864
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.32272580357872,
+      138.02500656549464,
+      1.69574075303177
+    ],
+    "rigid3d_R": [
+      [
+        0.999953734606312,
+        0.002053820021430874,
+        -0.009397365067377718
+      ],
+      [
+        -0.0020951316078106474,
+        0.99998817632888,
+        -0.004388351169492204
+      ],
+      [
+        0.00938824107253063,
+        0.00440783685728087,
+        0.999946214505462
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.06108342029466,
+      116.75647645526996,
+      -520.7632137442952
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 484236308.58590627,
+        "pixel_sse_px2": 29.125828605712435
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2805942.884973731,
+        "pixel_sse_px2": 9627084.55766423
+      }
+    },
+    "objective_rotation_difference_deg": 0.04842186244717412,
+    "objective_translation_difference_mm": 523.1444834082563,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.43025455794114
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/21",
+      "checkboard/23",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8"
+    ],
+    "test_keys": [
+      "checkboard/9",
+      "checkboard/11",
+      "checkboard/3",
+      "checkboard/2",
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/25",
+      "checkboard/24",
+      "checkboard/22",
+      "checkboard/20"
+    ],
+    "K": [
+      [
+        4077.650533431844,
+        0.0,
+        567.0913806301636
+      ],
+      [
+        0.0,
+        4079.0661208162755,
+        374.81327053717905
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.07544968024766752,
+      -0.8250839516202976,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.06663245991152555,
+    "pixel_R": [
+      [
+        0.9999497863762089,
+        0.001989730581278009,
+        -0.009821695290945752
+      ],
+      [
+        -0.0020398790471344978,
+        0.9999849219175585,
+        -0.0050985126269739115
+      ],
+      [
+        0.009811402532121517,
+        0.005118291682610306,
+        0.9999387678606148
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.10299156041354,
+      137.55615953792943,
+      -5.632505160845758
+    ],
+    "rigid3d_R": [
+      [
+        0.9999475004211287,
+        0.0018537701676049068,
+        -0.010077695059063224
+      ],
+      [
+        -0.0018861002889588585,
+        0.9999931027929391,
+        -0.0031995300047045205
+      ],
+      [
+        0.010071694357840638,
+        0.003218369574289004,
+        0.9999440999726164
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -71.87911699013863,
+      121.06071617345492,
+      -539.2858819244389
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 504660966.1392046,
+        "pixel_sse_px2": 26.390280377749377
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3050951.984360448,
+        "pixel_sse_px2": 11763894.391408129
+      }
+    },
+    "objective_rotation_difference_deg": 0.11014629479997844,
+    "objective_translation_difference_mm": 534.1546969643233,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.4262672015208
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/14",
+      "checkboard/13",
+      "checkboard/8",
+      "checkboard/7",
+      "checkboard/6",
+      "checkboard/4",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4070.5309762842467,
+        0.0,
+        566.9222129585803
+      ],
+      [
+        0.0,
+        4071.029609980849,
+        376.2039548101129
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.06244206546100945,
+      -0.2509302850711538,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.07303059925143866,
+    "pixel_R": [
+      [
+        0.9999495151703391,
+        0.001963684237655431,
+        -0.00985449414320322
+      ],
+      [
+        -0.002017333012645425,
+        0.999983183969172,
+        -0.005437108274917378
+      ],
+      [
+        0.009843651665908027,
+        0.005456713579790285,
+        0.9999366613935047
+      ]
+    ],
+    "pixel_t_mm": [
+      -87.94614497962273,
+      137.55533779555282,
+      -9.554606434165976
+    ],
+    "rigid3d_R": [
+      [
+        0.9999512392332788,
+        0.002044016771155732,
+        -0.009661322438970941
+      ],
+      [
+        -0.002079569846846596,
+        0.9999910983357472,
+        -0.003671326533759879
+      ],
+      [
+        0.009653732184114973,
+        0.003691238911887759,
+        0.9999465886787221
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -71.35116770956259,
+      123.7803523101661,
+      -547.8833562673501
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 513858770.02701867,
+        "pixel_sse_px2": 27.512175556519743
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3443688.0315761263,
+        "pixel_sse_px2": 11087795.877158005
+      }
+    },
+    "objective_rotation_difference_deg": 0.10184123941407328,
+    "objective_translation_difference_mm": 538.7606021162603,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 172.86704386180023
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/1",
+      "checkboard/14",
+      "checkboard/19",
+      "checkboard/23",
+      "checkboard/28",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999841056432031,
+        0.002166504949542334,
+        -0.005205258616733232
+      ],
+      [
+        -0.0021623327235867342,
+        0.99999733650254,
+        0.0008070347070747129
+      ],
+      [
+        0.005206993197227452,
+        -0.0007957663787354688,
+        0.9999861268926258
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.23320047739536,
+      137.8592635478325,
+      -1.0152880946640774
+    ],
+    "rigid3d_R": [
+      [
+        0.9999818101574203,
+        0.0018403070343357697,
+        -0.005743920639135806
+      ],
+      [
+        -0.0018257232636505472,
+        0.9999950994120816,
+        0.002543203960403445
+      ],
+      [
+        0.0057485727666855,
+        -0.0025326708903880557,
+        0.9999802695500081
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -76.13905488833427,
+      116.3081641174513,
+      -535.6983333518408
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 608251157.2214445,
+        "pixel_sse_px2": 37.600580756995484
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3842392.3642645157,
+        "pixel_sse_px2": 12454605.495621141
+      }
+    },
+    "objective_rotation_difference_deg": 0.10591465171005335,
+    "objective_translation_difference_mm": 535.2538436383952,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.43394570174294
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/10",
+      "checkboard/15",
+      "checkboard/2",
+      "checkboard/24",
+      "checkboard/29",
+      "checkboard/6"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999840206837844,
+        0.0021364307316454455,
+        -0.005233931679103299
+      ],
+      [
+        -0.0021319531633752367,
+        0.9999973567940645,
+        0.000860918459362856
+      ],
+      [
+        0.005235757137398038,
+        -0.0008497462052744323,
+        0.9999859322903422
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.1752308286126,
+      137.74113440986193,
+      -0.9428331530761549
+    ],
+    "rigid3d_R": [
+      [
+        0.9999837818445892,
+        0.0019125697982816854,
+        -0.005364524634989467
+      ],
+      [
+        -0.0018999482569511,
+        0.9999954176241544,
+        0.0023568893300910526
+      ],
+      [
+        0.005369007768072396,
+        -0.002346658786463812,
+        0.9999828333267156
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -75.09063914770887,
+      116.40538286659643,
+      -534.7321166241979
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 606354336.791601,
+        "pixel_sse_px2": 34.019084056901534
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3763973.119119349,
+        "pixel_sse_px2": 12804390.374893699
+      }
+    },
+    "objective_rotation_difference_deg": 0.08705792201112154,
+    "objective_translation_difference_mm": 534.3757292224128,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 162.54620357850925
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/11",
+      "checkboard/16",
+      "checkboard/20",
+      "checkboard/25",
+      "checkboard/3",
+      "checkboard/7"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999842371245178,
+        0.002144863381685209,
+        -0.005188936651201347
+      ],
+      [
+        -0.0021406667098660803,
+        0.99999737731545,
+        0.0008141917826061816
+      ],
+      [
+        0.005190669372397543,
+        -0.0008030711646536629,
+        0.9999862059189472
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.27173512834571,
+      137.84532999890754,
+      -0.9601508851170764
+    ],
+    "rigid3d_R": [
+      [
+        0.9999806646936522,
+        0.0021531621969153145,
+        -0.005833877903626393
+      ],
+      [
+        -0.0021375478532963937,
+        0.9999941204495376,
+        0.0026814092434103154
+      ],
+      [
+        0.005839617112064288,
+        -0.002668887204352044,
+        0.9999793877441053
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.94951035534484,
+      117.61205342830971,
+      -533.5145814341768
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 603484343.3142495,
+        "pixel_sse_px2": 36.25573659268099
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3927947.5558226896,
+        "pixel_sse_px2": 13859452.183854077
+      }
+    },
+    "objective_rotation_difference_deg": 0.11318638706038046,
+    "objective_translation_difference_mm": 533.1310655933154,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 156.00699545849724
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 3,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/12",
+      "checkboard/17",
+      "checkboard/21",
+      "checkboard/26",
+      "checkboard/30",
+      "checkboard/8"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999841075797362,
+        0.0021469436668937747,
+        -0.00521298579028054
+      ],
+      [
+        -0.0021429060413792923,
+        0.9999973997779524,
+        0.0007799942511258515
+      ],
+      [
+        0.005214646839077622,
+        -0.000768810916385791,
+        0.9999861080975668
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.21960695735649,
+      137.91319898221303,
+      -1.0149033699009422
+    ],
+    "rigid3d_R": [
+      [
+        0.9999803586738176,
+        0.0022236672047269146,
+        -0.005859826852833833
+      ],
+      [
+        -0.0022098393996066445,
+        0.9999947612470108,
+        0.0023651825218866038
+      ],
+      [
+        0.0058650555334556365,
+        -0.00235218679031117,
+        0.9999800339711253
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.20567194458951,
+      116.46347996965454,
+      -530.2631084500526
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 596251482.6726276,
+        "pixel_sse_px2": 34.46975513830393
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3796088.177647014,
+        "pixel_sse_px2": 12898706.802799452
+      }
+    },
+    "objective_rotation_difference_deg": 0.09817295149001533,
+    "objective_translation_difference_mm": 529.9247108230311,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.54266488770497
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 4,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8"
+    ],
+    "test_keys": [
+      "checkboard/13",
+      "checkboard/18",
+      "checkboard/22",
+      "checkboard/27",
+      "checkboard/4",
+      "checkboard/9"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999843878500254,
+        0.0021386372732029174,
+        -0.005162391579855478
+      ],
+      [
+        -0.00213440684194356,
+        0.9999973819685226,
+        0.0008248415203544489
+      ],
+      [
+        0.005164142101371734,
+        -0.0008138099988961241,
+        0.9999863345814495
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.32287476489488,
+      137.82289718347218,
+      -0.9940292098031499
+    ],
+    "rigid3d_R": [
+      [
+        0.9999815970032904,
+        0.002080620993520632,
+        -0.00569883067221006
+      ],
+      [
+        -0.0020647860107006477,
+        0.9999939954532533,
+        0.002783112676337185
+      ],
+      [
+        0.005704587055976318,
+        -0.002771294592874146,
+        0.9999798886041663
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -69.36440568702126,
+      117.74223204024432,
+      -533.1042857633865
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 602716912.2691567,
+        "pixel_sse_px2": 35.16298177506997
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3853805.377077447,
+        "pixel_sse_px2": 13469818.852446636
+      }
+    },
+    "objective_rotation_difference_deg": 0.11640139341151634,
+    "objective_translation_difference_mm": 532.8264086847531,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.41339655932904
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30"
+    ],
+    "test_keys": [
+      "checkboard/4",
+      "checkboard/3",
+      "checkboard/2",
+      "checkboard/1",
+      "checkboard/5",
+      "checkboard/10",
+      "checkboard/8",
+      "checkboard/7",
+      "checkboard/6",
+      "checkboard/9"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999834945010162,
+        0.0021029301811743184,
+        -0.0053468130871888574
+      ],
+      [
+        -0.002097840918445363,
+        0.9999973413535282,
+        0.0009572613833221709
+      ],
+      [
+        0.005348811925757365,
+        -0.0009460288199678204,
+        0.9999852475114094
+      ]
+    ],
+    "pixel_t_mm": [
+      -87.93360094072098,
+      137.53255544086588,
+      -0.693802660769479
+    ],
+    "rigid3d_R": [
+      [
+        0.999978890702081,
+        0.0019999260978763866,
+        -0.0061821069093074
+      ],
+      [
+        -0.0019746282166900053,
+        0.9999896637593756,
+        0.004095511911343053
+      ],
+      [
+        0.006190233730718697,
+        -0.004083218095220664,
+        0.9999725037901523
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.19945852618491,
+      115.26831821075132,
+      -550.9636943615524
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 535610348.76085925,
+        "pixel_sse_px2": 26.309746170592533
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2423851.9928870047,
+        "pixel_sse_px2": 10956352.618327454
+      }
+    },
+    "objective_rotation_difference_deg": 0.18619952283104518,
+    "objective_translation_difference_mm": 550.9448368115914,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.4010274365967
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/13",
+      "checkboard/12",
+      "checkboard/28",
+      "checkboard/11",
+      "checkboard/17",
+      "checkboard/14",
+      "checkboard/18",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/19"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999841460328254,
+        0.0021485256572278543,
+        -0.005204951536858391
+      ],
+      [
+        -0.0021443106126628306,
+        0.9999973686384067,
+        0.0008152596267485715
+      ],
+      [
+        0.005206689446974197,
+        -0.0008040856688303068,
+        0.999986121819318
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.23874474875937,
+      137.84222544128582,
+      -1.0832585317399732
+    ],
+    "rigid3d_R": [
+      [
+        0.9999819931150329,
+        0.002061626013945661,
+        -0.005635880043512492
+      ],
+      [
+        -0.002049292780629791,
+        0.9999954950348195,
+        0.00219324170251442
+      ],
+      [
+        0.005640376298217866,
+        -0.0021816526407776454,
+        0.9999817131062798
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -74.84122697384043,
+      117.78032669172293,
+      -533.3063508918037
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 503100446.7730793,
+        "pixel_sse_px2": 34.567629662057314
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3975570.8714505862,
+        "pixel_sse_px2": 11181596.783948591
+      }
+    },
+    "objective_rotation_difference_deg": 0.08290005613964124,
+    "objective_translation_difference_mm": 532.7695499043427,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.53702421612246
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/28",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/29",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/21",
+      "checkboard/30",
+      "checkboard/24",
+      "checkboard/26",
+      "checkboard/25",
+      "checkboard/27"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999847031450131,
+        0.0021993787540316215,
+        -0.005075057544141055
+      ],
+      [
+        -0.002195386263727363,
+        0.9999972764044486,
+        0.0007921255190545443
+      ],
+      [
+        0.00507678590577404,
+        -0.0007809716904053147,
+        0.9999868080770294
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.49018968437984,
+      137.8836966841279,
+      -1.171345754532672
+    ],
+    "rigid3d_R": [
+      [
+        0.99998241757232,
+        0.001984810849436615,
+        -0.005587939880693152
+      ],
+      [
+        -0.0019688129309223742,
+        0.9999939520725454,
+        0.002866983427734171
+      ],
+      [
+        0.005593596505050593,
+        -0.0028559314109112277,
+        0.9999802774724684
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.32723037265177,
+      114.3796891986941,
+      -516.2315555071198
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 469882091.68460214,
+        "pixel_sse_px2": 22.534147292583967
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2171075.7759643644,
+        "pixel_sse_px2": 10600017.226971623
+      }
+    },
+    "objective_rotation_difference_deg": 0.1231397609562035,
+    "objective_translation_difference_mm": 515.8494928678004,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.39720011948273
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/21",
+      "checkboard/15",
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/6",
+      "checkboard/19",
+      "checkboard/11",
+      "checkboard/14",
+      "checkboard/28",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999840454413246,
+        0.0021273334431538304,
+        -0.005232906957376608
+      ],
+      [
+        -0.002122985219182389,
+        0.9999973967203547,
+        0.0008363529593576203
+      ],
+      [
+        0.00523467253627716,
+        -0.0008252302315914103,
+        0.9999859585006696
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.18056653241102,
+      137.78819172864962,
+      -1.0657251204168385
+    ],
+    "rigid3d_R": [
+      [
+        0.9999809744058046,
+        0.0015801671977563325,
+        -0.005962708951753132
+      ],
+      [
+        -0.0015650724729717735,
+        0.9999955612928277,
+        0.002535338793353492
+      ],
+      [
+        0.005966688744230703,
+        -0.002525958485381785,
+        0.9999790088592656
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -83.10601019437928,
+      116.62404933582764,
+      -538.8462971219897
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 512424468.02860266,
+        "pixel_sse_px2": 32.68019170478618
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3173369.1165378704,
+        "pixel_sse_px2": 8856864.026579838
+      }
+    },
+    "objective_rotation_difference_deg": 0.11064324683969387,
+    "objective_translation_difference_mm": 538.2207871009725,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 159.15097938832554
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/17",
+      "checkboard/19",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/7",
+      "checkboard/20",
+      "checkboard/2",
+      "checkboard/18",
+      "checkboard/30",
+      "checkboard/12",
+      "checkboard/27",
+      "checkboard/16"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999840978818864,
+        0.0021566420356807733,
+        -0.005210842396372012
+      ],
+      [
+        -0.002152525635647436,
+        0.9999973669449204,
+        0.0007954474301231999
+      ],
+      [
+        0.00521254417130195,
+        -0.0007842183089827036,
+        0.9999861070959466
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.21757568487921,
+      137.87636963746598,
+      -1.0538937271159639
+    ],
+    "rigid3d_R": [
+      [
+        0.9999813761944336,
+        0.0021307707280199444,
+        -0.005719010438053963
+      ],
+      [
+        -0.0021149432053671133,
+        0.9999939210796961,
+        0.002772150589712502
+      ],
+      [
+        0.005724882489975526,
+        -0.0027600035794517197,
+        0.9999798038464159
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -74.19144633469958,
+      116.32487566896663,
+      -526.2914166415519
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 489163659.4225074,
+        "pixel_sse_px2": 29.492926471462113
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3071612.4595254287,
+        "pixel_sse_px2": 12583905.044552661
+      }
+    },
+    "objective_rotation_difference_deg": 0.1169588600282136,
+    "objective_translation_difference_mm": 525.8665749732671,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 151.5492405760014
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/30",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7"
+    ],
+    "test_keys": [
+      "checkboard/9",
+      "checkboard/24",
+      "checkboard/22",
+      "checkboard/13",
+      "checkboard/23",
+      "checkboard/29",
+      "checkboard/8",
+      "checkboard/4",
+      "checkboard/17",
+      "checkboard/3"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999845883329891,
+        0.0021070883237901575,
+        -0.005136465253274329
+      ],
+      [
+        -0.002102969914635462,
+        0.9999974630766181,
+        0.0008070674482748242
+      ],
+      [
+        0.0051381527848523,
+        -0.0007962531781248361,
+        0.9999864825920577
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.39238182226792,
+      137.87211246185697,
+      -0.7902170745289561
+    ],
+    "rigid3d_R": [
+      [
+        0.9999831264655292,
+        0.002280259130605533,
+        -0.0053429582183887325
+      ],
+      [
+        -0.002266731783831466,
+        0.9999942140365647,
+        0.0025364976668838107
+      ],
+      [
+        0.005348711176192601,
+        -0.0025243438139895477,
+        0.9999825093355694
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -62.91726571485214,
+      117.30905022387037,
+      -535.2858974319688
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 507034175.16102684,
+        "pixel_sse_px2": 24.93507183459669
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2843024.5571938353,
+        "pixel_sse_px2": 8283542.667649506
+      }
+    },
+    "objective_rotation_difference_deg": 0.10023516660941781,
+    "objective_translation_difference_mm": 535.4973887798634,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.42413068594882
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 0,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/22",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/3",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/26",
+      "checkboard/23",
+      "checkboard/21",
+      "checkboard/16",
+      "checkboard/27",
+      "checkboard/15",
+      "checkboard/12"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999839195774852,
+        0.002246307436566558,
+        -0.005207176715846976
+      ],
+      [
+        -0.0022424183072428682,
+        0.9999972025751908,
+        0.0007525967900122154
+      ],
+      [
+        0.005208852712927786,
+        -0.0007409080195411847,
+        0.9999861593585792
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.22745621968893,
+      137.96719435728568,
+      -1.1229309844577027
+    ],
+    "rigid3d_R": [
+      [
+        0.9999819370113235,
+        0.0022005815024273585,
+        -0.0055931290109160455
+      ],
+      [
+        -0.0021921526192220965,
+        0.9999964531104246,
+        0.0015126908027789793
+      ],
+      [
+        0.005596437972104547,
+        -0.001500402486650787,
+        0.9999832141963199
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.7178800177802,
+      113.71458410980264,
+      -522.9887470230576
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 483288715.7386881,
+        "pixel_sse_px2": 25.82493281505498
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2817111.206923606,
+        "pixel_sse_px2": 9634679.468822535
+      }
+    },
+    "objective_rotation_difference_deg": 0.04892648646145252,
+    "objective_translation_difference_mm": 522.6305070075887,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 146.43686464561395
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 1,
+    "train_keys": [
+      "checkboard/12",
+      "checkboard/13",
+      "checkboard/14",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/21",
+      "checkboard/23",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/30",
+      "checkboard/4",
+      "checkboard/5",
+      "checkboard/6",
+      "checkboard/7",
+      "checkboard/8"
+    ],
+    "test_keys": [
+      "checkboard/9",
+      "checkboard/11",
+      "checkboard/3",
+      "checkboard/2",
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/25",
+      "checkboard/24",
+      "checkboard/22",
+      "checkboard/20"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999842232763696,
+        0.0021291428157330402,
+        -0.005198071683430651
+      ],
+      [
+        -0.0021247256040136894,
+        0.9999973771234822,
+        0.000855153356863291
+      ],
+      [
+        0.00519987879315661,
+        -0.0008440953893478345,
+        0.9999861242854874
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.24747578333779,
+      137.76027696732535,
+      -0.9627467367305935
+    ],
+    "rigid3d_R": [
+      [
+        0.9999799077993453,
+        0.0018417491319354384,
+        -0.00606563745598987
+      ],
+      [
+        -0.0018224390648474142,
+        0.9999932592309646,
+        0.003187508194153532
+      ],
+      [
+        0.0060714671593780495,
+        -0.0031763898954460523,
+        0.9999765236413125
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -73.16657076878053,
+      117.09792670749755,
+      -535.9841906662909
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 507197615.685269,
+        "pixel_sse_px2": 28.565748636788484
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3035612.018212814,
+        "pixel_sse_px2": 11766805.18988016
+      }
+    },
+    "objective_rotation_difference_deg": 0.14361664599053633,
+    "objective_translation_difference_mm": 535.6326277205205,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 153.41428166923993
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 2,
+    "train_keys": [
+      "checkboard/1",
+      "checkboard/10",
+      "checkboard/11",
+      "checkboard/12",
+      "checkboard/15",
+      "checkboard/16",
+      "checkboard/2",
+      "checkboard/20",
+      "checkboard/21",
+      "checkboard/22",
+      "checkboard/23",
+      "checkboard/24",
+      "checkboard/25",
+      "checkboard/26",
+      "checkboard/27",
+      "checkboard/28",
+      "checkboard/29",
+      "checkboard/3",
+      "checkboard/30",
+      "checkboard/9"
+    ],
+    "test_keys": [
+      "checkboard/17",
+      "checkboard/18",
+      "checkboard/19",
+      "checkboard/14",
+      "checkboard/13",
+      "checkboard/8",
+      "checkboard/7",
+      "checkboard/6",
+      "checkboard/4",
+      "checkboard/5"
+    ],
+    "K": [
+      [
+        4087.480690140968,
+        0.0,
+        548.5015949226333
+      ],
+      [
+        0.0,
+        4089.05193800609,
+        350.1235010777821
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.08792563760326406,
+      -1.0496609357931517,
+      -0.0029432005116285967,
+      -0.0016657360587455851,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9999841978412187,
+        0.0020952822387944117,
+        -0.005216690540374767
+      ],
+      [
+        -0.0020909692408705915,
+        0.9999974677372493,
+        0.0008320857664446627
+      ],
+      [
+        0.00521842078487122,
+        -0.0008211646782341642,
+        0.9999860467891956
+      ]
+    ],
+    "pixel_t_mm": [
+      -88.21673246004167,
+      137.80258306140468,
+      -0.8983042134598105
+    ],
+    "rigid3d_R": [
+      [
+        0.999982250429374,
+        0.002137609335666757,
+        -0.005561425404661799
+      ],
+      [
+        -0.00212290874275306,
+        0.9999942409898224,
+        0.002647875687814334
+      ],
+      [
+        0.005567053500146227,
+        -0.00263602229054425,
+        0.9999810294709642
+      ]
+    ],
+    "rigid3d_t_mm": [
+      -72.90686489401139,
+      120.46953247178006,
+      -541.425289935929
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 518000468.33609974,
+        "pixel_sse_px2": 32.41686330951695
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 3395742.108667529,
+        "pixel_sse_px2": 11080734.692900795
+      }
+    },
+    "objective_rotation_difference_deg": 0.1059123071395695,
+    "objective_translation_difference_mm": 541.0214866175374,
+    "pairing_labels": {
+      "checkboard/1": "same",
+      "checkboard/10": "same",
+      "checkboard/11": "same",
+      "checkboard/12": "same",
+      "checkboard/13": "same",
+      "checkboard/14": "same",
+      "checkboard/15": "same",
+      "checkboard/16": "same",
+      "checkboard/17": "same",
+      "checkboard/18": "same",
+      "checkboard/19": "same",
+      "checkboard/2": "same",
+      "checkboard/20": "same",
+      "checkboard/21": "same",
+      "checkboard/22": "same",
+      "checkboard/23": "same",
+      "checkboard/24": "same",
+      "checkboard/25": "same",
+      "checkboard/26": "same",
+      "checkboard/27": "same",
+      "checkboard/28": "same",
+      "checkboard/29": "same",
+      "checkboard/3": "same",
+      "checkboard/30": "same",
+      "checkboard/4": "same",
+      "checkboard/5": "same",
+      "checkboard/6": "same",
+      "checkboard/7": "same",
+      "checkboard/8": "same",
+      "checkboard/9": "same"
+    },
+    "test_pairing_min_margin_px": 172.8620958488677
+  }
+]

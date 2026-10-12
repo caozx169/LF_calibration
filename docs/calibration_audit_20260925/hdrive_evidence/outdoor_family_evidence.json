@@ -1,0 +1,3576 @@
+{
+  "schema": "outdoor_family_evidence_v1",
+  "collected_at": "2026-09-30T01:40:56.369658",
+  "read_only": true,
+  "scope": "Explicit H date roots and D counterparts; bounded raw header samples and light MAT metadata; no model, calibration, capture or whole-drive scan.",
+  "user_confirmed": [
+    "Outdoor mainly65MP physical13x13 LF family",
+    "Nikon70-200 zoom lens targeted200mm, may not exactly reach200mm",
+    "Two main LF chains65MP9x9 and65MP13x13 with different lenses"
+  ],
+  "raw_samples": [
+    {
+      "date_directory": "20250505",
+      "path": "H:\\20250505",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250505\\lf\\focus1\\00",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250505\\lf\\focus1\\00\\Pic_20250505194951039-0.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250505\\lf\\focus1\\01",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250505\\lf\\focus1\\01\\Pic_20250505195332976-9.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250505\\lf\\focus1\\02",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250505\\lf\\focus1\\02\\Pic_20250505195639095-18.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250505\\lf\\focus1\\03",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250505\\lf\\focus1\\03\\Pic_20250505195822595-27.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "lf",
+          "directory": true
+        },
+        {
+          "name": "lidar",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20250702",
+      "path": "H:\\20250702",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250702\\center\\2025_7_2_13_49_32",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_49_32\\Pic_20250702134930314-489.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_49_32\\neuvsnap_0702_134929.pcd",
+              "size_bytes": 19032053,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 318773",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 318773",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250702\\center\\2025_7_2_13_50_19",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_19\\Pic_20250702135016948-498.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_19\\neuvsnap_0702_135016.pcd",
+              "size_bytes": 18919162,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 316960",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 316960",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250702\\center\\2025_7_2_13_50_37",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_37\\Pic_20250702135035133-507.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_37\\neuvsnap_0702_135034.pcd",
+              "size_bytes": 18788182,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 315956",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 315956",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250702\\center\\2025_7_2_13_50_56",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_56\\Pic_20250702135053515-516.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250702\\center\\2025_7_2_13_50_56\\neuvsnap_0702_135053.pcd",
+              "size_bytes": 18740610,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 315181",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 315181",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "center",
+          "directory": true
+        },
+        {
+          "name": "random",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20250916",
+      "path": "H:\\20250916",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250916\\202509161\\0000333",
+          "bmp_count_in_folder": 18,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250916\\202509161\\0000333\\Pic_20250916180629157-39.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250916\\202509161\\0000333\\SizectorS_DataExport.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250916\\202509161\\0000555",
+          "bmp_count_in_folder": 14,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250916\\202509161\\0000555\\Pic_20250916181026972-66.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250916\\202509161\\0000555\\SizectorS_DataExport.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "202509161",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20250917",
+      "path": "H:\\20250917",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250917\\bdb\\2025.09.18-181750_0000",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250917\\bdb\\2025.09.18-181750_0000\\1_1.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250917\\bdb\\2025.09.18-181750_0001",
+          "bmp_count_in_folder": 0,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250917\\bdb\\2025.09.18-181750_0001\\1.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250917\\bdb\\2025.09.18-181916_0000",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250917\\bdb\\2025.09.18-181916_0000\\2_1.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250917\\bdb\\2025.09.18-181916_0001",
+          "bmp_count_in_folder": 0,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250917\\bdb\\2025.09.18-181916_0001\\2.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "bdb",
+          "directory": true
+        },
+        {
+          "name": "hua",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20250918",
+      "path": "H:\\20250918",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250918\\20250918_151754_00001",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250918\\20250918_151754_00001\\Pic_20250918151754568-0.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250918\\20250918_151754_00001\\SizectorS_DataExport_00001.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250918\\20250918_151911_00001",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250918\\20250918_151911_00001\\Pic_20250918151911796-9.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250918\\20250918_151911_00001\\SizectorS_DataExport_00001.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250918\\20250918_152004_00001",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250918\\20250918_152004_00001\\Pic_20250918152004950-18.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20250918\\20250918_152004_00001\\SizectorS_DataExport_00001.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "20250918_151754_00001",
+          "directory": true
+        },
+        {
+          "name": "20250918_151911_00001",
+          "directory": true
+        },
+        {
+          "name": "20250918_152004_00001",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20250923",
+      "path": "H:\\20250923",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20250923\\2025.09.23-111415_0000",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250923\\2025.09.23-111415_0000\\1_1.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250923\\2025.09.23-111415_0001",
+          "bmp_count_in_folder": 0,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250923\\2025.09.23-111415_0001\\1.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250923\\2025.09.23-111504_0000",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 0,
+          "reference_extensions": [],
+          "examples": [
+            {
+              "path": "H:\\20250923\\2025.09.23-111504_0000\\2_1.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20250923\\2025.09.23-111504_0001",
+          "bmp_count_in_folder": 0,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".mpdat"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20250923\\2025.09.23-111504_0001\\2.mpdat",
+              "size_bytes": 45785872,
+              "header": null
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": ".sequence",
+          "directory": false
+        },
+        {
+          "name": "2025.09.23-111415_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111415_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111504_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111504_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111612_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111612_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111702_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111702_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111758_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111758_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111831_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111831_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111929_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-111929_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112028_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112028_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112128_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112128_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112216_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112216_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112322_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112322_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112416_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112416_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112516_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112516_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112622_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112622_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112718_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112718_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112824_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112824_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112915_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-112915_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113014_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113014_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113110_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113110_0001",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113201_0000",
+          "directory": true
+        },
+        {
+          "name": "2025.09.23-113201_0001",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20251021",
+      "path": "H:\\20251021",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20251021",
+          "bmp_count_in_folder": 0,
+          "reference_count_in_folder": 4,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251021\\neuvsnap_1024_111243.pcd",
+              "size_bytes": 1525537,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 25796",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 25796",
+                  "DATA ascii"
+                ]
+              }
+            },
+            {
+              "path": "H:\\20251021\\neuvsnap_1024_111440.pcd",
+              "size_bytes": 1767881,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 30346",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 30346",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251021\\center\\2025_10_21_15_14_55",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_14_55\\Pic_20251021151452755-18.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_14_55\\neuvsnap_1021_151452.pcd",
+              "size_bytes": 13515468,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 226328",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 226328",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251021\\center\\2025_10_21_15_18_21",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_18_21\\Pic_20251021151818737-27.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_18_21\\neuvsnap_1021_151818.pcd",
+              "size_bytes": 13623136,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 228105",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 228105",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251021\\center\\2025_10_21_15_19_25",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_19_25\\Pic_20251021151923021-36.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251021\\center\\2025_10_21_15_19_25\\neuvsnap_1021_151922.pcd",
+              "size_bytes": 13681747,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 229570",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 229570",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "center",
+          "directory": true
+        },
+        {
+          "name": "checkboard",
+          "directory": true
+        },
+        {
+          "name": "mtf",
+          "directory": true
+        },
+        {
+          "name": "neuvsnap_1024_111243.pcd",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111243.png",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111440.pcd",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111440.png",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111610.pcd",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111610.png",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111730.pcd",
+          "directory": false
+        },
+        {
+          "name": "neuvsnap_1024_111730.png",
+          "directory": false
+        },
+        {
+          "name": "random",
+          "directory": true
+        },
+        {
+          "name": "raw",
+          "directory": true
+        },
+        {
+          "name": "real",
+          "directory": true
+        },
+        {
+          "name": "tmp",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20251024",
+      "path": "H:\\20251024",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20251024\\circle\\2025_10_24_11_56_54",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_56_54\\Pic_20251024115651736-360.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_56_54\\neuvsnap_1024_115651.pcd",
+              "size_bytes": 9914143,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 168964",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 168964",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251024\\circle\\2025_10_24_11_58_28",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_58_28\\Pic_20251024115826160-387.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_58_28\\neuvsnap_1024_115825.pcd",
+              "size_bytes": 9888824,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 169001",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 169001",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251024\\circle\\2025_10_24_11_58_6",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_58_6\\Pic_20251024115803559-378.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_58_6\\neuvsnap_1024_115803.pcd",
+              "size_bytes": 9913317,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 168969",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 168969",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251024\\circle\\2025_10_24_11_59_15",
+          "bmp_count_in_folder": 9,
+          "reference_count_in_folder": 1,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_59_15\\Pic_20251024115912320-396.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251024\\circle\\2025_10_24_11_59_15\\neuvsnap_1024_115912.pcd",
+              "size_bytes": 10069269,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 171339",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 171339",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "2025_11_28_12_40_10",
+          "directory": true
+        },
+        {
+          "name": "circle",
+          "directory": true
+        },
+        {
+          "name": "mtf",
+          "directory": true
+        },
+        {
+          "name": "road1",
+          "directory": true
+        },
+        {
+          "name": "road2",
+          "directory": true
+        },
+        {
+          "name": "road3",
+          "directory": true
+        }
+      ]
+    },
+    {
+      "date_directory": "20251029",
+      "path": "H:\\20251029",
+      "exists": true,
+      "sampling": "bounded first4 RAW/reference folders, not complete counts",
+      "examples": [
+        {
+          "folder": "H:\\20251029\\checkboard1",
+          "bmp_count_in_folder": 17,
+          "reference_count_in_folder": 17,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251029\\checkboard1\\Pic_10.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251029\\checkboard1\\neuvsnap_1029_101343.pcd",
+              "size_bytes": 3461126,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 58053",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 58053",
+                  "DATA ascii"
+                ]
+              }
+            },
+            {
+              "path": "H:\\20251029\\checkboard1\\neuvsnap_1029_101406.pcd",
+              "size_bytes": 3460465,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 58049",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 58049",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "folder": "H:\\20251029\\circle",
+          "bmp_count_in_folder": 29,
+          "reference_count_in_folder": 29,
+          "reference_extensions": [
+            ".pcd"
+          ],
+          "examples": [
+            {
+              "path": "H:\\20251029\\circle\\Pic_19.bmp",
+              "size_bytes": 65409078,
+              "header": {
+                "height": 7000,
+                "width": 9344,
+                "bit_depth": 8
+              }
+            },
+            {
+              "path": "H:\\20251029\\circle\\neuvsnap_1029_102911.pcd",
+              "size_bytes": 7332925,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 124197",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 124197",
+                  "DATA ascii"
+                ]
+              }
+            },
+            {
+              "path": "H:\\20251029\\circle\\neuvsnap_1029_102935.pcd",
+              "size_bytes": 7396020,
+              "header": {
+                "pcd_header": [
+                  "# .PCD v0.7 - Point Cloud Data file format",
+                  "VERSION 0.7",
+                  "FIELDS x y z rgba time_sec time_usec intensity",
+                  "SIZE 4 4 4 4 4 4 4",
+                  "TYPE F F F U U U U",
+                  "COUNT 1 1 1 1 1 1 1",
+                  "WIDTH 124157",
+                  "HEIGHT 1",
+                  "VIEWPOINT 0 0 0 1 0 0 0",
+                  "POINTS 124157",
+                  "DATA ascii"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "top_level_entries": [
+        {
+          "name": "checkboard1",
+          "directory": true
+        },
+        {
+          "name": "circle",
+          "directory": true
+        }
+      ]
+    }
+  ],
+  "d_dataset_metadata": [
+    {
+      "date_directory": "20250505",
+      "path": "D:\\BBNC\\Dataset\\20250505",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\roi\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              101,
+              101
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus2\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\raw\\lf\\focus1\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\raw\\lf\\focus2\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\rect_calib.mat",
+          "bytes": 22310,
+          "variables": [
+            {
+              "name": "K",
+              "type": "ndarray",
+              "shape": [
+                3,
+                3
+              ]
+            },
+            {
+              "name": "P",
+              "type": "ndarray",
+              "shape": [
+                3,
+                4
+              ]
+            },
+            {
+              "name": "T",
+              "type": "ndarray",
+              "shape": [
+                4,
+                4
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            },
+            {
+              "name": "estimated_rotation",
+              "type": "ndarray",
+              "shape": [
+                3,
+                3
+              ]
+            },
+            {
+              "name": "estimated_translation",
+              "type": "ndarray",
+              "shape": [
+                3
+              ]
+            },
+            {
+              "name": "imagePoints",
+              "type": "ndarray",
+              "shape": [
+                15,
+                2
+              ]
+            },
+            {
+              "name": "inlierIdx",
+              "type": "ndarray",
+              "shape": [
+                15
+              ]
+            },
+            {
+              "name": "worldPoints",
+              "type": "ndarray",
+              "shape": [
+                15,
+                3
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Tue May  6 17:12:38 2025",
+          "values": {
+            "K": [
+              [
+                5190.823263583823,
+                0.0,
+                348.98467698676575
+              ],
+              [
+                0.0,
+                5222.282619228823,
+                261.023821118079
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "P": [
+              [
+                886.976210999045,
+                -5005.689092944442,
+                1105.7967102652326,
+                28641.53598941084
+              ],
+              [
+                5087.0251310908,
+                1024.9788141677302,
+                641.843389347039,
+                10525.762772074515
+              ],
+              [
+                -0.09945835325820945,
+                0.13057096398351078,
+                0.9864376611482257,
+                22.122815062940408
+              ]
+            ],
+            "T": [
+              [
+                0.17756059212236616,
+                -0.9731127611435211,
+                0.14670988455038558,
+                4.030384287479755
+              ],
+              [
+                0.9790711271875605,
+                0.18974397872936438,
+                0.07359993507898406,
+                0.9097901046111564
+              ],
+              [
+                -0.09945835325820945,
+                0.13057096398351078,
+                0.9864376611482257,
+                22.122815062940408
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "estimated_rotation": [
+              [
+                0.17756059212236616,
+                -0.9731127611435211,
+                0.14670988455038558
+              ],
+              [
+                0.9790711271875605,
+                0.18974397872936438,
+                0.07359993507898406
+              ],
+              [
+                -0.09945835325820945,
+                0.13057096398351078,
+                0.9864376611482257
+              ]
+            ],
+            "estimated_translation": [
+              0.5939121118046553,
+              0.860793899404301,
+              -22.4810356548464
+            ]
+          },
+          "opaque_matlab_objects": [
+            "None"
+          ]
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\disparities.mat",
+          "bytes": 733,
+          "variables": [
+            {
+              "name": "depths",
+              "type": "ndarray",
+              "shape": [
+                15
+              ]
+            },
+            {
+              "name": "disparities",
+              "type": "ndarray",
+              "shape": [
+                15
+              ]
+            },
+            {
+              "name": "tmp",
+              "type": "ndarray",
+              "shape": [
+                15,
+                8
+              ]
+            },
+            {
+              "name": "uv_offsets",
+              "type": "ndarray",
+              "shape": [
+                9,
+                2
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Wed May  7 14:21:12 2025"
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\chosenviews\\coef.mat",
+          "bytes": 272,
+          "variables": [
+            {
+              "name": "a",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "b",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "c",
+              "type": "float",
+              "shape": null
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sat May 10 17:24:08 2025",
+          "small_values": {
+            "a": 74.75605701154782,
+            "b": -0.0,
+            "c": -1.0452101997159955
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\chosenviews\\depths.mat",
+          "bytes": 2214,
+          "variables": [
+            {
+              "name": "depths",
+              "type": "ndarray",
+              "shape": [
+                15
+              ]
+            },
+            {
+              "name": "disparities",
+              "type": "ndarray",
+              "shape": [
+                15
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sat May 10 16:10:39 2025",
+          "depth_values_summary": {
+            "count": 15,
+            "min": 37.021690368652344,
+            "max": 55.5800895690918,
+            "units": "unlabelled in MAT; do not assume mm"
+          }
+        }
+      ]
+    },
+    {
+      "date_directory": "20250702",
+      "path": "D:\\BBNC\\Dataset\\20250702",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\lf\\center\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\lf\\center\\roi\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              279,
+              279
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\lf\\random\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\raw\\lf\\center\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\raw\\lf\\random\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\lf\\center\\chosenviews\\coef.mat",
+          "bytes": 272,
+          "variables": [
+            {
+              "name": "a",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "b",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "c",
+              "type": "float",
+              "shape": null
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sun Jul  6 18:08:13 2025",
+          "small_values": {
+            "a": 70.79664014053316,
+            "b": -0.0,
+            "c": -0.46747068066976327
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250702\\lf\\center\\chosenviews\\depths.mat",
+          "bytes": 5307,
+          "variables": [
+            {
+              "name": "depths",
+              "type": "ndarray",
+              "shape": [
+                24
+              ]
+            },
+            {
+              "name": "disparities",
+              "type": "ndarray",
+              "shape": [
+                24
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sun Jul  6 18:08:13 2025",
+          "depth_values_summary": {
+            "count": 24,
+            "min": 43.03886216920619,
+            "max": 131.28802995929112,
+            "units": "unlabelled in MAT; do not assume mm"
+          }
+        }
+      ]
+    },
+    {
+      "date_directory": "20250916_k",
+      "path": "D:\\BBNC\\Dataset\\20250916_k",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20250916_k\\lf\\tmpo\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              2328,
+              3111
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20250916_k\\raw\\lf\\tmpo\\01.tif",
+          "header": {
+            "pages": 81,
+            "first_page_shape": [
+              2328,
+              3111
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": []
+    },
+    {
+      "date_directory": "20251021",
+      "path": "D:\\BBNC\\Dataset\\20251021",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\cropped\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              241,
+              241
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\roi\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              57,
+              57
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\samples\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              241,
+              241
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\checkboard\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\mtf\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\random\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\real\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\center\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\checkboard\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\mtf\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\random\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\real\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\calibration\\camPose.mat",
+          "bytes": 21698,
+          "variables": [
+            {
+              "name": "K",
+              "type": "ndarray",
+              "shape": [
+                3,
+                3
+              ]
+            },
+            {
+              "name": "P",
+              "type": "ndarray",
+              "shape": [
+                3,
+                4
+              ]
+            },
+            {
+              "name": "T",
+              "type": "ndarray",
+              "shape": [
+                4,
+                4
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            },
+            {
+              "name": "centers_img",
+              "type": "ndarray",
+              "shape": [
+                11,
+                2
+              ]
+            },
+            {
+              "name": "centers_lidar",
+              "type": "ndarray",
+              "shape": [
+                11,
+                3
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sun Oct 26 00:24:21 2025",
+          "values": {
+            "K": [
+              [
+                5190.823263583823,
+                0.0,
+                348.98467698676575
+              ],
+              [
+                0.0,
+                5222.282619228823,
+                261.023821118079
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "P": [
+              [
+                5194.121062885188,
+                137.71586484761627,
+                261.87245597103004,
+                1415.016567184792
+              ],
+              [
+                -128.32132121653544,
+                5225.210928617169,
+                145.16742152249634,
+                1825.0146673828153
+              ],
+              [
+                0.01619207132770197,
+                0.02258095235456506,
+                0.9996138841657211,
+                5.315206620681509
+              ]
+            ],
+            "T": [
+              [
+                0.9995467028328265,
+                0.025012498382475164,
+                -0.016756007301620166,
+                -0.08474746222585572
+              ],
+              [
+                -0.02538120726332542,
+                0.9994320764891568,
+                -0.022165712314937615,
+                0.08379843779596888
+              ],
+              [
+                0.01619207132770197,
+                0.02258095235456506,
+                0.9996138841657211,
+                5.315206620681509
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "centers_img": [
+              [
+                248.49101402308594,
+                434.4910924722194
+              ],
+              [
+                296.87816652978626,
+                433.6274377368487
+              ],
+              [
+                160.50599112995644,
+                430.534923656482
+              ],
+              [
+                232.5583137833051,
+                431.49660374054884
+              ],
+              [
+                67.47987418490169,
+                411.003695858786
+              ],
+              [
+                165.46964035086097,
+                404.51876506759714
+              ],
+              [
+                333.0,
+                414.51869873149104
+              ],
+              [
+                347.4882904150526,
+                403.0
+              ],
+              [
+                355.5056542772916,
+                398.517442670978
+              ],
+              [
+                347.47921861271425,
+                391.48614160092114
+              ],
+              [
+                348.5115462519327,
+                383.98572472206456
+              ]
+            ],
+            "centers_lidar": [
+              [
+                -0.4353601932525635,
+                5.771216869354248,
+                102.47850799560547
+              ],
+              [
+                0.5964764356613159,
+                5.285102844238281,
+                93.37593078613281
+              ],
+              [
+                -2.0285139083862305,
+                4.703214645385742,
+                84.31086730957031
+              ],
+              [
+                -0.573588490486145,
+                4.161427974700928,
+                74.25260162353516
+              ],
+              [
+                -1.8785845041275024,
+                2.1768429279327393,
+                42.599632263183594
+              ],
+              [
+                -0.7162230610847473,
+                1.700990915298462,
+                33.62806701660156
+              ],
+              [
+                0.7745866775512695,
+                2.8184664249420166,
+                53.36955261230469
+              ],
+              [
+                0.7409839034080505,
+                2.0908844470977783,
+                41.42669677734375
+              ],
+              [
+                0.6875985860824585,
+                1.789552092552185,
+                35.41312026977539
+              ],
+              [
+                0.5187055468559265,
+                1.4634205102920532,
+                29.390914916992188
+              ],
+              [
+                0.42164209485054016,
+                1.1409281492233276,
+                23.458396911621094
+              ]
+            ]
+          },
+          "opaque_matlab_objects": [
+            "None"
+          ]
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\roi\\coef.mat",
+          "bytes": 272,
+          "variables": [
+            {
+              "name": "a",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "b",
+              "type": "float",
+              "shape": null
+            },
+            {
+              "name": "c",
+              "type": "float",
+              "shape": null
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sun Oct 26 12:22:19 2025",
+          "small_values": {
+            "a": 158.45359294014693,
+            "b": -0.0,
+            "c": -1.723889634239056
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251021\\lf\\center\\roi\\depths.mat",
+          "bytes": 4374,
+          "variables": [
+            {
+              "name": "depths",
+              "type": "ndarray",
+              "shape": [
+                16
+              ]
+            },
+            {
+              "name": "disparities",
+              "type": "ndarray",
+              "shape": [
+                16
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sun Oct 26 12:22:19 2025",
+          "depth_values_summary": {
+            "count": 16,
+            "min": 28.79805780608631,
+            "max": 127.7542041552335,
+            "units": "unlabelled in MAT; do not assume mm"
+          }
+        }
+      ]
+    },
+    {
+      "date_directory": "20251024",
+      "path": "D:\\BBNC\\Dataset\\20251024",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20251024\\lf\\circle\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251024\\lf\\mtf\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251024\\raw\\lf\\circle\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251024\\raw\\lf\\mtf\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              1611,
+              2151
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": []
+    },
+    {
+      "date_directory": "20251029",
+      "path": "D:\\BBNC\\Dataset\\20251029",
+      "tiff_examples": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20251029\\lf\\circle\\chosenviews\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20251029\\raw\\lf\\circle\\01.tif",
+          "header": {
+            "pages": 169,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ],
+      "mat_files": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20251029\\lf\\calibration\\camPose.mat",
+          "bytes": 21796,
+          "variables": [
+            {
+              "name": "K",
+              "type": "ndarray",
+              "shape": [
+                3,
+                3
+              ]
+            },
+            {
+              "name": "P",
+              "type": "ndarray",
+              "shape": [
+                3,
+                4
+              ]
+            },
+            {
+              "name": "T",
+              "type": "ndarray",
+              "shape": [
+                4,
+                4
+              ]
+            },
+            {
+              "name": "None",
+              "type": "MatlabOpaque",
+              "shape": [
+                1
+              ]
+            },
+            {
+              "name": "centers_img",
+              "type": "ndarray",
+              "shape": [
+                14,
+                2
+              ]
+            },
+            {
+              "name": "centers_lidar",
+              "type": "ndarray",
+              "shape": [
+                14,
+                3
+              ]
+            }
+          ],
+          "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Fri Oct 31 12:50:34 2025",
+          "values": {
+            "K": [
+              [
+                5190.823263583823,
+                0.0,
+                348.98467698676575
+              ],
+              [
+                0.0,
+                5222.282619228823,
+                261.023821118079
+              ],
+              [
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "P": [
+              [
+                5197.878974686401,
+                -44.07726965906954,
+                215.74943185792364,
+                951.5842324029343
+              ],
+              [
+                54.26352175163247,
+                5225.337132597977,
+                182.41850561387704,
+                -355.381562372135
+              ],
+              [
+                0.02577637551957869,
+                0.014790848818239237,
+                0.9995583070818378,
+                2.2705197926166143
+              ]
+            ],
+            "T": [
+              [
+                0.9996262926161211,
+                -0.009485788044778752,
+                -0.02563776385955948,
+                0.030670976047573517
+              ],
+              [
+                0.00910239395009171,
+                0.9998456133905902,
+                -0.015029830603563379,
+                -0.18153772663976384
+              ],
+              [
+                0.02577637551957869,
+                0.014790848818239237,
+                0.9995583070818378,
+                2.2705197926166143
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "centers_img": [
+              [
+                419.1440132766186,
+                247.3132489930759
+              ],
+              [
+                420.57748773742594,
+                243.3776983059552
+              ],
+              [
+                430.13310091197076,
+                236.68008529745293
+              ],
+              [
+                546.5245809479787,
+                233.72991124742177
+              ],
+              [
+                399.0341657089286,
+                239.230985977973
+              ],
+              [
+                282.34445571526123,
+                245.45590310831432
+              ],
+              [
+                510.0011259216159,
+                246.5011475922233
+              ],
+              [
+                464.0416791800781,
+                251.99852347592102
+              ],
+              [
+                568.7943962252855,
+                256.87800144782955
+              ],
+              [
+                559.7860800663024,
+                262.80968807705574
+              ],
+              [
+                187.59989354447973,
+                271.4035188451437
+              ],
+              [
+                246.25254970403938,
+                271.66190531828306
+              ],
+              [
+                284.1778166987711,
+                273.85236834619013
+              ],
+              [
+                298.66170874104483,
+                275.20441091576265
+              ]
+            ],
+            "centers_lidar": [
+              [
+                0.49491333961486816,
+                0.322357714176178,
+                12.412792205810547
+              ],
+              [
+                0.43341973423957825,
+                0.33512192964553833,
+                11.760534286499023
+              ],
+              [
+                0.4397349953651428,
+                0.26343026757240295,
+                10.841415405273438
+              ],
+              [
+                0.7652221322059631,
+                0.28252750635147095,
+                10.790863990783691
+              ],
+              [
+                0.38425472378730774,
+                0.2941785156726837,
+                11.173503875732422
+              ],
+              [
+                0.12673893570899963,
+                0.2997228801250458,
+                11.770367622375488
+              ],
+              [
+                0.7053375840187073,
+                0.31905293464660645,
+                12.2969331741333
+              ],
+              [
+                0.684890866279602,
+                0.33679044246673584,
+                13.126517295837402
+              ],
+              [
+                1.0709737539291382,
+                0.349858820438385,
+                14.335909843444824
+              ],
+              [
+                1.079971432685852,
+                0.4239884316921234,
+                15.689921379089355
+              ],
+              [
+                -0.19068260490894318,
+                0.47278210520744324,
+                16.484724044799805
+              ],
+              [
+                0.03033538907766342,
+                0.4731372892856598,
+                17.03571319580078
+              ],
+              [
+                0.1938125044107437,
+                0.5090728402137756,
+                17.559776306152344
+              ],
+              [
+                0.22298191487789154,
+                0.5009906888008118,
+                18.0593204498291
+              ]
+            ]
+          },
+          "opaque_matlab_objects": [
+            "None"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_evidence": [
+    {
+      "path": "D:\\BBNC\\LF_calibration\\main_lidar.m",
+      "lines": [
+        {
+          "line": 2,
+          "text": "Nnum = 13;"
+        },
+        {
+          "line": 3,
+          "text": "scan_num = 1;"
+        },
+        {
+          "line": 9,
+          "text": "scanloc = flip(reshape(1:scan_num^2, scan_num, scan_num), 2);"
+        },
+        {
+          "line": 15,
+          "text": "height = 6981;"
+        },
+        {
+          "line": 16,
+          "text": "width = 9321;"
+        },
+        {
+          "line": 18,
+          "text": "ftl = 200e-3;"
+        },
+        {
+          "line": 19,
+          "text": "pixelpitch = 3.2e-6;"
+        },
+        {
+          "line": 20,
+          "text": "focal = ftl / pixelpitch / scan_num;"
+        },
+        {
+          "line": 23,
+          "text": "centeruv = [Nnum / 2 + 0.5, Nnum / 2 + 0.5];"
+        },
+        {
+          "line": 24,
+          "text": "uv_offsets = ["
+        },
+        {
+          "line": 35,
+          "text": "uvs = centeruv + uv_offsets;"
+        },
+        {
+          "line": 37,
+          "text": "centeridx = sub2ind([Nnum, Nnum], centeruv(1), centeruv(2));"
+        },
+        {
+          "line": 38,
+          "text": "idxs = sub2ind([Nnum, Nnum], uvs(:,2), uvs(:,1));"
+        },
+        {
+          "line": 41,
+          "text": "rootpath = 'D:\\BBNC\\Dataset\\20251029\\';"
+        },
+        {
+          "line": 42,
+          "text": "rawdata_path = 'E:\\rawdata\\20251029\\';"
+        },
+        {
+          "line": 54,
+          "text": "calibration_folder = fullfile(rootpath, 'lf', 'calibration');"
+        },
+        {
+          "line": 62,
+          "text": "    source_folder = fullfile(rootpath, 'lf', folders_to_move{i});"
+        },
+        {
+          "line": 74,
+          "text": "\"python .\\script\\extractmpdat.py --rootpath fullfile(rawdata_path, 'depth') --savepath fullfile(rootpath, 'raw', 'depth')\""
+        },
+        {
+          "line": 83,
+          "text": "cmd = sprintf(\"python ./script/project_depth.py --rootpath %s --outroot %s --camposepath %s --width %d --height %d\", ..."
+        },
+        {
+          "line": 84,
+          "text": "    fullfile(rootpath, 'raw', 'depth', 'real'), ..."
+        },
+        {
+          "line": 85,
+          "text": "    fullfile(rootpath, 'lf', 'real', 'chosenviews'), ..."
+        },
+        {
+          "line": 86,
+          "text": "    fullfile(rootpath, 'lf', 'calibration', 'iniCamPose.mat'), ..."
+        },
+        {
+          "line": 87,
+          "text": "    width / Nnum * scan_num, height / Nnum * scan_num);"
+        },
+        {
+          "line": 89,
+          "text": "cmd = sprintf(\"python ./script/project_depth.py --rootpath %s --outroot %s --camposepath %s --width %d --height %d\", ..."
+        },
+        {
+          "line": 90,
+          "text": "    fullfile(rootpath, 'raw', 'depth', 'characterboard'), ..."
+        },
+        {
+          "line": 91,
+          "text": "    fullfile(rootpath, 'lf', 'calibration', 'characterboard', 'chosenviews'), ..."
+        },
+        {
+          "line": 92,
+          "text": "    fullfile(rootpath, 'lf', 'calibration', 'iniCamPose.mat'), ..."
+        },
+        {
+          "line": 93,
+          "text": "    width / Nnum * scan_num, height / Nnum * scan_num);"
+        },
+        {
+          "line": 95,
+          "text": "% rootpath_real = fullfile(rootpath, 'lf', 'real');"
+        },
+        {
+          "line": 96,
+          "text": "% depthpath = fullfile(rootpath, 'raw', 'depth', 'real');"
+        },
+        {
+          "line": 98,
+          "text": "% rootpath_real = fullfile(rootpath, 'lf', 'calibration', 'characterboard');"
+        },
+        {
+          "line": 99,
+          "text": "% depthpath = fullfile(rootpath, 'raw', 'depth', 'characterboard');"
+        },
+        {
+          "line": 113,
+          "text": "cmd = sprintf(\"python ./script/est_shiftmap.py --rootpath %s --shiftmap_resolution_x %d --shiftmap_resolution_y %d --stop_epoch %d --lr_init %f --batchsize %d --pad %d --Nnum %d --centeridx %d --idxs %s --device %s\", ..."
+        },
+        {
+          "line": 114,
+          "text": "    rootpath, shiftmap_resolution_x, shiftmap_resolution_y, stop_epoch, lr_init, batchsize, pad, Nnum, centeridx, num2str(idxs'), device);"
+        },
+        {
+          "line": 117,
+          "text": "cmd = sprintf(\"python ./script/apply_shiftmap_correction.py --rootpath %s --centeridx %d --idxs %s --viewsimgpath %s --device %s\", ..."
+        },
+        {
+          "line": 118,
+          "text": "    rootpath, centeridx, num2str(idxs'), 'lf/calibration/characterboard/chosenviews', device);"
+        },
+        {
+          "line": 121,
+          "text": "cmd = sprintf(\"python ./script/apply_shiftmap_correction.py --rootpath %s --centeridx %d --idxs %s --viewsimgpath %s --device %s\", ..."
+        },
+        {
+          "line": 122,
+          "text": "    rootpath, centeridx, num2str(idxs'), 'lf/real/chosenviews', device);"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\prepare_dataset_foton.m",
+      "lines": [
+        {
+          "line": 3,
+          "text": "file_path = 'F:\\20251021\\center\\2025_10_21_15_14_55';"
+        },
+        {
+          "line": 4,
+          "text": "savepath = 'F:\\项目验收\\课题四\\range_1021\\data\\20251021\\samples'"
+        },
+        {
+          "line": 5,
+          "text": "Nnum = 13;"
+        },
+        {
+          "line": 6,
+          "text": "scan_num = 1;"
+        },
+        {
+          "line": 12,
+          "text": "height = 6981;"
+        },
+        {
+          "line": 13,
+          "text": "width = 9321;"
+        },
+        {
+          "line": 15,
+          "text": "ftl = 200e-3;"
+        },
+        {
+          "line": 16,
+          "text": "pixelpitch = 3.2e-6;"
+        },
+        {
+          "line": 18,
+          "text": "centeruv = [Nnum / 2 + 0.5, Nnum / 2 + 0.5];"
+        },
+        {
+          "line": 19,
+          "text": "uv_offsets = ["
+        },
+        {
+          "line": 30,
+          "text": "uvs = centeruv + uv_offsets;"
+        },
+        {
+          "line": 32,
+          "text": "centeridx = sub2ind([Nnum, Nnum], centeruv(1), centeruv(2));"
+        },
+        {
+          "line": 33,
+          "text": "idxs = sub2ind([Nnum, Nnum], uvs(:,2), uvs(:,1));"
+        },
+        {
+          "line": 35,
+          "text": "dir(fullfile(file_path, '*.bmp'));"
+        },
+        {
+          "line": 36,
+          "text": "name = dir(fullfile(file_path, '*.bmp'));"
+        },
+        {
+          "line": 40,
+          "text": "raw_data = single(imread(fullfile(file_path, name(i).name)));"
+        },
+        {
+          "line": 43,
+          "text": "tmp = tmp(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 45,
+          "text": "tosave = realign(scan_data, Nnum, scan_num);"
+        },
+        {
+          "line": 48,
+          "text": "imwriteTFmeta(single(tosave), fullfile(savepath, [num2str(i, '%02d'), '.tif']));"
+        },
+        {
+          "line": 49,
+          "text": "views = zeros(size(tosave, 1), size(tosave, 2), length(idxs));"
+        },
+        {
+          "line": 50,
+          "text": "for k = 1:length(idxs)"
+        },
+        {
+          "line": 51,
+          "text": "    views(:,:,k) = imread(fullfile(savepath, [num2str(i, '%02d'), '.tif']), idxs(k)); "
+        },
+        {
+          "line": 62,
+          "text": "imwriteTFmeta(single(views), fullfile(savepath, [num2str(i, '%02d'), '.tif']));"
+        },
+        {
+          "line": 63,
+          "text": "imwriteTFmeta(single(depths), fullfile(savepath, [num2str(i, '%02d'), '_z.tif']));"
+        },
+        {
+          "line": 67,
+          "text": "file_path = 'F:\\项目验收\\课题四\\range_1021\\data\\20251021\\samples';"
+        },
+        {
+          "line": 68,
+          "text": "savepath = 'D:\\BBNC\\Dataset\\20251021\\lf\\center\\samples';"
+        },
+        {
+          "line": 69,
+          "text": "filenames = dir(fullfile(file_path, '*_z.tif'));"
+        },
+        {
+          "line": 71,
+          "text": "    depth = imstackread(fullfile(file_path, filenames(i).name));"
+        },
+        {
+          "line": 72,
+          "text": "    img = imstackread(fullfile(file_path, replace(filenames(i).name, '_z.tif', '.tif')));"
+        },
+        {
+          "line": 76,
+          "text": "    imwriteTFmeta(single(cropped_view), fullfile(savepath, [num2str(i, '%02d'), '.tif']));"
+        },
+        {
+          "line": 77,
+          "text": "    imwriteTFmeta(single(cropped_depth), fullfile(savepath, [num2str(i, '%02d'), '_z.tif']));"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\checkboard_intrin_calib.m",
+      "lines": [
+        {
+          "line": 1,
+          "text": "rootpath = 'D:\\BBNC\\Dataset\\20251021\\lf\\checkboard\\chosenviews';"
+        },
+        {
+          "line": 2,
+          "text": "filenames = dir(fullfile(rootpath, '*.tif'));"
+        },
+        {
+          "line": 6,
+          "text": "    imgs{i} = imread(fullfile(rootpath, filenames(i).name), 5);"
+        },
+        {
+          "line": 11,
+          "text": "focal = 200e-3/3.2e-6/13;"
+        },
+        {
+          "line": 13,
+          "text": "    'InitialK', [focal 0 0; 0 focal 0; size(imgs, 2) / 2 size(imgs, 1) / 2 1]', ..."
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\lidar_calib.m",
+      "lines": [
+        {
+          "line": 1,
+          "text": "if ~exist('rootpath', 'var')"
+        },
+        {
+          "line": 3,
+          "text": "    % rootpath = 'D:\\BBNC\\Dataset\\20250417';"
+        },
+        {
+          "line": 6,
+          "text": "    lf_checkboard_path = fullfile(rootpath, 'lf', 'calibration', 'checkboard', 'chosenviews');"
+        },
+        {
+          "line": 7,
+          "text": "    lf_circle_path = fullfile(rootpath, 'lf', 'circle', 'chosenviews');"
+        },
+        {
+          "line": 8,
+          "text": "    lidar_circle_path = fullfile(rootpath, 'raw', 'lidar', 'circle');"
+        },
+        {
+          "line": 9,
+          "text": "    savepath = fullfile(rootpath, 'lf', 'calibration');"
+        },
+        {
+          "line": 14,
+          "text": "savename = fullfile(savepath, savename);"
+        },
+        {
+          "line": 22,
+          "text": "%     images{i} = imread(fullfile(lf_checkboard_path, imageFiles(i).name), find(idxs==centeridx));"
+        },
+        {
+          "line": 50,
+          "text": "load('D:\\BBNC\\Dataset\\20250417\\tmp\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 77,
+          "text": "    img = imread(fullfile(lf_circle_path, circle_images(i).name), find(idxs==centeridx));"
+        },
+        {
+          "line": 78,
+          "text": "    pc = pcread(fullfile(lidar_circle_path, regexprep(circle_images(i).name, '\\.tif$', '_sub.pcd')));"
+        },
+        {
+          "line": 81,
+          "text": "    loc = loc(loc(:, 3) > 5 & loc(:, 3) < 1500, :);"
+        },
+        {
+          "line": 82,
+          "text": "    loc(:, 1:2) = -loc(:, 1:2);"
+        },
+        {
+          "line": 152,
+          "text": "scan_intrinsics = cameraIntrinsics(intrinsics.FocalLength * scan_num, intrinsics.PrincipalPoint * scan_num, intrinsics.ImageSize * scan_num);"
+        },
+        {
+          "line": 209,
+          "text": "% load('D:\\BBNC\\Dataset\\20250529_03\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 210,
+          "text": "% scan_num = 3;"
+        },
+        {
+          "line": 212,
+          "text": "% scan_intrinsics = cameraIntrinsics(intrinsics.FocalLength * scan_num, intrinsics.PrincipalPoint * scan_num, intrinsics.ImageSize * scan_num);"
+        },
+        {
+          "line": 250,
+          "text": "% imagepoints = cell(length(idxs), 1);"
+        },
+        {
+          "line": 251,
+          "text": "% for i = 1:length(idxs)"
+        },
+        {
+          "line": 262,
+          "text": "% for i = 1:length(idxs)"
+        },
+        {
+          "line": 272,
+          "text": "%     disparities{i} = centers{i} - centers{i}(find(idxs==centeridx), :, :);"
+        },
+        {
+          "line": 284,
+          "text": "% % for i = 1:length(idxs)"
+        },
+        {
+          "line": 285,
+          "text": "% %     if idxs(i) ~= centeridx"
+        },
+        {
+          "line": 295,
+          "text": "% % y = y(:,:,idxs~=centeridx);"
+        },
+        {
+          "line": 296,
+          "text": "% % x = x(:,:,idxs~=centeridx);"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\pcd_transfrom.m",
+      "lines": [
+        {
+          "line": 2,
+          "text": "if ~exist('rootpath', 'var')"
+        },
+        {
+          "line": 4,
+          "text": "    lidar_savepath = 'D:\\BBNC\\Dataset\\20250417\\lidar\\';"
+        },
+        {
+          "line": 6,
+          "text": "    lidar_rawpath = fullfile(rawdata_path);"
+        },
+        {
+          "line": 7,
+          "text": "    lidar_savepath = fullfile(rootpath, 'raw', 'lidar');"
+        },
+        {
+          "line": 19,
+          "text": "        savedir = fullfile(lidar_savepath, folder_name);"
+        },
+        {
+          "line": 71,
+          "text": "% if ~exist('rootpath', 'var')"
+        },
+        {
+          "line": 73,
+          "text": "%     lidar_savepath = 'D:\\BBNC\\Dataset\\20250417\\lidar\\';"
+        },
+        {
+          "line": 75,
+          "text": "%     lidar_rawpath = fullfile(rawdata_path, 'lidar');"
+        },
+        {
+          "line": 76,
+          "text": "%     lidar_savepath = fullfile(rootpath, 'raw', 'lidar');"
+        },
+        {
+          "line": 85,
+          "text": "%     savedir = fullfile(lidar_savepath, folder_name);"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\debug4.m",
+      "lines": [
+        {
+          "line": 1,
+          "text": "% load('D:\\BBNC\\Dataset\\20250417\\tmp\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 2,
+          "text": "% load('D:\\BBNC\\Dataset\\20250529_03\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 3,
+          "text": "% load('D:\\BBNC\\Dataset\\20250624\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 4,
+          "text": "% load('D:\\BBNC\\Dataset\\20250711\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 5,
+          "text": "% load('D:\\BBNC\\Dataset\\20250506\\rect_calib.mat')"
+        },
+        {
+          "line": 6,
+          "text": "% load('D:\\BBNC\\Dataset\\20251021\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 7,
+          "text": "load('D:\\BBNC\\Dataset\\20251029\\lf\\calibration\\camPose.mat')"
+        },
+        {
+          "line": 8,
+          "text": "scan_num = 1;"
+        },
+        {
+          "line": 10,
+          "text": "scan_intrinsics = cameraIntrinsics(intrinsics.FocalLength * scan_num, intrinsics.PrincipalPoint * scan_num, intrinsics.ImageSize * scan_num);"
+        },
+        {
+          "line": 16,
+          "text": "    % pc = pcread(['D:\\BBNC\\Dataset\\20250711\\raw\\lidar\\center\\', num2str(i, '%02d'), '.pcd']);"
+        },
+        {
+          "line": 18,
+          "text": "    pc = pcread(['D:\\BBNC\\Dataset\\20251029\\raw\\lidar\\circle\\', num2str(i, '%02d'), '_sub.pcd']);"
+        },
+        {
+          "line": 20,
+          "text": "    loc = loc(loc(:, 3) > 8, :);"
+        },
+        {
+          "line": 21,
+          "text": "    loc(:, 1:2) = -loc(:, 1:2);"
+        },
+        {
+          "line": 33,
+          "text": "    imwriteTFmeta(single(depth_filled), ['D:\\BBNC\\Dataset\\20251029\\lf\\circle\\chosenviews\\', num2str(i, '%02d'), '_z.tif']);"
+        },
+        {
+          "line": 34,
+          "text": "    % imwriteTFmeta(single(depth_filled), ['D:\\BBNC\\Dataset\\20251021\\lf\\center\\chosenviews\\', num2str(i, '%02d'), '_z.tif']);"
+        },
+        {
+          "line": 35,
+          "text": "    % imwriteTFmeta(single(depth_filled), ['D:\\BBNC\\Dataset\\20250711\\lf\\center\\chosenviews\\', num2str(i, '%02d'), '_z.tif']);"
+        },
+        {
+          "line": 36,
+          "text": "    % imwriteTFmeta(single(depth_filled), ['D:\\BBNC\\Dataset\\20250624\\lf\\calibration\\center\\chosenviews\\', num2str(i, '%02d'), '_z.tif']);"
+        },
+        {
+          "line": 37,
+          "text": "    % imwriteTFmeta(single(depth_filled), ['D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\chosenviews\\', num2str(i, '%02d'), '_z.tif']);"
+        },
+        {
+          "line": 63,
+          "text": "norm_disparities = disparities(:, [2, 1]) ./ uv_offsets;"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\debug_board.m",
+      "lines": [
+        {
+          "line": 1,
+          "text": "% rootpath = 'D:\\BBNC\\Dataset\\20250505\\lf\\focus1\\chosenviews\\';"
+        },
+        {
+          "line": 2,
+          "text": "% rootpath = 'D:\\BBNC\\Dataset\\20250711\\lf\\center\\chosenviews\\';"
+        },
+        {
+          "line": 4,
+          "text": "rootpath = 'D:\\BBNC\\Dataset\\20251021\\lf\\center\\chosenviews\\';"
+        },
+        {
+          "line": 10,
+          "text": "filenames = dir(fullfile(rootpath, '*.tif'));"
+        },
+        {
+          "line": 17,
+          "text": "    img = imstackread(fullfile(rootpath, filename));"
+        },
+        {
+          "line": 58,
+          "text": "    % depth = imread(fullfile(rootpath, [filename(1:end-4), '_z.tif']));"
+        },
+        {
+          "line": 65,
+          "text": "    % imwriteTFmeta(single(img_patch), fullfile(roipath, [filename(1:end-4), '.tif']));"
+        },
+        {
+          "line": 66,
+          "text": "    % imwriteTFmeta(single(depth_patch), fullfile(roipath, [filename(1:end-4), '_z.tif']));"
+        },
+        {
+          "line": 70,
+          "text": "mask = uv_offsets == 0;"
+        },
+        {
+          "line": 74,
+          "text": "    tmp(i,:) = disparities{i}(mask) ./ uv_offsets(find(uv_offsets~=0));"
+        },
+        {
+          "line": 100,
+          "text": "% rootpath = 'E:\\rawdata\\20251203\\white';"
+        },
+        {
+          "line": 101,
+          "text": "% folders = dir(rootpath);"
+        },
+        {
+          "line": 104,
+          "text": "% savepath = 'E:\\rawdata\\20251203\\sum';"
+        },
+        {
+          "line": 105,
+          "text": "% if ~exist(savepath, 'dir')"
+        },
+        {
+          "line": 106,
+          "text": "%     mkdir(savepath);"
+        },
+        {
+          "line": 110,
+          "text": "%     folderpath = fullfile(rootpath, folder);"
+        },
+        {
+          "line": 119,
+          "text": "%     imwriteTFmeta(single(sum_img), fullfile(savepath, [folder, '.tif']));"
+        }
+      ]
+    },
+    {
+      "path": "D:\\BBNC\\LF_calibration\\script\\extractwigner.m",
+      "lines": [
+        {
+          "line": 1,
+          "text": "if ~exist('rootpath', 'var')"
+        },
+        {
+          "line": 5,
+          "text": "    % rootpath = 'G:\\20241209\\lf';"
+        },
+        {
+          "line": 6,
+          "text": "    % savepath = 'D:\\BBNC\\Dataset\\20241209\\raw\\lf';"
+        },
+        {
+          "line": 8,
+          "text": "    % centeridx = 41;"
+        },
+        {
+          "line": 9,
+          "text": "    % idxs = unique([centeridx-2:centeridx+2, centeridx-18:9:centeridx+18]);"
+        },
+        {
+          "line": 14,
+          "text": "    Nnum = 9;"
+        },
+        {
+          "line": 16,
+          "text": "    scan_num = 3;"
+        },
+        {
+          "line": 17,
+          "text": "    height = 6984;"
+        },
+        {
+          "line": 18,
+          "text": "    width = 9333;"
+        },
+        {
+          "line": 22,
+          "text": "    rawpath = fullfile(rawdata_path);"
+        },
+        {
+          "line": 23,
+          "text": "    savepath = fullfile(rootpath, 'raw\\lf');"
+        },
+        {
+          "line": 31,
+          "text": "% load('E:\\rawdata\\20251031\\white\\pixel_response_analysis_opt.mat');"
+        },
+        {
+          "line": 32,
+          "text": "load('E:\\rawdata\\20251203\\sum\\pixel_response_analysis_opt.mat')"
+        },
+        {
+          "line": 45,
+          "text": "    if scan_num > 1"
+        },
+        {
+          "line": 51,
+          "text": "    if ~exist(fullfile(savepath, folder_names{i}), 'dir')"
+        },
+        {
+          "line": 52,
+          "text": "        mkdir(fullfile(savepath, folder_names{i}));"
+        },
+        {
+          "line": 58,
+          "text": "        file_path = fullfile(folder_path, file_names{j});"
+        },
+        {
+          "line": 59,
+          "text": "        if scan_num > 1"
+        },
+        {
+          "line": 60,
+          "text": "            filePattern = fullfile(file_path, '*.bmp');"
+        },
+        {
+          "line": 62,
+          "text": "            filePattern = fullfile(file_path, '*.raw');"
+        },
+        {
+          "line": 70,
+          "text": "            scan_data = single(zeros(height, width, scan_num, scan_num));"
+        },
+        {
+          "line": 72,
+          "text": "                raw_data = single(imread(fullfile(file_path, fileList{k})));"
+        },
+        {
+          "line": 78,
+          "text": "                tmp = tmp(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 82,
+          "text": "            if isdir(file_path)"
+        },
+        {
+          "line": 83,
+          "text": "                name = dir(fullfile(file_path, '*.bmp'));"
+        },
+        {
+          "line": 84,
+          "text": "                raw_data = single(imread(fullfile(file_path, name(end/2+0.5).name)));"
+        },
+        {
+          "line": 86,
+          "text": "                raw_data = single(imread(file_path));"
+        },
+        {
+          "line": 93,
+          "text": "            tmp = tmp(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 97,
+          "text": "        tosave = realign(scan_data, Nnum, scan_num);"
+        },
+        {
+          "line": 102,
+          "text": "        % tosave = permute(scancorrect(permute(tosave, [2,1,3,4]), scan_num,scancorrect_r,scancorrect_l), [2,1,3,4]);"
+        },
+        {
+          "line": 105,
+          "text": "        % imwriteTFmeta(single(tosave), 'check.tif');"
+        },
+        {
+          "line": 106,
+          "text": "        imwriteTFmeta(single(tosave), fullfile(savepath, folder_names{i}, [num2str(j, '%02d'), '.tif']));"
+        },
+        {
+          "line": 112,
+          "text": "% if ~exist('rootpath', 'var')"
+        },
+        {
+          "line": 116,
+          "text": "%     % rootpath = 'G:\\20241209\\lf';"
+        },
+        {
+          "line": 117,
+          "text": "%     % savepath = 'D:\\BBNC\\Dataset\\20241209\\raw\\lf';"
+        },
+        {
+          "line": 119,
+          "text": "%     % centeridx = 41;"
+        },
+        {
+          "line": 120,
+          "text": "%     % idxs = unique([centeridx-2:centeridx+2, centeridx-18:9:centeridx+18]);"
+        },
+        {
+          "line": 125,
+          "text": "%     Nnum = 9;"
+        },
+        {
+          "line": 127,
+          "text": "%     scan_num = 3;"
+        },
+        {
+          "line": 128,
+          "text": "%     height = 6984;"
+        },
+        {
+          "line": 129,
+          "text": "%     width = 9333;"
+        },
+        {
+          "line": 133,
+          "text": "%     rawpath = fullfile(rawdata_path, 'lf');"
+        },
+        {
+          "line": 134,
+          "text": "%     savepath = fullfile(rootpath, 'raw\\lf');"
+        },
+        {
+          "line": 145,
+          "text": "% % white = white(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 154,
+          "text": "%     if scan_num > 1"
+        },
+        {
+          "line": 160,
+          "text": "%     if ~exist(fullfile(savepath, folder_names{i}), 'dir')"
+        },
+        {
+          "line": 161,
+          "text": "%         mkdir(fullfile(savepath, folder_names{i}));"
+        },
+        {
+          "line": 166,
+          "text": "%         file_path = fullfile(folder_path, file_names{j});"
+        },
+        {
+          "line": 167,
+          "text": "%         if scan_num > 1"
+        },
+        {
+          "line": 168,
+          "text": "%             filePattern = fullfile(file_path, '*.bmp');"
+        },
+        {
+          "line": 170,
+          "text": "%             filePattern = fullfile(file_path, '*.tif');"
+        },
+        {
+          "line": 178,
+          "text": "%             scan_data = single(zeros(height, width, scan_num, scan_num));"
+        },
+        {
+          "line": 180,
+          "text": "%                 raw_data = single(imread(fullfile(file_path, fileList{k})));"
+        },
+        {
+          "line": 183,
+          "text": "%                 tmp = tmp(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 188,
+          "text": "%             raw_data = single(imread(file_path));"
+        },
+        {
+          "line": 191,
+          "text": "%             tmp = tmp(mod(end-shiftx,Nnum)+1:end - shiftx, mod(end-shifty,Nnum)+1:end - shifty);"
+        },
+        {
+          "line": 194,
+          "text": "%         tosave = realign(scan_data, Nnum, scan_num);"
+        },
+        {
+          "line": 198,
+          "text": "%         % tosave = permute(scancorrect(permute(tosave, [2,1,3,4]), scan_num,scancorrect_r,scancorrect_l), [2,1,3,4]);"
+        },
+        {
+          "line": 200,
+          "text": "%         % imwriteTFmeta(single(tosave), 'check.tif');"
+        },
+        {
+          "line": 201,
+          "text": "%         imwriteTFmeta(single(tosave), fullfile(savepath, folder_names{i}, [num2str(j, '%02d'), '.tif']));"
+        }
+      ]
+    }
+  ],
+  "acceptance_project_samples": [
+    {
+      "path": "H:\\项目验收\\课题四\\range_1021",
+      "tiff_examples": [
+        {
+          "path": "H:\\项目验收\\课题四\\range_1021\\data\\20251021\\roi\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              57,
+              57
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "H:\\项目验收\\课题四\\range_1021\\data\\20251021\\samples\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              241,
+              241
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "path": "H:\\项目验收\\涛哥\\range_1029",
+      "tiff_examples": [
+        {
+          "path": "H:\\项目验收\\涛哥\\range_1029\\data\\20251029\\circle\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        },
+        {
+          "path": "H:\\项目验收\\涛哥\\range_1029\\data\\20251029\\sample\\01.tif",
+          "header": {
+            "pages": 9,
+            "first_page_shape": [
+              537,
+              717
+            ],
+            "dtype": "float32",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "task2_boundary": "H:/task2/task2 top-level inspected scripts process FPGA/cache hex arrays; no camera/MLA/zoom calibration metadata established; do not infer physical13x13 from generated4D array dimensions.",
+  "tmp_boundary": "H:/tmp top-level empty at inspection.",
+  "historical_K_source_check": {
+    "path": "D:\\BBNC\\Dataset\\20250417\\tmp\\lf\\calibration\\camPose.mat",
+    "K": [
+      [
+        5190.823263583823,
+        0.0,
+        348.98467698676575
+      ],
+      [
+        0.0,
+        5222.282619228823,
+        261.023821118079
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "mat_header": "MATLAB 5.0 MAT-file, Platform: PCWIN64, Created on: Sat Apr 19 13:39:32 2025",
+    "note": "lidar_calib.m explicitly loads this source; equality of saved K only proves numerical reuse, not constant optics or actual zoom."
+  },
+  "family_interpretation": [
+    {
+      "batches": [
+        "20250505",
+        "20250702",
+        "20251024"
+      ],
+      "processed_angular_grid": "13x13 (169 TIFF pages)",
+      "processed_spatial_hw": [
+        1611,
+        2151
+      ],
+      "scan_factor": "3x spatial relative to537x717; consistent with3x3 scan and9BMP sample groups, but dated source config not located",
+      "physical_chain": "13x13 processing evidence plus user family identification; exact lens/zoom/focus date unknown"
+    },
+    {
+      "batches": [
+        "20251021",
+        "20251029"
+      ],
+      "processed_angular_grid": "13x13 (169 TIFF pages)",
+      "processed_spatial_hw": [
+        537,
+        717
+      ],
+      "scan_factor": 1,
+      "source_config": "main_lidar.m/prepare_dataset_foton.m explicit13,scan1;200mm nominal input",
+      "physical_chain": "65MP13x13 outdoor family supported; no exact zoom-ring telemetry"
+    },
+    {
+      "batches": [
+        "20250916_k"
+      ],
+      "processed_angular_grid": "9x9 (81 TIFF pages)",
+      "processed_spatial_hw": [
+        2328,
+        3111
+      ],
+      "scan_factor": "consistent with3x3 scan",
+      "physical_chain": "do not merge with13x13 outdoor simply by nearby date; H0916 toD0916_k sample mapping not established"
+    },
+    {
+      "batches": [
+        "H20250916",
+        "H20250917",
+        "H20250918",
+        "H20250923"
+      ],
+      "raw": "65MP BMP,SL mpdat present in sampled group/sibling keys",
+      "physical_chain": "MLA and dated zoom unknown without source map; number9 BMPs is acquisition count, not angular grid dimension"
+    }
+  ]
+}

@@ -1,0 +1,2135 @@
+[
+  {
+    "mode": "radial2",
+    "fold": 0,
+    "K": [
+      [
+        4072.5137914930333,
+        0.0,
+        472.2579058381151
+      ],
+      [
+        0.0,
+        4072.0888947071494,
+        422.25643252395935
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.019197877913358207,
+      2.500009540722711,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998441825830031,
+        -0.0012027620553293449,
+        0.01761147121522459
+      ],
+      [
+        0.0013878309757497133,
+        0.9999439105763976,
+        -0.010499982207794334
+      ],
+      [
+        -0.017597854417774172,
+        0.010522787872969211,
+        0.9997897711295467
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.35217165317988,
+      43.60475992295704,
+      63.30906779238853
+    ],
+    "training_LF_reprojection_rms_px": 0.1983773632233259,
+    "training_SL_to_LF": {
+      "points": 3080,
+      "rms_px": 0.4254027017943297,
+      "orientation_by_training_key": {
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00002",
+      "checkerboard/00008",
+      "checkerboard/00013",
+      "checkerboard/00018",
+      "checkerboard/00023",
+      "checkerboard/00028",
+      "checkerboard/00033",
+      "checkerboard/00038",
+      "checkerboard/00043"
+    ]
+  },
+  {
+    "mode": "radial2",
+    "fold": 1,
+    "K": [
+      [
+        4108.277976807358,
+        0.0,
+        474.9235336375638
+      ],
+      [
+        0.0,
+        4107.64804629772,
+        419.7382361457589
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0012322599377539805,
+      2.3535688645051875,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998564046100255,
+        -0.0012053046330724043,
+        0.016903177247330006
+      ],
+      [
+        0.0013717738179570465,
+        0.9999506425206224,
+        -0.009840262150310026
+      ],
+      [
+        -0.01689048243554719,
+        0.009862036470017271,
+        0.9998087076234926
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.29926703141346,
+      43.574041381994334,
+      77.82438067623377
+    ],
+    "training_LF_reprojection_rms_px": 0.2066979571633052,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.2981236036147797,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00003",
+      "checkerboard/00009",
+      "checkerboard/00014",
+      "checkerboard/00019",
+      "checkerboard/00024",
+      "checkerboard/00029",
+      "checkerboard/00034",
+      "checkerboard/00039",
+      "checkerboard/00044"
+    ]
+  },
+  {
+    "mode": "radial2",
+    "fold": 2,
+    "K": [
+      [
+        4074.9289980460962,
+        0.0,
+        471.33251604036315
+      ],
+      [
+        0.0,
+        4075.115600413104,
+        426.8345597850814
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.016701340794458105,
+      4.637577829919725,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998399551375349,
+        -0.0012154275118623989,
+        0.017849001275581124
+      ],
+      [
+        0.0014226721666133174,
+        0.9999316721312761,
+        -0.011602890702601017
+      ],
+      [
+        -0.01783367921878804,
+        0.011626426996870935,
+        0.999773367359227
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.34569210065798,
+      43.49784293572836,
+      64.32183962446169
+    ],
+    "training_LF_reprojection_rms_px": 0.1977934590015367,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.418952451286743,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00005",
+      "checkerboard/00010",
+      "checkerboard/00015",
+      "checkerboard/00020",
+      "checkerboard/00025",
+      "checkerboard/00030",
+      "checkerboard/00035",
+      "checkerboard/00040",
+      "checkerboard/00045"
+    ]
+  },
+  {
+    "mode": "radial2",
+    "fold": 3,
+    "K": [
+      [
+        4080.6254182124494,
+        0.0,
+        469.94117158517145
+      ],
+      [
+        0.0,
+        4080.5294956522603,
+        423.18415046361235
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.017287571044146056,
+      4.34503625772754,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998345953509009,
+        -0.001201156994377428,
+        0.018147704024892148
+      ],
+      [
+        0.0013954928074854341,
+        0.9999417828557631,
+        -0.010699696213552476
+      ],
+      [
+        -0.018133795502444736,
+        0.010723251424493922,
+        0.9997780640419965
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.25667840382165,
+      43.54017952759275,
+      66.58094593798225
+    ],
+    "training_LF_reprojection_rms_px": 0.2185866564629887,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.38469499514830985,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045"
+    ],
+    "test_keys": [
+      "checkerboard/00006",
+      "checkerboard/00011",
+      "checkerboard/00016",
+      "checkerboard/00021",
+      "checkerboard/00026",
+      "checkerboard/00031",
+      "checkerboard/00036",
+      "checkerboard/00041",
+      "checkerboard/00046"
+    ]
+  },
+  {
+    "mode": "radial2",
+    "fold": 4,
+    "K": [
+      [
+        4076.6194281620096,
+        0.0,
+        472.0147124562035
+      ],
+      [
+        0.0,
+        4076.216748708603,
+        421.4022122572988
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.013455661813555427,
+      3.8750587704066963,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998430157146746,
+        -0.0012075255820506179,
+        0.01767726813038549
+      ],
+      [
+        0.0013893499948414603,
+        0.9999462239044729,
+        -0.010277110769937195
+      ],
+      [
+        -0.01766390764176158,
+        0.010300057337433532,
+        0.9997909257368106
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.35088256689968,
+      43.59224801017024,
+      64.85384526598014
+    ],
+    "training_LF_reprojection_rms_px": 0.2179297262043798,
+    "training_SL_to_LF": {
+      "points": 3159,
+      "rms_px": 0.42026146236103373,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00007",
+      "checkerboard/00012",
+      "checkerboard/00017",
+      "checkerboard/00022",
+      "checkerboard/00027",
+      "checkerboard/00032",
+      "checkerboard/00037",
+      "checkerboard/00042"
+    ]
+  },
+  {
+    "mode": "pinhole",
+    "fold": 0,
+    "K": [
+      [
+        4069.3683767598636,
+        0.0,
+        468.8497600608
+      ],
+      [
+        0.0,
+        4068.926441275045,
+        426.2004134000699
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998289995502639,
+        -0.0011935003088649233,
+        0.018453921407957825
+      ],
+      [
+        0.001405401274126325,
+        0.9999331837962641,
+        -0.011474004981939262
+      ],
+      [
+        -0.01843899415849544,
+        0.011497978086586452,
+        0.9997638721189835
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.31066167895106,
+      43.55450173940229,
+      61.7165789150714
+    ],
+    "training_LF_reprojection_rms_px": 0.2011144282274686,
+    "training_SL_to_LF": {
+      "points": 3080,
+      "rms_px": 0.4643342967082388,
+      "orientation_by_training_key": {
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00002",
+      "checkerboard/00008",
+      "checkerboard/00013",
+      "checkerboard/00018",
+      "checkerboard/00023",
+      "checkerboard/00028",
+      "checkerboard/00033",
+      "checkerboard/00038",
+      "checkerboard/00043"
+    ]
+  },
+  {
+    "mode": "pinhole",
+    "fold": 1,
+    "K": [
+      [
+        4109.991344749772,
+        0.0,
+        473.2348702179804
+      ],
+      [
+        0.0,
+        4109.242008109889,
+        420.73345476456427
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998494461784033,
+        -0.0012010866094180471,
+        0.017310181041714598
+      ],
+      [
+        0.0013757407269955433,
+        0.999948236001142,
+        -0.010081302279789074
+      ],
+      [
+        -0.017297176480349175,
+        0.010103598822254933,
+        0.9997993423565784
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.26166558998793,
+      43.55346401468525,
+      78.36165250239613
+    ],
+    "training_LF_reprojection_rms_px": 0.20775409878326484,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.31048901533178536,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00003",
+      "checkerboard/00009",
+      "checkerboard/00014",
+      "checkerboard/00019",
+      "checkerboard/00024",
+      "checkerboard/00029",
+      "checkerboard/00034",
+      "checkerboard/00039",
+      "checkerboard/00044"
+    ]
+  },
+  {
+    "mode": "pinhole",
+    "fold": 2,
+    "K": [
+      [
+        4065.9275520967317,
+        0.0,
+        467.2611808054691
+      ],
+      [
+        0.0,
+        4066.156342388941,
+        430.99230756409554
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998210871178201,
+        -0.0012021482755745468,
+        0.018877197728047888
+      ],
+      [
+        0.0014408727613053384,
+        0.9999191032190675,
+        -0.012637677922050627
+      ],
+      [
+        -0.018860478260797408,
+        0.012662616518685648,
+        0.9997419369530692
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.33036912388165,
+      43.45798447849011,
+      60.54366234611819
+    ],
+    "training_LF_reprojection_rms_px": 0.20071904109849803,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.5077178283784773,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00005",
+      "checkerboard/00010",
+      "checkerboard/00015",
+      "checkerboard/00020",
+      "checkerboard/00025",
+      "checkerboard/00030",
+      "checkerboard/00035",
+      "checkerboard/00040",
+      "checkerboard/00045"
+    ]
+  },
+  {
+    "mode": "pinhole",
+    "fold": 3,
+    "K": [
+      [
+        4072.2577330269764,
+        0.0,
+        466.84473395859425
+      ],
+      [
+        0.0,
+        4072.1626382680915,
+        426.33958493985045
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998201783809224,
+        -0.0011920402576725744,
+        0.01892590664577184
+      ],
+      [
+        0.0014095652409663044,
+        0.9999330594341305,
+        -0.011484327430508118
+      ],
+      [
+        -0.01891094995424192,
+        0.011508939600317201,
+        0.9997549301109269
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.23984604071532,
+      43.5085720158008,
+      63.06467478212349
+    ],
+    "training_LF_reprojection_rms_px": 0.2208644130984155,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.46048711982000523,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045"
+    ],
+    "test_keys": [
+      "checkerboard/00006",
+      "checkerboard/00011",
+      "checkerboard/00016",
+      "checkerboard/00021",
+      "checkerboard/00026",
+      "checkerboard/00031",
+      "checkerboard/00036",
+      "checkerboard/00041",
+      "checkerboard/00046"
+    ]
+  },
+  {
+    "mode": "pinhole",
+    "fold": 4,
+    "K": [
+      [
+        4074.2649470657057,
+        0.0,
+        468.8082589549964
+      ],
+      [
+        0.0,
+        4073.7971226925647,
+        423.68555067870943
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998287204158683,
+        -0.001199155439592039,
+        0.018468672334496783
+      ],
+      [
+        0.0013995295305481506,
+        0.9999402627837178,
+        -0.010840303553063585
+      ],
+      [
+        -0.018454569858450606,
+        0.010864294282701298,
+        0.9997706716848012
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.30958341377229,
+      43.56186570879446,
+      63.78551204682275
+    ],
+    "training_LF_reprojection_rms_px": 0.21991389962334382,
+    "training_SL_to_LF": {
+      "points": 3159,
+      "rms_px": 0.4461917342221243,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00007",
+      "checkerboard/00012",
+      "checkerboard/00017",
+      "checkerboard/00022",
+      "checkerboard/00027",
+      "checkerboard/00032",
+      "checkerboard/00037",
+      "checkerboard/00042"
+    ]
+  },
+  {
+    "mode": "storedKD_trainT_diagnostic",
+    "fold": 0,
+    "K": [
+      [
+        4080.257155510916,
+        0.0,
+        471.80508021778144
+      ],
+      [
+        0.0,
+        4079.993883499513,
+        422.95829873577895
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.00717393718071479,
+      3.6754066750999383,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998424340136839,
+        -0.001201981978091622,
+        0.017710516223887914
+      ],
+      [
+        0.0013909503614208843,
+        0.9999421983560185,
+        -0.010661388466099106
+      ],
+      [
+        -0.017696677730136726,
+        0.010684343042852514,
+        0.9997863133745423
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.3250182403191,
+      43.57712861635877,
+      66.39689387094239
+    ],
+    "training_LF_reprojection_rms_px": null,
+    "training_SL_to_LF": {
+      "points": 3080,
+      "rms_px": 0.36539026772590616,
+      "orientation_by_training_key": {
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00002",
+      "checkerboard/00008",
+      "checkerboard/00013",
+      "checkerboard/00018",
+      "checkerboard/00023",
+      "checkerboard/00028",
+      "checkerboard/00033",
+      "checkerboard/00038",
+      "checkerboard/00043"
+    ]
+  },
+  {
+    "mode": "storedKD_trainT_diagnostic",
+    "fold": 1,
+    "K": [
+      [
+        4080.257155510916,
+        0.0,
+        471.80508021778144
+      ],
+      [
+        0.0,
+        4079.993883499513,
+        422.95829873577895
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.00717393718071479,
+      3.6754066750999383,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998420472396052,
+        -0.0011980866773547677,
+        0.01773260161477961
+      ],
+      [
+        0.001387212060529092,
+        0.9999422508568675,
+        -0.010656950501928665
+      ],
+      [
+        -0.017718809621813256,
+        0.010679866086004077,
+        0.9997859692183978
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.35514993814219,
+      43.56798764704907,
+      66.38977616228352
+    ],
+    "training_LF_reprojection_rms_px": null,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.378827627159543,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00003",
+      "checkerboard/00009",
+      "checkerboard/00014",
+      "checkerboard/00019",
+      "checkerboard/00024",
+      "checkerboard/00029",
+      "checkerboard/00034",
+      "checkerboard/00039",
+      "checkerboard/00044"
+    ]
+  },
+  {
+    "mode": "storedKD_trainT_diagnostic",
+    "fold": 2,
+    "K": [
+      [
+        4080.257155510916,
+        0.0,
+        471.80508021778144
+      ],
+      [
+        0.0,
+        4079.993883499513,
+        422.95829873577895
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.00717393718071479,
+      3.6754066750999383,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998423203674517,
+        -0.001217055415851143,
+        0.017715901849604105
+      ],
+      [
+        0.0014058119714003448,
+        0.9999423405818323,
+        -0.010646088691528822
+      ],
+      [
+        -0.01770192348111149,
+        0.010669315247080188,
+        0.9997863809920734
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.32516315812003,
+      43.54679129123666,
+      66.40246619182854
+    ],
+    "training_LF_reprojection_rms_px": null,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.37627413841432317,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00016": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00006",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00011",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00016",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00021",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00026",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00031",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00036",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00041",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00005",
+      "checkerboard/00010",
+      "checkerboard/00015",
+      "checkerboard/00020",
+      "checkerboard/00025",
+      "checkerboard/00030",
+      "checkerboard/00035",
+      "checkerboard/00040",
+      "checkerboard/00045"
+    ]
+  },
+  {
+    "mode": "storedKD_trainT_diagnostic",
+    "fold": 3,
+    "K": [
+      [
+        4080.257155510916,
+        0.0,
+        471.80508021778144
+      ],
+      [
+        0.0,
+        4079.993883499513,
+        422.95829873577895
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.00717393718071479,
+      3.6754066750999383,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998427556242345,
+        -0.001204358289091162,
+        0.01769218886539348
+      ],
+      [
+        0.0013928393124751364,
+        0.9999423714922673,
+        -0.010644890467740533
+      ],
+      [
+        -0.01767834902887935,
+        0.0106678589947593,
+        0.9997868136558318
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.28684500073236,
+      43.54447358358521,
+      66.40913361619069
+    ],
+    "training_LF_reprojection_rms_px": null,
+    "training_SL_to_LF": {
+      "points": 3071,
+      "rms_px": 0.3876121640470961,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00007": "same",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00012": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00017": "flip_both",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00022": "same",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00027": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00032": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00037": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00042": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00007",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00012",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00017",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00022",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00027",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00032",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00037",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00042",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045"
+    ],
+    "test_keys": [
+      "checkerboard/00006",
+      "checkerboard/00011",
+      "checkerboard/00016",
+      "checkerboard/00021",
+      "checkerboard/00026",
+      "checkerboard/00031",
+      "checkerboard/00036",
+      "checkerboard/00041",
+      "checkerboard/00046"
+    ]
+  },
+  {
+    "mode": "storedKD_trainT_diagnostic",
+    "fold": 4,
+    "K": [
+      [
+        4080.257155510916,
+        0.0,
+        471.80508021778144
+      ],
+      [
+        0.0,
+        4079.993883499513,
+        422.95829873577895
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_opencv_k1k2p1p2k3": [
+      -0.00717393718071479,
+      3.6754066750999383,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "SL_reference_to_LF_R": [
+      [
+        0.9998422949038056,
+        -0.0012065277761634306,
+        0.01771805892914431
+      ],
+      [
+        0.001395438709135,
+        0.9999422754743489,
+        -0.01065356606917978
+      ],
+      [
+        -0.01770418233921951,
+        0.010676610412798493,
+        0.9997862631171689
+      ]
+    ],
+    "SL_reference_to_LF_t_mm": [
+      -71.33022307690153,
+      43.560472928471455,
+      66.44240219616361
+    ],
+    "training_LF_reprojection_rms_px": null,
+    "training_SL_to_LF": {
+      "points": 3159,
+      "rms_px": 0.39036629442306525,
+      "orientation_by_training_key": {
+        "checkerboard/00002": "same",
+        "checkerboard/00003": "same",
+        "checkerboard/00005": "flip_both",
+        "checkerboard/00006": "flip_both",
+        "checkerboard/00008": "same",
+        "checkerboard/00009": "same",
+        "checkerboard/00010": "same",
+        "checkerboard/00011": "flip_both",
+        "checkerboard/00013": "same",
+        "checkerboard/00014": "flip_both",
+        "checkerboard/00015": "same",
+        "checkerboard/00016": "same",
+        "checkerboard/00018": "flip_both",
+        "checkerboard/00019": "same",
+        "checkerboard/00020": "flip_both",
+        "checkerboard/00021": "flip_both",
+        "checkerboard/00023": "flip_both",
+        "checkerboard/00024": "flip_both",
+        "checkerboard/00025": "flip_both",
+        "checkerboard/00026": "flip_both",
+        "checkerboard/00028": "same",
+        "checkerboard/00029": "flip_both",
+        "checkerboard/00030": "same",
+        "checkerboard/00031": "flip_both",
+        "checkerboard/00033": "flip_both",
+        "checkerboard/00034": "flip_both",
+        "checkerboard/00035": "flip_both",
+        "checkerboard/00036": "flip_both",
+        "checkerboard/00038": "flip_both",
+        "checkerboard/00039": "flip_both",
+        "checkerboard/00040": "flip_both",
+        "checkerboard/00041": "flip_both",
+        "checkerboard/00043": "flip_both",
+        "checkerboard/00044": "flip_both",
+        "checkerboard/00045": "flip_both",
+        "checkerboard/00046": "flip_both"
+      },
+      "initialization": "only first training frame PnP plus direct SL points, 4 grid symmetries; no stored extrinsic",
+      "fit": "six rigid DOF only, all finite directly observed training corners, no scale or test-frame refit"
+    },
+    "train_keys": [
+      "checkerboard/00002",
+      "checkerboard/00003",
+      "checkerboard/00005",
+      "checkerboard/00006",
+      "checkerboard/00008",
+      "checkerboard/00009",
+      "checkerboard/00010",
+      "checkerboard/00011",
+      "checkerboard/00013",
+      "checkerboard/00014",
+      "checkerboard/00015",
+      "checkerboard/00016",
+      "checkerboard/00018",
+      "checkerboard/00019",
+      "checkerboard/00020",
+      "checkerboard/00021",
+      "checkerboard/00023",
+      "checkerboard/00024",
+      "checkerboard/00025",
+      "checkerboard/00026",
+      "checkerboard/00028",
+      "checkerboard/00029",
+      "checkerboard/00030",
+      "checkerboard/00031",
+      "checkerboard/00033",
+      "checkerboard/00034",
+      "checkerboard/00035",
+      "checkerboard/00036",
+      "checkerboard/00038",
+      "checkerboard/00039",
+      "checkerboard/00040",
+      "checkerboard/00041",
+      "checkerboard/00043",
+      "checkerboard/00044",
+      "checkerboard/00045",
+      "checkerboard/00046"
+    ],
+    "test_keys": [
+      "checkerboard/00007",
+      "checkerboard/00012",
+      "checkerboard/00017",
+      "checkerboard/00022",
+      "checkerboard/00027",
+      "checkerboard/00032",
+      "checkerboard/00037",
+      "checkerboard/00042"
+    ]
+  }
+]

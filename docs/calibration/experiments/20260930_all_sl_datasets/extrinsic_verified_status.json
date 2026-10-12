@@ -1,0 +1,475 @@
+[
+  {
+    "dataset": "20251031",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20251031\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20251031\\extrinsic_verified",
+    "paired_frames": 24,
+    "input_LF_poses": 24,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20251031\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20251222",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20251222\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20251222\\extrinsic_verified",
+    "paired_frames": 44,
+    "input_LF_poses": 44,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20251222\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260319",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260319\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260319\\extrinsic_verified",
+    "paired_frames": 37,
+    "input_LF_poses": 37,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260319\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260524",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260524\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260524\\extrinsic_verified",
+    "paired_frames": 27,
+    "input_LF_poses": 27,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260524\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260526",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260526\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260526\\extrinsic_verified",
+    "paired_frames": 11,
+    "input_LF_poses": 16,
+    "excluded": [
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526\\checker_remap\\00006.tif",
+        "key": "checker_remap/00006",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526\\checker_remap\\00007.tif",
+        "key": "checker_remap/00007",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526\\checker_remap\\00008.tif",
+        "key": "checker_remap/00008",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526\\checker_remap\\00009.tif",
+        "key": "checker_remap/00009",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526\\checker_remap\\00010.tif",
+        "key": "checker_remap/00010",
+        "reason": "SL absent or corner detection failed"
+      }
+    ],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260526\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260526_2",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260526_2\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260526_2\\extrinsic_verified",
+    "paired_frames": 25,
+    "input_LF_poses": 32,
+    "excluded": [
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00009.tif",
+        "key": "checker_remap/00009",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00010.tif",
+        "key": "checker_remap/00010",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00011.tif",
+        "key": "checker_remap/00011",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00025.tif",
+        "key": "checker_remap/00025",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00026.tif",
+        "key": "checker_remap/00026",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00030.tif",
+        "key": "checker_remap/00030",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap\\00031.tif",
+        "key": "checker_remap/00031",
+        "reason": "SL absent or corner detection failed"
+      }
+    ],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260526_2\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260604",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260604\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260604\\extrinsic_verified",
+    "paired_frames": 5,
+    "input_LF_poses": 14,
+    "excluded": [
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00002.tif",
+        "key": "checkerboard/00002",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00003.tif",
+        "key": "checkerboard/00003",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00007.tif",
+        "key": "checkerboard/00007",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00008.tif",
+        "key": "checkerboard/00008",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00009.tif",
+        "key": "checkerboard/00009",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00011.tif",
+        "key": "checkerboard/00011",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00012.tif",
+        "key": "checkerboard/00012",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00013.tif",
+        "key": "checkerboard/00013",
+        "reason": "SL absent or corner detection failed"
+      },
+      {
+        "source": "D:\\BBNC\\Dataset\\20260604\\checker_remap\\00015.tif",
+        "key": "checkerboard/00015",
+        "reason": "SL absent or corner detection failed"
+      }
+    ],
+    "protocol": "stored_K_only_diagnostic",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260604\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250802",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250802\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250802\\extrinsic_verified",
+    "paired_frames": 16,
+    "input_LF_poses": 16,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250802\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250813",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250813\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250813\\extrinsic_verified",
+    "paired_frames": 15,
+    "input_LF_poses": 15,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250813\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250901",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250901\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250901\\extrinsic_verified",
+    "paired_frames": 36,
+    "input_LF_poses": 36,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250901\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250903",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250903\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250903\\extrinsic_verified",
+    "paired_frames": 29,
+    "input_LF_poses": 29,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250903\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250820",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250820\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250820\\extrinsic_verified",
+    "paired_frames": 28,
+    "input_LF_poses": 28,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250820\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241013",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241013\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241013\\extrinsic_verified",
+    "paired_frames": 15,
+    "input_LF_poses": 15,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241013\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241025",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241025\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241025\\extrinsic_verified",
+    "paired_frames": 30,
+    "input_LF_poses": 30,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241025\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241111",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241111\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241111\\extrinsic_verified",
+    "paired_frames": 20,
+    "input_LF_poses": 20,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241111\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241125",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241125\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241125\\extrinsic_verified",
+    "paired_frames": 14,
+    "input_LF_poses": 14,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241125\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241126",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241126\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241126\\extrinsic_verified",
+    "paired_frames": 22,
+    "input_LF_poses": 22,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241126\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241202",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241202\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241202\\extrinsic_verified",
+    "paired_frames": 13,
+    "input_LF_poses": 13,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241202\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20241224",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20241224\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20241224\\extrinsic_verified",
+    "paired_frames": 7,
+    "input_LF_poses": 7,
+    "excluded": [],
+    "protocol": "stored_K_only_diagnostic",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20241224\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250317",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250317\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250317\\extrinsic_verified",
+    "paired_frames": 12,
+    "input_LF_poses": 12,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250317\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250414",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250414\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250414\\extrinsic_verified",
+    "paired_frames": 9,
+    "input_LF_poses": 9,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250414\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250515_1",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250515_1\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250515_1\\extrinsic_verified",
+    "paired_frames": 10,
+    "input_LF_poses": 10,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250515_1\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250515_2",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250515_2\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250515_2\\extrinsic_verified",
+    "paired_frames": 10,
+    "input_LF_poses": 10,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250515_2\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20251223",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20251223\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20251223\\extrinsic_verified",
+    "paired_frames": 19,
+    "input_LF_poses": 19,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20251223\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260318",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260318\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260318\\extrinsic_verified",
+    "paired_frames": 24,
+    "input_LF_poses": 24,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260318\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20260418",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20260418\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20260418\\extrinsic_verified",
+    "paired_frames": 27,
+    "input_LF_poses": 27,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20260418\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "20250514",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\20250514\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\20250514\\extrinsic_verified",
+    "paired_frames": 10,
+    "input_LF_poses": 10,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "status": "complete",
+    "exit_code": 0,
+    "log": "tmp\\calibration\\20260930_all_sl\\20250514\\extrinsic_verified.log"
+  },
+  {
+    "dataset": "legacy_tmp",
+    "observations": "tmp\\calibration\\20260930_all_sl\\camera_observations_legacy_legacy_tmp.json",
+    "sl_dir": "tmp\\calibration\\20260930_all_sl\\legacy_tmp\\sl_native",
+    "output": "tmp\\calibration\\20260930_all_sl\\legacy_tmp\\extrinsic_verified",
+    "status": "complete",
+    "exit_code": 0,
+    "paired_frames": 20,
+    "input_LF_poses": 20,
+    "excluded": [],
+    "protocol": "train_K_and_T_holdout",
+    "observation_variant_of": "20241111",
+    "independence_limit": "20 raw LF center pages and SL corner observations identical; nominal40 vs10, LF corners differ by at most0.0002442px; not20 new independent captures"
+  }
+]

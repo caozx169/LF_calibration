@@ -1,0 +1,1997 @@
+{
+  "audit_date": "2026-09-25",
+  "scope": "Local LF front-end evidence: MLA, white/slope, bad pixels, central-view conventions, center intrinsics/distortion; read-only source and small-asset audit.",
+  "inspected_roots": [
+    "D:/BBNC/LF_calibration_v2/",
+    "D:/BBNC/LF_calibration/",
+    "D:/BBNC/Dataset (config-resolved small calibration assets only)"
+  ],
+  "rules_read": [
+    "C:/Users/Admin/.codex/common.md",
+    "C:/Users/Admin/.codex/skills/lf-calibration-playbook/SKILL.md"
+  ],
+  "changes": "Only this audit JSON and corresponding Markdown; no canonical assets, private memory, acquisition state or source code changed.",
+  "result_levels": {
+    "当前重核": "Source/code/metadata or small-array computation verified this run; does not imply new field experiment.",
+    "历史产物": "Existing saved result read; not re-running its experiment.",
+    "仅代码": "Implementation verified; usable result not found in searched scope.",
+    "未找到": "Scoped evidence gap, not proof never done."
+  },
+  "current_recheck_method": {
+    "python": "C:/Users/Admin/.conda/envs/soap/python.exe",
+    "reprojection": "For each stored correspondence: X_lf=R*pcCoord+t; uv=(K*X_lf)[:2]/Z; err=norm(uv-camCoord). No detector, fitting or model execution. MATLAB camCoord coordinate convention retained, so this check does not validate renderer pixel-center conventions.",
+    "array_parity": "numpy.array_equal(equal_nan=True), finite pair Euclidean differences; no asset writes.",
+    "tiff": "Read TIFF series header only."
+  },
+  "terminology": {
+    "geometric_MLA_center": "Physical center/optical-axis location; not independently measured by this code.",
+    "illumination_centroid": "Intensity weighted centroid; affected by illumination and pupil shape.",
+    "local_fitted_center": "White spot edge-circle or paraboloid estimator; a measured proxy.",
+    "ideal_lattice": "Regularized global spatial grid fitted from local proxies.",
+    "central_subview": "Full image formed by du=dv=0 sampling of every MLA; N9 physical view ID40 zero-based."
+  },
+  "claims": [
+    {
+      "claim_id": "FE-01",
+      "question": "这里的四种中心是不是同一个量？",
+      "method": "按legacy/v2源代码逐层追踪，不从文件名推断物理意义。",
+      "datasets_or_subset": "legacy根、v2生产与archive研究。",
+      "result": "geometric MLA center指硬件几何/光轴中心，目前没有独立计量证据；illumination centroid指强度加权中心，随照明/渐晕/CRA变化；local fitted center是circle边缘或paraboloid峰值的算法代理；ideal lattice是local中心的全局正则格点；central subview是每个格点du=dv=0组成的整幅图，不是sensor中心的一个像素。",
+      "result_level": "当前重核",
+      "status": "概念/规范核查",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration.py",
+          "line": 10,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration.py",
+          "line": 235,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 42,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 347,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py",
+          "line": 78,
+          "key": null
+        }
+      ],
+      "boundary": "circle拟合使用白场亮度边缘，不等于独立测到了物理光轴。",
+      "contradictions": "旧脚本注释直接把拟合结果叫微透镜光学中心；其算法包含质心fallback，物理解释比代码证据更强。",
+      "next_readonly_or_future_validation": "将各中心定义写在统一图例；用同一原图比较中心法与最终角点/EPI/深度误差，不用拟合残差自证几何真值。"
+    },
+    {
+      "claim_id": "FE-02",
+      "question": "legacy前端有哪些已实现路线？",
+      "method": "读旧根两份MLA脚本和现存NPY。",
+      "datasets_or_subset": "D:/BBNC/LF_calibration；raw7000x9344、grid776x1036。",
+      "result": "legacy mla_calibration.py是中心35%黄金样本→全局格→局部残缺圆微调；mla_calibration_raw.py用中心行/列模板峰构造粗格后11x11 circle逐点拟合。旧根mla_centers.npy与local逐元素相同；old ideal与当前1222 ideal距离median .197460、P95 .257372、max .282809 raw px。",
+      "result_level": "当前重核",
+      "status": "历史实现/资产仍存在",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration.py",
+          "line": 3,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration.py",
+          "line": 176,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration_raw.py",
+          "line": 124,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_calibration_raw.py",
+          "line": 158,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_centers.npy",
+          "line": null,
+          "key": "NPY full-array equality"
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/mla_centers_ideal.npy",
+          "line": null,
+          "key": "NPY difference"
+        }
+      ],
+      "boundary": "数组差只能说明版本不同，不证明哪版更准；旧根不是git仓库。",
+      "contradictions": "raw脚本doc说全图逐行/逐列，实际检测入口只用中心行/中心列；不能照doc理解为全图独立定位。",
+      "next_readonly_or_future_validation": "迁移时保留legacy用途与数据根；不要把同名NPY视为等价文件。"
+    },
+    {
+      "claim_id": "FE-03",
+      "question": "当前生产MLA如何拟合？",
+      "method": "核对默认配置与算法。",
+      "datasets_or_subset": "7份规范化配置；圈11，affine。",
+      "result": "slope_map上模板相关/NMS粗定位；circle用3x3 sigma.8高斯、Sobel幅值>max*.2取边、梯度加权代数circle；成功点排格，失败点NaN；最后全局OLS affine lattice。默认成功率>=.90、grid occupancy>=.85。",
+      "result_level": "当前重核",
+      "status": "现役",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 42,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 89,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 347,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 523,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/project_contracts.py",
+          "line": 194,
+          "key": null
+        }
+      ],
+      "boundary": "几何中心精度没有在这一步直接测量；affine grid去除局部抖动也可能隐藏真实非仿射结构。",
+      "contradictions": "archive有robust/poly lattice代码，现役fit_global_lattice是np.linalg.lstsq；不可把robust研究结果归到当前生产。",
+      "next_readonly_or_future_validation": "基于现存局部中心比较affine/robust/poly在独立角点残差上的表现。"
+    },
+    {
+      "claim_id": "FE-04",
+      "question": "circle与paraboloid以及rect/robust/poly是否做过？",
+      "method": "读候选源代码并查小结果表。",
+      "datasets_or_subset": "主要1222 slope；部分1203 slope。",
+      "result": "circle7/11对比、paraboloid7矢量化与对比、robust lattice、poly ideal模型都已实现。当前生产保留circle/paraboloid选项与rect/affine格；所查archive中没找到证明paraboloid/robust/poly最终胜出的可审计数字summary。",
+      "result_level": "仅代码",
+      "status": "候选/归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/test_circle_vs_paraboloid.py",
+          "line": 60,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/compare_circle11_paraboloid7_refine.py",
+          "line": 24,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_ideal_model_compare.py",
+          "line": 34,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/test_robust_lattice.py",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py",
+          "line": 498,
+          "key": null
+        }
+      ],
+      "boundary": "paraboloid用峰值模型，circle用边缘模型；改变估计量并非单纯更高精度。",
+      "contradictions": "archive不保留大图/NPY，缺结果不等于从未运行；不能说已有实现即已有推荐结论。",
+      "next_readonly_or_future_validation": "找历史日志/产物后比较同一白场；若只剩代码，复用时先核对imports与输入版本。"
+    },
+    {
+      "claim_id": "FE-05",
+      "question": "local和ideal的差有多大？",
+      "method": "读取五区域历史crop统计。",
+      "datasets_or_subset": "1222；每个128x128 raw crop可见256个MLA。",
+      "result": "local−ideal距离median：左上.261、右上.115、中心.124、左下.211、右下.284 raw px；P95分别.310/.268/.178/.504/.337。circle半径中位中心4.444、边缘约4.04–4.20px。",
+      "result_level": "历史产物",
+      "status": "完成诊断/已归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/mla_centers_20251222__mla_centers_local_ideal_crops_summary.txt",
+          "line": 7,
+          "key": null
+        }
+      ],
+      "boundary": "此为拟合点相对全局格的偏差，不是ground-truth中心误差。",
+      "contradictions": "不能把中心区域半径/偏差推广整个视场；局部大的偏差可能有光斑形状贡献。",
+      "next_readonly_or_future_validation": "联查same-ROI角点偏差、白场斜率和角域边缘质量。"
+    },
+    {
+      "claim_id": "FE-06",
+      "question": "白场还是中心导致边缘条纹？",
+      "method": "读1203/1222 slope×centers 2×2交叉remap历史证据。",
+      "datasets_or_subset": "1203 20个有效exposure TIFF；1222 25个，50/60 TIFF损坏跳过。",
+      "result": "理想中心1222−1203距离median约.203 raw px、P95 .304、max .352；拟合平面后残余约.001px。换slope比换center更改变条纹，换center不能消除。",
+      "result_level": "历史产物",
+      "status": "完成诊断/已归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__summary.md",
+          "line": 10,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__summary.md",
+          "line": 23,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md",
+          "line": 61,
+          "key": null
+        }
+      ],
+      "boundary": "同历史raw和重映射约定下的观察；不是对所有硬件版本的因果证据。",
+      "contradictions": "历史报告偏好更干净1222；当前正式1222中心已与该历史report坐标不同，不能把历史诊断当当前array的逐元素说明。",
+      "next_readonly_or_future_validation": "保留slope和centers两个独立变量，统一scale看新旧资产。"
+    },
+    {
+      "claim_id": "FE-07",
+      "question": "直接用local centers是否更好？",
+      "method": "对比同1222 slope在local/ideal采样的stripe指标。",
+      "datasets_or_subset": "1222角域极边view4/36/44/76。",
+      "result": "local/ideal stripe RMS比：top3.56、left2.57、right2.82、bottom3.18；该实验中local反而放大条纹，ideal具有正则作用。",
+      "result_level": "历史产物",
+      "status": "负结果/未采用",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md",
+          "line": 85,
+          "key": null
+        }
+      ],
+      "boundary": "只测白场条纹，不代表ideal一定获得更准的三维深度。",
+      "contradictions": "局部拟合更贴合观测≠重映射/深度更好；过于自由的模型也可能吸收照明结构。",
+      "next_readonly_or_future_validation": "未来如试local或poly，必须同时量化角点几何、白场均匀度和heldout深度。"
+    },
+    {
+      "claim_id": "FE-08",
+      "question": "坏点修补后需要重做MLA中心吗？",
+      "method": "读取427 raw坏点mask修补前后中心重拟合报告。",
+      "datasets_or_subset": "历史1222资产，local803745个有效点。",
+      "result": "local距离max1.02135px，>0.05px91点，>0.1px19点；ideal距离mean3.52e-6、max.00109183px，没有>0.05px。此批稀疏坏点对理想格影响极小。",
+      "result_level": "历史产物",
+      "status": "完成诊断/已归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt",
+          "line": 6,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt",
+          "line": 18,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt",
+          "line": 32,
+          "key": null
+        }
+      ],
+      "boundary": "只对历史427点mask有效。",
+      "contradictions": "当前正式summary sensor_bad_count505，非相同版本；不能声称今天全部坏点修补已经验证对中心无影响。",
+      "next_readonly_or_future_validation": "若mask大改，针对当前差异点局部分析，而非无条件重标或跳过。"
+    },
+    {
+      "claim_id": "FE-09",
+      "question": "白场slope的来源和参数是什么？",
+      "method": "读legacy debug_white与v2 ext_slope。",
+      "datasets_or_subset": "旧1203 exposure1..20；当前以各config sum_dir为准。",
+      "result": "每pixel在强度>10至首次>=250之前，至少3个exposure线性拟合I=slope*t+bias；保存slope/bias/R²。v2从数字文件名解析exposure、过滤读头失败TIFF；不是把不等曝光白图直接平均。",
+      "result_level": "当前重核",
+      "status": "现役；legacy实现前身",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration/debug_white.m",
+          "line": 5,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/ext_slope.py",
+          "line": 18,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/ext_slope.py",
+          "line": 72,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/ext_slope.py",
+          "line": 144,
+          "key": null
+        }
+      ],
+      "boundary": "文件名单位必须一致；当前readability预检只看header，不能保证全数据页可读取。",
+      "contradictions": "legacy依赖dir序与手写exposure对齐；v2按numeric stem排序，二者不应混用曝光向量。",
+      "next_readonly_or_future_validation": "使用现成source list核查曝光单位与每pixel有效曝光段；不必重新拟合先查元数据。"
+    },
+    {
+      "claim_id": "FE-10",
+      "question": "白场应用域和运行scale是什么？",
+      "method": "核对v2 NoScanPreprocessorV2。",
+      "datasets_or_subset": "现役各日期配置；1031/1222/0526系列output_scale320，0524/0319默认350。",
+      "result": "先分别把raw与slope沿相同maps remap，再raw_views/white_views；white scale为99.95百分位，selected white-view用max(normalized slope,0.8*center_slope)限制极大增益；输出除scale后clip再uint8。当前bias_map未用于输入减bias。",
+      "result_level": "当前重核",
+      "status": "现役",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 58,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 317,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 376,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/project_contracts.py",
+          "line": 257,
+          "key": null
+        }
+      ],
+      "boundary": "floor会留下部分真实角域亮度差；选外圈views不一定启用white correction；不能等同完整辐射标定。",
+      "contradictions": "旧preprocess先在raw域除white再插值，与现役先分别插值再相除数学不等价；旧scale诊断不可直接宣称对应当前输出。",
+      "next_readonly_or_future_validation": "固定raw对两种顺序、bias处理及floor做受控比较前，先统计实际参数。"
+    },
+    {
+      "claim_id": "FE-11",
+      "question": "历史white scale优化改善了什么？",
+      "method": "读取white_scale_diagnostics.txt。",
+      "datasets_or_subset": "1222 real1/00002；1031 real/00005、00009（旧raw根）。",
+      "result": "跨view mean CV：1222 .0258626→.0086094；1031/00005 .0294561→.0057240、00009 .0278431→.0042663。1031/00009实际sample >scale300占6.552%，>350占.1288%，>400占.00621%。",
+      "result_level": "历史产物",
+      "status": "完成诊断/已归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/white_balance/white_scale_basis_20251222__white_scale_diagnostics.txt",
+          "line": 59,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/white_balance/white_scale_basis_20251031__white_scale_diagnostics.txt",
+          "line": 59,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/white_balance/white_scale_basis_20251031__white_scale_diagnostics.txt",
+          "line": 73,
+          "key": null
+        }
+      ],
+      "boundary": "仅三帧光度一致性，不是几何/深度精度。",
+      "contradictions": "同报告另列全部饱和raw ceiling模拟的>scale比例（例如300约53%），那不是实际sample clipping率。",
+      "next_readonly_or_future_validation": "统一输出scale后比较未裁剪float数据、量化clipping和暗部噪声。"
+    },
+    {
+      "claim_id": "FE-12",
+      "question": "坏点诊断overlay能否代表子视图亮度？",
+      "method": "历史存图重建/说明核对。",
+      "datasets_or_subset": "1222 view_bad_mask_overlay，1203 slope/cen对应历史产物。",
+      "result": "overlay为各view各自1–99百分位normalize的RGB uint8加红mask；历史报告说能逐pixel重建。各view独立normalize会掩盖相对亮度与渐晕。",
+      "result_level": "历史产物",
+      "status": "已识别可视化陷阱",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md",
+          "line": 27,
+          "key": null
+        }
+      ],
+      "boundary": "本轮未重建大图，报告结论为历史证据。",
+      "contradictions": "看overlay觉得边缘均匀不等于raw slope均匀。",
+      "next_readonly_or_future_validation": "所有brightness比较用统一scale，mask overlay只判位置。"
+    },
+    {
+      "claim_id": "FE-13",
+      "question": "坏点现役检测包含哪些机制？",
+      "method": "读patch-stack算法与生产调用。",
+      "datasets_or_subset": "所有调用v2 raw-calib的资产；配置51x51 context、25x25 output、9x9 local patch。",
+      "result": "模板super-Gaussian与Huber IRLS拟合，按core/edge的abs residual和robust-z筛partial defect；whole-MLA peak异常；全局31x31 median残差+邻接的thin-scratch分支。现役参数abs3、z4、thin z4.6/res1.4、corr<.992。",
+      "result_level": "当前重核",
+      "status": "现役（来源于debug-tuned方案）",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/bad_pixel_patch_stack.py",
+          "line": 15,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/bad_pixel_patch_stack.py",
+          "line": 129,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/bad_pixel_patch_stack.py",
+          "line": 208,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/bad_pixel_patch_stack.py",
+          "line": 334,
+          "key": null
+        }
+      ],
+      "boundary": "阈值是实现配置，没有本次独立precision/recall标注验证。",
+      "contradictions": "注释中的20x speedup没有同口径benchmark产物，本审计不采用速度claim。",
+      "next_readonly_or_future_validation": "复用archive ROI annotations和threshold sweep，再评估保留/误杀，避免只用坏点count优化。"
+    },
+    {
+      "claim_id": "FE-14",
+      "question": "sensor_bad与full_img_mask是否一张mask？",
+      "method": "追踪生产ext_bad_pixels和preprocess输入。",
+      "datasets_or_subset": "当前1222 raw资产；raw7000x9344 vs local6984x9324。",
+      "result": "sensor_bad_mask是raw坐标的invalid/hot/dead/unstable并集；full_img_mask是MLA local mosaic，独立由slope patch detector输出。当前1222保存summary为sensor505、full68145（.104647%）；两个域/数量不可直接比较。生产没有将sensor_bad_mask转换后显式并入full_img_mask。",
+      "result_level": "当前重核",
+      "status": "现役；覆盖范围需另验证",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/raw_calib/ext_bad_pixels.py",
+          "line": 154,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 118,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20251222/raw_calib_assets/bad_pixel_mask_summary.txt",
+          "line": 9,
+          "key": null
+        }
+      ],
+      "boundary": "这不证明505 raw defect一定漏掉；patch detector可能检测到同一损坏。",
+      "contradictions": "函数总述称CMOS和MLA缺陷，但实际预处理只吃full local mask；不能以sensor总数说明运行时处理了这些点。",
+      "next_readonly_or_future_validation": "只读把已知raw sensor缺陷映射到local mask支持域核对覆盖，无需重标即可定量。"
+    },
+    {
+      "claim_id": "FE-15",
+      "question": "坏点研究是否有失败/废弃路线和人工检查？",
+      "method": "查archive ROI review、precision sweep、glue-spatter多版。",
+      "datasets_or_subset": "1222十ROI：dense/moderate/edge/sparse，另15/24ROI迭代脚本。",
+      "result": "10ROI报告保留，dense roi1 mask1998/82944=2.409%，sparse roi10=1/.0012%；有ROI阈值sweep、line-support、whole-MLA、glue-spatter、lossless stitch、production-vs-debug核查实现。本次未找到完整GT标注或precision/recall终值。",
+      "result_level": "历史产物",
+      "status": "ROI审阅完成；多候选归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/bad_pixel_and_defect_review/bad_pixel_roi_review__20251222__review_index.md",
+          "line": 7,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/bad_pixel_and_defect_review/badpixel_precision_sweep.py",
+          "line": 85,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/bad_pixel_and_defect_review/verify_production_bad_pixels.py",
+          "line": 17,
+          "key": null
+        }
+      ],
+      "boundary": "count是检测规模，不是准确率；密集区域没有真值就不能判过检/漏检。",
+      "contradictions": "名称precision sweep不等于已测precision；输出主要候选count/支持特征。",
+      "next_readonly_or_future_validation": "优先恢复10ROI overlays和明确TP/FP判读，沿用同ROI评候选。"
+    },
+    {
+      "claim_id": "FE-16",
+      "question": "CRA/照明变形能否解释条纹？",
+      "method": "检查合成raw mosaic→同采样器的CRA模拟。",
+      "datasets_or_subset": "synthetic256x320 MLA、9px patch；radius3.65，edge1.5。",
+      "result": "模拟scale0.84–1.16、field shift±.65px；中心view恒1，极边view明显亮度空间变化；summary与脚本均保存。说明该机制足以产生类似效应。",
+      "result_level": "历史产物",
+      "status": "仿真机制验证/归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/cra_simulation/pupil_cra_sim_raw__summary.md",
+          "line": 11,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/cra_simulation/pupil_cra_sim_raw__simulate_cra_raw_mosaic.py",
+          "line": 125,
+          "key": null
+        }
+      ],
+      "boundary": "模拟参数不是对实机拟合出的CRA值。",
+      "contradictions": "历史解释同时列CRA、渐晕、pupil形状、采样phase和illumination；没有唯一归因证据，不应把模拟称为确认物理成因。",
+      "next_readonly_or_future_validation": "保持raw→同remap的验证方法，用实测场/角分布约束模型。"
+    },
+    {
+      "claim_id": "FE-17",
+      "question": "图像/角域翻转和坐标顺序是否一致？",
+      "method": "核对sampling maps、badmask取页、config与现存NPY。",
+      "datasets_or_subset": "所有N=9现役配置，尤其1031 h=true w=false与1222 h/w=true。",
+      "result": "centers数组是(rows,cols,2)且component(y,x)；lattice基向量输出(x,y)。du/dv沿单位lattice方向，非固定sensor X/Y。flip同时翻空间H/W和相应angular sign；badmask也按同样规则转角域和空间。",
+      "result_level": "当前重核",
+      "status": "现役规范",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py",
+          "line": 16,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py",
+          "line": 82,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 118,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tests/test_view_sampling.py",
+          "line": 17,
+          "key": null
+        }
+      ],
+      "boundary": "当前测试源验证合成maps关系，本轮未跑test；不同preprocess版的flip顺序必须单独核对。",
+      "contradictions": "0526/0526_2 slope-summary的centers_x_range/y_range标签倒置，但真实NPY/采样代码一致为(y,x)，不据此误判采样错。",
+      "next_readonly_or_future_validation": "直接以真实maps和中心raw坐标确认手性；迁移field需同时镜像block/view/dx。"
+    },
+    {
+      "claim_id": "FE-18",
+      "question": "中心view是40还是41，能否默认取中间页？",
+      "method": "读全view ID到stack页映射和当前stage MAT。",
+      "datasets_or_subset": "所有已存在center-stage MAT均all81。",
+      "result": "物理中心N9=(v,u)=(4,4)，flatten零基ID40；全81 TIFF MATLAB页41，Python页40。生产center pipeline找viewidxs.index(40)+1，当前6份stage都41；选25/37视图应查映射，不是仍页41。",
+      "result_level": "当前重核",
+      "status": "现役规范；部分辅助入口脆弱",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/pipelines/run_center_calib.py",
+          "line": 205,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 34,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 70,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/pipelines/evaluate_fieldoffset_quality.py",
+          "line": 175,
+          "key": null
+        }
+      ],
+      "boundary": "对对称排序subset中间页恰为中心；非对称/任意顺序不保证。",
+      "contradictions": "preprocess缺中心时warn后fallback中间页；质量评估用median(viewidxs)而非Nnum中心，非对称选集可能错误。",
+      "next_readonly_or_future_validation": "审计每批stack的viewidx→page map，缺中心应说明用途；不要跨栈按固定页号取中心。"
+    },
+    {
+      "claim_id": "FE-19",
+      "question": "像素坐标0/1基是否也已处理？",
+      "method": "检查MATLAB角点/内参与Python projection入口。",
+      "datasets_or_subset": "MATLAB生成iniCamPose，Python/OpenCV/pyrender消费者。",
+      "result": "源代码明确处理view索引1→0，但未见K主点、camCoord在MATLAB→Python像素坐标入口的显式减1/约定字段；Python直接用K作投影。当前重算与保存残差比较是在原MAT camCoord同坐标内，不可用该一致性排除半/一pixel渲染偏移。",
+      "result_level": "当前重核",
+      "status": "待验证坐标口径",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 138,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/pipelines/run_center_calib.py",
+          "line": 116,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/depth_projection/project_depth.py",
+          "line": 74,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/project_contracts.py",
+          "line": 520,
+          "key": null
+        }
+      ],
+      "boundary": "本次未调用MATLAB标定API或重渲染，尚未证明实际存在1px偏移；不能直接修减1。",
+      "contradictions": "view-page基与pixel坐标基是两回事，不能以view转换正确推断pixel转换正确。",
+      "next_readonly_or_future_validation": "使用已有3D↔2D点和极小合成平面分别验证MATLAB投影/OpenCV/pyrender像素中心，不需采集。"
+    },
+    {
+      "claim_id": "FE-20",
+      "question": "中心标定与实际投影的畸变口径是否一致？",
+      "method": "读MATLAB流程并从当前MAT的K/T/pcCoord重新算无畸变reprojection。",
+      "datasets_or_subset": "1031 noscan3、1222、0524、0526、0526_2、0604。",
+      "result": "MATLAB估计2 radial、无tangential；pose却使用cleanIntrinsics；保存reproj_error使用camParams且ApplyDistortion=true；实际depth renderer只用K。重核1222 savedRMS1.453644 vs pinhole1.433441px，0526 .468924 vs .479166px，逐点max差1.186558px；1031两者完全相同。详见current_assets。",
+      "result_level": "当前重核",
+      "status": "现役存在真实评估口径差",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 51,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 147,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 157,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/depth_projection/project_depth.py",
+          "line": 74,
+          "key": null
+        }
+      ],
+      "boundary": "数字为同批拟合对应点的复投影，不是holdout精度；差值不自动全部是径向畸变，也包括保存计算路径。",
+      "contradictions": "小RMS的指标与runtime投影未必同模型；SciPy读取MATLAB object不能完整恢复camParams，不能伪造radial系数。",
+      "next_readonly_or_future_validation": "复用diagnostics/compare_center_distortion_models.m，但先修其旧png枚举路径/输入域；明确带畸变或统一去畸变后重核。"
+    },
+    {
+      "claim_id": "FE-21",
+      "question": "重投影很小能否担保毫米深度？",
+      "method": "分开棋盘自身内参拟合与SL到LF位姿拟合的历史指标和当前重算。",
+      "datasets_or_subset": "1222 square20/25 A/B，当前3608个SL对应点。",
+      "result": "棋盘camParams MeanReprojectionError约.12057px；同一资产SL↔LF纯pinhole RMS1.43344px。两种误差对象不同，不能用前者代替SL对齐精度，更不能当深度MAE。",
+      "result_level": "当前重核",
+      "status": "指标定义核查",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt",
+          "line": 12,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 157,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20251222/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "K/T/pcCoord/camCoord"
+        }
+      ],
+      "boundary": "同源拟合残差仍非独立验证。",
+      "contradictions": "不得把Ubuntu .095px与本地SL外参1.43px直接同表比较而不标任务。",
+      "next_readonly_or_future_validation": "分别报告intrinsic checkerboard reprojection、SL registration reprojection、留出3D距离。"
+    },
+    {
+      "claim_id": "FE-22",
+      "question": "20/25mm格距对两条路线的尺度影响相同吗？",
+      "method": "重读历史MATLAB board-pose输出并重新比较两份A/B MAT K/T。",
+      "datasets_or_subset": "1222 square20与square25，44板姿态、每板88corner；SL对应3608。",
+      "result": "worldPoints比1.25；board Translation norm比1.2499978；K maxdiff.00790087px，SL外参T maxdiff.00452000（平移mm）。说明SL路线度量尺度来自SL XYZ；纯PnP板深度直接跟square比例。",
+      "result_level": "当前重核",
+      "status": "已完成A/B，纠正口径",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/compare_square20_square25_summary.md",
+          "line": 63,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square20/iniCamPose.mat",
+          "line": null,
+          "key": "K/T"
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square25/iniCamPose.mat",
+          "line": null,
+          "key": "K/T"
+        }
+      ],
+      "boundary": "不意味着板尺寸可随意填：板位姿/纯PnP深度/制造精度与翘曲仍受影响。",
+      "contradictions": "先前将square设置一概解释成改变所有标定尺度是错误的；要按谁提供metric XYZ区分。",
+      "next_readonly_or_future_validation": "对当前板标称实测格距分别记录；对SL和PnP depth分别验证scale。"
+    },
+    {
+      "claim_id": "FE-23",
+      "question": "1031借1222内参与field迁移目前是什么状态？",
+      "method": "核对当前config、MAT K值和NPY，不只读旧说明。",
+      "datasets_or_subset": "1031 actual root D:/BBNC/Dataset/20251031/noscan3；1222。",
+      "result": "当前两份K逐元素同值fx4080.2571555；ideal centers也逐元素相同；1031 pinhole reprojRMS .371222px，与保存误差完全一致。config已intrinsic_source=dataset_20251222，但当前1031 MAT无intrinsic_source字段，旧迁移/生成来源记录不完整。",
+      "result_level": "当前重核",
+      "status": "已应用资产/现役入口已替代旧脚本",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py",
+          "line": 4,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py",
+          "line": 48,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/scripts/recalib_1031_with_1222_intrinsics.py",
+          "line": 3,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/scripts/transfer_field_calib_1222_to_1031.py",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20251031/noscan3/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "K/reproj_error"
+        }
+      ],
+      "boundary": "只能确认当前数值关系，不能由相同K反推出物理硬件完全未变。",
+      "contradictions": "mirror_analysis历史fx表写4088.6，不是当前4080.257；当前MAT缺现役脚本会写的provenance，提示版本时点差。",
+      "next_readonly_or_future_validation": "保留历史改进结论但按当前MAT值建总账，后续用heldout点检验借K。"
+    },
+    {
+      "claim_id": "FE-24",
+      "question": "20260319能否按现役768×1024线继续处理？",
+      "method": "只读TIFF headers、NPY尺寸、config。",
+      "datasets_or_subset": "20260319。",
+      "result": "raw slope3672×5496；ideal407×609；config crop768×1024、50mm/2.4µm。切片不会放大，实际最多407×609；旧full_img_mask3672×5496是sensor域，不等于当前local期望3663×5481；mask功能当前关闭，center MAT不存在。",
+      "result_level": "当前重核",
+      "status": "历史资产/未完成迁移",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20260319.py",
+          "line": 60,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 89,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 118,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260319/raw_calib_assets/mla_centers_ideal.npy",
+          "line": null,
+          "key": "shape"
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260319/raw_calib_assets/full_img_mask.tif",
+          "line": null,
+          "key": "TIFF header"
+        }
+      ],
+      "boundary": "物理焦距/像元仅配置声明，未有独立硬件身份核验；实际public输出尺寸待主总账确认。",
+      "contradictions": "不能按文件存在判它符合新mask contract；当前禁用white/badmask也不表示当年没研究过白场。",
+      "next_readonly_or_future_validation": "先记录data/version/schema，不重新生成；恢复时明确真实crop、mask域和光学配置。"
+    },
+    {
+      "claim_id": "FE-25",
+      "question": "旧扫描中心内参与今日无扫描标定如何区分？",
+      "method": "读legacy checkboard_intrin_calib/extractIntrinsic和README。",
+      "datasets_or_subset": "20241013 scan_center_g、20251021 chosenviews。",
+      "result": "20241013脚本square15、3 radial+tangential；20251021脚本square165、200mm/3.2µm/13为focal初值、TIFF页5、2 radial无tangential。这些是不同光学/扫描输出约定，不能统一成N9/页41。",
+      "result_level": "仅代码",
+      "status": "历史实现，产物归主总账追查",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration/extractIntrinsic.m",
+          "line": 4,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/extractIntrinsic.m",
+          "line": 29,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/checkboard_intrin_calib.m",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration/readme.md",
+          "line": 5,
+          "key": null
+        }
+      ],
+      "boundary": "脚本hardcode不是硬件真值；165单位/实际目标仍需历史数据证实，本轮不纠正。",
+      "contradictions": "旧README默认square40又不同；这些是多时期配置，不应合成一套全局默认。",
+      "next_readonly_or_future_validation": "依数据日期/脚本入口追踪K与图像域；检查cameraParams.mat是否存在后再做比较。"
+    },
+    {
+      "claim_id": "FE-26",
+      "question": "角点离焦鲁棒性是否已有研究？",
+      "method": "查MATLAB blur simulation summary与脚本。",
+      "datasets_or_subset": "synthetic88corner、board12×9，Gaussian sigma与disk radius sweep。",
+      "result": "无blur平均定位误差.0256058px；部分sigma=1/2.5检测成4×4、9点而非原88点，误差NaN；大sigma某些拟合误差很低，不能只看成功行均值。",
+      "result_level": "历史产物",
+      "status": "已完成仿真/归档",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/optical_checkerboard_simulation/matlab_checkerboard_blur_robustness__matlab_checkerboard_blur_summary.csv",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/optical_checkerboard_simulation/test_matlab_checkerboard_blur_robustness.m",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/optical_checkerboard_simulation/test_scheme2_line_intersection.py",
+          "line": 15,
+          "key": null
+        }
+      ],
+      "boundary": "理想对称PSF不等于真实离轴像差、纹理、印刷板翘曲。",
+      "contradictions": "只统计有效corner误差会隐藏board识别失败；mean趋小不代表实机深度改善。",
+      "next_readonly_or_future_validation": "同时报告检测成功率、棋盘shape、定位bias与视差传播误差。"
+    },
+    {
+      "claim_id": "FE-27",
+      "question": "镜面反射光学影响有哪些量化积累？",
+      "method": "读mirror_analysis的raw亮度、曝光归一slope与角域/空间域区分。",
+      "datasets_or_subset": "1031/1203/1222。",
+      "result": "历史raw中心亮度比1031/1222 .764；normalized slope spatial envelope maxdiff1031/1222 6.0%、1203/1222 7.2%；角域差分别2.8%、3.6%。已尝试解释mirror背景下K借用和field横向镜像。",
+      "result_level": "历史产物",
+      "status": "历史综合分析",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md",
+          "line": 18,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md",
+          "line": 78,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md",
+          "line": 245,
+          "key": null
+        }
+      ],
+      "boundary": "raw brightness ratio只是throughput proxy，不能分离照明/曝光/镜反射率；表中老K/field数据不是今日资产。",
+      "contradictions": "正文仍把.764写反射率约76.4%，紧接着又称proxy；对外应使用proxy限定。",
+      "next_readonly_or_future_validation": "复用曝光归一slope×view分域比较，独立验证硬件几何是否可共享K。"
+    },
+    {
+      "claim_id": "FE-28",
+      "question": "当前前端资产差异能否由小文件复核？",
+      "method": "通过conda soap读取7份config、MAT/NPY和TIFF headers，没有运行标定。",
+      "datasets_or_subset": "1031/1222/0319/0524/0526/0526_2/0604。",
+      "result": "本JSON current_assets保存K、frame/map尺寸、参数、stage页号和用原SL角点重算的pinhole残差；0604复用0526_2 raw_assets，只有176个SL对应点，深度1043–1126mm；不能因已有K就认为覆盖2m。",
+      "result_level": "当前重核",
+      "status": "本轮新增只读证据",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/project_contracts.py",
+          "line": 149,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py",
+          "line": 3,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "K/T/pcCoord/camCoord"
+        }
+      ],
+      "boundary": "仅当前配置解析的资产，不覆盖主agent总账发现的其他历史目录；重算用拟合点且未重新检测。",
+      "contradictions": "不同日期fx差异很大可能是相机/镜头/分辨率变化，不能看数值就判标定失效。",
+      "next_readonly_or_future_validation": "与主总账物理设备/镜头/采样版本关联，再决定能否共享参数。"
+    },
+    {
+      "claim_id": "FE-29",
+      "question": "历史报告是否能直接当当前资产真值？",
+      "method": "比对当前NPY/MAT和历史文本。",
+      "datasets_or_subset": "1222中心/坏点、1031 K、0526 slope summary、legacy多配置。",
+      "result": "已发现四类时点/标签冲突：427旧sensor mask vs505当前；mirror报告1222 fx4088.6 vs当前4080.257；历史1203/1222中心值vs当前array不同；0526/0526_2 range x/y标签互换。",
+      "result_level": "当前重核",
+      "status": "已定位冲突，未改源文件",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt",
+          "line": 6,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20251222/raw_calib_assets/bad_pixel_mask_summary.txt",
+          "line": 15,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md",
+          "line": 251,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/diagnostics/slope_remap_20260526/summary.txt",
+          "line": 14,
+          "key": null
+        }
+      ],
+      "boundary": "冲突不等于历史实验无效；要给每个结论附source时点与输入。",
+      "contradictions": "数值冲突已明确，不强行选一份历史文档覆盖当前资产。",
+      "next_readonly_or_future_validation": "在主证据地图维持历史结果/当前再核/仅代码/未找到四级，不混写。"
+    },
+    {
+      "claim_id": "FE-30",
+      "question": "有哪些前端精度结论目前仍没有证据？",
+      "method": "限定范围查source与小产物；不以未找到证明不存在。",
+      "datasets_or_subset": "legacy+v2所审前端研究。",
+      "result": "未找到独立实测MLA物理光轴真值；未找到现役mask全图标注precision/recall；未找到整姿态holdout的中心K/SL T全链独立毫米深度校验；未找到paraboloid/robust/poly确定优于circle-affine并正式promote的可审计报告。",
+      "result_level": "未找到",
+      "status": "证据空缺",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/README.md",
+          "line": 3,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 185,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/bad_pixel_and_defect_review/badpixel_precision_sweep.py",
+          "line": 138,
+          "key": null
+        }
+      ],
+      "boundary": "archive明确不保留大产物；结果可能在别的机器/历史任务，不能说从未做过。",
+      "contradictions": "low reprojection、white CV、local-fit残差、view视差一致性分别回答不同问题，不可合并为统一mm精度。",
+      "next_readonly_or_future_validation": "先和Ubuntu及主总账合并，再选真正缺失的验证，避免重复工作。"
+    }
+  ],
+  "current_assets": [
+    {
+      "dataset": "20251031",
+      "center_mat": "D:\\BBNC\\Dataset\\20251031\\noscan3\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": false,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 320
+      },
+      "nominal_square_mm": 20,
+      "refine": {
+        "template_size": 9,
+        "radius": null,
+        "refine_size": 11,
+        "corr_threshold": 0.5,
+        "nms_size": null,
+        "row_col_gap_min": 5,
+        "lattice_tol_ratio": 0.4,
+        "lattice_model": "affine",
+        "refine_method": "circle",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          776,
+          1036,
+          2
+        ],
+        "y_range": [
+          9.798608779907227,
+          6993.06787109375
+        ],
+        "x_range": [
+          4.59010648727417,
+          9330.3125
+        ],
+        "median_row_step_yx": [
+          9.0106201171875,
+          0
+        ],
+        "median_col_step_yx": [
+          0,
+          9.01025390625
+        ]
+      },
+      "K": [
+        [
+          4080.257155510916,
+          0,
+          471.80508021778144
+        ],
+        [
+          0,
+          4079.993883499513,
+          422.95829873577895
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 2112,
+        "mean_px": 0.31571897075273814,
+        "rms_px": 0.37122236540772247,
+        "p95_px": 0.7333501159056203,
+        "max_px": 1.246586089729491,
+        "depth_range_mm": [
+          1756.1686942428546,
+          2675.82195489076
+        ],
+        "saved_reproj_rms_px": 0.37122236540772247,
+        "saved_vs_pinhole_max_abs_px": 0
+      },
+      "center_stage": {
+        "squareSize": 20,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20251031\\noscan3\\checkboard_remap"
+      }
+    },
+    {
+      "dataset": "20251222",
+      "center_mat": "D:\\BBNC\\Dataset\\20251222\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": true,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 320
+      },
+      "nominal_square_mm": 25,
+      "refine": {
+        "refine_method": "circle",
+        "refine_size": 11,
+        "template_size": 9,
+        "radius": null,
+        "corr_threshold": 0.5,
+        "nms_size": null,
+        "row_col_gap_min": 5,
+        "lattice_tol_ratio": 0.4,
+        "lattice_model": "affine",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          776,
+          1036,
+          2
+        ],
+        "y_range": [
+          9.798608779907227,
+          6993.06787109375
+        ],
+        "x_range": [
+          4.59010648727417,
+          9330.3125
+        ],
+        "median_row_step_yx": [
+          9.0106201171875,
+          0
+        ],
+        "median_col_step_yx": [
+          0,
+          9.01025390625
+        ]
+      },
+      "K": [
+        [
+          4080.257155510916,
+          0,
+          471.80508021778144
+        ],
+        [
+          0,
+          4079.993883499513,
+          422.95829873577895
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 3608,
+        "mean_px": 1.079997141901341,
+        "rms_px": 1.4334410415222565,
+        "p95_px": 3.1202282668419317,
+        "max_px": 5.6761635873623275,
+        "depth_range_mm": [
+          1249.5343867948363,
+          2339.2719279845255
+        ],
+        "saved_reproj_rms_px": 1.4536440607951489,
+        "saved_vs_pinhole_max_abs_px": 0.4895819523938827
+      },
+      "center_stage": {
+        "squareSize": 25,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20251222\\checkboard_remap"
+      }
+    },
+    {
+      "dataset": "20260319",
+      "center_mat": "D:\\BBNC\\Dataset\\20260319\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": true,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 350
+      },
+      "nominal_square_mm": 20,
+      "refine": {
+        "template_size": 9,
+        "radius": null,
+        "refine_size": 11,
+        "corr_threshold": 0.5,
+        "nms_size": 9,
+        "row_col_gap_min": 6,
+        "lattice_tol_ratio": 0.6,
+        "lattice_model": "affine",
+        "refine_method": "circle",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": false,
+      "centers": {
+        "shape": [
+          407,
+          609,
+          2
+        ],
+        "y_range": [
+          7.719449043273926,
+          3668.729248046875
+        ],
+        "x_range": [
+          8.013891220092773,
+          5487.26611328125
+        ],
+        "median_row_step_yx": [
+          9.0072021484375,
+          -0.0068359375
+        ],
+        "median_col_step_yx": [
+          0.0067138671875,
+          9.00732421875
+        ]
+      }
+    },
+    {
+      "dataset": "20260524",
+      "center_mat": "D:\\BBNC\\Dataset\\20260524\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": false,
+        "flip_w": false,
+        "crop_h": 400,
+        "crop_w": 608,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 350
+      },
+      "nominal_square_mm": 20,
+      "refine": {
+        "template_size": 9,
+        "radius": null,
+        "refine_size": 11,
+        "corr_threshold": 0.5,
+        "nms_size": 9,
+        "row_col_gap_min": 6,
+        "lattice_tol_ratio": 0.6,
+        "lattice_model": "affine",
+        "refine_method": "circle",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          408,
+          609,
+          2
+        ],
+        "y_range": [
+          3.612173080444336,
+          3670.65771484375
+        ],
+        "x_range": [
+          5.2224555015563965,
+          5482.0986328125
+        ],
+        "median_row_step_yx": [
+          9.0074462890625,
+          0
+        ],
+        "median_col_step_yx": [
+          0.001708984375,
+          9.008056640625
+        ]
+      },
+      "K": [
+        [
+          2416.90700975359,
+          0,
+          313.1023901827253
+        ],
+        [
+          0,
+          2418.9078918532537,
+          192.77464626499818
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 2376,
+        "mean_px": 0.2693196874989034,
+        "rms_px": 0.329092530585999,
+        "p95_px": 0.6396686939396038,
+        "max_px": 1.4094026739863512,
+        "depth_range_mm": [
+          1059.5128940204866,
+          1909.6669154905214
+        ],
+        "saved_reproj_rms_px": 0.31170498715175704,
+        "saved_vs_pinhole_max_abs_px": 0.30822406313666595
+      },
+      "center_stage": {
+        "squareSize": 20,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20260524\\checker_remap"
+      }
+    },
+    {
+      "dataset": "20260526",
+      "center_mat": "D:\\BBNC\\Dataset\\20260526\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": true,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 320
+      },
+      "nominal_square_mm": 25,
+      "refine": {
+        "refine_method": "circle",
+        "refine_size": 11,
+        "template_size": 9,
+        "radius": null,
+        "corr_threshold": 0.5,
+        "nms_size": null,
+        "row_col_gap_min": 5,
+        "lattice_tol_ratio": 0.4,
+        "lattice_model": "affine",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          775,
+          1035,
+          2
+        ],
+        "y_range": [
+          7.379619598388672,
+          6986.33251953125
+        ],
+        "x_range": [
+          10.483983039855957,
+          9333.396484375
+        ],
+        "median_row_step_yx": [
+          9.0166015625,
+          0
+        ],
+        "median_col_step_yx": [
+          0,
+          9.0162353515625
+        ]
+      },
+      "K": [
+        [
+          897.8688810995811,
+          0,
+          507.18916439656573
+        ],
+        [
+          0,
+          898.0650816490826,
+          387.38272524325595
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 704,
+        "mean_px": 0.3885105508663739,
+        "rms_px": 0.4791662294782561,
+        "p95_px": 0.9765353284990208,
+        "max_px": 1.6969958822659397,
+        "depth_range_mm": [
+          804.6351389026677,
+          1513.232049502291
+        ],
+        "saved_reproj_rms_px": 0.4689239419002649,
+        "saved_vs_pinhole_max_abs_px": 1.18655835122042
+      },
+      "center_stage": {
+        "squareSize": 25,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20260526\\checker_remap"
+      }
+    },
+    {
+      "dataset": "20260526_2",
+      "center_mat": "D:\\BBNC\\Dataset\\20260526_2\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": true,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 320
+      },
+      "nominal_square_mm": 25,
+      "refine": {
+        "refine_method": "circle",
+        "refine_size": 11,
+        "template_size": 9,
+        "radius": null,
+        "corr_threshold": 0.5,
+        "nms_size": null,
+        "row_col_gap_min": 5,
+        "lattice_tol_ratio": 0.4,
+        "lattice_model": "affine",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          775,
+          1035,
+          2
+        ],
+        "y_range": [
+          7.370908260345459,
+          6986.48681640625
+        ],
+        "x_range": [
+          10.401814460754395,
+          9333.5302734375
+        ],
+        "median_row_step_yx": [
+          9.016845703125,
+          0
+        ],
+        "median_col_step_yx": [
+          0,
+          9.0166015625
+        ]
+      },
+      "K": [
+        [
+          1915.8267010194509,
+          0,
+          496.68636229928603
+        ],
+        [
+          0,
+          1916.2909348873152,
+          401.53635634612453
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 1408,
+        "mean_px": 0.2699002378555468,
+        "rms_px": 0.3262858291183186,
+        "p95_px": 0.6191632156940665,
+        "max_px": 1.6041429437637442,
+        "depth_range_mm": [
+          893.5136024098124,
+          1303.915120645853
+        ],
+        "saved_reproj_rms_px": 0.2956881156890954,
+        "saved_vs_pinhole_max_abs_px": 0.32222041548003516
+      },
+      "center_stage": {
+        "squareSize": 25,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20260526_2\\checker_remap"
+      }
+    },
+    {
+      "dataset": "20260604",
+      "center_mat": "D:\\BBNC\\Dataset\\20260604\\center_calib_assets\\iniCamPose.mat",
+      "raw_assets": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets",
+      "preprocess": {
+        "Nnum": 9,
+        "view_spec": "all",
+        "flip_h": true,
+        "flip_w": true,
+        "crop_h": 768,
+        "crop_w": 1024,
+        "white_percentile": 99.95,
+        "white_relative_floor": 0.8,
+        "output_scale": 320
+      },
+      "nominal_square_mm": 25,
+      "refine": {
+        "template_size": 9,
+        "radius": null,
+        "refine_size": 11,
+        "corr_threshold": 0.5,
+        "nms_size": null,
+        "row_col_gap_min": 5,
+        "lattice_tol_ratio": 0.4,
+        "lattice_model": "affine",
+        "refine_method": "circle",
+        "paraboloid_contrast_threshold": 2,
+        "paraboloid_rel_rmse_threshold": 0.15,
+        "min_success_rate": 0.9,
+        "min_grid_occupancy": 0.85
+      },
+      "center_exists": true,
+      "centers": {
+        "shape": [
+          775,
+          1035,
+          2
+        ],
+        "y_range": [
+          7.370908260345459,
+          6986.48681640625
+        ],
+        "x_range": [
+          10.401814460754395,
+          9333.5302734375
+        ],
+        "median_row_step_yx": [
+          9.016845703125,
+          0
+        ],
+        "median_col_step_yx": [
+          0,
+          9.0166015625
+        ]
+      },
+      "K": [
+        [
+          1919.316919771593,
+          0,
+          495.3676502540828
+        ],
+        [
+          0,
+          1919.4759445628736,
+          399.9812717709082
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "intrinsic_source": "",
+      "pinhole_recheck": {
+        "n": 176,
+        "mean_px": 0.40501413529141,
+        "rms_px": 0.4799147051904771,
+        "p95_px": 0.9093602255821003,
+        "max_px": 1.5489174422827832,
+        "depth_range_mm": [
+          1043.3668904720462,
+          1125.9219167004985
+        ],
+        "saved_reproj_rms_px": 0.5361636389932198,
+        "saved_vs_pinhole_max_abs_px": 0.320832686961954
+      },
+      "center_stage": {
+        "squareSize": 25,
+        "centerViewStackIndex": 41,
+        "Nnum": 9,
+        "viewSpec": "all",
+        "rootpath": "D:\\BBNC\\Dataset\\20260604\\checker_remap"
+      }
+    }
+  ],
+  "current_header_rechecks": [
+    {
+      "dataset": "20251031",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            6984,
+            9324
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20251222",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            6984,
+            9324
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20260319",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20260524",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            3672,
+            5496
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            3672,
+            5481
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20260526",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            6975,
+            9315
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20260526_2",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            6975,
+            9315
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "20260604",
+      "assets": {
+        "slope_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "bias_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\bias_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "fits_map": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\fits_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "full_img_mask": {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\full_img_mask.tif",
+          "shape": [
+            6975,
+            9315
+          ],
+          "dtype": "uint8"
+        }
+      }
+    },
+    {
+      "dataset": "legacy_root",
+      "assets": {
+        "slope_map.tif": {
+          "path": "D:\\BBNC\\LF_calibration\\slope_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "error_map.tif": {
+          "path": "D:\\BBNC\\LF_calibration\\error_map.tif",
+          "shape": [
+            7000,
+            9344
+          ],
+          "dtype": "float32"
+        },
+        "mla_centers.npy": {
+          "shape": [
+            776,
+            1036,
+            2
+          ],
+          "finite_pairs": 803745,
+          "first": [
+            9.829103469848633,
+            4.84819221496582
+          ],
+          "last": [
+            6993.0283203125,
+            9330.2138671875
+          ]
+        },
+        "mla_centers_local.npy": {
+          "shape": [
+            776,
+            1036,
+            2
+          ],
+          "finite_pairs": 803745,
+          "first": [
+            9.829103469848633,
+            4.84819221496582
+          ],
+          "last": [
+            6993.0283203125,
+            9330.2138671875
+          ]
+        },
+        "mla_centers_ideal.npy": {
+          "shape": [
+            776,
+            1036,
+            2
+          ],
+          "finite_pairs": 803936,
+          "first": [
+            9.698680877685547,
+            4.597391128540039
+          ],
+          "last": [
+            6992.78515625,
+            9330.2099609375
+          ]
+        }
+      }
+    }
+  ],
+  "current_array_parity": [
+    {
+      "a": "old_local",
+      "b": "old_generic",
+      "a_path": "D:\\BBNC\\LF_calibration\\mla_centers_local.npy",
+      "b_path": "D:\\BBNC\\LF_calibration\\mla_centers.npy",
+      "same_shape": true,
+      "equal_nan": true,
+      "dist_raw_px": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    {
+      "a": "old_local",
+      "b": "1222_local",
+      "a_path": "D:\\BBNC\\LF_calibration\\mla_centers_local.npy",
+      "b_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_local.npy",
+      "same_shape": true,
+      "equal_nan": false,
+      "dist_raw_px": {
+        "median": 0.10671486705541611,
+        "p95": 0.7330489754676819,
+        "max": 1.635020136833191
+      }
+    },
+    {
+      "a": "old_ideal",
+      "b": "1222_ideal",
+      "a_path": "D:\\BBNC\\LF_calibration\\mla_centers_ideal.npy",
+      "b_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_ideal.npy",
+      "same_shape": true,
+      "equal_nan": false,
+      "dist_raw_px": {
+        "median": 0.1974601149559021,
+        "p95": 0.2573719322681427,
+        "max": 0.28280866146087646
+      }
+    },
+    {
+      "a": "1031_ideal",
+      "b": "1222_ideal",
+      "a_path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\mla_centers_ideal.npy",
+      "b_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_ideal.npy",
+      "same_shape": true,
+      "equal_nan": true,
+      "dist_raw_px": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    {
+      "a": "square20",
+      "b": "square25",
+      "K_max_abs": 0.007900869513832731,
+      "T_max_abs": 0.004520003733169631
+    }
+  ]
+}

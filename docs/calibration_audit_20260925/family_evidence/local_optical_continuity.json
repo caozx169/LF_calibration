@@ -1,0 +1,722 @@
+{
+  "audit_date": "2026-09-26",
+  "title": "0526_2 → 0604 optical/calibration continuity",
+  "scope": "Read-only local file/code/metadata/MAT inspection; no capture, no corner re-detection, no fitting, no image comparison, no canonical writes.",
+  "user_provided_timeline": "0524后装歪的camera/MLA重装；0526/0526_2/0604同一camera与MLA，25/50mm lens切换；0526_2→0604是否调焦不确定。",
+  "conclusion": "0604 shares 0526_2 raw calibration assets but has independently fitted center K/D/T; no independent 0604 field/coef was found locally. Similar K and approximate PSF zero-shift location do not establish unchanged focus.",
+  "claims": [
+    {
+      "claim_id": "OC-01",
+      "question": "0604是否有独立coef/field，与0526_2是否仅共享白场/MLA？",
+      "status": "当前文件/配置核查",
+      "finding": "0604 canonical目录只找到center_stage_config.mat与iniCamPose.mat，没有coef.mat、field_calibration.mat、field_calibration_photometric.mat；repo tmp内也未找到0604命名或归属的独立field/coef。config明确将raw asset_dir指向0526_2，故共享slope/bias/badmask/MLA，不是独立白场/MLA重复测量。K/T由0604自己的checker数据生成。",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py",
+          "line": 5,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md",
+          "line": 647,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md",
+          "line": 667,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "K/T"
+        }
+      ],
+      "limits": "未找到是所查local canonical与repo tmp范围，不排除其他机器的研究输出。config enable_field_offset=true仅是选项，不代表已有field资产。"
+    },
+    {
+      "claim_id": "OC-02",
+      "question": "K与D能否证明未调焦？",
+      "status": "当前MAT对象只读提取",
+      "finding": "0526_2用32个棋盘姿态拟合K/D，0604用14个；fx变化+0.18218%、fy+0.16621%，主点变化(-1.3187,-1.5551)px。k1从-.0127481到-.0133569，k2从-.0315088到-.0063970；两者均2 radial、0 tangential。棋盘内参拟合mean error均约.040px。可说成像尺度接近，不能据此判断没有动对焦。",
+      "sources": [
+        {
+          "path": "D:/BBNC/Dataset/20260526_2/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "camParams, estimationErrors"
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "camParams, estimationErrors"
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 49,
+          "key": null
+        }
+      ],
+      "limits": "数据姿态、距离和视场不同；K/D与姿态可耦合，温漂、镜头重新安装或焦距/焦点微变也可能影响。saved parameter estimation errors不含系统误差，不能直接做未调焦判定。"
+    },
+    {
+      "claim_id": "OC-03",
+      "question": "两个SL外参是否稳定，约束覆盖是否相同？",
+      "status": "当前小MAT重算",
+      "finding": "SL↔LF有效对应点0526_2有1408，LF Z893.51–1303.92mm；0604仅176，LF Z1043.37–1125.92mm。相对变换T0604*inv(T0526_2)转角.313943°、平移范数14.33990mm。0604有14个intrinsic姿态，不等于14个全部用于SL外参。",
+      "sources": [
+        {
+          "path": "D:/BBNC/Dataset/20260526_2/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "pcCoord/camCoord/T"
+        },
+        {
+          "path": "D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat",
+          "line": null,
+          "key": "pcCoord/camCoord/T"
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 92,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m",
+          "line": 133,
+          "key": null
+        }
+      ],
+      "limits": "176等于2×88，但未保存逐点frame ID，且代码过滤无效深度；因此只能说两整板量级，不能断言恰好2张。SL或LF安装位置变化、有限采样/角点或配对误差均可改变T；T差不是对焦证据。T使用旧(X,-Y,1500-Z)结构光坐标，不能直接套原SDK XYZ。"
+    },
+    {
+      "claim_id": "OC-04",
+      "question": "0526_2自己的coef历史稳定性说明什么？",
+      "status": "当前MAT与备份对比",
+      "finding": "现役coef a=3490.4458460562732, b=0, c=-3.6957396472044786，零视差参考Z=944.4512274279134mm。backup_before_fixed_mad_20260602_201645是a=3575.726980152858,c=-3.772770439736716，同批数据算法重拟合已有约-2.385% a变化。",
+      "sources": [
+        {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\coef.mat",
+          "line": null,
+          "key": "a/b/c"
+        },
+        {
+          "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\coef.mat",
+          "line": null,
+          "key": "a/b/c"
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/field_calib_matlab/obj_aberration.m",
+          "line": 17,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/field_calib_matlab/run_field_calibration.m",
+          "line": 440,
+          "key": null
+        }
+      ],
+      "limits": "coef中的c和fieldoffset规范/经验偏置耦合；由-a/c给出的只是该规范下的零视差参考深度，不是独立测得的镜头对焦距离。不能用coef变了即调焦，也不能用coef近似即未调焦。"
+    },
+    {
+      "claim_id": "OC-05",
+      "question": "0604已有PSF研究能否提供独立disp–Z证据？",
+      "status": "已有CSV结果重新读值，未重新追踪/拟合",
+      "finding": "有23个PSF点的view tracks与disp/shape CSV，分upper_left6、lower_left9、center8；Z约753–1219mm。包含有符号dx_du/dy_dv以及非负disp_rms，center/00027在Z947.9136mm时signed half-trace约-.03665px/view，附近视差趋零。",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv",
+          "line": 21,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_view_tracks.csv",
+          "line": 1,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/summary.txt",
+          "line": 19,
+          "key": null
+        }
+      ],
+      "limits": "这是prefield亮斑tracking，49–81views，非生产circle3.5的37view棋盘field校正视差；disp_rms会丢符号，不能直接拟合a/z+c。fit_rmse有7.226px坏例、单像素shape及极端axis ratio，源分析脚本本次未找到。只说明大致零视差位置相近，不是等口径0604 coef，更不是未调焦证明。"
+    },
+    {
+      "claim_id": "OC-06",
+      "question": "用户同camera/MLA时间线与旧文档是否冲突？",
+      "status": "用户新事实＋历史文档＋当前元数据分层",
+      "finding": "用户本轮明确0526/0526_2/0604同相机同MLA、镜头25/50切换；这三批配置和raw7000×9344相容。对于0524→0526重装是否仍同一硬件，旧inventory明确将0524列为IMX183/MERCURY2、2.4µm、5496×3672，0526列GMAX3265/MARS、3.2µm、9344×7000；存在需要辨认的历史记录/硬件身份冲突。",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md",
+          "line": 6,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md",
+          "line": 19,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md",
+          "line": 41,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20260524.py",
+          "line": 79,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/configs/dataset_20260526.py",
+          "line": 49,
+          "key": null
+        }
+      ],
+      "limits": "用户当前描述不能被旧文档自动否决；文档也有已识别过期数字。本次没有相机序列号/采集配置证明；raw大小可以受ROI或模式影响，单凭分辨率不能100%定硬件。"
+    },
+    {
+      "claim_id": "OC-07",
+      "question": "ROI、binning或中间resize有没有具体支持？",
+      "status": "源代码/sidecar范围只读核查",
+      "finding": "v2 avi2tif只抽green并平均，不resize；当前prefield直接按MLA maps remap和裁crop，没有把7000×9344缩成3672×5496的中间步骤。在E:/rawdata/{20260524,20260526,20260526_2,20260604}搜索ini/xml/json/cfg/txt/csv/config/gxfeature/gxpf未找到摄像机ROI/binning/序列号记录。",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/avi2tif.py",
+          "line": 24,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/avi2tif.py",
+          "line": 41,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py",
+          "line": 89,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py",
+          "line": 82,
+          "key": null
+        }
+      ],
+      "limits": "未找到sidecar不证明相机采集时没用ROI；大小比例也不是一个简单等比缩放。binning/ROI不能改变sensor物理pitch，若2.4/3.2是有效而非物理单位则需另有记录，目前没有。旧legacy脚本确有resize，但未找到这几批使用它产生raw/white的证据。"
+    },
+    {
+      "claim_id": "OC-08",
+      "question": "当前最值得做的离线验证与需要确认的信息是什么？",
+      "status": "基于现有证据的提议，尚未执行",
+      "finding": "无需马上现场：可在0604自己的14个checker stack上复用现有corner提取，并在共同图像域/相同37views/相同fieldoffset定义下与0526_2比较signed视差对SL深度或PnP平面深度；保持一个版本的角点和warp口径，只比较数据批次。先不重新标定正式资产，也不把不等口径PSF RMS当coef。",
+      "sources": [
+        {
+          "path": "D:/BBNC/LF_calibration_v2/pipelines/run_field_calib.py",
+          "line": 56,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/algorithms/field_calib_matlab/run_field_calibration.m",
+          "line": 161,
+          "key": null
+        },
+        {
+          "path": "D:/BBNC/LF_calibration_v2/archive/field_disparity_analysis/disparity_depth_sampling_comparison.py",
+          "line": 14,
+          "key": null
+        }
+      ],
+      "limits": "当前0604 checker没有公共_z_proj侧车、SL配对有效性低，首先要查匹配/深度有效点，不能直接跑生产field覆盖。需要用户回忆或找到交付/维修记录：0524到底哪台body/MLA；重装发生在0524与0526之间哪一套；0604前是否移过两传感器/镜头/对焦环。这些不用阻塞现有只读工作。"
+    }
+  ],
+  "mat_recheck": {
+    "20260604": {
+      "center_path": "D:\\BBNC\\Dataset\\20260604\\center_calib_assets\\iniCamPose.mat",
+      "K": [
+        [
+          1919.316919771593,
+          0,
+          495.3676502540828
+        ],
+        [
+          0,
+          1919.4759445628736,
+          399.9812717709082
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "T": [
+        [
+          0.9999429914915583,
+          -0.0027759330098883206,
+          -0.010310575291321303,
+          12.490008769890956
+        ],
+        [
+          0.002664756637178488,
+          0.9999383339158487,
+          -0.010780882972260541,
+          73.6913069531452
+        ],
+        [
+          0.010339866487436192,
+          0.010752793196261767,
+          0.9998887261088107,
+          19.400152899477447
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "correspondences": 176,
+      "SL_reference_xyz_range": [
+        [
+          -235.82659912109375,
+          -182.7645263671875,
+          1023.2239990234375
+        ],
+        [
+          259.0010986328125,
+          77.26595306396484,
+          1105.03369140625
+        ]
+      ],
+      "LF_xyz_range": [
+        [
+          -233.58796980522678,
+          -120.94271286706906,
+          1043.3668904720462
+        ],
+        [
+          260.3582657507322,
+          139.32143617880996,
+          1125.9219167004985
+        ]
+      ],
+      "LF_uv_range": [
+        [
+          70.7519302368164,
+          188.80674743652344
+        ],
+        [
+          939.944580078125,
+          656.49853515625
+        ]
+      ],
+      "saved_reproj": {
+        "mean": 0.46861277473374763,
+        "rms": 0.5361636389932198
+      },
+      "mat_paths": [
+        "D:\\BBNC\\Dataset\\20260604\\center_calib_assets\\center_stage_config.mat",
+        "D:\\BBNC\\Dataset\\20260604\\center_calib_assets\\iniCamPose.mat"
+      ]
+    },
+    "20260526_2": {
+      "center_path": "D:\\BBNC\\Dataset\\20260526_2\\center_calib_assets\\iniCamPose.mat",
+      "K": [
+        [
+          1915.8267010194509,
+          0,
+          496.68636229928603
+        ],
+        [
+          0,
+          1916.2909348873152,
+          401.53635634612453
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "T": [
+        [
+          0.999970672410204,
+          -0.0032195227987778796,
+          -0.006949028164620008,
+          12.496059832420745
+        ],
+        [
+          0.0031143801664897663,
+          0.9998813087555023,
+          -0.015088705629123927,
+          78.49418111128139
+        ],
+        [
+          0.00699678180759622,
+          0.015066621198261965,
+          0.9998620114645846,
+          6.191535024884809
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "correspondences": 1408,
+      "SL_reference_xyz_range": [
+        [
+          -264.97821044921875,
+          -261.80523681640625,
+          886.93017578125
+        ],
+        [
+          273.6524658203125,
+          84.51089477539062,
+          1299.7960205078125
+        ]
+      ],
+      "LF_xyz_range": [
+        [
+          -260.90375533112905,
+          -202.26303773890285,
+          893.5136024098124
+        ],
+        [
+          278.3284715465238,
+          143.6415300481442,
+          1303.915120645853
+        ]
+      ],
+      "LF_uv_range": [
+        [
+          95.0565185546875,
+          98.09467315673828
+        ],
+        [
+          949.581787109375,
+          691.9862060546875
+        ]
+      ],
+      "saved_reproj": {
+        "mean": 0.24028661282527508,
+        "rms": 0.2956881156890954
+      },
+      "mat_paths": [
+        "D:\\BBNC\\Dataset\\20260526_2\\center_calib_assets\\center_stage_config.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\center_calib_assets\\iniCamPose.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\coef.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\field_calibration.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\field_stage_config.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\coef.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_calibration.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_calibration_photometric.mat",
+        "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_stage_config.mat"
+      ],
+      "coef": {
+        "a": 3490.4458460562732,
+        "b": 0,
+        "c": -3.6957396472044786,
+        "zero_disp_z_mm": 944.4512274279134
+      },
+      "field": {
+        "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_calibration.mat",
+        "shape": [
+          4,
+          3,
+          37,
+          2
+        ],
+        "valid_files": 32,
+        "all_corners": 2816,
+        "positive_depth_range": [
+          698.4170532226562,
+          1303.9278564453125
+        ],
+        "viewidxs": [
+          13,
+          14,
+          15,
+          21,
+          22,
+          23,
+          24,
+          25,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          57,
+          58,
+          59,
+          60,
+          61,
+          67,
+          68,
+          69
+        ],
+        "global_a_range": [
+          -3490.4458460562732,
+          -3490.4458460562732
+        ],
+        "global_b_range": [
+          0,
+          0
+        ],
+        "global_c_range": [
+          3.69573964720387,
+          3.695739647205877
+        ]
+      }
+    },
+    "comparison": {
+      "focal_change_pct": [
+        0.18217820799160123,
+        0.16620700007359268
+      ],
+      "principal_change_px": [
+        -1.318712045203256,
+        -1.5550845752163127
+      ],
+      "relative_T": [
+        [
+          0.9999942512313905,
+          0.0004941723248146711,
+          -0.003354593549767931,
+          -0.0239987940798283
+        ],
+        [
+          -0.0004797291177114204,
+          0.9999906186253852,
+          0.0043049414854836945,
+          -4.822797247047276
+        ],
+        [
+          0.003356689462011139,
+          -0.004303307441167015,
+          0.9999851069795601,
+          13.50454928655866
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "rotation_angle_deg": 0.31394343267006203,
+      "translation_norm_mm": 14.339902393717193,
+      "translation_delta_direct_mm": [
+        -0.006051062529788709,
+        -4.802874158136191,
+        13.208617874592639
+      ]
+    }
+  },
+  "matlab_camera_objects": {
+    "20260604": {
+      "source": "D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat",
+      "reader": "MATLAB R2024a load only; no estimation",
+      "radial": [
+        -0.013356869507643615,
+        -0.006396955095870154
+      ],
+      "tangential": [
+        0,
+        0
+      ],
+      "imageSize": [
+        768,
+        1024
+      ],
+      "meanReprojection": 0.04013696744361328,
+      "patternCount": 14,
+      "board_origin_depth_range_mm": [
+        798.8144193373333,
+        1158.62175224685
+      ],
+      "estimationErrors": {
+        "FocalLengthError": [
+          0.7048253903489302,
+          0.6933797152364805
+        ],
+        "PrincipalPointError": [
+          0.1728328234554544,
+          0.20759324299922943
+        ],
+        "RadialDistortionError": [
+          0.0011072662662362765,
+          0.014843560088953585
+        ]
+      }
+    },
+    "20260526_2": {
+      "source": "D:/BBNC/Dataset/20260526_2/center_calib_assets/iniCamPose.mat",
+      "reader": "MATLAB R2024a load only; no estimation",
+      "radial": [
+        -0.012748130186629786,
+        -0.03150882927072491
+      ],
+      "tangential": [
+        0,
+        0
+      ],
+      "imageSize": [
+        768,
+        1024
+      ],
+      "meanReprojection": 0.03997723632484575,
+      "patternCount": 32,
+      "board_origin_depth_range_mm": [
+        698.0977386569157,
+        1275.3890342434163
+      ],
+      "estimationErrors": {
+        "FocalLengthError": [
+          0.8057347943060906,
+          0.7876833009822793
+        ],
+        "PrincipalPointError": [
+          0.1256037640437269,
+          0.1970963773358141
+        ],
+        "RadialDistortionError": [
+          0.0006583403055235487,
+          0.008195202214424421
+        ]
+      }
+    }
+  },
+  "coefficient_history_and_psf": {
+    "coef_files": [
+      {
+        "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\coef.mat",
+        "coef": {
+          "a": 3490.4458460562732,
+          "b": 0,
+          "c": -3.6957396472044786
+        }
+      },
+      {
+        "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\coef.mat",
+        "coef": {
+          "a": 3575.726980152858,
+          "b": 0,
+          "c": -3.772770439736716
+        }
+      }
+    ],
+    "psf_existing_metrics": {
+      "rows": 23,
+      "source": "D:\\BBNC\\LF_calibration_v2\\tmp\\psf_depth_shape_analysis\\psf_disparity_shape_metrics.csv",
+      "groups": {
+        "center": {
+          "n": 8,
+          "z_range_mm": [
+            774.9989013671875,
+            1219.258544921875
+          ],
+          "views_range": [
+            64,
+            81
+          ],
+          "fit_rmse_px_range": [
+            0.12234260818420366,
+            7.226183372659272
+          ],
+          "signed_shift_trace_half_range": [
+            -0.6576615234728606,
+            0.547248342422021
+          ]
+        },
+        "lower_left": {
+          "n": 9,
+          "z_range_mm": [
+            788.5111694335938,
+            1173.8839111328125
+          ],
+          "views_range": [
+            49,
+            71
+          ],
+          "fit_rmse_px_range": [
+            0.23014271595347496,
+            0.7162714544882118
+          ],
+          "signed_shift_trace_half_range": [
+            -0.8412016895441773,
+            0.4168190810694391
+          ]
+        },
+        "upper_left": {
+          "n": 6,
+          "z_range_mm": [
+            752.9256591796875,
+            1210.2008056640625
+          ],
+          "views_range": [
+            66,
+            74
+          ],
+          "fit_rmse_px_range": [
+            0.3577702251470838,
+            0.6308105238032935
+          ],
+          "signed_shift_trace_half_range": [
+            -0.8938288071406015,
+            0.6156659007122149
+          ]
+        }
+      }
+    }
+  },
+  "coefficient_history_comparison": {
+    "a_change_pct": -2.3850012758227623,
+    "c_change_pct": -2.041756681533291,
+    "backup_zero_disparity_z_mm": 947.7722107052957,
+    "current_zero_disparity_z_mm": 944.4512274279134
+  },
+  "checked_capture_metadata": {
+    "roots": [
+      "E:/rawdata/20260524",
+      "E:/rawdata/20260526",
+      "E:/rawdata/20260526_2",
+      "E:/rawdata/20260604"
+    ],
+    "extensions": [
+      "ini",
+      "xml",
+      "json",
+      "cfg",
+      "txt",
+      "csv",
+      "config",
+      "gxfeature",
+      "gxpf"
+    ],
+    "matching_files_found": 0,
+    "limit": "No-match in specified extensions/roots only; not proof configuration never existed."
+  }
+}

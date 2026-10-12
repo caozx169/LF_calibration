@@ -1,0 +1,759 @@
+{
+  "scope": "One representative numerical XYZ difference per group of exact-gray duplicates; no refit or coordinate normalization",
+  "groups": [
+    {
+      "group_a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\characterboard",
+      "group_b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\characterboard",
+      "gray_identical_pairs": 15,
+      "representative_pair": {
+        "a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\characterboard\\1.png",
+        "b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\characterboard\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2296292,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2296292,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 1674642,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\checkboard",
+      "group_b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\checkboard",
+      "gray_identical_pairs": 20,
+      "representative_pair": {
+        "a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\checkboard\\1.png",
+        "b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\checkboard\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 1205643,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 1205643,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 612489,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\real",
+      "group_b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\real",
+      "gray_identical_pairs": 15,
+      "representative_pair": {
+        "a": "D:\\BBNC\\Dataset\\20241111\\raw\\depth\\real\\1.png",
+        "b": "D:\\BBNC\\Dataset\\tmp\\raw\\depth\\real\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 1755165,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 1755165,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 998289,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250802__checkboard_pose3\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250802\\raw\\depth\\checkboard_pose3",
+      "gray_identical_pairs": 17,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250802__checkboard_pose3\\checkerboard\\00006.png",
+        "b": "D:\\BBNC\\Dataset\\20250802\\raw\\depth\\checkboard_pose3\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2561924,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2561924,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2561924,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__board\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\board",
+      "gray_identical_pairs": 8,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__board\\checkerboard\\00028.png",
+        "b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\board\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2313588,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2313588,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2313588,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__calib\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\calib",
+      "gray_identical_pairs": 6,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__calib\\checkerboard\\00042.png",
+        "b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\calib\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2439367,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2439367,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2439367,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__checkboard\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\checkboard",
+      "gray_identical_pairs": 15,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\H_20250509__checkboard\\checkerboard\\00010.png",
+        "b": "D:\\BBNC\\Dataset\\20250814\\raw\\depth\\checkboard\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2481725,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2481725,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2481725,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__board\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board",
+      "gray_identical_pairs": 16,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__board\\checkerboard\\00036.png",
+        "b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2563182,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2563182,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2563182,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250901__board\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board",
+      "gray_identical_pairs": 33,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250901__board\\checkerboard\\00020.png",
+        "b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board\\17.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250901__board\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250901\\raw\\depth\\board",
+      "gray_identical_pairs": 49,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250901__board\\checkerboard\\00020.png",
+        "b": "D:\\BBNC\\Dataset\\20250901\\raw\\depth\\board\\17.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 1470149,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__board2\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board2",
+      "gray_identical_pairs": 19,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__board2\\checkerboard\\00052.png",
+        "b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\board2\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2293236,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2293236,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2293236,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__checkboard\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\checkboard",
+      "gray_identical_pairs": 32,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250820__checkboard\\checkerboard\\00001.png",
+        "b": "D:\\BBNC\\Dataset\\20250820\\raw\\depth\\checkboard\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2343200,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2343200,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2343200,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    },
+    {
+      "group_a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250903__checkboard\\checkerboard",
+      "group_b": "D:\\BBNC\\Dataset\\20250903\\raw\\depth\\checkboard",
+      "gray_identical_pairs": 29,
+      "representative_pair": {
+        "a": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\decoded_cache\\E_20250903__checkboard\\checkerboard\\00002.png",
+        "b": "D:\\BBNC\\Dataset\\20250903\\raw\\depth\\checkboard\\01.png",
+        "xyz": [
+          {
+            "component": "x",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "y",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          },
+          {
+            "component": "z",
+            "shape_equal": true,
+            "exact_numeric_equal": false,
+            "dtype_a": "float32",
+            "dtype_b": "float32"
+          }
+        ]
+      },
+      "component_differences": {
+        "x": {
+          "finite_overlap": 2657368,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "y": {
+          "finite_overlap": 2657368,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        },
+        "z": {
+          "finite_overlap": 2657368,
+          "changed_fraction_finite": 0.0,
+          "median_abs_difference": 0.0,
+          "p99_abs_difference": 0.0,
+          "max_abs_difference": 0.0,
+          "finite_mask_equal": false
+        }
+      }
+    }
+  ]
+}

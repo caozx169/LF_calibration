@@ -1,0 +1,60 @@
+{
+  "visual_checks": [
+    {
+      "path": "D:/BBNC/Dataset/20250413/depth",
+      "images": 1,
+      "inspected": 1,
+      "type": "sculpture/camera still-life, no visible checkerboard",
+      "status": "non_checkerboard_target",
+      "evidence": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\closure_extra_contact.jpg"
+    },
+    {
+      "path": "D:/BBNC/Dataset/20250903/raw/depth/depth",
+      "images": 28,
+      "inspected": 28,
+      "type": "marble-like diagonal textured paper on board, no checkerboard grid",
+      "status": "non_checkerboard_target",
+      "evidence": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\0903_depth_all_contact.jpg"
+    }
+  ],
+  "measured_additions": [
+    {
+      "dataset": "H_20250903__00001",
+      "summary": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\H_20250903__00001\\sl_native\\summary.json",
+      "attempted": 1,
+      "eligible": 1,
+      "grid": [
+        8,
+        11
+      ],
+      "adjacent_length": {
+        "n": 157,
+        "median": 20.201213169958127,
+        "mean": 20.130622504956563,
+        "p05": 19.384841673804566,
+        "p95": 20.782319618797636,
+        "min": 19.156132930033483,
+        "max": 21.080529747717687
+      }
+    },
+    {
+      "dataset": "legacy_tmp",
+      "summary": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\legacy_tmp\\sl_native\\summary.json",
+      "attempted": 20,
+      "eligible": 20,
+      "grid": [
+        17,
+        26
+      ],
+      "adjacent_length": {
+        "n": 16820,
+        "median": 10.023432988729295,
+        "mean": 10.026199860579336,
+        "p05": 9.90834812800095,
+        "p95": 10.16140821861535,
+        "min": 9.61471665311982,
+        "max": 10.508524583067313
+      }
+    }
+  ]
+}

@@ -1,0 +1,4622 @@
+[
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 0,
+    "train_keys": [
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48"
+    ],
+    "test_keys": [
+      "board/01",
+      "board/06",
+      "board/11",
+      "board/23",
+      "board/31",
+      "board/38",
+      "board/44",
+      "board/49"
+    ],
+    "K": [
+      [
+        13625.02568938063,
+        0.0,
+        1746.893216285992
+      ],
+      [
+        0.0,
+        13641.114367714255,
+        1354.2709892409719
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.18485871641838472,
+      -4.796343575082891,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0551076721847028,
+    "pixel_R": [
+      [
+        0.9968242236714779,
+        -0.010160037645912535,
+        -0.07898253437810869
+      ],
+      [
+        0.008831609451682303,
+        0.9998139153215853,
+        -0.017150434508050833
+      ],
+      [
+        0.0791420859988441,
+        0.016398425666984778,
+        0.9967284594408831
+      ]
+    ],
+    "pixel_t_mm": [
+      102.46354234509208,
+      104.93504283274196,
+      416.1929532767036
+    ],
+    "rigid3d_R": [
+      [
+        0.9971296685228727,
+        -0.010539226505213842,
+        -0.07497565508975132
+      ],
+      [
+        0.00949032270857915,
+        0.9998522460035272,
+        -0.014332478382631915
+      ],
+      [
+        0.075115630373129,
+        0.013579796256696357,
+        0.9970823592899805
+      ]
+    ],
+    "rigid3d_t_mm": [
+      95.25780683234011,
+      99.88680824969171,
+      421.54474539338344
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 12663346.99463125,
+        "pixel_sse_px2": 3170740.5178805976
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 12109626.156597339,
+        "pixel_sse_px2": 4647081.467424145
+      }
+    },
+    "objective_rotation_difference_deg": 0.2834571473589875,
+    "objective_translation_difference_mm": 10.29800832906034,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 512.0010800289333
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 1,
+    "train_keys": [
+      "board/01",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/02",
+      "board/07",
+      "board/15",
+      "board/24",
+      "board/34",
+      "board/39",
+      "board/45"
+    ],
+    "K": [
+      [
+        12453.471336364933,
+        0.0,
+        1539.3864860789772
+      ],
+      [
+        0.0,
+        12458.913184849214,
+        1306.6173136786501
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.20009043318063868,
+      -4.4161951153415675,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0786233308235476,
+    "pixel_R": [
+      [
+        0.9977908273849194,
+        -0.010036256736299008,
+        -0.06567144232648633
+      ],
+      [
+        0.009053391767390732,
+        0.9998427713433428,
+        -0.015246923951082783
+      ],
+      [
+        0.0658141389370405,
+        0.014618691568914535,
+        0.9977248082376166
+      ]
+    ],
+    "pixel_t_mm": [
+      111.59384566086665,
+      108.78310687698973,
+      240.58400435571076
+    ],
+    "rigid3d_R": [
+      [
+        0.9976515433241276,
+        -0.009701185411218782,
+        -0.06780328240287667
+      ],
+      [
+        0.008646024024363819,
+        0.9998371844809405,
+        -0.01583827003795713
+      ],
+      [
+        0.06794589297048949,
+        0.015214845738365686,
+        0.9975729868523912
+      ]
+    ],
+    "rigid3d_t_mm": [
+      115.41339836498723,
+      109.86075191974699,
+      237.93552472170677
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 466159.88601451495,
+        "pixel_sse_px2": 107716.60015433311
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 341195.95079647587,
+        "pixel_sse_px2": 458638.0843376409
+      }
+    },
+    "objective_rotation_difference_deg": 0.1288512777192974,
+    "objective_translation_difference_mm": 4.771241564778296,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 561.575011271164
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/03",
+      "board/08",
+      "board/16",
+      "board/26",
+      "board/35",
+      "board/41",
+      "board/46"
+    ],
+    "K": [
+      [
+        13828.175186925067,
+        0.0,
+        1729.8636552020757
+      ],
+      [
+        0.0,
+        13842.383873176173,
+        1394.2445768678667
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.2857660472895543,
+      -10.349734537673063,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0516475472597997,
+    "pixel_R": [
+      [
+        0.9967058685843454,
+        -0.010264577326224336,
+        -0.08044905208788652
+      ],
+      [
+        0.008593865606445341,
+        0.9997407265450582,
+        -0.02108613670394806
+      ],
+      [
+        0.08064463406491393,
+        0.020325307856787583,
+        0.9965356616082853
+      ]
+    ],
+    "pixel_t_mm": [
+      107.2209356207002,
+      105.11385586687332,
+      448.37096810381564
+    ],
+    "rigid3d_R": [
+      [
+        0.9966317930792968,
+        -0.010198735569801456,
+        -0.08136986430074175
+      ],
+      [
+        0.008313917260409864,
+        0.999689997150248,
+        -0.02346888104541673
+      ],
+      [
+        0.08158399232282598,
+        0.02271333067857163,
+        0.9964076258269777
+      ]
+    ],
+    "rigid3d_t_mm": [
+      108.83273802277445,
+      109.20089428355448,
+      456.8537765065537
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 20146266.368421804,
+        "pixel_sse_px2": 4785332.242605164
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 19263716.686548144,
+        "pixel_sse_px2": 5421885.361088673
+      }
+    },
+    "objective_rotation_difference_deg": 0.14729350876446742,
+    "objective_translation_difference_mm": 9.553001015404693,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 541.1204768205805
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 3,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/04",
+      "board/09",
+      "board/17",
+      "board/28",
+      "board/36",
+      "board/42",
+      "board/47"
+    ],
+    "K": [
+      [
+        13141.086352970517,
+        0.0,
+        1637.801824053383
+      ],
+      [
+        0.0,
+        13150.334328459849,
+        1342.5767019717546
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.20619250600255407,
+      -5.97917080655556,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0529003223667552,
+    "pixel_R": [
+      [
+        0.9972909929045228,
+        -0.010238678711420429,
+        -0.07284123097364086
+      ],
+      [
+        0.008979485472353848,
+        0.9998049024268253,
+        -0.01759334885512269
+      ],
+      [
+        0.07300715247263638,
+        0.016891611572924792,
+        0.9971883619188036
+      ]
+    ],
+    "pixel_t_mm": [
+      108.34971330055158,
+      107.20969523424853,
+      343.7255421832304
+    ],
+    "rigid3d_R": [
+      [
+        0.996873256604246,
+        -0.009918831105240857,
+        -0.07839213644716586
+      ],
+      [
+        0.00847574915181358,
+        0.9997888421590929,
+        -0.01871984963874876
+      ],
+      [
+        0.07856126235977165,
+        0.017996885388520876,
+        0.9967468285240503
+      ]
+    ],
+    "rigid3d_t_mm": [
+      118.14692389130047,
+      109.15119473924054,
+      347.0612354166549
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 5814270.237720705,
+        "pixel_sse_px2": 1654049.8101581163
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 5685190.894447161,
+        "pixel_sse_px2": 3725739.363803097
+      }
+    },
+    "objective_rotation_difference_deg": 0.3263276680079333,
+    "objective_translation_difference_mm": 10.530033477386493,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 534.9411560051745
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "interleaved5",
+    "fold": 4,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/05",
+      "board/10",
+      "board/22",
+      "board/29",
+      "board/37",
+      "board/43",
+      "board/48"
+    ],
+    "K": [
+      [
+        13380.21987599712,
+        0.0,
+        1729.8952161932332
+      ],
+      [
+        0.0,
+        13403.40945918129,
+        1347.7592841997468
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.19420876492250422,
+      -4.695796806062795,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0758840896898918,
+    "pixel_R": [
+      [
+        0.9967578871939817,
+        -0.01016364916077342,
+        -0.07981487676070395
+      ],
+      [
+        0.00882655002999162,
+        0.9998150377441539,
+        -0.017087490021184513
+      ],
+      [
+        0.07997378527466176,
+        0.016327600448098157,
+        0.9966632345644388
+      ]
+    ],
+    "pixel_t_mm": [
+      106.05966305494836,
+      105.80449583010068,
+      379.3049163465023
+    ],
+    "rigid3d_R": [
+      [
+        0.996341675567349,
+        -0.009836845242566034,
+        -0.08489111851849601
+      ],
+      [
+        0.008556238668545074,
+        0.9998442488190693,
+        -0.015435960717672038
+      ],
+      [
+        0.08502973778328633,
+        0.014653142294552658,
+        0.9962706605704102
+      ]
+    ],
+    "rigid3d_t_mm": [
+      114.86254365888051,
+      102.81511227827056,
+      385.43043506301274
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 10060105.257413808,
+        "pixel_sse_px2": 2656217.8933447637
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 9599610.32359146,
+        "pixel_sse_px2": 4649955.193864094
+      }
+    },
+    "objective_rotation_difference_deg": 0.30686811627164506,
+    "objective_translation_difference_mm": 11.133243035762629,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 532.5002406694742
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 0,
+    "train_keys": [
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/03",
+      "board/06",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15"
+    ],
+    "K": [
+      [
+        13121.440879650892,
+        0.0,
+        1369.4244895290785
+      ],
+      [
+        0.0,
+        13074.83102057708,
+        1208.387375059523
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.086450291084057,
+      0.7945322298465413,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.6778976859077686,
+    "pixel_R": [
+      [
+        0.9985899743838506,
+        -0.010227588805577763,
+        -0.052090877198265176
+      ],
+      [
+        0.009876378208999986,
+        0.9999267593000933,
+        -0.006995226164033935
+      ],
+      [
+        0.05215860632276818,
+        0.006470893511503268,
+        0.998617848490417
+      ]
+    ],
+    "pixel_t_mm": [
+      114.66115992029758,
+      109.81184930791414,
+      351.99382939131584
+    ],
+    "rigid3d_R": [
+      [
+        0.9976687033801925,
+        -0.009306865713971428,
+        -0.0676057730247019
+      ],
+      [
+        0.008545963179302382,
+        0.9998969440343736,
+        -0.011535502765775058
+      ],
+      [
+        0.06770616522166491,
+        0.010930853640191557,
+        0.9976454238002969
+      ]
+    ],
+    "rigid3d_t_mm": [
+      144.1781352238951,
+      118.48010860438949,
+      345.6674355971429
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 2659800.5156245115,
+        "pixel_sse_px2": 364024.8089888869
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 1694921.75685069,
+        "pixel_sse_px2": 3712241.0836750995
+      }
+    },
+    "objective_rotation_difference_deg": 0.9303893420434616,
+    "objective_translation_difference_mm": 31.40722542255313,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 692.5952954483739
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 1,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36"
+    ],
+    "K": [
+      [
+        12030.686876160396,
+        0.0,
+        1487.9724207780591
+      ],
+      [
+        0.0,
+        12041.239902809019,
+        1347.6480512895655
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.23071648516966617,
+      -5.35060914942441,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.2022523941383976,
+    "pixel_R": [
+      [
+        0.9980676922347278,
+        -0.009944793479101464,
+        -0.0613350046865808
+      ],
+      [
+        0.008803723155725456,
+        0.9997836347013418,
+        -0.018846173138629463
+      ],
+      [
+        0.06150915521970864,
+        0.01826978013091226,
+        0.9979392962290472
+      ]
+    ],
+    "pixel_t_mm": [
+      112.15728979740963,
+      108.53526167751866,
+      179.56263614617268
+    ],
+    "rigid3d_R": [
+      [
+        0.9978793792981042,
+        -0.009694539754862189,
+        -0.0643642779076311
+      ],
+      [
+        0.008529477580954486,
+        0.9997952189221945,
+        -0.018351246075306752
+      ],
+      [
+        0.06452900420605749,
+        0.017763336377546155,
+        0.997757721842789
+      ]
+    ],
+    "rigid3d_t_mm": [
+      117.49452181163932,
+      107.74715068461205,
+      172.97589662255996
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 1306373.3561709092,
+        "pixel_sse_px2": 167417.72310451025
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 778851.5305023355,
+        "pixel_sse_px2": 1067330.6841089518
+      }
+    },
+    "objective_rotation_difference_deg": 0.17661529771119253,
+    "objective_translation_difference_mm": 8.51424113252499,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 608.7180563468481
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "depth3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36"
+    ],
+    "test_keys": [
+      "board/37",
+      "board/41",
+      "board/42",
+      "board/38",
+      "board/39",
+      "board/46",
+      "board/43",
+      "board/45",
+      "board/44",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "K": [
+      [
+        12945.625351013654,
+        0.0,
+        1688.7712338685078
+      ],
+      [
+        0.0,
+        12968.145209987837,
+        1365.8783239873162
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.2353963377717217,
+      -6.770715724709976,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.1899480318711262,
+    "pixel_R": [
+      [
+        0.9969691684170766,
+        -0.01027832229619703,
+        -0.07711571381072896
+      ],
+      [
+        0.008857483493114866,
+        0.9997850761692703,
+        -0.018744237924642443
+      ],
+      [
+        0.07729179912469339,
+        0.018004376134204303,
+        0.9968459360543565
+      ]
+    ],
+    "pixel_t_mm": [
+      107.9921377969559,
+      105.94660228907559,
+      308.51828773800355
+    ],
+    "rigid3d_R": [
+      [
+        0.9969126752911828,
+        -0.010196549049890737,
+        -0.07785337649229458
+      ],
+      [
+        0.00901027280813553,
+        0.999838128681499,
+        -0.015573420260199658
+      ],
+      [
+        0.0779995694071497,
+        0.014823859893799592,
+        0.9968431774106439
+      ]
+    ],
+    "rigid3d_t_mm": [
+      109.15738096165558,
+      100.92030096466246,
+      309.1254555506689
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 1706420.8988157962,
+        "pixel_sse_px2": 541612.5491936727
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 1689449.9438689046,
+        "pixel_sse_px2": 865862.7120830072
+      }
+    },
+    "objective_rotation_difference_deg": 0.18676542197553556,
+    "objective_translation_difference_mm": 5.195204460790094,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 522.8861364414423
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 0,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/09",
+      "board/10",
+      "board/15",
+      "board/17",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/42",
+      "board/44",
+      "board/45",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/23",
+      "board/16",
+      "board/43",
+      "board/11",
+      "board/47",
+      "board/03",
+      "board/07",
+      "board/41",
+      "board/48",
+      "board/08",
+      "board/46",
+      "board/35"
+    ],
+    "K": [
+      [
+        13160.19861169013,
+        0.0,
+        1695.6999155926935
+      ],
+      [
+        0.0,
+        13175.0890571153,
+        1417.8570976341725
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.291873109462475,
+      -10.196863273047425,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0716541099449524,
+    "pixel_R": [
+      [
+        0.9967774592921999,
+        -0.01019087329586958,
+        -0.07956659316858046
+      ],
+      [
+        0.008350954551325248,
+        0.9996907673361759,
+        -0.023422879005141825
+      ],
+      [
+        0.07978068817118943,
+        0.022682940820699285,
+        0.9965543266629553
+      ]
+    ],
+    "pixel_t_mm": [
+      110.71920781086119,
+      105.53747940896018,
+      345.52064560398327
+    ],
+    "rigid3d_R": [
+      [
+        0.996498949722712,
+        -0.009829738563889301,
+        -0.0830254144301454
+      ],
+      [
+        0.007872107004016887,
+        0.9996839991422182,
+        -0.023873244235728966
+      ],
+      [
+        0.08323384607747666,
+        0.02313607786093104,
+        0.9962614359536178
+      ]
+    ],
+    "rigid3d_t_mm": [
+      116.86900002507403,
+      106.23623725762377,
+      351.8127782191543
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 5656307.510888576,
+        "pixel_sse_px2": 1196113.4994595922
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 5247187.506143011,
+        "pixel_sse_px2": 1932739.443396008
+      }
+    },
+    "objective_rotation_difference_deg": 0.20183670766408582,
+    "objective_translation_difference_mm": 8.826048926669348,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 528.1915915949729
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 1,
+    "train_keys": [
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/22",
+      "board/23",
+      "board/31",
+      "board/35",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/43",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/02",
+      "board/06",
+      "board/34",
+      "board/28",
+      "board/42",
+      "board/24",
+      "board/17",
+      "board/26",
+      "board/29",
+      "board/44",
+      "board/01",
+      "board/36"
+    ],
+    "K": [
+      [
+        12248.72138504793,
+        0.0,
+        1504.2686095812346
+      ],
+      [
+        0.0,
+        12255.342949945109,
+        1315.3378149258997
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.2088937016674245,
+      -4.947417850681262,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0777930912465488,
+    "pixel_R": [
+      [
+        0.997978496580401,
+        -0.010090770967599248,
+        -0.0627462883715208
+      ],
+      [
+        0.009101166476425336,
+        0.9998299709626871,
+        -0.01603739173059573
+      ],
+      [
+        0.06289744932738514,
+        0.015433907672123897,
+        0.9979006490438201
+      ]
+    ],
+    "pixel_t_mm": [
+      111.98932845231163,
+      108.7797460589293,
+      210.11347507109832
+    ],
+    "rigid3d_R": [
+      [
+        0.9977311936221187,
+        -0.01003087713717879,
+        -0.06657211711549854
+      ],
+      [
+        0.008983357284345503,
+        0.99983138148348,
+        -0.016015863783670994
+      ],
+      [
+        0.06672154498572852,
+        0.01538148577654777,
+        0.9976530686215637
+      ]
+    ],
+    "rigid3d_t_mm": [
+      118.80672258061195,
+      108.81671595313412,
+      205.90309160486868
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 459669.6820026228,
+        "pixel_sse_px2": 26038.59133394716
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 205203.27083988208,
+        "pixel_sse_px2": 864875.1007164891
+      }
+    },
+    "objective_rotation_difference_deg": 0.21968969609133937,
+    "objective_translation_difference_mm": 8.012837100950023,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 561.3646291713394
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_x3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/11",
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/46",
+      "board/47",
+      "board/48"
+    ],
+    "test_keys": [
+      "board/39",
+      "board/45",
+      "board/38",
+      "board/04",
+      "board/37",
+      "board/05",
+      "board/09",
+      "board/31",
+      "board/10",
+      "board/49",
+      "board/15",
+      "board/22"
+    ],
+    "K": [
+      [
+        13404.7764059034,
+        0.0,
+        1599.591056919969
+      ],
+      [
+        0.0,
+        13409.645384515763,
+        1300.6554981818942
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.19632071993582312,
+      -4.353151396083568,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.0338431990017367,
+    "pixel_R": [
+      [
+        0.9976727098676651,
+        -0.010190942745811667,
+        -0.06741890440567444
+      ],
+      [
+        0.009271467587173662,
+        0.9998598886112663,
+        -0.013937109996201645
+      ],
+      [
+        0.06755149053936463,
+        0.013279602110674256,
+        0.9976274095541343
+      ]
+    ],
+    "pixel_t_mm": [
+      105.45912834152394,
+      107.58691037857842,
+      380.08951470045145
+    ],
+    "rigid3d_R": [
+      [
+        0.9975230593246882,
+        -0.010089594662892307,
+        -0.06961283067835405
+      ],
+      [
+        0.009126420248103588,
+        0.9998583691984482,
+        -0.01414036764989363
+      ],
+      [
+        0.06974564193531854,
+        0.01347002685066659,
+        0.9974738612152564
+      ]
+    ],
+    "rigid3d_t_mm": [
+      109.19879892594801,
+      107.87563717742657,
+      384.47580327264905
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 7358421.449971818,
+        "pixel_sse_px2": 1906722.326006792
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 7180043.250590056,
+        "pixel_sse_px2": 2195631.061974039
+      }
+    },
+    "objective_rotation_difference_deg": 0.12671617376670524,
+    "objective_translation_difference_mm": 5.7713106555591915,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 512.911717205374
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 0,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/31",
+      "board/34",
+      "board/37",
+      "board/38",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/35",
+      "board/36",
+      "board/41",
+      "board/39",
+      "board/46",
+      "board/45",
+      "board/47",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/03",
+      "board/10"
+    ],
+    "K": [
+      [
+        14701.692807207675,
+        0.0,
+        1981.225479799016
+      ],
+      [
+        0.0,
+        14744.816836271972,
+        1379.7009777492322
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.2540084612428216,
+      -7.852829352500732,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.1383984050053826,
+    "pixel_R": [
+      [
+        0.9952613278231398,
+        -0.010376252467461976,
+        -0.09668103601250898
+      ],
+      [
+        0.00825391960256243,
+        0.9997166700279811,
+        -0.022326049345082588
+      ],
+      [
+        0.09688530410188638,
+        0.021422256017892147,
+        0.9950649852126187
+      ]
+    ],
+    "pixel_t_mm": [
+      96.45013598458284,
+      108.79088082795087,
+      568.0918846362292
+    ],
+    "rigid3d_R": [
+      [
+        0.9951468272348821,
+        -0.012268460475886932,
+        -0.09763338118645495
+      ],
+      [
+        0.00877717533693633,
+        0.9993093250815863,
+        -0.036108641598508226
+      ],
+      [
+        0.09800894570115896,
+        0.03507645481710582,
+        0.9945671867098826
+      ]
+    ],
+    "rigid3d_t_mm": [
+      97.43691964535863,
+      132.13898791985307,
+      587.1311687464413
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 41802030.27747778,
+        "pixel_sse_px2": 7520919.639059238
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 38285698.67185324,
+        "pixel_sse_px2": 18749258.371133447
+      }
+    },
+    "objective_rotation_difference_deg": 0.7927277710589528,
+    "objective_translation_difference_mm": 30.14302881592162,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 504.5991853782741
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 1,
+    "train_keys": [
+      "board/03",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/11",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/02",
+      "board/31",
+      "board/01",
+      "board/05",
+      "board/04"
+    ],
+    "K": [
+      [
+        12893.199987799992,
+        0.0,
+        1539.1640224982189
+      ],
+      [
+        0.0,
+        12888.246032215839,
+        1341.880949423168
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.12636771770534277,
+      -1.3463632120966003,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 0.9843062108448805,
+    "pixel_R": [
+      [
+        0.9978590745313949,
+        -0.010150254627135969,
+        -0.06460835631984657
+      ],
+      [
+        0.00902953994638939,
+        0.9998040754771025,
+        -0.017614711684638053
+      ],
+      [
+        0.06477449176724207,
+        0.01699361616550965,
+        0.9977552215979202
+      ]
+    ],
+    "pixel_t_mm": [
+      109.56216859808619,
+      107.28660351225199,
+      311.25717074540296
+    ],
+    "rigid3d_R": [
+      [
+        0.99742859075914,
+        -0.00972948588991588,
+        -0.07100382694301338
+      ],
+      [
+        0.00853123039213715,
+        0.9998163641226524,
+        -0.017159724372959206
+      ],
+      [
+        0.07115774338911914,
+        0.016509849692761525,
+        0.9973284315705085
+      ]
+    ],
+    "rigid3d_t_mm": [
+      121.50397118559657,
+      106.46790040418324,
+      310.24843370380563
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 2212494.819983361,
+        "pixel_sse_px2": 615271.7650792509
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 2135517.2915641535,
+        "pixel_sse_px2": 2362720.2008876167
+      }
+    },
+    "objective_rotation_difference_deg": 0.36884033167747976,
+    "objective_translation_difference_mm": 12.01226349350203,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 626.1090432104579
+  },
+  {
+    "kd_mode": "train_radial2",
+    "scheme": "image_y3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/35",
+      "board/36",
+      "board/39",
+      "board/41",
+      "board/45",
+      "board/46",
+      "board/47"
+    ],
+    "test_keys": [
+      "board/07",
+      "board/06",
+      "board/09",
+      "board/08",
+      "board/49",
+      "board/48",
+      "board/44",
+      "board/43",
+      "board/38",
+      "board/42",
+      "board/37",
+      "board/34"
+    ],
+    "K": [
+      [
+        12292.087307059555,
+        0.0,
+        1555.5829171420153
+      ],
+      [
+        0.0,
+        12300.305054868044,
+        1341.1374163272735
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.2243891241130418,
+      -5.370041691421549,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": 1.049348457722988,
+    "pixel_R": [
+      [
+        0.9977046809517629,
+        -0.010260020561152144,
+        -0.06693356097673107
+      ],
+      [
+        0.009080111845599075,
+        0.9997983976482783,
+        -0.01790853508265107
+      ],
+      [
+        0.06710380895159716,
+        0.017259665061056896,
+        0.9975967034759927
+      ]
+    ],
+    "pixel_t_mm": [
+      111.17610093933101,
+      108.02095762029141,
+      217.44495059915525
+    ],
+    "rigid3d_R": [
+      [
+        0.9975157180225913,
+        -0.011168665885053133,
+        -0.0695532400411539
+      ],
+      [
+        0.010001985588682132,
+        0.9998037618062285,
+        -0.01709965386778993
+      ],
+      [
+        0.06973057135975672,
+        0.01636150300132816,
+        0.997431676175055
+      ]
+    ],
+    "rigid3d_t_mm": [
+      115.52697917535033,
+      106.7541735324385,
+      214.18714127086923
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 288993.16332790686,
+        "pixel_sse_px2": 22586.989536273235
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 152846.44925077423,
+        "pixel_sse_px2": 400812.3075168637
+      }
+    },
+    "objective_rotation_difference_deg": 0.1668579232828281,
+    "objective_translation_difference_mm": 5.581057692711244,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 533.4977984998936
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 0,
+    "train_keys": [
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48"
+    ],
+    "test_keys": [
+      "board/01",
+      "board/06",
+      "board/11",
+      "board/23",
+      "board/31",
+      "board/38",
+      "board/44",
+      "board/49"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9981228471504896,
+        -0.009994770026982347,
+        -0.06042256671400205
+      ],
+      [
+        0.009621720930431999,
+        0.9999328314869496,
+        -0.0064618109558167
+      ],
+      [
+        0.0604830925345024,
+        0.005868312074145447,
+        0.9981519716109682
+      ]
+    ],
+    "pixel_t_mm": [
+      109.7924144514601,
+      109.27420912182362,
+      443.85626287018096
+    ],
+    "rigid3d_R": [
+      [
+        0.9982680677678433,
+        -0.010338701190727051,
+        -0.05791352288322636
+      ],
+      [
+        0.010107092696942821,
+        0.9999397164322298,
+        -0.004290708408580524
+      ],
+      [
+        0.05795439200157753,
+        0.003697939848201555,
+        0.9983123828184274
+      ]
+    ],
+    "rigid3d_t_mm": [
+      105.3486851742907,
+      105.44044358121357,
+      447.6281651790657
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 16088405.525968367,
+        "pixel_sse_px2": 4030472.10032369
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 15830477.764047064,
+        "pixel_sse_px2": 4701729.59757451
+      }
+    },
+    "objective_rotation_difference_deg": 0.19223819671609668,
+    "objective_translation_difference_mm": 6.97651310734179,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 507.1744815592032
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 1,
+    "train_keys": [
+      "board/01",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/02",
+      "board/07",
+      "board/15",
+      "board/24",
+      "board/34",
+      "board/39",
+      "board/45"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979662600218209,
+        -0.01007065201438762,
+        -0.06294383072283301
+      ],
+      [
+        0.009612323277761249,
+        0.9999250695454567,
+        -0.007580140877149978
+      ],
+      [
+        0.06301545127398005,
+        0.006959688392359342,
+        0.9979882843191186
+      ]
+    ],
+    "pixel_t_mm": [
+      114.00560893806156,
+      110.90013230541807,
+      446.9293642970154
+    ],
+    "rigid3d_R": [
+      [
+        0.9980508381978856,
+        -0.00972545349528281,
+        -0.06164365276984459
+      ],
+      [
+        0.009044073887791715,
+        0.9998949924859409,
+        -0.011322929349434668
+      ],
+      [
+        0.06174730034592806,
+        0.010743349377694507,
+        0.998033993080465
+      ]
+    ],
+    "rigid3d_t_mm": [
+      111.76938506002091,
+      117.48782663444373,
+      451.0414331030936
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 17925431.899206597,
+        "pixel_sse_px2": 4538842.521452767
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 17711543.438081067,
+        "pixel_sse_px2": 5516865.633436786
+      }
+    },
+    "objective_rotation_difference_deg": 0.22945327003556198,
+    "objective_translation_difference_mm": 8.081307052161632,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 547.04436433921
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/03",
+      "board/08",
+      "board/16",
+      "board/26",
+      "board/35",
+      "board/41",
+      "board/46"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979221138160815,
+        -0.010053083710271167,
+        -0.06364267644244627
+      ],
+      [
+        0.00958483193873474,
+        0.9999247358870849,
+        -0.007658561082206686
+      ],
+      [
+        0.06371487858851992,
+        0.0070326431061131555,
+        0.9979433632112557
+      ]
+    ],
+    "pixel_t_mm": [
+      114.84548982755013,
+      110.98528392598256,
+      445.48157028441335
+    ],
+    "rigid3d_R": [
+      [
+        0.9977169647496245,
+        -0.009652119687807659,
+        -0.066840817142888
+      ],
+      [
+        0.008925152943552742,
+        0.9998978237527492,
+        -0.011166185537152387
+      ],
+      [
+        0.06694176495829003,
+        0.01054412822608708,
+        0.9977011684187913
+      ]
+    ],
+    "rigid3d_t_mm": [
+      120.61701205369569,
+      117.17873395826909,
+      451.2141636836666
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 19992571.699807767,
+        "pixel_sse_px2": 4892523.925210982
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 19614302.387335017,
+        "pixel_sse_px2": 6439475.054802451
+      }
+    },
+    "objective_rotation_difference_deg": 0.27469834522827324,
+    "objective_translation_difference_mm": 10.22408524957045,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 541.2493459901293
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 3,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/04",
+      "board/09",
+      "board/17",
+      "board/28",
+      "board/36",
+      "board/42",
+      "board/47"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9980106173647213,
+        -0.010287486763791856,
+        -0.06220108715587386
+      ],
+      [
+        0.009840016213695674,
+        0.999923489147226,
+        -0.007495994433810113
+      ],
+      [
+        0.06227344304117137,
+        0.006869022326526049,
+        0.9980354877578631
+      ]
+    ],
+    "pixel_t_mm": [
+      112.14422044307467,
+      110.74804109361229,
+      445.53089958034826
+    ],
+    "rigid3d_R": [
+      [
+        0.9973507204506893,
+        -0.010023963531819873,
+        -0.0720490150633886
+      ],
+      [
+        0.009269645686929808,
+        0.9998987519557493,
+        -0.010796272790823944
+      ],
+      [
+        0.07214994168625809,
+        0.010099801604380683,
+        0.99734265923113
+      ]
+    ],
+    "rigid3d_t_mm": [
+      129.54134324609547,
+      116.53143537246609,
+      451.0897472149911
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 18928540.54880728,
+        "pixel_sse_px2": 4807339.626226155
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 18543238.999018025,
+        "pixel_sse_px2": 11626149.231863221
+      }
+    },
+    "objective_rotation_difference_deg": 0.597044980123804,
+    "objective_translation_difference_mm": 19.157461163558168,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 526.6353266119702
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "interleaved5",
+    "fold": 4,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/05",
+      "board/10",
+      "board/22",
+      "board/29",
+      "board/37",
+      "board/43",
+      "board/48"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979790046116459,
+        -0.010329900367768997,
+        -0.06269927840685594
+      ],
+      [
+        0.00992906979425308,
+        0.9999282516400114,
+        -0.006701130141309149
+      ],
+      [
+        0.06276400184316897,
+        0.006065041676845825,
+        0.9980099675564813
+      ]
+    ],
+    "pixel_t_mm": [
+      113.0750233387391,
+      109.6509335869786,
+      442.5841926547153
+    ],
+    "rigid3d_R": [
+      [
+        0.9973547960915935,
+        -0.010453001211295276,
+        -0.07193153327138907
+      ],
+      [
+        0.01006882023982042,
+        0.9999330538254219,
+        -0.005701467034424423
+      ],
+      [
+        0.07198631517222183,
+        0.0049621198134567335,
+        0.9973932763934611
+      ]
+    ],
+    "rigid3d_t_mm": [
+      129.20021335241034,
+      107.8668117953988,
+      448.6718603513425
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 19516450.968706172,
+        "pixel_sse_px2": 4902487.318950773
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 19039792.87788927,
+        "pixel_sse_px2": 10548348.579914069
+      }
+    },
+    "objective_rotation_difference_deg": 0.5333545582732975,
+    "objective_translation_difference_mm": 17.32814304906186,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 526.6087760047121
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 0,
+    "train_keys": [
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/03",
+      "board/06",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9980939489099258,
+        -0.010289998441622317,
+        -0.06084887083144603
+      ],
+      [
+        0.009891822881988067,
+        0.999927671584494,
+        -0.006841303946158181
+      ],
+      [
+        0.06091486673597809,
+        0.006226357818480443,
+        0.9981235451981154
+      ]
+    ],
+    "pixel_t_mm": [
+      109.88505439906149,
+      109.50651522594816,
+      478.4026799776938
+    ],
+    "rigid3d_R": [
+      [
+        0.9970562829460283,
+        -0.009731105565146426,
+        -0.07605310133274626
+      ],
+      [
+        0.008653472544864975,
+        0.9998576234847381,
+        -0.014486206279315392
+      ],
+      [
+        0.07618323995974614,
+        0.013785439562508106,
+        0.9969985334017812
+      ]
+    ],
+    "rigid3d_t_mm": [
+      138.8461124418953,
+      124.0486113777947,
+      473.56211216334873
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 6286630.553194204,
+        "pixel_sse_px2": 927669.9990204803
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 5459608.415473822,
+        "pixel_sse_px2": 4592432.468975637
+      }
+    },
+    "objective_rotation_difference_deg": 0.9791406928353632,
+    "objective_translation_difference_mm": 32.76654605257032,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 677.1582694335616
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 1,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9980003926049956,
+        -0.010112972212174519,
+        -0.06239346242444354
+      ],
+      [
+        0.00966772615204483,
+        0.9999256334679985,
+        -0.007433882207230179
+      ],
+      [
+        0.06246400108321377,
+        0.006815814452997602,
+        0.9980239442227921
+      ]
+    ],
+    "pixel_t_mm": [
+      112.76319525896349,
+      110.63282496898387,
+      439.43494768620445
+    ],
+    "rigid3d_R": [
+      [
+        0.9978671518224154,
+        -0.009912823729325032,
+        -0.06452040948049662
+      ],
+      [
+        0.009313525108087611,
+        0.9999107113475294,
+        -0.00958267095011039
+      ],
+      [
+        0.0646096398680619,
+        0.008961320114157399,
+        0.9978703769417806
+      ]
+    ],
+    "rigid3d_t_mm": [
+      116.60297139960872,
+      114.42257500174293,
+      448.1669961531179
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 22313408.282145664,
+        "pixel_sse_px2": 5398802.114387231
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 21544114.90662232,
+        "pixel_sse_px2": 6292156.173702424
+      }
+    },
+    "objective_rotation_difference_deg": 0.17451831705107054,
+    "objective_translation_difference_mm": 10.264246516407878,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 597.2959448681338
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "depth3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/35",
+      "board/36"
+    ],
+    "test_keys": [
+      "board/37",
+      "board/41",
+      "board/42",
+      "board/38",
+      "board/39",
+      "board/46",
+      "board/43",
+      "board/45",
+      "board/44",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979881378505533,
+        -0.010213185869916106,
+        -0.06257289783901233
+      ],
+      [
+        0.009849162252365236,
+        0.9999327474084597,
+        -0.006123288585072354
+      ],
+      [
+        0.06263122793392696,
+        0.005494678749120792,
+        0.9980216118867028
+      ]
+    ],
+    "pixel_t_mm": [
+      113.00655092986942,
+      108.90214559932434,
+      427.03205634088226
+    ],
+    "rigid3d_R": [
+      [
+        0.9976458065164263,
+        -0.010609165773400944,
+        -0.06775168146828907
+      ],
+      [
+        0.010481033079581314,
+        0.9999425491596844,
+        -0.002246402817016706
+      ],
+      [
+        0.06777162153713555,
+        0.0015310067354770002,
+        0.997699685943923
+      ]
+    ],
+    "rigid3d_t_mm": [
+      121.16884819494426,
+      102.7647700921328,
+      428.9761598502894
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 8656905.092255034,
+        "pixel_sse_px2": 2359210.644279533
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 8588927.674109094,
+        "pixel_sse_px2": 3631117.2434303947
+      }
+    },
+    "objective_rotation_difference_deg": 0.3729987561423673,
+    "objective_translation_difference_mm": 10.395672812041164,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 507.16164855179875
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 0,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/09",
+      "board/10",
+      "board/15",
+      "board/17",
+      "board/22",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/34",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/42",
+      "board/44",
+      "board/45",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/23",
+      "board/16",
+      "board/43",
+      "board/11",
+      "board/47",
+      "board/03",
+      "board/07",
+      "board/41",
+      "board/48",
+      "board/08",
+      "board/46",
+      "board/35"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9977579708889663,
+        -0.010132182183565184,
+        -0.06615414130446763
+      ],
+      [
+        0.009642776638359215,
+        0.9999237596904763,
+        -0.007713084024266062
+      ],
+      [
+        0.06622724806478932,
+        0.007057881457046361,
+        0.9977796038820913
+      ]
+    ],
+    "pixel_t_mm": [
+      118.54016531061953,
+      111.1122744222349,
+      439.94738400470777
+    ],
+    "rigid3d_R": [
+      [
+        0.9972573580083667,
+        -0.009876469525145648,
+        -0.07334996419830093
+      ],
+      [
+        0.009089527771193956,
+        0.9998975821485595,
+        -0.011054668622880029
+      ],
+      [
+        0.07345163295032889,
+        0.010357633087914923,
+        0.997244993496456
+      ]
+    ],
+    "rigid3d_t_mm": [
+      131.34769302138346,
+      116.91827859430309,
+      449.67666115890347
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 16250218.966129724,
+        "pixel_sse_px2": 3294567.307713061
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 15288570.035562623,
+        "pixel_sse_px2": 6721396.307752835
+      }
+    },
+    "objective_rotation_difference_deg": 0.4564561042256779,
+    "objective_translation_difference_mm": 17.099745157493246,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 516.1061951751939
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 1,
+    "train_keys": [
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/22",
+      "board/23",
+      "board/31",
+      "board/35",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/43",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/02",
+      "board/06",
+      "board/34",
+      "board/28",
+      "board/42",
+      "board/24",
+      "board/17",
+      "board/26",
+      "board/29",
+      "board/44",
+      "board/01",
+      "board/36"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979945294756863,
+        -0.010215084896985948,
+        -0.06247056248466848
+      ],
+      [
+        0.009799422773124683,
+        0.9999277865538122,
+        -0.006956507091019102
+      ],
+      [
+        0.06253711258058742,
+        0.006330380568433723,
+        0.9980225627870052
+      ]
+    ],
+    "pixel_t_mm": [
+      113.02262058697082,
+      109.97405135534198,
+      448.4114494125324
+    ],
+    "rigid3d_R": [
+      [
+        0.9979074171593233,
+        -0.01014583488041361,
+        -0.06385803640097612
+      ],
+      [
+        0.009675034238233404,
+        0.9999237216468709,
+        -0.007677538691541433
+      ],
+      [
+        0.0639310604549777,
+        0.007043644117250723,
+        0.9979294597248106
+      ]
+    ],
+    "rigid3d_t_mm": [
+      115.53155617491832,
+      111.2324016038909,
+      451.9195837655741
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 15955843.329666726,
+        "pixel_sse_px2": 3951966.310400759
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 15833381.776205998,
+        "pixel_sse_px2": 4099531.3940633517
+      }
+    },
+    "objective_rotation_difference_deg": 0.08998674148860866,
+    "objective_translation_difference_mm": 4.492795318227141,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 547.8167001303317
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_x3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/11",
+      "board/16",
+      "board/17",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/46",
+      "board/47",
+      "board/48"
+    ],
+    "test_keys": [
+      "board/39",
+      "board/45",
+      "board/38",
+      "board/04",
+      "board/37",
+      "board/05",
+      "board/09",
+      "board/31",
+      "board/10",
+      "board/49",
+      "board/15",
+      "board/22"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9982147941115929,
+        -0.010060847841710725,
+        -0.0588727794269674
+      ],
+      [
+        0.00966346272467315,
+        0.9999285906919385,
+        -0.007030718669001412
+      ],
+      [
+        0.05893931035327155,
+        0.006449252479143384,
+        0.9982407349119455
+      ]
+    ],
+    "pixel_t_mm": [
+      107.21093534052274,
+      110.09119181588439,
+      441.8338924603384
+    ],
+    "rigid3d_R": [
+      [
+        0.9980204815196067,
+        -0.00995921688235876,
+        -0.06209615500547275
+      ],
+      [
+        0.009476287593845594,
+        0.9999225604514095,
+        -0.008066788316069981
+      ],
+      [
+        0.06217168520164374,
+        0.007462378936216723,
+        0.9980375716674197
+      ]
+    ],
+    "rigid3d_t_mm": [
+      112.76668040255309,
+      111.86179761498647,
+      447.77637887380047
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 14560638.80258285,
+        "pixel_sse_px2": 3372297.2390929647
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 14240847.101954438,
+        "pixel_sse_px2": 4022518.625168819
+      }
+    },
+    "objective_rotation_difference_deg": 0.1945641734141465,
+    "objective_translation_difference_mm": 8.325532587424652,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 503.81100962548845
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 0,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/04",
+      "board/05",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/31",
+      "board/34",
+      "board/37",
+      "board/38",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/35",
+      "board/36",
+      "board/41",
+      "board/39",
+      "board/46",
+      "board/45",
+      "board/47",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/03",
+      "board/10"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.997940361790553,
+        -0.009819447560765233,
+        -0.063392529204485
+      ],
+      [
+        0.009239093201181226,
+        0.9999127438903793,
+        -0.00944159745130793
+      ],
+      [
+        0.06347970909007057,
+        0.008836461690860166,
+        0.9979440081881478
+      ]
+    ],
+    "pixel_t_mm": [
+      114.33063446240418,
+      113.48208337721127,
+      435.4796274019518
+    ],
+    "rigid3d_R": [
+      [
+        0.9975915001966528,
+        -0.009101893997942704,
+        -0.06876302975467216
+      ],
+      [
+        0.00778156487560284,
+        0.9997806519389678,
+        -0.019444671675791753
+      ],
+      [
+        0.06892493005784263,
+        0.01886275521080559,
+        0.9974435074140179
+      ]
+    ],
+    "rigid3d_t_mm": [
+      123.5839965177993,
+      130.55354385485006,
+      443.6011311830496
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 16900501.102134474,
+        "pixel_sse_px2": 3682126.5637982544
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 16265481.887930932,
+        "pixel_sse_px2": 10855233.504777124
+      }
+    },
+    "objective_rotation_difference_deg": 0.6559210122004984,
+    "objective_translation_difference_mm": 21.047999806019458,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 518.3671713473308
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 1,
+    "train_keys": [
+      "board/03",
+      "board/06",
+      "board/07",
+      "board/08",
+      "board/09",
+      "board/10",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/34",
+      "board/35",
+      "board/36",
+      "board/37",
+      "board/38",
+      "board/39",
+      "board/41",
+      "board/42",
+      "board/43",
+      "board/44",
+      "board/45",
+      "board/46",
+      "board/47",
+      "board/48",
+      "board/49"
+    ],
+    "test_keys": [
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/11",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/02",
+      "board/31",
+      "board/01",
+      "board/05",
+      "board/04"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9981324701194904,
+        -0.010242016003187712,
+        -0.060221866471864754
+      ],
+      [
+        0.009821096662584307,
+        0.9999252613811672,
+        -0.0072813262630256545
+      ],
+      [
+        0.06029194103285146,
+        0.006676283396838284,
+        0.9981584589064485
+      ]
+    ],
+    "pixel_t_mm": [
+      108.70108971970666,
+      110.43005178380287,
+      461.8393061112813
+    ],
+    "rigid3d_R": [
+      [
+        0.9974798591951625,
+        -0.009976633397816577,
+        -0.07024526522153776
+      ],
+      [
+        0.009355511511475172,
+        0.9999142289706685,
+        -0.00916564816867329
+      ],
+      [
+        0.07033068252446625,
+        0.008485369057313522,
+        0.9974876408295007
+      ]
+    ],
+    "rigid3d_t_mm": [
+      127.35834913205208,
+      113.92385096720344,
+      463.9618491349531
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 13308141.03994198,
+        "pixel_sse_px2": 3232902.6674114093
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 13184304.927392242,
+        "pixel_sse_px2": 7637214.437819992
+      }
+    },
+    "objective_rotation_difference_deg": 0.5860343780103464,
+    "objective_translation_difference_mm": 19.099873046719978,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 625.6987969826571
+  },
+  {
+    "kd_mode": "storedKD_diagnostic",
+    "scheme": "image_y3",
+    "fold": 2,
+    "train_keys": [
+      "board/01",
+      "board/02",
+      "board/03",
+      "board/04",
+      "board/05",
+      "board/10",
+      "board/11",
+      "board/15",
+      "board/16",
+      "board/17",
+      "board/22",
+      "board/23",
+      "board/24",
+      "board/26",
+      "board/28",
+      "board/29",
+      "board/31",
+      "board/35",
+      "board/36",
+      "board/39",
+      "board/41",
+      "board/45",
+      "board/46",
+      "board/47"
+    ],
+    "test_keys": [
+      "board/07",
+      "board/06",
+      "board/09",
+      "board/08",
+      "board/49",
+      "board/48",
+      "board/44",
+      "board/43",
+      "board/38",
+      "board/42",
+      "board/37",
+      "board/34"
+    ],
+    "K": [
+      [
+        13853.263760397715,
+        0.0,
+        1494.7082649926933
+      ],
+      [
+        0.0,
+        13822.528654550631,
+        1208.2355327429957
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "D": [
+      0.16494089730288625,
+      -4.053258172938731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_KD_rms_px": null,
+    "pixel_R": [
+      [
+        0.9979915762538638,
+        -0.010346540462751694,
+        -0.06249610249272255
+      ],
+      [
+        0.010068161453588633,
+        0.9999379490018037,
+        -0.004767627398484239
+      ],
+      [
+        0.06254155299696923,
+        0.00412883113228763,
+        0.9980338205202308
+      ]
+    ],
+    "pixel_t_mm": [
+      113.07896260855598,
+      106.89818078765738,
+      437.20564237137785
+    ],
+    "rigid3d_R": [
+      [
+        0.9980081908757552,
+        -0.011482106228055865,
+        -0.06203073578049992
+      ],
+      [
+        0.01176455140406767,
+        0.9999220166375499,
+        0.004189984935111815
+      ],
+      [
+        0.061977788563029525,
+        -0.004911403064609618,
+        0.9980654446702247
+      ]
+    ],
+    "rigid3d_t_mm": [
+      112.16106820458748,
+      91.50736403579891,
+      442.0628997584379
+    ],
+    "objective_training_metrics": {
+      "pixel": {
+        "xyz_sse_mm2": 13246996.362761077,
+        "pixel_sse_px2": 3303001.3245558357
+      },
+      "rigid3d": {
+        "xyz_sse_mm2": 12742133.783790374,
+        "pixel_sse_px2": 7174277.126641824
+      }
+    },
+    "objective_rotation_difference_deg": 0.5230401532286633,
+    "objective_translation_difference_mm": 16.165169957358106,
+    "pairing_labels": {
+      "board/01": "same",
+      "board/02": "same",
+      "board/03": "same",
+      "board/04": "same",
+      "board/05": "same",
+      "board/06": "same",
+      "board/07": "same",
+      "board/08": "same",
+      "board/09": "same",
+      "board/10": "same",
+      "board/11": "same",
+      "board/15": "same",
+      "board/16": "same",
+      "board/17": "same",
+      "board/22": "same",
+      "board/23": "same",
+      "board/24": "same",
+      "board/26": "same",
+      "board/28": "same",
+      "board/29": "same",
+      "board/31": "same",
+      "board/34": "same",
+      "board/35": "same",
+      "board/36": "same",
+      "board/37": "same",
+      "board/38": "same",
+      "board/39": "same",
+      "board/41": "same",
+      "board/42": "same",
+      "board/43": "same",
+      "board/44": "same",
+      "board/45": "same",
+      "board/46": "same",
+      "board/47": "same",
+      "board/48": "same",
+      "board/49": "same"
+    },
+    "test_pairing_min_margin_px": 506.6919061110636
+  }
+]

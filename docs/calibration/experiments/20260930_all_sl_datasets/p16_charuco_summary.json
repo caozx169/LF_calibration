@@ -1,0 +1,70 @@
+{
+  "dataset": "P16_20260924_230215",
+  "scene_count": 1,
+  "board": {
+    "squares_x": 12,
+    "squares_y": 9,
+    "square_length_mm": 15.0,
+    "marker_length_mm": 11.0,
+    "dictionary": "DICT_5X5_100",
+    "measurement_ids": [
+      0,
+      10,
+      38,
+      77,
+      87
+    ],
+    "roi_radius_px": 5,
+    "minimum_valid_pixels": 9
+  },
+  "method": "OpenCV4.11 ArucoDetector.detectMarkers + CharucoDetector.detectBoard marker-based corner interpolation without camera K (legacy interpolateCornersCharuco binding absent); IDs bind to nominal board.getChessboardCorners(); adjacent physical IDs only. Direct bilinear native SDK XYZ at detected pixels; no plane/scale/rigid fit in length measurement.",
+  "source_gray": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\p16_20260924_230215\\sl_gray.png",
+  "source_native_frame": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\p16_20260924_230215\\sl_frame.npy",
+  "xyz_convention": "raw SDK channels4:7, mm by capture metadata; NOT 1500-Z display/cache transform",
+  "invalid_rule": "SDK status channel1 low3bits !=0, nonfinite XYZ or allzero XYZ invalid; all four bilinear pixels must be valid",
+  "marker_count": 41,
+  "detected_corner_count": 56,
+  "valid_xyz_corners": 56,
+  "adjacent": {
+    "n": 78,
+    "median": 15.038345998174625,
+    "mean": 15.039318113087857,
+    "p05": 14.890132878416988,
+    "p95": 15.171172145729813,
+    "min": 14.80874552135533,
+    "max": 15.330517731978095
+  },
+  "horizontal": {
+    "n": 38,
+    "median": 15.038358932666796,
+    "mean": 15.040714619008494,
+    "p05": 14.926937002051549,
+    "p95": 15.177799611727183,
+    "min": 14.821749389399812,
+    "max": 15.196581654456656
+  },
+  "vertical": {
+    "n": 40,
+    "median": 15.037724194736596,
+    "mean": 15.037991432463254,
+    "p05": 14.890255377828064,
+    "p95": 15.16270775492068,
+    "min": 14.80874552135533,
+    "max": 15.330517731978095
+  },
+  "long_span_per_interval": {
+    "n": 19,
+    "median": 15.029390117497565,
+    "mean": 15.027686387893832,
+    "p05": 14.991201075748924,
+    "p95": 15.053014472161914,
+    "min": 14.97160001167209,
+    "max": 15.07652478354362
+  },
+  "boundaries": [
+    "Only one static scene, gray acquired before XYZ; no synchronization or independent-pose proof.",
+    "15mm is saved board metadata, not certified manufactured length.",
+    "No LF model, no T, no A/Z+C used; does not validate cross-camera extrinsic.",
+    "Ordinary checkerboard is a separate board and separate detector result; not merged with these IDs."
+  ]
+}

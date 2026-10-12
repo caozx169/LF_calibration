@@ -1,0 +1,5020 @@
+{
+  "schema": "deploy_focus_family_evidence_v1",
+  "created_at": "2026-09-26T00:53:44.635893",
+  "read_only": true,
+  "root": "/home/caozx/LFdisp_deploy",
+  "families": [
+    {
+      "session": "20260620_handeye_v1",
+      "change_kind": "legacy_K_and_handeye_plus_geometry",
+      "K": "assets/rigs/20260526_2/camera_intrinsics/center_handeye_result.json",
+      "field": "data/sessions/20260620_handeye_v1/derived/legacy_migrated/field_offset_calibration_pnp/field_calibration_pnp_summary.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result.json",
+      "session_metadata": {
+        "session_id": "20260620_handeye_v1",
+        "created_at": "2026-06-20T17:30:44.773",
+        "frame_count": 21,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 20.0
+        },
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "backend": "galaxy",
+          "exposure_us": 40000.0,
+          "gain_db": 0.0,
+          "packet_size": 8192,
+          "packet_delay": 1000
+        },
+        "metadata": null,
+        "calibration_targets": null
+      },
+      "raw_metadata_count": 21,
+      "robot_metadata_presence": {
+        "piper": 21,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/camera_intrinsics/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 677,
+            "data_dirs": 681,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 18,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-06-20T18:05:17",
+            "source_sessions": [
+              "20260620_handeye_v1",
+              "20260625_handeye_v2"
+            ],
+            "data_dirs": [
+              "data/sessions/20260620_handeye_v1",
+              "data/sessions/20260625_handeye_v2"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09374772135172046,
+              "camera_matrix": [
+                [
+                  1917.41501463822,
+                  0.0,
+                  540.9794681354713
+                ],
+                [
+                  0.0,
+                  1915.8292112950792,
+                  387.41196246195614
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.009192988405253419,
+                -0.035426525726179436,
+                0.002460440240438458,
+                -0.000212038271751062,
+                0.0
+              ]
+            },
+            "sample_count": 20
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "all_samples_initial_result",
+            "outlier_rejection",
+            "runtime_s",
+            "detections_json",
+            "source_sessions",
+            "data_dirs"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/derived/legacy_migrated/field_offset_calibration_pnp/field_calibration_pnp_summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": 4,
+            "source_field_calibration": 5,
+            "source_dir": null,
+            "intrinsics_result": 6,
+            "checkerboard": 8,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 766,
+            "view_spec": 13,
+            "viewidxs_zero_based": 14,
+            "uv_offsets_dv_du": 92,
+            "depth_range_mm": 267,
+            "center_fit": 772,
+            "outputs": 804,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 812,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 805
+          },
+          "metadata": {
+            "created_at": "2026-06-26T19:51:15",
+            "asset_dir": "/home/caozx/LFdisp_deploy/V5View81PB_version7_smoke/online_assets/20260526_2",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/V5View81PB_version7_smoke/online_assets/20260526_2/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/piper_camera_capture_data/center_handeye_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "valid_sample_count": 21,
+            "view_spec": "circle3.5",
+            "viewidxs_zero_based": [
+              12,
+              13,
+              14,
+              20,
+              21,
+              22,
+              23,
+              24,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              56,
+              57,
+              58,
+              59,
+              60,
+              66,
+              67,
+              68
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -3,
+                -1
+              ],
+              [
+                -3,
+                0
+              ],
+              [
+                -3,
+                1
+              ],
+              [
+                -2,
+                -2
+              ],
+              [
+                -2,
+                -1
+              ],
+              [
+                -2,
+                0
+              ],
+              [
+                -2,
+                1
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                -1,
+                -3
+              ],
+              [
+                -1,
+                -2
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                -1,
+                1
+              ],
+              [
+                -1,
+                2
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                0,
+                -3
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                -3
+              ],
+              [
+                1,
+                -2
+              ],
+              [
+                1,
+                -1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                -2
+              ],
+              [
+                2,
+                -1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                -1
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "depth_range_mm": [
+              671.2847192013244,
+              983.5684265042423
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 383,
+              "final_samples": 372,
+              "a_matlab_field": -3257.3933086728352,
+              "b": 0.0,
+              "c_matlab_field": 3.362886281460765,
+              "coef_runtime": {
+                "a": 3257.3933086728352,
+                "b": 0.0,
+                "c": -3.3628862814607645
+              },
+              "residual_rms": 0.04928679493593721,
+              "residual_reject": {
+                "count": 11,
+                "ratio": 0.028720626631853787,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/piper_camera_capture_data/field_offset_calibration_pnp/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/piper_camera_capture_data/field_offset_calibration_pnp/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/piper_camera_capture_data/field_offset_calibration_pnp/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/piper_camera_capture_data/field_offset_calibration_pnp/views_circle3p5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dir",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 677,
+            "data_dirs": 681,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 18,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-06-20T18:05:17",
+            "source_sessions": [
+              "20260620_handeye_v1",
+              "20260625_handeye_v2"
+            ],
+            "data_dirs": [
+              "data/sessions/20260620_handeye_v1",
+              "data/sessions/20260625_handeye_v2"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09374772135172046,
+              "camera_matrix": [
+                [
+                  1917.41501463822,
+                  0.0,
+                  540.9794681354713
+                ],
+                [
+                  0.0,
+                  1915.8292112950792,
+                  387.41196246195614
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.009192988405253419,
+                -0.035426525726179436,
+                0.002460440240438458,
+                -0.000212038271751062,
+                0.0
+              ]
+            },
+            "sample_count": 20
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "all_samples_initial_result",
+            "outlier_rejection",
+            "runtime_s",
+            "detections_json",
+            "source_sessions",
+            "data_dirs"
+          ]
+        }
+      }
+    },
+    {
+      "session": "20260625_handeye_v2",
+      "change_kind": "raw_and_migrated_joint_source_link; no independent session-local fit found",
+      "K": "assets/rigs/20260526_2/camera_intrinsics/center_handeye_result.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result.json",
+      "session_metadata": {
+        "session_id": "20260625_handeye_v2",
+        "created_at": "2026-06-25T17:16:51.208",
+        "frame_count": 24,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 20.0
+        },
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "backend": "galaxy",
+          "exposure_us": 30000.0,
+          "gain_db": 10.0,
+          "packet_size": 8192,
+          "packet_delay": 1000
+        },
+        "metadata": null,
+        "calibration_targets": null
+      },
+      "raw_metadata_count": 24,
+      "robot_metadata_presence": {
+        "piper": 24,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/camera_intrinsics/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 677,
+            "data_dirs": 681,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 18,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-06-20T18:05:17",
+            "source_sessions": [
+              "20260620_handeye_v1",
+              "20260625_handeye_v2"
+            ],
+            "data_dirs": [
+              "data/sessions/20260620_handeye_v1",
+              "data/sessions/20260625_handeye_v2"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09374772135172046,
+              "camera_matrix": [
+                [
+                  1917.41501463822,
+                  0.0,
+                  540.9794681354713
+                ],
+                [
+                  0.0,
+                  1915.8292112950792,
+                  387.41196246195614
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.009192988405253419,
+                -0.035426525726179436,
+                0.002460440240438458,
+                -0.000212038271751062,
+                0.0
+              ]
+            },
+            "sample_count": 20
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "all_samples_initial_result",
+            "outlier_rejection",
+            "runtime_s",
+            "detections_json",
+            "source_sessions",
+            "data_dirs"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 677,
+            "data_dirs": 681,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 18,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-06-20T18:05:17",
+            "source_sessions": [
+              "20260620_handeye_v1",
+              "20260625_handeye_v2"
+            ],
+            "data_dirs": [
+              "data/sessions/20260620_handeye_v1",
+              "data/sessions/20260625_handeye_v2"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09374772135172046,
+              "camera_matrix": [
+                [
+                  1917.41501463822,
+                  0.0,
+                  540.9794681354713
+                ],
+                [
+                  0.0,
+                  1915.8292112950792,
+                  387.41196246195614
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.009192988405253419,
+                -0.035426525726179436,
+                0.002460440240438458,
+                -0.000212038271751062,
+                0.0
+              ]
+            },
+            "sample_count": 20
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "all_samples_initial_result",
+            "outlier_rejection",
+            "runtime_s",
+            "detections_json",
+            "source_sessions",
+            "data_dirs"
+          ]
+        }
+      }
+    },
+    {
+      "session": "calib_checker_20260701_153457",
+      "change_kind": "K_reestimate_and_handeye; focus_change_unknown",
+      "K": "data/sessions/calib_checker_20260701_153457/derived/handeye_branch_resolved_20260710/center_handeye_result.json",
+      "handeye": "data/sessions/calib_checker_20260701_153457/derived/handeye_branch_resolved_20260710/center_handeye_result.json",
+      "session_metadata": {
+        "session_id": "calib_checker_20260701_153457",
+        "created_at": "2026-07-01T15:50:55.129",
+        "frame_count": 31,
+        "purpose": "calib",
+        "checkerboard": null,
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 20000.0,
+          "gain_db": 0.0
+        },
+        "metadata": {
+          "created_from": "operator_viewer",
+          "rig_config": "/home/caozx/LFdisp_deploy/configs/rigs/rig_20260526_2.yaml",
+          "continuous_live_camera": true,
+          "continuous_live_arm": true
+        },
+        "calibration_targets": null
+      },
+      "raw_metadata_count": 31,
+      "robot_metadata_presence": {
+        "piper": 31,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260701_153457/derived/handeye_branch_resolved_20260710/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 1176,
+            "data_dirs": 1179,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-10T02:00:58",
+            "source_sessions": [
+              "calib_checker_20260701_153457"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260701_153457"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.07139409481299687,
+              "camera_matrix": [
+                [
+                  1917.5481172081647,
+                  0.0,
+                  540.6816425152919
+                ],
+                [
+                  0.0,
+                  1917.5230031308913,
+                  377.9976914670465
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.010109458743056212,
+                -0.043568894096976056,
+                0.0012297768725657737,
+                -6.634474060373146e-05,
+                0.0
+              ]
+            },
+            "sample_count": 24
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260701_153457/derived/handeye_branch_resolved_20260710/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 1176,
+            "data_dirs": 1179,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-10T02:00:58",
+            "source_sessions": [
+              "calib_checker_20260701_153457"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260701_153457"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.07139409481299687,
+              "camera_matrix": [
+                [
+                  1917.5481172081647,
+                  0.0,
+                  540.6816425152919
+                ],
+                [
+                  0.0,
+                  1917.5230031308913,
+                  377.9976914670465
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.010109458743056212,
+                -0.043568894096976056,
+                0.0012297768725657737,
+                -6.634474060373146e-05,
+                0.0
+              ]
+            },
+            "sample_count": 24
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        }
+      }
+    },
+    {
+      "session": "camera_lf_calib_20260703_141650",
+      "change_kind": "camera_only_K_field_geometry; no handeye transform",
+      "K": "data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+      "field": "data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+      "modelcoef": "data/sessions/lf_v6_corner_cross5x5_20260709/asset_0703/model_coef/coef_model_disp.json",
+      "session_metadata": {
+        "session_id": "camera_lf_calib_20260703_141650",
+        "created_at": "2026-07-03T14:17:15.317",
+        "frame_count": 155,
+        "purpose": "camera_lf_calibration",
+        "checkerboard": null,
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 20000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 155,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 155
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 8,
+            "data_dirs": 5,
+            "asset_dir": 11,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 14,
+            "camera_intrinsics": 26,
+            "sample_count": 13,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 592,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 114,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-04T21:03:54",
+            "source_sessions": [
+              "camera_lf_calib_20260703_141650"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "distortion_model": "k1k2_p1p2_fixk3",
+              "distortion_model_notes": "standard low-order distortion; k3 fixed",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.05092893173593111,
+              "camera_matrix": [
+                [
+                  1913.9041077006157,
+                  0.0,
+                  540.5825953328377
+                ],
+                [
+                  0.0,
+                  1914.338168364353,
+                  373.83710339352405
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.01240494493067672,
+                -0.05470628822768487,
+                4.665572462979566e-05,
+                0.00022912701249127768,
+                0.0
+              ]
+            },
+            "sample_count": 144,
+            "notes": [
+              "This result intentionally contains no hand-eye transform.",
+              "Downstream LF stages read only camera_intrinsics from this file."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "stage",
+            "source",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "initial_sample_count",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "initial_estimate",
+            "distortion_model_selection",
+            "intrinsics_outlier_rejection",
+            "pnp_reprojection_error_px",
+            "corner_reprojection_error_px",
+            "samples",
+            "notes"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": 10,
+            "source_dir": null,
+            "intrinsics_result": 11,
+            "checkerboard": 13,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 3590,
+            "view_spec": 19,
+            "viewidxs_zero_based": 20,
+            "uv_offsets_dv_du": 42,
+            "depth_range_mm": 105,
+            "center_fit": 3596,
+            "outputs": 3629,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 3637,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 3630
+          },
+          "metadata": {
+            "created_at": "2026-07-09T15:42:30",
+            "source_sessions": [
+              "camera_lf_calib_20260703_141650"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/camera_intrinsics_result.json"
+            },
+            "valid_sample_count": 143,
+            "view_spec": "cross5x5",
+            "viewidxs_zero_based": [
+              22,
+              31,
+              38,
+              39,
+              40,
+              41,
+              42,
+              49,
+              58
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "depth_range_mm": [
+              655.7013590705309,
+              1464.2384725101822
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 2370,
+              "final_samples": 2228,
+              "a_matlab_field": -3384.191961462705,
+              "b": 0.0,
+              "c_matlab_field": 3.5459140482722207,
+              "coef_runtime": {
+                "a": 3384.191961462705,
+                "b": 0.0,
+                "c": -3.545914048272221
+              },
+              "residual_rms": 0.07022462679503322,
+              "residual_reject": {
+                "count": 142,
+                "ratio": 0.059915611814345994,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260703_141650/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/views_cross5x5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "warnings",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "modelcoef": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/lf_v6_corner_cross5x5_20260709/asset_0703/model_coef/coef_model_disp.json",
+          "lines": {
+            "created_at": null,
+            "source_session": null,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": null,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": null,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": 13,
+            "eval_labels": 16,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "fit_labels": [
+              "0703"
+            ],
+            "eval_labels": [
+              "0704",
+              "0703",
+              "old"
+            ],
+            "results": {
+              "0703": {
+                "model_coef_b0": {
+                  "a": 3480.168664635173,
+                  "b": 0.0,
+                  "c": -3.6659323510901953,
+                  "n": 12984
+                },
+                "model_coef_bfree": {
+                  "a": 4393.202817544509,
+                  "b": 120.70616269309322,
+                  "c": -4.088634346707816
+                },
+                "geometry_coef_pnp": {
+                  "a": 3384.191961462705,
+                  "c": -3.545914048272221
+                },
+                "model_over_geometry_a_ratio": 1.0283603011488112,
+                "depth_rmse_model_b0_mm": 13.701786377030407
+              }
+            }
+          },
+          "top_keys": [
+            "pipeline",
+            "corner_csvs",
+            "labels",
+            "fit_labels",
+            "eval_labels",
+            "results",
+            "cross_eval",
+            "slope_diag_csv"
+          ]
+        }
+      }
+    },
+    {
+      "session": "camera_lf_calib_20260704_1520",
+      "change_kind": "camera_only_K_field_geometry; no handeye transform",
+      "K": "data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+      "field": "data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+      "modelcoef": "data/sessions/lf_v6_corner_cross5x5_20260709/asset_0704/model_coef/coef_model_disp.json",
+      "session_metadata": {
+        "session_id": "camera_lf_calib_20260704_1520",
+        "created_at": "2026-07-04T15:20:47.492",
+        "frame_count": 100,
+        "purpose": "camera_lf_calibration",
+        "checkerboard": null,
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 20000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 100,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 100
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 8,
+            "data_dirs": 5,
+            "asset_dir": 11,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 14,
+            "camera_intrinsics": 26,
+            "sample_count": 13,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 607,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 114,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-04T20:55:35",
+            "source_sessions": [
+              "camera_lf_calib_20260704_1520"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "distortion_model": "k1k2_p1p2_fixk3",
+              "distortion_model_notes": "standard low-order distortion; k3 fixed",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.06097528022731729,
+              "camera_matrix": [
+                [
+                  1913.8406085156857,
+                  0.0,
+                  539.701465846243
+                ],
+                [
+                  0.0,
+                  1914.115941554097,
+                  372.76330634640107
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015281926323746007,
+                -0.0263755815765322,
+                0.0001056865064190507,
+                3.6690450116198596e-05,
+                0.0
+              ]
+            },
+            "sample_count": 95,
+            "notes": [
+              "This result intentionally contains no hand-eye transform.",
+              "Downstream LF stages read only camera_intrinsics from this file."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "stage",
+            "source",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "initial_sample_count",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "initial_estimate",
+            "distortion_model_selection",
+            "intrinsics_outlier_rejection",
+            "pnp_reprojection_error_px",
+            "corner_reprojection_error_px",
+            "samples",
+            "notes"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": 10,
+            "source_dir": null,
+            "intrinsics_result": 11,
+            "checkerboard": 13,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 2380,
+            "view_spec": 19,
+            "viewidxs_zero_based": 20,
+            "uv_offsets_dv_du": 42,
+            "depth_range_mm": 105,
+            "center_fit": 2386,
+            "outputs": 2419,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 2427,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 2420
+          },
+          "metadata": {
+            "created_at": "2026-07-09T15:41:42",
+            "source_sessions": [
+              "camera_lf_calib_20260704_1520"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/camera_intrinsics_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/camera_intrinsics_result.json"
+            },
+            "valid_sample_count": 95,
+            "view_spec": "cross5x5",
+            "viewidxs_zero_based": [
+              22,
+              31,
+              38,
+              39,
+              40,
+              41,
+              42,
+              49,
+              58
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "depth_range_mm": [
+              515.647120897825,
+              1483.6821323028837
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 983,
+              "final_samples": 957,
+              "a_matlab_field": -3241.2209356965823,
+              "b": 0.0,
+              "c_matlab_field": 3.362640225072604,
+              "coef_runtime": {
+                "a": 3241.2209356965823,
+                "b": 0.0,
+                "c": -3.3626402250726044
+              },
+              "residual_rms": 0.05265720606211993,
+              "residual_reject": {
+                "count": 26,
+                "ratio": 0.026449643947100712,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_1520/derived/lf_calibration_center_review/field_offset_cross5x5_20260709/views_cross5x5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "warnings",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "modelcoef": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/lf_v6_corner_cross5x5_20260709/asset_0704/model_coef/coef_model_disp.json",
+          "lines": {
+            "created_at": null,
+            "source_session": null,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": null,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": null,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": 13,
+            "eval_labels": 16,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "fit_labels": [
+              "0704"
+            ],
+            "eval_labels": [
+              "0704",
+              "0703",
+              "old"
+            ],
+            "results": {
+              "0704": {
+                "model_coef_b0": {
+                  "a": 3439.763599977324,
+                  "b": 0.0,
+                  "c": -3.6002551686389914,
+                  "n": 8360
+                },
+                "model_coef_bfree": {
+                  "a": 3395.2801913926805,
+                  "b": -5.57513256080005,
+                  "c": -3.5765084647497867
+                },
+                "geometry_coef_pnp": {
+                  "a": 3241.2209356965823,
+                  "c": -3.3626402250726044
+                },
+                "model_over_geometry_a_ratio": 1.0612555170473352,
+                "depth_rmse_model_b0_mm": 8.568117670947107
+              }
+            }
+          },
+          "top_keys": [
+            "pipeline",
+            "corner_csvs",
+            "labels",
+            "fit_labels",
+            "eval_labels",
+            "results",
+            "cross_eval",
+            "slope_diag_csv"
+          ]
+        }
+      }
+    },
+    {
+      "session": "camera_lf_calib_20260704_2030",
+      "change_kind": "white/MLA optical estimation; canonical promotion unknown",
+      "white": "data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/summary.json",
+      "session_metadata": {
+        "session_id": "camera_lf_calib_20260704_2030",
+        "created_at": "2026-07-04T20:33:58.306",
+        "frame_count": 30,
+        "purpose": "camera_lf_calibration",
+        "checkerboard": null,
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 20000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 30,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 30
+      },
+      "source_assets": {
+        "white": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": null,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": null,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": 234,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": 69,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-04T21:24:01",
+            "outputs": {
+              "slope_map": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/slope_map.tif",
+              "mla_centers_local": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/mla_centers_local.npy",
+              "mla_centers_ideal": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/mla_centers_ideal.npy",
+              "mla_ideal_overlay": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/mla_ideal_overlay.png",
+              "full_img_mask": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/full_img_mask.tif",
+              "full_img_mask_overlay": "/home/caozx/LFdisp_deploy/data/sessions/camera_lf_calib_20260704_2030/derived/white_lattice_calibration/full_img_mask_overlay.png"
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "session_dir",
+            "out_dir",
+            "source_image_count",
+            "source_images",
+            "options",
+            "mean_white",
+            "detection",
+            "grouping",
+            "fit",
+            "bad_mask",
+            "outputs",
+            "compare_existing"
+          ]
+        }
+      }
+    },
+    {
+      "session": "calib_checker_20260709_234312",
+      "change_kind": "Piper_board_K_field_geometry_handeye; focus_change_unknown",
+      "K": "data/sessions/calib_checker_20260709_234312/derived/lf_calibration_center_review_20260710_current/camera_intrinsics_result.json",
+      "field": "data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/field_calibration_pnp_summary.json",
+      "handeye": "data/sessions/calib_checker_20260709_234312/derived/handeye_20260710_current/center_handeye_result.json",
+      "session_metadata": {
+        "session_id": "calib_checker_20260709_234312",
+        "created_at": "2026-07-09T23:43:12.226",
+        "frame_count": 100,
+        "purpose": "calib",
+        "checkerboard": null,
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 30000.0,
+          "gain_db": 10.0
+        },
+        "metadata": {
+          "rig_config": "/home/caozx/LFdisp_deploy/configs/rigs/rig_20260526_2.yaml",
+          "continuous_live_camera": true,
+          "continuous_live_arm": true,
+          "arm_backend": "sdk"
+        },
+        "calibration_targets": null
+      },
+      "raw_metadata_count": 100,
+      "robot_metadata_presence": {
+        "piper": 100,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_calibration_center_review_20260710_current/camera_intrinsics_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 8,
+            "data_dirs": 5,
+            "asset_dir": 11,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 14,
+            "camera_intrinsics": 27,
+            "sample_count": 13,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 608,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 115,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-10T00:43:28",
+            "source_sessions": [
+              "calib_checker_20260709_234312"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0,
+              "metadata_source": null
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "distortion_model": "k1k2_p1p2_fixk3",
+              "distortion_model_notes": "standard low-order distortion; k3 fixed",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09077374761434312,
+              "camera_matrix": [
+                [
+                  1911.2378580673405,
+                  0.0,
+                  543.4205075947611
+                ],
+                [
+                  0.0,
+                  1910.17845119068,
+                  370.8749414600185
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.008473282541730583,
+                -0.01572608749130549,
+                -0.0002379877353847864,
+                0.0019093032625430383,
+                0.0
+              ]
+            },
+            "sample_count": 95,
+            "notes": [
+              "This result intentionally contains no hand-eye transform.",
+              "Downstream LF stages read only camera_intrinsics from this file."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "stage",
+            "source",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "initial_sample_count",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "initial_estimate",
+            "distortion_model_selection",
+            "intrinsics_outlier_rejection",
+            "pnp_reprojection_error_px",
+            "corner_reprojection_error_px",
+            "samples",
+            "notes"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/field_calibration_pnp_summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": 10,
+            "source_dir": null,
+            "intrinsics_result": 11,
+            "checkerboard": 13,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 2470,
+            "view_spec": 19,
+            "viewidxs_zero_based": 20,
+            "uv_offsets_dv_du": 42,
+            "depth_range_mm": 105,
+            "center_fit": 2476,
+            "outputs": 2509,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 2517,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 2510
+          },
+          "metadata": {
+            "created_at": "2026-07-10T00:39:47",
+            "source_sessions": [
+              "calib_checker_20260709_234312"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/handeye_20260710_current/center_handeye_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/handeye_20260710_current/center_handeye_result.json"
+            },
+            "valid_sample_count": 95,
+            "view_spec": "cross5x5",
+            "viewidxs_zero_based": [
+              22,
+              31,
+              38,
+              39,
+              40,
+              41,
+              42,
+              49,
+              58
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "depth_range_mm": [
+              602.7363937845947,
+              1345.8561234605
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 1655,
+              "final_samples": 1613,
+              "a_matlab_field": -3548.023444344058,
+              "b": 0.0,
+              "c_matlab_field": 3.76418968373303,
+              "coef_runtime": {
+                "a": 3548.023444344058,
+                "b": 0.0,
+                "c": -3.7641896837330298
+              },
+              "residual_rms": 0.0710987659079812,
+              "residual_reject": {
+                "count": 42,
+                "ratio": 0.025377643504531724,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/lf_geometry_20260710_current/views_cross5x5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "warnings",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312/derived/handeye_20260710_current/center_handeye_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 1885,
+            "data_dirs": 1888,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-07-10T00:37:32",
+            "source_sessions": [
+              "calib_checker_20260709_234312"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/calib_checker_20260709_234312"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 20.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.0901923996817932,
+              "camera_matrix": [
+                [
+                  1911.183617065796,
+                  0.0,
+                  543.417193803316
+                ],
+                [
+                  0.0,
+                  1910.1259940162156,
+                  371.2195765009112
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.008351078625370541,
+                -0.01832904941969637,
+                -0.0001813840804314075,
+                0.0019099119363457614,
+                0.0
+              ]
+            },
+            "sample_count": 76
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "all_samples_initial_result",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        }
+      }
+    },
+    {
+      "session": "flexiv_handeye_20260811_173648",
+      "change_kind": "documented_refocus_K_field_modelcoef_then_fixed_K_handeye",
+      "K": "data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/camera_intrinsics_result.json",
+      "field": "data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/field_calibration_pnp_summary.json",
+      "modelcoef": "assets/rigs/20260526_2/lf_geometry/coef_v5_refocus_20260812.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_refocus_20260812.json",
+      "session_metadata": {
+        "session_id": "flexiv_handeye_20260811_173648",
+        "created_at": "2026-08-11T17:36:50.388",
+        "frame_count": 81,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 81,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 81,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/camera_intrinsics_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 8,
+            "data_dirs": 5,
+            "asset_dir": 11,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 14,
+            "camera_intrinsics": 27,
+            "sample_count": 13,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 593,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 115,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-12T12:17:00",
+            "source_sessions": [
+              "flexiv_handeye_20260811_173648"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/session.json"
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "distortion_model": "k1k2_p1p2_fixk3",
+              "distortion_model_notes": "standard low-order distortion; k3 fixed",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.08489861024340421,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 66,
+            "notes": [
+              "This result intentionally contains no hand-eye transform.",
+              "Downstream LF stages read only camera_intrinsics from this file."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "stage",
+            "source",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "initial_sample_count",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "initial_estimate",
+            "distortion_model_selection",
+            "intrinsics_outlier_rejection",
+            "pnp_reprojection_error_px",
+            "corner_reprojection_error_px",
+            "samples",
+            "notes"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/field_calibration_pnp_summary.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": 10,
+            "source_dir": null,
+            "intrinsics_result": 11,
+            "checkerboard": 13,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 1749,
+            "view_spec": 19,
+            "viewidxs_zero_based": 20,
+            "uv_offsets_dv_du": 42,
+            "depth_range_mm": 105,
+            "center_fit": 1755,
+            "outputs": 1788,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 1796,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 1789
+          },
+          "metadata": {
+            "created_at": "2026-08-12T12:22:06",
+            "source_sessions": [
+              "flexiv_handeye_20260811_173648"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/camera_intrinsics_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/camera_intrinsics_result.json"
+            },
+            "valid_sample_count": 68,
+            "view_spec": "cross5x5",
+            "viewidxs_zero_based": [
+              22,
+              31,
+              38,
+              39,
+              40,
+              41,
+              42,
+              49,
+              58
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "depth_range_mm": [
+              522.6707611606017,
+              885.2268919167432
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 1372,
+              "final_samples": 1356,
+              "a_matlab_field": -3500.5419756910314,
+              "b": 0.0,
+              "c_matlab_field": 4.162955649830815,
+              "coef_runtime": {
+                "a": 3500.5419756910314,
+                "b": 0.0,
+                "c": -4.162955649830815
+              },
+              "residual_rms": 0.050803897679911204,
+              "residual_reject": {
+                "count": 16,
+                "ratio": 0.011661807580174927,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/views_cross5x5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "warnings",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "modelcoef": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/coef_v5_refocus_20260812.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": 4,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": null,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": 5,
+            "checkerboard": null,
+            "camera_intrinsics": null,
+            "sample_count": 7,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": 81,
+            "coef_bfree": 86,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 6
+          },
+          "metadata": {
+            "created_at": "2026-08-12T12:25:09",
+            "source_session": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/camera_intrinsics_result.json",
+            "sample_count": 69,
+            "coef_b0": {
+              "a": 3745.0348777840095,
+              "b": 0.0,
+              "c": -4.483178945601708
+            },
+            "coef_bfree": {
+              "a": 2973.7511888667004,
+              "b": -74.48743086020802,
+              "c": -3.8923616694892265
+            },
+            "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648/derived/lf_calibration_refocus_20260812/field_offset/field_calibration_pnp.mat"
+          },
+          "top_keys": [
+            "created_at",
+            "pipeline",
+            "source_session",
+            "intrinsics_result",
+            "field_calibration_mat",
+            "sample_count",
+            "train_indices",
+            "test_indices",
+            "coef_b0",
+            "coef_bfree",
+            "corner_train",
+            "corner_test",
+            "corner_all",
+            "runtime_s"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_refocus_20260812.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 3006,
+            "data_dirs": 3009,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-12T12:27:47",
+            "source_sessions": [
+              "flexiv_handeye_20260811_173648"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_20260811_173648"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "provided",
+              "provided_camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "provided_dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ],
+              "reestimated_rms_px": null,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 74
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        }
+      }
+    },
+    {
+      "session": "flexiv_handeye_recalib_20260812_205600",
+      "change_kind": "handeye_only_fit_with_provided_unchanged_KD",
+      "K": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260812.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260812.json",
+      "session_metadata": {
+        "session_id": "flexiv_handeye_recalib_20260812_205600",
+        "created_at": "2026-08-12T20:55:17.409",
+        "frame_count": 11,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 11,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 11,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260812.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 730,
+            "data_dirs": 733,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-12T20:57:29",
+            "source_sessions": [
+              "flexiv_handeye_recalib_20260812_205600"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_recalib_20260812_205600"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "provided",
+              "provided_camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "provided_dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ],
+              "reestimated_rms_px": null,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 11
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260812.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 730,
+            "data_dirs": 733,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-12T20:57:29",
+            "source_sessions": [
+              "flexiv_handeye_recalib_20260812_205600"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_recalib_20260812_205600"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "provided",
+              "provided_camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "provided_dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ],
+              "reestimated_rms_px": null,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 11
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        }
+      }
+    },
+    {
+      "session": "daheng_holegrid_fix_20260824_205015",
+      "change_kind": "extrinsic_only_correction_with_unchanged_KD",
+      "K": "assets/rigs/20260526_2/handeye/center_handeye_result_holegrid_fix_20260824.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result_holegrid_fix_20260824.json",
+      "session_metadata": {
+        "session_id": null,
+        "created_at": null,
+        "frame_count": null,
+        "purpose": null,
+        "checkerboard": null,
+        "arm": null,
+        "camera": null,
+        "metadata": null,
+        "calibration_targets": null
+      },
+      "raw_metadata_count": 0,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_holegrid_fix_20260824.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 730,
+            "data_dirs": 733,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": 738,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T20:50:57.638924+08:00",
+            "source_sessions": [
+              "flexiv_handeye_recalib_20260812_205600"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_recalib_20260812_205600"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "provided",
+              "provided_camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "provided_dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ],
+              "reestimated_rms_px": null,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 11,
+            "derived_from": {
+              "base_result": "center_handeye_result_flexiv_recalib_20260812.json",
+              "method": "daheng_holegrid_handeye_fix",
+              "fix_session": "data/sessions/daheng_holegrid_fix_20260824_205015/result.json",
+              "reference_scene": "data/sessions/screwdriver_one_shot_20260814_211126/derived/one_shot/run.json",
+              "correction_rotation_deg": 0.06982810262802952,
+              "correction_translation_mm": [
+                5.187311394687422,
+                0.8427186797648617,
+                0.0
+              ],
+              "post_fix_offset_mm": {
+                "median": 0.4987600794699648,
+                "p90": 1.155369648558848,
+                "max": 2.3852008168384766
+              }
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json",
+            "derived_from"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_holegrid_fix_20260824.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 730,
+            "data_dirs": 733,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": 738,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T20:50:57.638924+08:00",
+            "source_sessions": [
+              "flexiv_handeye_recalib_20260812_205600"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_recalib_20260812_205600"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "provided",
+              "provided_camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "provided_dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ],
+              "reestimated_rms_px": null,
+              "camera_matrix": [
+                [
+                  1927.8982389027362,
+                  0.0,
+                  545.6418193087658
+                ],
+                [
+                  0.0,
+                  1927.1763600616696,
+                  371.80681773815814
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.015853810070270327,
+                0.026145159953696533,
+                0.0004592245367320491,
+                0.0010955603974037737,
+                0.0
+              ]
+            },
+            "sample_count": 11,
+            "derived_from": {
+              "base_result": "center_handeye_result_flexiv_recalib_20260812.json",
+              "method": "daheng_holegrid_handeye_fix",
+              "fix_session": "data/sessions/daheng_holegrid_fix_20260824_205015/result.json",
+              "reference_scene": "data/sessions/screwdriver_one_shot_20260814_211126/derived/one_shot/run.json",
+              "correction_rotation_deg": 0.06982810262802952,
+              "correction_translation_mm": [
+                5.187311394687422,
+                0.8427186797648617,
+                0.0
+              ],
+              "post_fix_offset_mm": {
+                "median": 0.4987600794699648,
+                "p90": 1.155369648558848,
+                "max": 2.3852008168384766
+              }
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json",
+            "derived_from"
+          ]
+        }
+      }
+    },
+    {
+      "session": "flexiv_handeye_replay_20260824_210626",
+      "change_kind": "K_reestimate_handeye_and_geometry_coef; no new field fit found; focus unknown",
+      "K": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+      "handeye": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+      "geometrycoef": "assets/rigs/20260526_2/lf_geometry/lf_disp_depth_result_handeye20260824_prefield.json",
+      "session_metadata": {
+        "session_id": "flexiv_handeye_replay_20260824_210626",
+        "created_at": "2026-08-24T21:06:26.839",
+        "frame_count": 11,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 11,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 11,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 418,
+            "data_dirs": 421,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T21:08:37",
+            "source_sessions": [
+              "flexiv_handeye_replay_20260824_210626"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.10393929502532219,
+              "camera_matrix": [
+                [
+                  1931.925211812913,
+                  0.0,
+                  545.0622203442924
+                ],
+                [
+                  0.0,
+                  1931.0086288938298,
+                  371.51326552343386
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.02827190751244449,
+                0.24923382111479622,
+                0.0010128040225605075,
+                0.0009045055026964943,
+                0.0
+              ]
+            },
+            "sample_count": 11
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        },
+        "handeye": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 418,
+            "data_dirs": 421,
+            "asset_dir": 15,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 5,
+            "camera_intrinsics": 17,
+            "sample_count": 4,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T21:08:37",
+            "source_sessions": [
+              "flexiv_handeye_replay_20260824_210626"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626"
+            ],
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.10393929502532219,
+              "camera_matrix": [
+                [
+                  1931.925211812913,
+                  0.0,
+                  545.0622203442924
+                ],
+                [
+                  0.0,
+                  1931.0086288938298,
+                  371.51326552343386
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                -0.02827190751244449,
+                0.24923382111479622,
+                0.0010128040225605075,
+                0.0009045055026964943,
+                0.0
+              ]
+            },
+            "sample_count": 11
+          },
+          "top_keys": [
+            "created_at",
+            "setup",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "T_camera_base",
+            "T_base_camera",
+            "T_tool_board",
+            "T_board_tool",
+            "summaries",
+            "pnp_reprojection_error_px",
+            "handeye_residuals",
+            "optimization",
+            "samples",
+            "outlier_rejection",
+            "branch_resolution",
+            "source_sessions",
+            "data_dirs",
+            "runtime_s",
+            "detections_json"
+          ]
+        },
+        "geometrycoef": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/lf_disp_depth_result_handeye20260824_prefield.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": 10,
+            "checkerboard": 11,
+            "camera_intrinsics": null,
+            "sample_count": 305,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": 58,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 126,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": 8093,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": 17,
+            "convention": 107,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T21:15:11",
+            "source_sessions": [
+              "flexiv_handeye_replay_20260824_210626"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json"
+            },
+            "sample_count": 11,
+            "selected_coef": {
+              "a": 3501.7687193888933,
+              "b": 0.0,
+              "c": -4.073842707818442,
+              "mat_path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/coef_handeye20260824_prefield.mat"
+            },
+            "preprocess": {
+              "view_pattern": "cross5",
+              "offset_order": "dv_du",
+              "view_offsets_dv_du": [
+                [
+                  -2,
+                  0
+                ],
+                [
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  -2
+                ],
+                [
+                  0,
+                  -1
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "viewidxs_zero_based": [
+                22,
+                31,
+                38,
+                39,
+                40,
+                41,
+                42,
+                49,
+                58
+              ],
+              "apply_existing_field_offset": false,
+              "image_size_hw": [
+                768,
+                1024
+              ],
+              "flip_h": false,
+              "flip_w": false
+            },
+            "convention": {
+              "observed_norm_shift": "(dx * du + dy * dv) / (du**2 + dv**2)",
+              "model_disparity": "-observed_norm_shift",
+              "coef_formula": "model_disparity = a / (depth_mm + b) + c",
+              "coef_units": {
+                "depth": "mm",
+                "disparity": "pixels per view-offset step"
+              }
+            },
+            "fit_fixed_b0": {
+              "a": 3501.7687193888933,
+              "b": 0.0,
+              "c": -4.073842707818442,
+              "used_count": 7742,
+              "residual_mean": -8.00760187226411e-16,
+              "residual_rmse": 0.10187554653679597,
+              "residual_median_abs": 0.06978054805782552,
+              "residual_max_abs": 0.35676398029428036,
+              "outlier_iterations": 4,
+              "outlier_abs_disp": 0.15,
+              "outlier_sigma": 4.0,
+              "rejected_count": 2,
+              "depth_range_mm": [
+                524.2985681282363,
+                701.0046427515334
+              ],
+              "disp_range": [
+                0.7823696136474609,
+                2.68809175491333
+              ]
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "intrinsics_result",
+            "checkerboard",
+            "preprocess",
+            "intrinsics",
+            "convention",
+            "samples",
+            "sample_count",
+            "ok_sample_count",
+            "observations",
+            "fit_fixed_b0",
+            "fit_free_b_diagnostic",
+            "selected_coef",
+            "plot",
+            "runtime_s"
+          ]
+        }
+      }
+    },
+    {
+      "session": "flexiv_lf_checkerboard_corrected_20260824",
+      "change_kind": "geometry_coef_reestimate_using_0824_K; with/without_existing_0812_field",
+      "geometrycoef": "data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5/lf_disp_depth_result.json",
+      "geometrycoef_field": "data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5_fieldpnp_20260812/lf_disp_depth_result.json",
+      "session_metadata": {
+        "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+        "created_at": "2026-08-24T22:54:41.361",
+        "frame_count": 12,
+        "purpose": "handeye_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 12,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 12,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {
+        "geometrycoef": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5/lf_disp_depth_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": 10,
+            "checkerboard": 11,
+            "camera_intrinsics": null,
+            "sample_count": 322,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": 58,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 126,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": 8814,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": 17,
+            "convention": 107,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-24T23:44:16",
+            "source_sessions": [
+              "flexiv_lf_checkerboard_corrected_20260824"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json"
+            },
+            "sample_count": 12,
+            "selected_coef": {
+              "a": 3801.664575523061,
+              "b": 0.0,
+              "c": -4.651174872227122,
+              "mat_path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5/coef_new_intrinsics_cross5.mat"
+            },
+            "preprocess": {
+              "view_pattern": "cross5",
+              "offset_order": "dv_du",
+              "view_offsets_dv_du": [
+                [
+                  -2,
+                  0
+                ],
+                [
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  -2
+                ],
+                [
+                  0,
+                  -1
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "viewidxs_zero_based": [
+                22,
+                31,
+                38,
+                39,
+                40,
+                41,
+                42,
+                49,
+                58
+              ],
+              "apply_existing_field_offset": false,
+              "image_size_hw": [
+                768,
+                1024
+              ],
+              "flip_h": false,
+              "flip_w": false
+            },
+            "convention": {
+              "observed_norm_shift": "(dx * du + dy * dv) / (du**2 + dv**2)",
+              "model_disparity": "-observed_norm_shift",
+              "coef_formula": "model_disparity = a / (depth_mm + b) + c",
+              "coef_units": {
+                "depth": "mm",
+                "disparity": "pixels per view-offset step"
+              }
+            },
+            "fit_fixed_b0": {
+              "a": 3801.664575523061,
+              "b": 0.0,
+              "c": -4.651174872227122,
+              "used_count": 8448,
+              "residual_mean": 3.0166315573456077e-15,
+              "residual_rmse": 0.1168951018476577,
+              "residual_median_abs": 0.09058567537352813,
+              "residual_max_abs": 0.40639892659300525,
+              "outlier_iterations": 4,
+              "outlier_abs_disp": 0.15,
+              "outlier_sigma": 4.0,
+              "rejected_count": 0,
+              "depth_range_mm": [
+                486.22827837703835,
+                633.3902318887798
+              ],
+              "disp_range": [
+                1.210906982421875,
+                3.282958984375
+              ]
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "intrinsics_result",
+            "checkerboard",
+            "preprocess",
+            "intrinsics",
+            "convention",
+            "samples",
+            "sample_count",
+            "ok_sample_count",
+            "observations",
+            "fit_fixed_b0",
+            "fit_free_b_diagnostic",
+            "selected_coef",
+            "plot",
+            "runtime_s"
+          ]
+        },
+        "geometrycoef_field": {
+          "path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5_fieldpnp_20260812/lf_disp_depth_result.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": 10,
+            "checkerboard": 11,
+            "camera_intrinsics": null,
+            "sample_count": 322,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": 58,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 126,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": 8814,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": 17,
+            "convention": 107,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-08-25T00:30:13",
+            "source_sessions": [
+              "flexiv_lf_checkerboard_corrected_20260824"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824"
+            ],
+            "asset_dir": "/tmp/lfdisp_fieldpnp_assets.kExnGW",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 15.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json"
+            },
+            "sample_count": 12,
+            "selected_coef": {
+              "a": 3777.97864997115,
+              "b": 0.0,
+              "c": -4.629272943209613,
+              "mat_path": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5_fieldpnp_20260812/coef_new_intrinsics_cross5.mat"
+            },
+            "preprocess": {
+              "view_pattern": "cross5",
+              "offset_order": "dv_du",
+              "view_offsets_dv_du": [
+                [
+                  -2,
+                  0
+                ],
+                [
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  -2
+                ],
+                [
+                  0,
+                  -1
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "viewidxs_zero_based": [
+                22,
+                31,
+                38,
+                39,
+                40,
+                41,
+                42,
+                49,
+                58
+              ],
+              "apply_existing_field_offset": true,
+              "image_size_hw": [
+                768,
+                1024
+              ],
+              "flip_h": false,
+              "flip_w": false
+            },
+            "convention": {
+              "observed_norm_shift": "(dx * du + dy * dv) / (du**2 + dv**2)",
+              "model_disparity": "-observed_norm_shift",
+              "coef_formula": "model_disparity = a / (depth_mm + b) + c",
+              "coef_units": {
+                "depth": "mm",
+                "disparity": "pixels per view-offset step"
+              }
+            },
+            "fit_fixed_b0": {
+              "a": 3777.97864997115,
+              "b": 0.0,
+              "c": -4.629272943209613,
+              "used_count": 8441,
+              "residual_mean": -2.162100481933204e-15,
+              "residual_rmse": 0.04102381506789822,
+              "residual_median_abs": 0.026190374331396704,
+              "residual_max_abs": 0.15474313574268628,
+              "outlier_iterations": 4,
+              "outlier_abs_disp": 0.15,
+              "outlier_sigma": 4.0,
+              "rejected_count": 7,
+              "depth_range_mm": [
+                486.2278674005657,
+                633.3902375102776
+              ],
+              "disp_range": [
+                1.3013916015625,
+                3.1903610229492188
+              ]
+            }
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "intrinsics_result",
+            "checkerboard",
+            "preprocess",
+            "intrinsics",
+            "convention",
+            "samples",
+            "sample_count",
+            "ok_sample_count",
+            "observations",
+            "fit_fixed_b0",
+            "fit_free_b_diagnostic",
+            "selected_coef",
+            "plot",
+            "runtime_s"
+          ]
+        }
+      }
+    },
+    {
+      "session": "flexiv_xy_checkerboard_fov_yaw_20260825",
+      "change_kind": "validation_scan; not itself evidence of refocus/recalibration",
+      "session_metadata": {
+        "session_id": "flexiv_xy_checkerboard_fov_yaw_20260825",
+        "created_at": "2026-08-25T14:54:07.715",
+        "frame_count": 14,
+        "purpose": "perception_xy_scan",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 14,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 14,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {}
+    },
+    {
+      "session": "flexiv_xyz_checkerboard_scan_20260825_163029",
+      "change_kind": "validation_scan; not itself evidence of refocus/recalibration",
+      "session_metadata": {
+        "session_id": "flexiv_xyz_checkerboard_scan_20260825_163029",
+        "created_at": "2026-08-25T16:30:29.373",
+        "frame_count": 62,
+        "purpose": "perception_xyz_field_depth_scan",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 15.0
+        },
+        "arm": {
+          "adapter": "flexiv_rdk",
+          "requested_serial": "Rizon4-063792",
+          "serial": "Rizon4-063792",
+          "model": "Rizon4",
+          "software_version": "v3.11.1",
+          "license": "RDK-Professional",
+          "dof": 7,
+          "rdk_version": "1.9.2"
+        },
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 62,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 62,
+        "arm": 0,
+        "neither": 0
+      },
+      "source_assets": {}
+    },
+    {
+      "session": "checker_105mm_20260916_192035",
+      "change_kind": "new_camera_only_K_field_V6modelcoef_for_named105mm; focus state not serialized",
+      "K": "assets/rigs/20260526_2/lf_geometry/camera_intrinsics_105mm_20260916.json",
+      "field": "assets/rigs/20260526_2/lf_geometry/field_calibration_pnp_summary_105mm_20260916.json",
+      "modelcoef": "assets/rigs/20260526_2/lf_geometry/coef_model_disp_105mm_20260916.json",
+      "session_metadata": {
+        "session_id": "checker_105mm_20260916_192035",
+        "created_at": "2026-09-16T19:20:35.117",
+        "frame_count": 21,
+        "purpose": "camera_lf_calibration",
+        "checkerboard": {
+          "cols": 11,
+          "rows": 8,
+          "square_mm": 25.0
+        },
+        "arm": null,
+        "camera": {
+          "serial": "CFR24070002",
+          "model": "MARS-6500-18GTM-TF",
+          "exposure_us": 80000.0,
+          "gain_db": 0.0
+        },
+        "metadata": null,
+        "calibration_targets": [
+          "camera_intrinsics",
+          "lf_disparity_depth",
+          "lf_field_offset"
+        ]
+      },
+      "raw_metadata_count": 21,
+      "robot_metadata_presence": {
+        "piper": 0,
+        "flexiv": 0,
+        "arm": 0,
+        "neither": 21
+      },
+      "source_assets": {
+        "K": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/camera_intrinsics_105mm_20260916.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 8,
+            "data_dirs": 5,
+            "asset_dir": 11,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": 14,
+            "camera_intrinsics": 27,
+            "sample_count": 13,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": 608,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 115,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "created_at": "2026-09-16T19:38:40",
+            "source_sessions": [
+              "checker_105mm_20260916_192035"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/session.json"
+            },
+            "camera_intrinsics": {
+              "source": "reestimated",
+              "distortion_model": "none",
+              "distortion_model_notes": "pinhole only; all distortion fixed to zero",
+              "provided_camera_matrix": null,
+              "provided_dist_coeffs": null,
+              "reestimated_rms_px": 0.09523928951906106,
+              "camera_matrix": [
+                [
+                  4151.907732189928,
+                  0.0,
+                  593.8359677373156
+                ],
+                [
+                  0.0,
+                  4154.927506897283,
+                  371.9015856177638
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "dist_coeffs": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "sample_count": 21,
+            "notes": [
+              "This result intentionally contains no hand-eye transform.",
+              "Downstream LF stages read only camera_intrinsics from this file."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "stage",
+            "source",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "initial_sample_count",
+            "sample_count",
+            "checkerboard",
+            "center_view",
+            "camera_intrinsics",
+            "initial_estimate",
+            "distortion_model_selection",
+            "intrinsics_outlier_rejection",
+            "pnp_reprojection_error_px",
+            "corner_reprojection_error_px",
+            "samples",
+            "notes"
+          ]
+        },
+        "field": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_pnp_summary_105mm_20260916.json",
+          "lines": {
+            "created_at": 2,
+            "source_session": null,
+            "source_sessions": 6,
+            "data_dirs": 3,
+            "asset_dir": 9,
+            "source_field_calibration": 10,
+            "source_dir": null,
+            "intrinsics_result": 11,
+            "checkerboard": 13,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": 585,
+            "view_spec": 19,
+            "viewidxs_zero_based": 20,
+            "uv_offsets_dv_du": 42,
+            "depth_range_mm": 105,
+            "center_fit": 591,
+            "outputs": 624,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": 632,
+            "fit_labels": null,
+            "eval_labels": null,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": 625
+          },
+          "metadata": {
+            "created_at": "2026-09-16T19:39:08",
+            "source_sessions": [
+              "checker_105mm_20260916_192035"
+            ],
+            "data_dirs": [
+              "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035"
+            ],
+            "asset_dir": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/online_assets",
+            "source_field_calibration": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/field_calibration_photometric.mat",
+            "intrinsics_result": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/camera_intrinsics_result.json",
+            "checkerboard": {
+              "cols": 11,
+              "rows": 8,
+              "square_mm": 25.0,
+              "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/camera_intrinsics_result.json"
+            },
+            "valid_sample_count": 17,
+            "view_spec": "cross5x5",
+            "viewidxs_zero_based": [
+              22,
+              31,
+              38,
+              39,
+              40,
+              41,
+              42,
+              49,
+              58
+            ],
+            "uv_offsets_dv_du": [
+              [
+                -2,
+                0
+              ],
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "depth_range_mm": [
+              1659.487746132927,
+              2216.051378186323
+            ],
+            "center_fit": {
+              "block_xy_one_based": [
+                2,
+                2
+              ],
+              "initial_samples": 277,
+              "final_samples": 269,
+              "a_matlab_field": -15271.993434748898,
+              "b": 0.0,
+              "c_matlab_field": 7.935117204627708,
+              "coef_runtime": {
+                "a": 15271.993434748898,
+                "b": 0.0,
+                "c": -7.935117204627707
+              },
+              "residual_rms": 0.06081301052841385,
+              "residual_reject": {
+                "count": 8,
+                "ratio": 0.02888086642599278,
+                "applied": true
+              }
+            },
+            "outputs": {
+              "field_calibration_mat": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/field_offset/field_calibration_pnp.mat",
+              "coef_mat": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/field_offset/coef_pnp.mat",
+              "summary_json": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/field_offset/field_calibration_pnp_summary.json",
+              "view_cache_dir": "/home/caozx/LFdisp_deploy/data/sessions/checker_105mm_20260916_192035/derived/lf_calibration/field_offset/views_cross5x5_prefield",
+              "view_cache_format": "tif"
+            },
+            "notes": [
+              "Depths are per-corner solvePnP depths from the center view, not structured-light projected depth.",
+              "Views are extracted with extract_prefield_float; existing fieldoffset is not applied to the fitted views."
+            ]
+          },
+          "top_keys": [
+            "created_at",
+            "data_dirs",
+            "source_sessions",
+            "asset_dir",
+            "source_field_calibration",
+            "intrinsics_result",
+            "detections_json",
+            "checkerboard",
+            "view_spec",
+            "viewidxs_zero_based",
+            "viewidxs_one_based",
+            "uv_offsets_dv_du",
+            "center_view_local_index",
+            "partial_policy",
+            "image_size_hw",
+            "block_size_hw",
+            "samples",
+            "valid_sample_count",
+            "total_corner_count",
+            "depth_range_mm",
+            "center_fit",
+            "warnings",
+            "blocks",
+            "outputs",
+            "runtime_s",
+            "notes"
+          ]
+        },
+        "modelcoef": {
+          "path": "/home/caozx/LFdisp_deploy/assets/rigs/20260526_2/lf_geometry/coef_model_disp_105mm_20260916.json",
+          "lines": {
+            "created_at": null,
+            "source_session": null,
+            "source_sessions": null,
+            "data_dirs": null,
+            "asset_dir": null,
+            "source_field_calibration": null,
+            "source_dir": null,
+            "intrinsics_result": null,
+            "checkerboard": null,
+            "camera_intrinsics": null,
+            "sample_count": null,
+            "valid_sample_count": null,
+            "view_spec": null,
+            "viewidxs_zero_based": null,
+            "uv_offsets_dv_du": null,
+            "depth_range_mm": null,
+            "center_fit": null,
+            "outputs": null,
+            "selected_coef": null,
+            "derived_from": null,
+            "coef": null,
+            "coef_b0": null,
+            "coef_bfree": null,
+            "preprocess": null,
+            "convention": null,
+            "inputs": null,
+            "selected_assets": null,
+            "source_data": null,
+            "notes": null,
+            "fit_labels": 9,
+            "eval_labels": 12,
+            "model": null,
+            "checkpoint": null,
+            "field_calibration_mat": null
+          },
+          "metadata": {
+            "fit_labels": [
+              "0916"
+            ],
+            "eval_labels": [
+              "0916"
+            ],
+            "results": {
+              "0916": {
+                "model_coef_b0": {
+                  "a": 15940.277771686657,
+                  "b": 0.0,
+                  "c": -8.31380126913227,
+                  "n": 1848
+                },
+                "model_coef_bfree": {
+                  "a": 32989.8692582691,
+                  "b": 835.3403069117679,
+                  "c": -11.965512200139793
+                },
+                "geometry_coef_pnp": {
+                  "a": null,
+                  "c": null
+                },
+                "model_over_geometry_a_ratio": null,
+                "depth_rmse_model_b0_mm": 14.707578972210442
+              }
+            }
+          },
+          "top_keys": [
+            "pipeline",
+            "corner_csvs",
+            "labels",
+            "fit_labels",
+            "eval_labels",
+            "results",
+            "cross_eval",
+            "slope_diag_csv"
+          ]
+        }
+      }
+    }
+  ],
+  "user_facts_20260926": [
+    "Recalibration in June-August can follow refocusing or only camera/arm extrinsic change; recalibration timestamp is not itself a focus event.",
+    "P16 old0806 and1222 share sensor/MLA/105mm main lens, but focus was adjusted.",
+    "0916/0924 same hardware family with focus adjustment history; exact inter-date focus relation unknown, do not merge automatically.",
+    "Current robot15mm12x9 board mainly used for LF; robot25mm12x9 board for RealSense, user says LF did not capture that robot25mm board.",
+    "Keep reported board_mm distinct from physical board identity and robot/standalone mounting."
+  ],
+  "board_identity_evidence": [
+    {
+      "sessions": [
+        "camera_lf_calib_20260703_141650",
+        "camera_lf_calib_20260704_1520"
+      ],
+      "reported_square_mm": 25,
+      "inner_corners": [
+        11,
+        8
+      ],
+      "visual": "Large frameless DFvision board on stand/box; label partially readable Q12-34... in0703; no robot coupling seen in inspected previews; metadata is camera-only",
+      "physical_board_identity": "standalone DFvision family, exact unit/size independently unmeasured",
+      "previews": [
+        "0703_center.png",
+        "0703_077_center.png",
+        "0704_center.png",
+        "0704_050_center.png"
+      ]
+    },
+    {
+      "sessions": [
+        "calib_checker_20260709_234312"
+      ],
+      "reported_square_mm": 20,
+      "inner_corners": [
+        11,
+        8
+      ],
+      "visual": "Small framed board at Piper end; raw metadata has Piper pose",
+      "physical_board_identity": "Piper mounted20mm recorded board; distinct from current Flexiv15/25mm discussion",
+      "previews": [
+        "0709_center.png"
+      ]
+    },
+    {
+      "sessions": [
+        "checker_105mm_20260916_192035"
+      ],
+      "reported_square_mm": 25,
+      "inner_corners": [
+        11,
+        8
+      ],
+      "visual": "Standalone frameless board visibly marked DFvision Q12-340-25; no robot clamp in inspected preview; raw metadata is camera-only",
+      "physical_board_identity": "DFvision Q12-340-25 label supports standalone25mm type; not conflated with RealSense robot25mm board",
+      "previews": [
+        "0916_center.png"
+      ]
+    }
+  ],
+  "correction_trace": [
+    {
+      "path": "docs/calibration/lf_depth_eval_protocol_20260704.md",
+      "lines": [
+        66,
+        69,
+        224,
+        227
+      ],
+      "claim": "Two camera-only sessions corrected20->25mm on0704; compare previously failed to pass square-mm through."
+    },
+    {
+      "git_commit": "571cebf754e8913318312cadad8afb3f1effdfdd",
+      "date": "2026-07-09T16:26:07+08:00",
+      "claim": "Guard checkerboard scale; metadata resolver replaced silent20mm fallback; STATUS changed0703 geometry a2707.353464150 to3384.191961463."
+    },
+    {
+      "path": "docs/calibration/lf_camera_accuracy_robustness_fable_handoff_20260710.md",
+      "lines": [
+        191,
+        211,
+        295,
+        319
+      ],
+      "claim": "Preserves corrected25mm family and separate0709 physical20mm session; not an independent ruler certification."
+    }
+  ],
+  "limits": [
+    "A/c, K drift, or a new calibration output alone do not identify a focus change.",
+    "Logical asset_dir reuse does not prove historical files were byte-identical.",
+    "No camera/robot access, inference, refit, new preprocessing or pixel metric evaluation performed.",
+    "No automatic merge of0916/0924 focus state; physical stable optics needs dated user confirmation or optical-state records."
+  ],
+  "comparisons": {
+    "same_cross5_b0_definition_0703_vs0704": {
+      "fx_delta_percent": 0.0033178930704869103,
+      "geometry_a_delta_percent": 4.411023765505706,
+      "geometry_0703": {
+        "a": 3384.191961462705,
+        "b": 0.0,
+        "c": -3.545914048272221
+      },
+      "geometry_0704": {
+        "a": 3241.2209356965823,
+        "b": 0.0,
+        "c": -3.3626402250726044
+      },
+      "interpretation": "Nearly equal K does not establish same focus; coefficient change has dataset/reference/gauge confounds and cannot uniquely establish refocus."
+    },
+    "0703_same_raw_board_scale_correction_in_git": {
+      "old_reported_a": 2707.35346415,
+      "corrected_a": 3384.191961463,
+      "ratio": 1.250000048488497,
+      "old_board_mm": 20,
+      "corrected_board_mm": 25,
+      "source": "git show 571cebf -- STATUS.md",
+      "interpretation": "25% a change is explained by board scale correction on the same dataset, not a new capture/focus event."
+    },
+    "0812_evening_KD_fixed": {
+      "K_exactly_equal": true,
+      "D_exactly_equal": true
+    },
+    "0824_holegrid_KD_fixed": {
+      "K_exactly_equal": true,
+      "D_exactly_equal": true
+    },
+    "0824_new_reestimated_K_vs0812": {
+      "fx_delta_percent": 0.20887891429730576,
+      "focus_change": "unknown; reestimation is observed, physical focus motion is not recorded"
+    }
+  }
+}

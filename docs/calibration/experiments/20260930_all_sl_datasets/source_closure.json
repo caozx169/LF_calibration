@@ -1,0 +1,39 @@
+{
+  "date": "2026-09-30",
+  "initial_decode_candidates": 376,
+  "initial_decoded_success": 376,
+  "initial_decode_failures": 0,
+  "additional_alias_boundary_decodes": 3,
+  "total_decoded_success": 379,
+  "remaining_decode_candidates": 0,
+  "representative_unknown_raw_groups": 48,
+  "representative_previews": 138,
+  "representative_preview_failures_after_ascii_path_retry": 0,
+  "SDK": "MPSizectorS SDK V2.47, DLL FileVersion/ProductVersion2.4.7.0; file-only Load→RemoveBurrps→float frame, no sensor object/open",
+  "deduplication": {
+    "file": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\source_duplicates.json",
+    "source_record_scope": 2304,
+    "scope_note": "Initial376 decoded plus1928 existing gray/XYZ cache records, including nonchecker; extra3 alias checks saved separately. Not a unique-checker count.",
+    "exact_clusters": 222,
+    "exact_redundant_records": 288,
+    "gray_equal_xyz_nonexact_pairs": 274,
+    "invalid_sentinel_normalization_promoted_pairs": 0,
+    "variant_details": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\source_duplicate_variants.json",
+    "boundary": "Representative shared finite XYZ values are exactly equal in all13 source-pair groups; finite masks still differ after documented sentinel normalization. Do not infer physical depth changed or full XYZ equivalence."
+  },
+  "extra3_alias_check": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\alias_boundary_extra3.json",
+  "P16_charuco_result": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\P16_20260924_charuco_native\\summary.json",
+  "P16_plain_checker_result": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\P16_20260924\\sl_native\\summary.json",
+  "canonical_tools": [
+    "D:\\BBNC\\LF_calibration_v2\\scripts\\calibration_validation\\inventory_all_sl_sources.py",
+    "D:\\BBNC\\LF_calibration_v2\\scripts\\calibration_validation\\decode_inventory_mpdat.py",
+    "D:\\BBNC\\LF_calibration_v2\\scripts\\calibration_validation\\preview_sl_source_groups.py",
+    "D:\\BBNC\\LF_calibration_v2\\scripts\\calibration_validation\\measure_p16_charuco_native.py",
+    "D:\\BBNC\\LF_calibration_v2\\scripts\\calibration_validation\\audit_sl_source_duplicates.py"
+  ],
+  "measurement_coverage_live_source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\sl_measurement_coverage.json",
+  "LF_observation_coverage": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\camera_observation_coverage.json",
+  "extrinsic_result_source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\extrinsic_final_status.json",
+  "boundary": "This source closure reports acquisition/target/cache/duplicate readiness and executed decoding; scientific metrics are in linked result files. Not precision certification; no source/production files changed.",
+  "unknown_boundary": "48 unclassified raw-scene groups received first/middle/last representative review only. Target types of unviewed member images remain unknown; no exhaustive absence of chessboard claimed. Unknown nominal dimensions, LF identity and processing domain remain explicit."
+}

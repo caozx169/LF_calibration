@@ -1,0 +1,462 @@
+[
+  {
+    "dataset": "20260319",
+    "source": "D:\\BBNC\\Dataset\\20260319\\raw_calib_assets",
+    "raw_shape_h_w": [
+      3672,
+      5496
+    ],
+    "grid_shape_h_w": [
+      407,
+      609
+    ],
+    "column_step_yx": [
+      0.006714237853884697,
+      9.007328033447266
+    ],
+    "row_step_yx": [
+      9.007279396057129,
+      -0.0068541779182851315
+    ],
+    "inplane_column_angle_degrees": 0.04270938038825989,
+    "local_minus_ideal_raw_pixel_norm": {
+      "p05": 0.06551189199090005,
+      "median": 0.23043042421340942,
+      "p95": 0.4377931907773017
+    },
+    "regions": {
+      "TL": {
+        "raw_xy": [
+          560,
+          377
+        ],
+        "local_ideal_residual": {
+          "p05": 0.13887669146060944,
+          "median": 0.2716359496116638,
+          "p95": 0.3874863088130951
+        },
+        "white_patch_p99": 34.14797592163085
+      },
+      "TR": {
+        "raw_xy": [
+          4938,
+          381
+        ],
+        "local_ideal_residual": {
+          "p05": 0.20895186066627502,
+          "median": 0.37372979521751404,
+          "p95": 0.6028972268104553
+        },
+        "white_patch_p99": 30.552737426757812
+      },
+      "C": {
+        "raw_xy": [
+          2748,
+          1838
+        ],
+        "local_ideal_residual": {
+          "p05": 0.09186729788780212,
+          "median": 0.2003515660762787,
+          "p95": 0.32359597086906433
+        },
+        "white_patch_p99": 57.5456672668457
+      },
+      "BL": {
+        "raw_xy": [
+          558,
+          3296
+        ],
+        "local_ideal_residual": {
+          "p05": 0.11243095248937607,
+          "median": 0.23600511252880096,
+          "p95": 0.39402034878730774
+        },
+        "white_patch_p99": 31.01503982543945
+      },
+      "BR": {
+        "raw_xy": [
+          4935,
+          3299
+        ],
+        "local_ideal_residual": {
+          "p05": 0.04130524769425392,
+          "median": 0.17394398152828217,
+          "p95": 0.5729220509529114
+        },
+        "white_patch_p99": 29.58793716430664
+      }
+    },
+    "limits": "Saved proxy-center deviations and White response; not physical optical-axis error or mechanical tilt; every position is raw sensor, not flipped output.",
+    "view_rendering": {
+      "normalization": "all five views in each row share center-view p99; no White correction, masks, crop, flip or field applied",
+      "center_p99": 56.87714149475098,
+      "offsets_dv_du": [
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          -3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "dataset": "20260524",
+    "source": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets",
+    "raw_shape_h_w": [
+      3672,
+      5496
+    ],
+    "grid_shape_h_w": [
+      408,
+      609
+    ],
+    "column_step_yx": [
+      0.0016621286049485207,
+      9.008039474487305
+    ],
+    "row_step_yx": [
+      9.007461547851562,
+      2.6433426683070138e-05
+    ],
+    "inplane_column_angle_degrees": 0.010571994818747044,
+    "local_minus_ideal_raw_pixel_norm": {
+      "p05": 0.08390712514519692,
+      "median": 0.26824940741062164,
+      "p95": 0.5413987576961515
+    },
+    "regions": {
+      "TL": {
+        "raw_xy": [
+          555,
+          373
+        ],
+        "local_ideal_residual": {
+          "p05": 0.09001203142106533,
+          "median": 0.1928623616695404,
+          "p95": 0.3339292034506797
+        },
+        "white_patch_p99": 3.3023923397064205
+      },
+      "TR": {
+        "raw_xy": [
+          4933,
+          374
+        ],
+        "local_ideal_residual": {
+          "p05": 0.2523456931114197,
+          "median": 0.33703187108039856,
+          "p95": 0.7115912199020386
+        },
+        "white_patch_p99": 2.8403202533721923
+      },
+      "C": {
+        "raw_xy": [
+          2744,
+          1842
+        ],
+        "local_ideal_residual": {
+          "p05": 0.18132783472537994,
+          "median": 0.29817408323287964,
+          "p95": 0.42293304204940796
+        },
+        "white_patch_p99": 4.38931303024292
+      },
+      "BL": {
+        "raw_xy": [
+          555,
+          3300
+        ],
+        "local_ideal_residual": {
+          "p05": 0.2422511763870716,
+          "median": 0.5035369694232941,
+          "p95": 2.3505401015281677
+        },
+        "white_patch_p99": 2.8193352699279783
+      },
+      "BR": {
+        "raw_xy": [
+          4933,
+          3301
+        ],
+        "local_ideal_residual": {
+          "p05": 0.19892773553729057,
+          "median": 0.29202523827552795,
+          "p95": 0.3679166451096535
+        },
+        "white_patch_p99": 3.4610213756561277
+      }
+    },
+    "limits": "Saved proxy-center deviations and White response; not physical optical-axis error or mechanical tilt; every position is raw sensor, not flipped output.",
+    "view_rendering": {
+      "normalization": "all five views in each row share center-view p99; no White correction, masks, crop, flip or field applied",
+      "center_p99": 4.294720768928528,
+      "offsets_dv_du": [
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          -3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "dataset": "20260526",
+    "source": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets",
+    "raw_shape_h_w": [
+      7000,
+      9344
+    ],
+    "grid_shape_h_w": [
+      775,
+      1035
+    ],
+    "column_step_yx": [
+      2.118457996402867e-05,
+      9.016227722167969
+    ],
+    "row_step_yx": [
+      9.016627311706543,
+      -0.00011240548337809741
+    ],
+    "inplane_column_angle_degrees": 0.00013462247443385422,
+    "local_minus_ideal_raw_pixel_norm": {
+      "p05": 0.07044974192976952,
+      "median": 0.24969929456710815,
+      "p95": 0.44874622225761396
+    },
+    "regions": {
+      "TL": {
+        "raw_xy": [
+          939,
+          702
+        ],
+        "local_ideal_residual": {
+          "p05": 0.05235923454165459,
+          "median": 0.22921133041381836,
+          "p95": 0.3957432806491852
+        },
+        "white_patch_p99": 0.7701419234275817
+      },
+      "TR": {
+        "raw_xy": [
+          8405,
+          702
+        ],
+        "local_ideal_residual": {
+          "p05": 0.05512150377035141,
+          "median": 0.19904223084449768,
+          "p95": 0.4513285458087921
+        },
+        "white_patch_p99": 0.7624753236770629
+      },
+      "C": {
+        "raw_xy": [
+          4672,
+          3497
+        ],
+        "local_ideal_residual": {
+          "p05": 0.06883437708020211,
+          "median": 0.22233103215694427,
+          "p95": 0.3976643562316894
+        },
+        "white_patch_p99": 2.8771859645843505
+      },
+      "BL": {
+        "raw_xy": [
+          939,
+          6292
+        ],
+        "local_ideal_residual": {
+          "p05": 0.06503452360630035,
+          "median": 0.2279801070690155,
+          "p95": 0.38638338446617126
+        },
+        "white_patch_p99": 0.6981054902076721
+      },
+      "BR": {
+        "raw_xy": [
+          8405,
+          6292
+        ],
+        "local_ideal_residual": {
+          "p05": 0.0988645926117897,
+          "median": 0.29866093397140503,
+          "p95": 0.5737834572792053
+        },
+        "white_patch_p99": 0.6483139634132385
+      }
+    },
+    "limits": "Saved proxy-center deviations and White response; not physical optical-axis error or mechanical tilt; every position is raw sensor, not flipped output.",
+    "view_rendering": {
+      "normalization": "all five views in each row share center-view p99; no White correction, masks, crop, flip or field applied",
+      "center_p99": 2.382786903381348,
+      "offsets_dv_du": [
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          -3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "dataset": "20260526_2",
+    "source": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets",
+    "raw_shape_h_w": [
+      7000,
+      9344
+    ],
+    "grid_shape_h_w": [
+      775,
+      1035
+    ],
+    "column_step_yx": [
+      -4.6619992644991726e-05,
+      9.016572952270508
+    ],
+    "row_step_yx": [
+      9.016927719116211,
+      -5.7633213145891204e-05
+    ],
+    "inplane_column_angle_degrees": -0.0002962465805467218,
+    "local_minus_ideal_raw_pixel_norm": {
+      "p05": 0.06796866469085217,
+      "median": 0.2345440536737442,
+      "p95": 0.4046826660633087
+    },
+    "regions": {
+      "TL": {
+        "raw_xy": [
+          939,
+          702
+        ],
+        "local_ideal_residual": {
+          "p05": 0.050131604075431824,
+          "median": 0.23125307261943817,
+          "p95": 0.3844490945339203
+        },
+        "white_patch_p99": 1.3551924705505372
+      },
+      "TR": {
+        "raw_xy": [
+          8405,
+          702
+        ],
+        "local_ideal_residual": {
+          "p05": 0.050806038081645966,
+          "median": 0.19553586840629578,
+          "p95": 0.4041989743709564
+        },
+        "white_patch_p99": 1.4750878572463988
+      },
+      "C": {
+        "raw_xy": [
+          4672,
+          3497
+        ],
+        "local_ideal_residual": {
+          "p05": 0.07050086557865143,
+          "median": 0.21654006838798523,
+          "p95": 0.33876699209213257
+        },
+        "white_patch_p99": 2.7553063869476317
+      },
+      "BL": {
+        "raw_xy": [
+          939,
+          6292
+        ],
+        "local_ideal_residual": {
+          "p05": 0.05098872631788254,
+          "median": 0.21516048908233643,
+          "p95": 0.37872135639190674
+        },
+        "white_patch_p99": 1.7218946456909179
+      },
+      "BR": {
+        "raw_xy": [
+          8405,
+          6292
+        ],
+        "local_ideal_residual": {
+          "p05": 0.08167735487222672,
+          "median": 0.28148597478866577,
+          "p95": 0.5033867359161377
+        },
+        "white_patch_p99": 1.612378191947937
+      }
+    },
+    "limits": "Saved proxy-center deviations and White response; not physical optical-axis error or mechanical tilt; every position is raw sensor, not flipped output.",
+    "view_rendering": {
+      "normalization": "all five views in each row share center-view p99; no White correction, masks, crop, flip or field applied",
+      "center_p99": 2.6296700477600097,
+      "offsets_dv_du": [
+        [
+          0,
+          0
+        ],
+        [
+          -3,
+          -3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  }
+]
