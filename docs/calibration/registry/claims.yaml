@@ -524,6 +524,7 @@ claims:
     results: [{evidence: E47}, {evidence: E26, metric: white_asset}]
     support: [E47, E26]
     boundary: 同一传感器真实缺陷量级约500–640个（7.7–9.7ppm）；不建议改生产判据，只修正解读
+    stale_mentions: [KI-08]
 
   - id: FE-09
     cluster: frontend
@@ -629,6 +630,14 @@ known_issues:
     detail: 源per_batch_modes.csv为1151.38mm，四舍五入应为1151；其余25行全部一致。不影响任何结论
     suggested_fix: 改为1151
     resolution: 2026-10-12 用户授权后E18表改为1151并在表后加更正注
+
+  - id: KI-08
+    title: E26资产表中0526的401.60ppm缺少解读
+    file: docs/calibration/experiments/20261009_historical_frontend_checks_e26.md
+    absent_pattern: "2026-10-12补注（[E47]"
+    detail: E47表明这些像素是渐晕区微像间隙的未受光像素，不是传感器缺陷；原表没有说明，易被当作缺陷率比较
+    suggested_fix: 在表后加日期补注并链接E47，保留原数值
+    resolution: 2026-10-12 用户授权后在E26表后加补注
 
 count_checks:
   - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}
