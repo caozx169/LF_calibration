@@ -1,0 +1,661 @@
+"""Validate the calibration knowledge registry and regenerate its views.
+
+Reads docs/calibration/registry/{hardware,datasets,evidence,results,claims}.yaml and
+checks them against each other, against coverage_matrix.json and against the
+experiment outputs the result rows point to:
+
+  V1 structure   IDs unique, references resolve, reports/outputs exist
+  V2 numbers     reported values vs. re-read source values (at reported precision)
+  V3 drift       tracked known issues still present / absent in the docs
+  V4 hardware    per-claim outcomes grouped by MLA/camera binding
+  V5 scope       rows affected by scope rules (e.g. SR-01)
+
+It also computes the X-01 nominal plenoptic-model check.  Writes only the
+generated views under docs/calibration/registry/views/.  This checks registry
+consistency and transcription, not physical accuracy.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import yaml
+
+
+REPO = Path(__file__).resolve().parents[2]
+REG = REPO / "docs/calibration/registry"
+VIEWS = REG / "views"
+BOUND_GRADES = {"user_confirmed", "file_verified"}
+NUM = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?"
+
+
+def load_yaml(name):
+    return yaml.safe_load((REG / name).read_text(encoding="utf-8"))
+
+
+def norm_text(value):
+    return str(value).replace("−", "-").replace("＋", "+").strip()
+
+
+def parse_reported(text):
+    """Return (lo, hi, tol) for a reported number or range, at its written precision."""
+    text = norm_text(text).lower()
+    match = re.fullmatch(rf"({NUM})\s*[–~]\s*({NUM})", text)
+    parts = [match.group(1), match.group(2)] if match else [text]
+    values, tols = [], []
+    for part in parts:
+        if not re.fullmatch(NUM, part):
+            return None
+        mantissa, _, exponent = part.partition("e")
+        decimals = len(mantissa.split(".")[1]) if "." in mantissa else 0
+        tols.append(0.5 * 10 ** (int(exponent or 0) - decimals))
+        values.append(float(part))
+    return min(values), max(values), max(tols)
+
+
+def get_path(obj, path):
+    for part in path.split(".") if path else []:
+        if isinstance(obj, dict):
+            obj = obj[part]
+        else:
+            raise KeyError(part)
+    return obj
+
+
+class Template(dict):
+    def __missing__(self, key):
+        raise KeyError(f"template field {key!r} missing from result row")
+
+
+_cache = {}
+
+
+def load_source(path):
+    if path not in _cache:
+        full = REPO / path
+        if not full.exists():
+            _cache[path] = None
+        elif full.suffix == ".csv":
+            with full.open(encoding="utf-8-sig", newline="") as handle:
+                _cache[path] = list(csv.DictReader(handle))
+        else:
+            _cache[path] = json.loads(full.read_text(encoding="utf-8"))
+    return _cache[path]
+
+
+def same(a, b):
+    if str(a) == str(b):
+        return True
+    try:
+        return float(a) == float(b)
+    except (TypeError, ValueError):
+        return False
+
+
+def select_record(spec, row):
+    ctx = Template({k: v for k, v in row.items() if not isinstance(v, (dict, list))})
+    path = spec["file"].format_map(ctx)
+    data = load_source(path)
+    if data is None:
+        return None, f"source missing: {path}"
+    records = spec.get("records")
+    if records:
+        try:
+            data = get_path(data, records.format_map(ctx))
+        except KeyError as exc:
+            return None, f"records path {records!r} not found ({exc})"
+    if isinstance(data, dict):
+        return data, None
+    match = {k: v.format_map(ctx) if isinstance(v, str) else v for k, v in spec.get("match", {}).items()}
+    hits = [r for r in data if all(same(r.get(k), v) for k, v in match.items())]
+    if len(hits) != 1:
+        return None, f"{len(hits)} records match {match} in {path}"
+    return hits[0], None
+
+
+def source_value(record, field_spec):
+    if isinstance(field_spec, str):
+        field_spec = {"col": field_spec}
+    value = get_path(record, field_spec["col"])
+    agg = field_spec.get("agg")
+    if agg == "mean":
+        value = statistics.fmean(float(v) for v in value)
+    elif agg == "median":
+        value = statistics.median(float(v) for v in value)
+    if value in ("", None):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return value
+
+
+def compare(reported, value):
+    parsed = parse_reported(reported)
+    if parsed is None or not isinstance(value, float) or math.isnan(value):
+        return False
+    lo, hi, tol = parsed
+    return lo - tol - 1e-12 <= value <= hi + tol + 1e-12
+
+
+# ---------------------------------------------------------------- V1
+
+def check_structure(hw, datasets, evidence, results, claims, coverage):
+    errors, warnings = [], []
+    comp_ids = {c["id"] for key in ("cameras", "mlas", "lenses") for c in hw[key]}
+    ds_by_id, ev_by_id = {}, {}
+    for kind, items, store in [("dataset", datasets, ds_by_id), ("evidence", evidence, ev_by_id)]:
+        for item in items:
+            if item["id"] in store:
+                errors.append(f"duplicate {kind} id {item['id']}")
+            store[item["id"]] = item
+    row_ids = [r["id"] for r in results["results"]]
+    for dup in {i for i in row_ids if row_ids.count(i) > 1}:
+        errors.append(f"duplicate result id {dup}")
+
+    workgroups = {f["id"] for f in coverage["families"]}
+    for ds in datasets:
+        for slot in ("camera", "mla", "lens"):
+            ref = (ds.get(slot) or {}).get("id")
+            if ref and ref not in comp_ids:
+                errors.append(f"{ds['id']}.{slot} -> unknown hardware {ref}")
+        if ds.get("workgroup") is None:
+            warnings.append(f"{ds['id']} has no coverage-matrix workgroup")
+        elif str(ds["workgroup"]) not in workgroups:
+            errors.append(f"{ds['id']}.workgroup {ds['workgroup']} not in coverage_matrix.json")
+
+    matrix_reports = {e["id"]: e.get("report") for e in coverage.get("current_experiment_evidence", [])}
+    for ev in evidence:
+        if not (REPO / ev["report"]).is_file():
+            errors.append(f"{ev['id']} report missing: {ev['report']}")
+        for out in ev.get("outputs") or []:
+            if not (REPO / out).exists():
+                warnings.append(f"{ev['id']} output missing (tmp/ is not versioned): {out}")
+        for ds in ev.get("datasets", []):
+            if ds not in ds_by_id:
+                errors.append(f"{ev['id']} -> unknown dataset {ds}")
+        if ev["id"] in matrix_reports and matrix_reports[ev["id"]]:
+            if Path(matrix_reports[ev["id"]]).name != Path(ev["report"]).name:
+                errors.append(f"{ev['id']} report differs from coverage matrix: {matrix_reports[ev['id']]}")
+
+    checks = results["checks"]
+    for row in results["results"]:
+        if row["evidence"] not in ev_by_id:
+            errors.append(f"{row['id']} -> unknown evidence {row['evidence']}")
+        for slot in ("dataset", "source_dataset"):
+            if row.get(slot) and row[slot] not in ds_by_id:
+                errors.append(f"{row['id']}.{slot} -> unknown dataset {row[slot]}")
+        for name in as_list(row.get("check")):
+            if name not in checks:
+                errors.append(f"{row['id']} -> unknown check {name}")
+
+    rules = {r["id"] for r in claims["scope_rules"]}
+    issues = {k["id"] for k in claims["known_issues"]}
+    cited = set()
+    for claim in claims["claims"]:
+        for ref in claim.get("support", []) + claim.get("contra", []):
+            ev_id = ref if isinstance(ref, str) else ref["evidence"]
+            cited.add(ev_id)
+            if ev_id not in ev_by_id:
+                errors.append(f"{claim['id']} cites unknown evidence {ev_id}")
+            if isinstance(ref, dict) and ref.get("governed_by") and ref["governed_by"] not in rules:
+                errors.append(f"{claim['id']} -> unknown scope rule {ref['governed_by']}")
+        for rule in claim.get("governed_by", []):
+            if rule not in rules:
+                errors.append(f"{claim['id']} -> unknown scope rule {rule}")
+        for ki in claim.get("stale_mentions", []):
+            if ki not in issues:
+                errors.append(f"{claim['id']} -> unknown known issue {ki}")
+        for sel in claim.get("results", []):
+            if not select_rows(results["results"], sel):
+                errors.append(f"{claim['id']} result selector matches nothing: {sel}")
+        if claim["status"] != "open" and not claim.get("support"):
+            errors.append(f"{claim['id']} has status {claim['status']} but no support")
+    for ev_id in ev_by_id:
+        if ev_id not in cited:
+            warnings.append(f"evidence {ev_id} is not cited by any claim")
+
+    tmp_links = 0
+    for md in (REPO / "docs/calibration").rglob("*.md"):
+        if "registry" in md.parts:
+            continue
+        tmp_links += len(re.findall(r"\]\((?:\.\./)+tmp/", md.read_text(encoding="utf-8")))
+    return errors, warnings, {"markdown_links_into_unversioned_tmp": tmp_links}
+
+
+def as_list(value):
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def select_rows(rows, selector):
+    return [r for r in rows if all(same(r.get(k), v) for k, v in selector.items())]
+
+
+# ---------------------------------------------------------------- V2
+
+def check_numbers(results):
+    checks = results["checks"]
+    report = []
+    for row in results["results"]:
+        names = as_list(row.get("check"))
+        reported = {k: str(v) for k, v in (row.get("reported") or {}).items()}
+        entry = {"id": row["id"], "fields": {}, "source": {}, "problems": []}
+        if not names:
+            entry["status"] = "unverified_report_only"
+            report.append(entry)
+            continue
+        for name in names:
+            spec = checks[name]
+            try:
+                record, problem = select_record(spec, row)
+            except KeyError as exc:
+                record, problem = None, str(exc)
+            if problem:
+                entry["problems"].append(f"{name}: {problem}")
+                continue
+            for field, field_spec in spec["fields"].items():
+                try:
+                    value = source_value(record, field_spec)
+                except KeyError as exc:
+                    entry["problems"].append(f"{name}.{field}: column {exc} missing")
+                    continue
+                entry["source"][field] = value
+                if field in reported:
+                    entry["fields"][field] = {"reported": reported[field], "source": value,
+                                              "ok": compare(reported[field], value)}
+        missing = set(reported) - set(entry["fields"])
+        if missing:
+            entry["problems"].append(f"reported fields without a source mapping: {sorted(missing)}")
+        if entry["problems"]:
+            entry["status"] = "source_problem"
+        elif any(not f["ok"] for f in entry["fields"].values()):
+            entry["status"] = "mismatch"
+        elif entry["fields"]:
+            entry["status"] = "verified"
+        else:
+            entry["status"] = "source_only"
+        report.append(entry)
+    return report
+
+
+# ---------------------------------------------------------------- V3
+
+def check_known_issues(claims):
+    out = []
+    for issue in claims["known_issues"]:
+        text = (REPO / issue["file"]).read_text(encoding="utf-8")
+        if "present_pattern" in issue:
+            hits = text.count(issue["present_pattern"])
+            state = "open" if hits else "resolved"
+        else:
+            hits = text.count(issue["absent_pattern"])
+            state = "resolved" if hits else "open"
+        out.append({"id": issue["id"], "title": issue["title"], "file": issue["file"], "state": state, "hits": hits})
+    return out
+
+
+# ---------------------------------------------------------------- V4 / V5
+
+def row_values(row, v2_by_id):
+    values = {}
+    for key, text in (row.get("reported") or {}).items():
+        parsed = parse_reported(text)
+        if parsed and parsed[0] == parsed[1]:
+            values[key] = parsed[0]
+    for key, value in v2_by_id.get(row["id"], {}).get("source", {}).items():
+        if isinstance(value, float):
+            values[key] = value
+    return values
+
+
+def outcome(values):
+    raw, field, p = values.get("raw"), values.get("field"), values.get("p")
+    if raw is None or field is None:
+        return "n/a"
+    if p is None:
+        return "↓" if field < raw else "↑"
+    if p >= 0.05:
+        return "ns"
+    return "+" if field < raw else "−"
+
+
+def paired_p(row, rows_by_id, v2_by_id):
+    if row["id"].startswith("R-C37-i5-"):
+        sibling = rows_by_id.get("R-C37-paired-" + row["key"])
+        if sibling:
+            return row_values(sibling, v2_by_id).get("p")
+    return None
+
+
+def binding(ds):
+    mla = ds.get("mla") or {}
+    camera = ds.get("camera") or {}
+    grade = mla.get("grade", "unknown")
+    return mla.get("id") or "unknown", camera.get("id") or "unknown", grade
+
+
+def hardware_coverage(claims, results, datasets, v2_by_id):
+    ds_by_id = {d["id"]: d for d in datasets}
+    rows = results["results"]
+    rows_by_id = {r["id"]: r for r in rows}
+    rule_members = {d: r["id"] for r in claims["scope_rules"] for d in r["applies_to"]}
+    coverage, scope_hits = {}, defaultdict(list)
+    for claim in claims["claims"]:
+        groups = defaultdict(lambda: defaultdict(list))
+        for sel in claim.get("results", []):
+            for row in select_rows(rows, sel):
+                values = row_values(row, v2_by_id)
+                if "p" not in values:
+                    p = paired_p(row, rows_by_id, v2_by_id)
+                    if p is not None:
+                        values["p"] = p
+                result = outcome(values)
+                ds = ds_by_id[row["dataset"]]
+                mla, _, grade = binding(ds)
+                rule = rule_members.get(row["dataset"])
+                if rule:
+                    scope_hits[rule].append({"claim": claim["id"], "row": row["id"], "outcome": result})
+                groups[mla][result].append(row["dataset"] + (f"[{rule}]" if rule else ""))
+        coverage[claim["id"]] = {mla: {k: {"rows": len(v), "datasets": sorted(set(v))} for k, v in res.items()}
+                                 for mla, res in groups.items()}
+    return coverage, dict(scope_hits)
+
+
+# ---------------------------------------------------------------- X-01
+
+def nominal_check(hw, datasets, results, v2_by_id):
+    cams = {c["id"]: c for c in hw["cameras"]}
+    mlas = {m["id"]: m for m in hw["mlas"]}
+    lenses = {l["id"]: l for l in hw["lenses"]}
+    ds_by_id = {d["id"]: d for d in datasets}
+    rows = []
+
+    def geometry(ds):
+        cam = cams[ds["camera"]["id"]]
+        mla = mlas[ds["mla"]["id"]]
+        lens = lenses[ds["lens"]["id"]]
+        # Spatial sampling pitch on the sensor: measured lattice period when known (as M09 does).
+        pitch_um = mla["pitch_raw_px"] * cam["pixel_um"] if mla.get("pitch_raw_px") else mla["pitch_um"]
+        return cam["pixel_um"], pitch_um, lens["focal_mm"], lens.get("f_number"), mla.get("focal_um")
+
+    for row in select_rows(results["results"], {"evidence": "E20"}):
+        ds = ds_by_id[row["dataset"]]
+        p_um, pitch_um, focal, f_number, f_mla = geometry(ds)
+        source_a = v2_by_id[row["id"]]["source"].get("A")
+        a_abs = abs(source_a)
+        f_match = f_number * pitch_um
+        a_nominal = focal ** 2 * p_um / (pitch_um * f_match) * 1000.0
+        rows.append({"dataset": row["dataset"], "focal_mm": focal, "f_number": f_number, "pitch_um": round(pitch_um, 3),
+                     "A_measured_px_mm_per_step": round(a_abs, 1),
+                     "A_reported": row["reported"]["A"],
+                     "implied_f_mla_um": round(focal ** 2 * p_um / (pitch_um * a_abs) * 1000.0, 1),
+                     "f_mla_if_f_number_matched_um": round(f_match, 1),
+                     "measured_over_nominal": round(a_abs / a_nominal, 3)})
+    for row in select_rows(results["results"], {"evidence": "M09"}):
+        ds = ds_by_id[row["dataset"]]
+        p_um, pitch_um, focal, f_number, f_mla = geometry(ds)
+        slope = abs(v2_by_id[row["id"]]["source"]["slope"])
+        steps = 2 * int(row["radius"])
+        a_abs = slope / steps * 1000.0
+        a_nominal = focal ** 2 * p_um / (pitch_um * f_mla) * 1000.0
+        rows.append({"dataset": f"{row['dataset']} ±{row['radius']} {row['axis']}", "focal_mm": focal,
+                     "f_number": f_number, "pitch_um": round(pitch_um, 3),
+                     "A_measured_px_mm_per_step": round(a_abs, 1), "A_reported": row["reported"]["slope"],
+                     "implied_f_mla_um": round(focal ** 2 * p_um / (pitch_um * a_abs) * 1000.0, 1),
+                     "f_mla_spec_um": f_mla, "measured_over_nominal": round(a_abs / a_nominal, 3)})
+    by_ds = {r["dataset"]: r for r in rows}
+    scaling = []
+    for hi, lo in [("DS-20251222", "DS-20260526_2"), ("DS-20260526_2", "DS-20260526")]:
+        if hi in by_ds and lo in by_ds:
+            scaling.append({"pair": f"{hi[3:]}/{lo[3:]}",
+                            "measured_A_ratio": round(by_ds[hi]["A_measured_px_mm_per_step"] / by_ds[lo]["A_measured_px_mm_per_step"], 3),
+                            "focal_squared_ratio": round((by_ds[hi]["focal_mm"] / by_ds[lo]["focal_mm"]) ** 2, 3)})
+    return rows, scaling
+
+
+# ---------------------------------------------------------------- views
+
+GEN = "> 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。\n"
+
+
+def fmt(value, digits=2):
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        if value != 0 and (abs(value) < 1e-3 or abs(value) >= 1e5):
+            return f"{value:.1e}"
+        return f"{value:.{digits}f}"
+    return str(value)
+
+
+def cell(values, with_p=True, digits=2):
+    if "raw" not in values or "field" not in values:
+        return "—"
+    text = f"{fmt(values['raw'], digits)}→{fmt(values['field'], digits)}"
+    if with_p and values.get("wins") is not None and values.get("n") is not None:
+        text += f" ({int(values['wins'])}/{int(values['n'])})"
+    mark = outcome(values)
+    return f"{text} **{mark}**" if mark in "+−" else f"{text} {mark}"
+
+
+def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, scope_hits, nominal):
+    VIEWS.mkdir(parents=True, exist_ok=True)
+    v2_by_id = {e["id"]: e for e in v2}
+    rows = results["results"]
+    rows_by_id = {r["id"]: r for r in rows}
+    ds_by_id = {d["id"]: d for d in datasets}
+    rule_members = {d: r["id"] for r in claims["scope_rules"] for d in r["applies_to"]}
+
+    def vals(rid):
+        row = rows_by_id.get(rid)
+        if not row:
+            return {}
+        values = row_values(row, v2_by_id)
+        if "p" not in values:
+            p = paired_p(row, rows_by_id, v2_by_id)
+            if p is not None:
+                values["p"] = p
+        return values
+
+    # --- cross-hardware spatial field matrix
+    groups = defaultdict(list)
+    for ds in datasets:
+        if any(r["dataset"] == ds["id"] and r["evidence"] in {"E25", "E28", "E43"} for r in rows):
+            groups[binding(ds)[0]].append(ds)
+    lines = ["# 空间标定收益 × 硬件绑定（SF簇）", "", GEN,
+             "格式 `raw→field (胜帧/总帧) 结论`；**+**＝field更好且名义帧级p<0.05，**−**＝显著变差，ns＝未检出差异，↓/↑＝无检验只有方向。",
+             "各列协议、观察器与参考不同，不能横向排名；数值优先取已核对的源值。绑定等级：user_confirmed/file_verified＝已绑定，fingerprint＝仅格点尺寸指纹。",
+             ""]
+    order = ["MLA-65MP-9x9", "MLA-20MP-9x9", "MLA-MER3-7x7", "unknown"]
+    for mla in sorted(groups, key=lambda m: order.index(m) if m in order else 99):
+        lines += [f"## {mla}", "",
+                  "| 批次 | 相机/MLA/镜头绑定 | E25 LK13 interleaved5 | E25 LK13 depth3 | 旧37角点 interleaved5 | E43 index5 | E43 depth3 | E43 fov3 | E28 会话 |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for ds in sorted(groups[mla], key=lambda d: d["id"]):
+            key = ds["id"][3:]
+            lens = ds.get("lens") or {}
+            lens_text = lens.get("id") or (f"{lens['nominal_focal_mm']}mm?" if lens.get("nominal_focal_mm") else "?")
+            bind = f"{ds['camera']['grade']}/{ds['mla']['grade']}/{lens_text}({lens.get('grade', 'unknown')})"
+            name = ds["id"] + (f" `{rule_members[ds['id']]}`" if ds["id"] in rule_members else "")
+            e28 = next((r for r in rows if r["evidence"] == "E28" and r["dataset"] == ds["id"]
+                        and r.get("protocol") == "interleaved5"), None)
+            lines.append("| " + " | ".join([
+                name, bind,
+                cell(vals(f"R-E25-i5-{key}")), cell(vals(f"R-E25-d3-{key}")),
+                cell(vals(f"R-C37-i5-{key}")),
+                cell(vals(f"R-E43-index5-{key}")), cell(vals(f"R-E43-depth3-{key}")), cell(vals(f"R-E43-fov3-{key}")),
+                cell(vals(e28["id"])) if e28 else "—"]) + " |")
+        lines.append("")
+    lines += ["## 读法", "",
+              "- 正向结果全部落在 `MLA-65MP-9x9` 组；其中只有1031/1222/0526/0526_2四批为用户确认绑定，其余为格点指纹。",
+              "- `MLA-20MP-9x9` 组是试点范围内唯一另一相机本体（配置记录＋格点指纹），两批均受 SR-01 约束；见 SF-11 与 SR-01 的 confound 字段。",
+              "- `MLA-MER3-7x7` 尚无空间校正结果（SF-11 的首个可判别对象）。", ""]
+    (VIEWS / "cross_hardware_spatial_field.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- transfer matrix (E28)
+    sessions = ["ubuntu_0703", "ubuntu_0704", "ubuntu_0709", "ubuntu_0811_refocus", "ubuntu_0916"]
+    labels = {"ubuntu_0703": "0703 (50mm?)", "ubuntu_0704": "0704 (50mm?)", "ubuntu_0709": "0709 (50mm?)",
+              "ubuntu_0811_refocus": "0811 refocus", "ubuntu_0916": "0916 (105mm)"}
+    lines = ["# 跨会话参数迁移矩阵（E28）", "", GEN,
+             "行＝源会话，列＝目标会话。格内为目标测试帧MAE（mm）与名义帧级p；对角线为目标自拟field。镜头标注来自datasets.yaml（50mm为historical_config）。", ""]
+    for proto, title in [("field_only_target_ac", "仅迁移field，目标训练折重拟A/C"), ("package_frozen", "field＋A/C整包冻结")]:
+        lines += [f"## {title}", "", "| 源 \\ 目标 | " + " | ".join(labels[s] for s in sessions) + " |",
+                  "|---|" + "---|" * len(sessions)]
+        for src in sessions:
+            cells = []
+            for tgt in sessions:
+                if src == tgt:
+                    own = vals(f"R-E28-{tgt}")
+                    cells.append(f"自拟 {fmt(own.get('field'))}" if proto == "field_only_target_ac" else "—")
+                    continue
+                v = vals(f"R-E28-{'fo' if proto == 'field_only_target_ac' else 'pk'}-{src[7:]}-{tgt[7:]}")
+                cells.append(f"{fmt(v.get('raw'), 1)}→{fmt(v.get('field'), 1)} p={fmt(v.get('p'), 3)}" if v else "")
+            lines.append(f"| {labels[src]} | " + " | ".join(cells) + " |")
+        lines.append("")
+    lines += ["读法：整包冻结在七月三个会话之间部分可用，跨0811 refocus约70mm、跨0916（105mm）约1m误差；仅迁移field时指向0916的方向最弱。",
+              "对应“改变什么需要重做什么”：换镜头/重新对焦后A/C必须在目标重拟；field的可迁移成分存在但弱于目标自拟。", ""]
+    (VIEWS / "transfer_matrix.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- nominal model check
+    rows_n, scaling = nominal
+    lines = ["# X-01 名义光场模型的距离系数核对", "", GEN,
+             "A_step = F²·p/(pitch·f_MLA)，单位为输出栈子视图px·mm每角域步；实测A取源数组（E20为5折均值，MER3为中心十字斜率/步数）。",
+             "9×9两条线的MLA焦距未登记，表中给出“隐含MLA焦距”与“按主镜头F数匹配时的MLA焦距”对照；MER3使用用户提供的27µm规格。", "",
+             "| 数据 | 主镜头mm | F数 | 节距µm | 实测\\|A\\| | 报告值 | 隐含f_MLA µm | 参照f_MLA µm | 实测/名义 |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in rows_n:
+        ref = r.get("f_mla_spec_um") or r.get("f_mla_if_f_number_matched_um")
+        lines.append(f"| {r['dataset']} | {r['focal_mm']} | {r['f_number']} | {r['pitch_um']} | {r['A_measured_px_mm_per_step']} | "
+                     f"{r['A_reported']} | {r['implied_f_mla_um']} | {ref} | {r['measured_over_nominal']} |")
+    lines += ["", "同一MLA换镜头的标度检查（与MLA焦距无关）：", "", "| 对 | 实测A比 | F²比 |", "|---|---:|---:|"]
+    for s in scaling:
+        lines.append(f"| {s['pair']} | {s['measured_A_ratio']} | {s['focal_squared_ratio']} |")
+    lines += ["", "假设与边界见 claims.yaml X-01。该表只检验名义模型的一阶量级，不认证任何硬件参数。", ""]
+    (VIEWS / "cross_hardware_nominal.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- claim cards
+    ev_by_id = {e["id"]: e for e in evidence}
+    lines = ["# 结论卡片", "", GEN]
+    for claim in claims["claims"]:
+        lines += [f"## {claim['id']} · {claim['status']}", "", f"**{claim['statement']}**", ""]
+        scope = claim.get("scope")
+        if scope:
+            lines.append("- 范围：" + "；".join(f"{k}={v}" for k, v in scope.items()) if isinstance(scope, dict) else f"- 范围：{scope}")
+        cov = coverage.get(claim["id"])
+        if cov:
+            parts = []
+            for mla, res in cov.items():
+                parts.append(f"{mla}: " + ", ".join(f"{k} {v['rows']}行/{len(v['datasets'])}批"
+                                                     for k, v in sorted(res.items())))
+            lines.append("- 硬件覆盖（按MLA，结局 行数/批数）：" + "；".join(parts))
+        for label, key in [("支持", "support"), ("反例/限制", "contra")]:
+            refs = claim.get(key) or []
+            if refs:
+                items = []
+                for ref in refs:
+                    ev_id = ref if isinstance(ref, str) else ref["evidence"]
+                    report = ev_by_id[ev_id]["report"]
+                    note = "" if isinstance(ref, str) else "：" + (ref.get("note") or ", ".join(ref.get("datasets", [])))
+                    gov = "" if isinstance(ref, str) or not ref.get("governed_by") else f"（{ref['governed_by']}）"
+                    items.append(f"[{ev_id}](../../{Path(report).relative_to('docs/calibration').as_posix()}){note}{gov}")
+                lines.append(f"- {label}：" + "；".join(items))
+        for key, label in [("basis", "依据"), ("boundary", "边界"), ("next", "下一步")]:
+            if claim.get(key):
+                lines.append(f"- {label}：{claim[key]}")
+        if claim.get("governed_by"):
+            lines.append(f"- 受范围规则约束：{', '.join(claim['governed_by'])}")
+        for rev in claim.get("revisions", []):
+            lines.append(f"- 修订 {rev['date']}：{rev['change']}")
+        lines.append("")
+    (VIEWS / "claims.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- validation summary
+    errors, warnings, metrics = v1
+    counts = defaultdict(int)
+    for entry in v2:
+        counts[entry["status"]] += 1
+    lines = ["# 登记校验结果", "", GEN,
+             f"- V1 结构：{len(errors)} 错误，{len(warnings)} 提示；docs/calibration 中指向未版本化 tmp/ 的链接 {metrics['markdown_links_into_unversioned_tmp']} 处",
+             "- V2 数值：" + "，".join(f"{k} {v}" for k, v in sorted(counts.items())),
+             "- V3 已登记文档问题：" + "，".join(f"{i['id']} {i['state']}" for i in v3), ""]
+    if errors:
+        lines += ["## V1 错误", ""] + [f"- {e}" for e in errors] + [""]
+    if warnings:
+        lines += ["## V1 提示", ""] + [f"- {w}" for w in warnings] + [""]
+    bad = [e for e in v2 if e["status"] in ("mismatch", "source_problem")]
+    if bad:
+        lines += ["## V2 不一致与取数问题", "", "| 结果行 | 状态 | 明细 |", "|---|---|---|"]
+        for entry in bad:
+            detail = "; ".join(f"{k}: 报告{f['reported']} vs 源{fmt(f['source'], 4)}"
+                               for k, f in entry["fields"].items() if not f["ok"])
+            detail = "; ".join(filter(None, [detail] + entry["problems"]))
+            lines.append(f"| {entry['id']} | {entry['status']} | {detail} |")
+        lines.append("")
+    lines += ["## V3 文档问题跟踪", "", "| ID | 状态 | 文件 | 说明 |", "|---|---|---|---|"]
+    for item in v3:
+        lines.append(f"| {item['id']} | {item['state']} | `{item['file']}` | {item['title']} |")
+    lines += ["", "## V5 范围规则影响", ""]
+    for rule, hits in scope_hits.items():
+        unique = {h["row"]: h["outcome"] for h in hits}
+        lines.append(f"- {rule}：{len(unique)} 个结果行（被 {len({h['claim'] for h in hits})} 条结论引用），结局分布 " +
+                     ", ".join(f"{k}×{v}" for k, v in sorted(_count(unique.values()).items())))
+    lines.append("")
+    (VIEWS / "validation.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def _count(items):
+    out = defaultdict(int)
+    for item in items:
+        out[item] += 1
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--strict", action="store_true", help="exit non-zero on V2 mismatches too")
+    args = parser.parse_args()
+
+    hw = load_yaml("hardware.yaml")
+    datasets = load_yaml("datasets.yaml")["datasets"]
+    evidence = load_yaml("evidence.yaml")["evidence"]
+    results = load_yaml("results.yaml")
+    claims = load_yaml("claims.yaml")
+    coverage = json.loads((REPO / "docs/calibration/coverage_matrix.json").read_text(encoding="utf-8"))
+
+    v1 = check_structure(hw, datasets, evidence, results, claims, coverage)
+    v2 = check_numbers(results)
+    v2_by_id = {e["id"]: e for e in v2}
+    v3 = check_known_issues(claims)
+    coverage_view, scope_hits = hardware_coverage(claims, results, datasets, v2_by_id)
+    nominal = nominal_check(hw, datasets, results, v2_by_id)
+    write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage_view, scope_hits, nominal)
+
+    summary = {"v1": {"errors": v1[0], "warnings": v1[1], "metrics": v1[2]},
+               "v2": v2, "v3": v3, "v4": coverage_view, "v5": scope_hits,
+               "x01": {"rows": nominal[0], "scaling": nominal[1]}}
+    (VIEWS / "validation.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+
+    counts = _count(e["status"] for e in v2)
+    print(f"V1 errors={len(v1[0])} warnings={len(v1[1])} tmp_links={v1[2]['markdown_links_into_unversioned_tmp']}")
+    print("V2 " + " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    print("V3 " + " ".join(f"{i['id']}={i['state']}" for i in v3))
+    for entry in v2:
+        if entry["status"] in ("mismatch", "source_problem"):
+            print(" ", entry["id"], entry["status"], entry["problems"] or
+                  {k: (f["reported"], f["source"]) for k, f in entry["fields"].items() if not f["ok"]})
+    failed = bool(v1[0]) or (args.strict and counts.get("mismatch"))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

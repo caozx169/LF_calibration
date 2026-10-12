@@ -55,6 +55,7 @@
 | 各视角是否能共享场、未拟合角步是否可预测 | [E45角域结构与310拟合](experiments/20261011_angular_field_e45.md) |
 | 普通图像纹理与角域约束、真正二维区域外推 | [E46两协议结果与覆盖](experiments/20261011_texture_angular_e46.md) |
 | 硬件、镜头、焦点、扫描、板身份及用户补充 | [数据家族登记](families.md) |
+| 结构化登记试点：硬件绑定、实验、结果行与原子结论，自动核对数值与跨硬件覆盖（当前限空间标定簇与MER3线） | [登记试点](registry/README.md)及[试点报告](registry/pilot_report_20261012.md) |
 | 各家族哪些环节已检验、缺什么、已有反例 | [覆盖矩阵](coverage_matrix.md)及[结构化索引](coverage_matrix.json) |
 | 可用于后续工作的认识、成立范围和下一次检验 | [持续结论](conclusions.md) |
 | 下一阶段脑暴、判别实验及Kimi首批执行包 | [后续实验路线与交接](next_experiments.md) |

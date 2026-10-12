@@ -1,0 +1,56 @@
+# 标定知识登记（试点）
+
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**试点阶段：只覆盖空间标定结论簇（SF）与MER3 7×7新硬件线（MR），并做了一项跨硬件派生检查（X-01）。** 其余结论仍以原文件为准，转换前不删改原文。
+
+试点结果与发现见 [pilot_report_20261012.md](pilot_report_20261012.md)。
+
+## 四层登记
+
+| 文件 | 内容 | 一行是什么 |
+|---|---|---|
+| [hardware.yaml](hardware.yaml) | 相机、MLA、主镜头组件及规格来源 | 一个物理组件 |
+| [datasets.yaml](datasets.yaml) | 采集批次/会话：硬件绑定（逐项证据等级）、光学状态、板、采集设置 | 一次采集或一个会话 |
+| [evidence.yaml](evidence.yaml) | 实验：报告、输出目录、观察器、参考、留出设计、修订记录 | 一个实验（E编号沿用；MER3报告为M01–M09） |
+| [results.yaml](results.yaml) | 结果行：报告写出的数值＋指向实验输出的取数规则 | 某实验在某批上的一组数 |
+| [claims.yaml](claims.yaml) | 原子结论、范围规则（SR）、已登记文档问题（KI） | 一个可检验陈述 |
+
+生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
+
+## 词表
+
+**硬件绑定证据等级**（沿用 families.md 的区分）：
+
+| 等级 | 含义 |
+|---|---|
+| user_confirmed | 用户明确确认 |
+| user_recollection | 用户带保留的回忆 |
+| file_verified | 文件元数据/序列号/图像可辨标识直接核对 |
+| historical_config | 历史配置或文档记载，未独立核对 |
+| fingerprint | 数据尺寸/格点与某硬件一致；**不是身份证明** |
+| unknown / conflict | 未知 / 来源冲突 |
+
+**结论状态**：supported（登记范围内直接支持、无未解释反例）、supported_in_scope（支持但范围受限或有受规则约束的反例）、mixed（方向依家族/协议而异）、hypothesis（待检验）、not_identifiable（现有数据不可辨识）、open（尚未检验）、withdrawn（撤回，保留记录）。
+
+**结果结局**（视图中）：+ field更好且名义帧级p<0.05；− 显著变差；ns 未检出差异；↓/↑ 只有方向、无检验；n/a 该行不是raw/field对照。名义p未做多重校正，批次也不全独立。
+
+## 校验内容
+
+```powershell
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/registry_check.py
+```
+
+- **V1 结构**：ID唯一；硬件/批次/证据/规则引用可解析；报告存在；E编号的报告路径与 coverage_matrix.json 一致；workgroup 存在于覆盖矩阵；统计 docs/calibration 指向未版本化 tmp/ 的链接数。
+- **V2 数值**：按 results.yaml 的取数规则重读实验输出，把报告数值按其书写精度比较（`11.73` 容差0.005；`6.1e-5` 容差0.05e-5；`0.27–0.35` 为区间）。状态：verified / mismatch / source_problem / source_only（只从源导入）/ unverified_report_only（尚无机器可读源）。
+- **V3 文档问题**：claims.yaml 的 known_issues 用固定文本判断是否仍存在，修好后自动变为 resolved。
+- **V4 硬件覆盖**：每条结论的结果行按 MLA 分组统计结局。
+- **V5 范围规则**：列出受 SR 规则约束的结果行及其结局。
+
+脚本只写 views/，不改原始数据、生产资产或任何报告。`--strict` 时 V2 mismatch 也返回非零。它校验登记一致性与转录，不认证物理精度。
+
+## 维护规则
+
+1. 新实验先写报告，再在 evidence.yaml 登记；关键数值进 results.yaml 并尽量给 check 取数规则。
+2. 结论变化改 claims.yaml 的 status 并追加 revisions，不删旧记录；撤回用 withdrawn。
+3. 排除某些批次时写成 scope_rules：判据、记录日期、与结果先后关系、可检验方式。
+4. 发现文档表述过期或不一致，登记到 known_issues；修正原文后重跑脚本确认 resolved。
+5. 生成视图不手改；README/结论类正文需要的表格逐步改为引用视图。

@@ -1,0 +1,208 @@
+# 结果行登记（试点）。每行 = 某实验在某数据批次上的一组数值。
+# reported：报告正文/表格中写出的数值（字符串，保留原精度）；check：指向实验输出的取数规则。
+# registry_check.py 用 check 重新读取源文件：reported 与源值按其书写精度比较（V2）；
+# check 中有而 reported 中没有的字段作为 source 值导入，仅供视图使用，不算“已核对”。
+# check: null 表示该数值目前只有报告文本、没有映射到机器可读源（V2 记为未核对）。
+schema: lf-registry/results/v0.1
+updated: 2026-10-12
+
+checks:
+  e25_split:
+    file: tmp/calibration/20261009_historical_corner_expansion/split_pressure_comparison.csv
+    match: {dataset: "{key}", protocol: LK_cross13, train_ref: pnp, eval_ref: pnp}
+    fields: {raw: raw_frame_equal_mae_interleaved5, field: field_frame_equal_mae_interleaved5, wins: field_wins_interleaved5, n: field_n_interleaved5, p: field_wilcoxon_p_interleaved5}
+  e25_split_depth3:
+    file: tmp/calibration/20261009_historical_corner_expansion/split_pressure_comparison.csv
+    match: {dataset: "{key}", protocol: LK_cross13, train_ref: pnp, eval_ref: pnp}
+    fields: {raw: raw_frame_equal_mae_depth3, field: field_frame_equal_mae_depth3, wins: field_wins_depth3, n: field_n_depth3, p: field_wilcoxon_p_depth3}
+  e25_stability:
+    file: tmp/calibration/20261009_historical_corner_expansion/family_comparison.csv
+    match: {dataset: "{key}", protocol: LK_cross13, train_ref: pnp, eval_ref: pnp, reference_scheme: interleaved5}
+    fields: {r: stability_r, q05: stability_q05}
+  e25_prod37_raw:
+    file: tmp/calibration/20261009_historical_corner_expansion/production37_comparison.csv
+    match: {dataset: "{key}", train_ref: pnp, eval_ref: pnp, state: raw}
+    fields: {raw: old_corner37_frame_equal_mae, n: n_common_frames}
+  e25_prod37_field:
+    file: tmp/calibration/20261009_historical_corner_expansion/production37_comparison.csv
+    match: {dataset: "{key}", train_ref: pnp, eval_ref: pnp, state: field}
+    fields: {field: old_corner37_frame_equal_mae}
+  corner37_paired:
+    file: "{paired_file}"
+    records: "{paired_path}"
+    fields: {wins: wins, p: wilcoxon_p, n: n_frames}
+  e20_family:
+    file: tmp/calibration/20261007_residual_structure_4family/summary.json
+    records: "{key}"
+    fields: {r: split_half_stability.median, q05: split_half_stability.q05, A: {col: a_prefield_pnp_folds, agg: mean}}
+  e23_predict:
+    file: tmp/calibration/20261008_detect_family_predict/{key}/summary.json
+    fields: {r: split_half_stability.median}
+  e28_session:
+    file: tmp/calibration/20261009_deploy_history_validation/summary.json
+    records: sessions
+    match: {session: "{key}"}
+    fields: {raw: raw_mae, field: field_mae, wins: wins, n: n, p: wilcoxon}
+  e28_transfer:
+    file: tmp/calibration/20261009_deploy_history_validation/summary.json
+    records: cross_session
+    match: {source: "{source_key}", target: "{key}", protocol: "{protocol}"}
+    fields: {raw: raw_mae, field: field_mae, own: own_field_mae, wins: wins, n: n, p: wilcoxon}
+  e43_curve:
+    file: tmp/calibration/20261010_mla_holdouts_e43/summary.json
+    records: results
+    match: {dataset: "{key}", protocol: "{protocol}", state: curve, depth_support: curve_field_common_positive_inverse}
+    fields: {raw: mae_mm}
+  e43_field:
+    file: tmp/calibration/20261010_mla_holdouts_e43/summary.json
+    records: results
+    match: {dataset: "{key}", protocol: "{protocol}", state: field, depth_support: curve_field_common_positive_inverse}
+    fields: {field: mae_mm, n: checker_frames}
+  e43_paired:
+    file: tmp/calibration/20261010_mla_holdouts_e43/paired_checker.csv
+    match: {dataset: "{key}", protocol: "{protocol}"}
+    fields: {wins: field_better_frames, p: nominal_frame_Wilcoxon_p}
+  m09_theory:
+    file: tmp/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_theory_comparison.json
+    records: rows
+    match: {case: old_white_phase, radius: "{radius}", axis: "{axis}"}
+    fields: {slope: measured_slope_px_m, theory_nominal: theoretical_abs_slope_nominal_px_m, fraction: measured_fraction_of_fitted_scale_theory}
+
+results:
+  - {id: R-E25-i5-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "11.73", field: "7.50", wins: "15", n: "15", p: "6.1e-5"}}
+  - {id: R-E25-d3-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "10.96", field: "7.25", wins: "15", n: "15"}}
+  - {id: R-E25-i5-20241111, evidence: E25, dataset: DS-20241111, key: "20241111", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "13.87", field: "5.89", wins: "20", n: "20", p: "1.9e-6"}}
+  - {id: R-E25-d3-20241111, evidence: E25, dataset: DS-20241111, key: "20241111", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "13.75", field: "6.09", wins: "20", n: "20"}}
+  - {id: R-E25-i5-20241125, evidence: E25, dataset: DS-20241125, key: "20241125", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "26.02", field: "17.13", wins: "13", n: "14", p: "0.0107"}}
+  - {id: R-E25-d3-20241125, evidence: E25, dataset: DS-20241125, key: "20241125", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "25.59", field: "18.30", wins: "12", n: "14"}}
+  - {id: R-E25-i5-20250514, evidence: E25, dataset: DS-20250514, key: "20250514", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "334.11", field: "140.27", wins: "9", n: "10", p: "0.0059"}}
+  - {id: R-E25-d3-20250514, evidence: E25, dataset: DS-20250514, key: "20250514", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "2389.44", field: "186.78", wins: "8", n: "10"}}
+  - {id: R-E25-i5-20250515_1, evidence: E25, dataset: DS-20250515_1, key: "20250515_1", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "193.41", field: "97.55", wins: "10", n: "10", p: "0.0020"}}
+  - {id: R-E25-d3-20250515_1, evidence: E25, dataset: DS-20250515_1, key: "20250515_1", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "548.55", field: "124.22", wins: "10", n: "10"}}
+  - {id: R-E25-i5-20250515_2, evidence: E25, dataset: DS-20250515_2, key: "20250515_2", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "37.03", field: "23.34", wins: "10", n: "10", p: "0.0020"}}
+  - {id: R-E25-d3-20250515_2, evidence: E25, dataset: DS-20250515_2, key: "20250515_2", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "40.90", field: "24.42", wins: "10", n: "10"}}
+  - {id: R-E25-i5-20250802, evidence: E25, dataset: DS-20250802, key: "20250802", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "39.75", field: "28.69", wins: "16", n: "16", p: "3.1e-5"}}
+  - {id: R-E25-d3-20250802, evidence: E25, dataset: DS-20250802, key: "20250802", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "38.81", field: "28.17", wins: "16", n: "16"}}
+  - {id: R-E25-i5-20250813, evidence: E25, dataset: DS-20250813, key: "20250813", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "14.54", field: "7.48", wins: "14", n: "15", p: "0.0012"}}
+  - {id: R-E25-d3-20250813, evidence: E25, dataset: DS-20250813, key: "20250813", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "13.04", field: "11.97", wins: "10", n: "15"}}
+  - {id: R-E25-i5-20250820, evidence: E25, dataset: DS-20250820, key: "20250820", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "17.80", field: "4.68", wins: "28", n: "28", p: "7.5e-9"}}
+  - {id: R-E25-d3-20250820, evidence: E25, dataset: DS-20250820, key: "20250820", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "18.66", field: "4.83", wins: "28", n: "28"}}
+  - {id: R-E25-i5-20250901, evidence: E25, dataset: DS-20250901, key: "20250901", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "22.32", field: "9.73", wins: "33", n: "36", p: "3.2e-9"}}
+  - {id: R-E25-d3-20250901, evidence: E25, dataset: DS-20250901, key: "20250901", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "25.27", field: "14.53", wins: "30", n: "36"}}
+  - {id: R-E25-i5-20250903, evidence: E25, dataset: DS-20250903, key: "20250903", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "13.34", field: "6.97", wins: "27", n: "29", p: "2.4e-6"}}
+  - {id: R-E25-d3-20250903, evidence: E25, dataset: DS-20250903, key: "20250903", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "18.19", field: "9.39", wins: "27", n: "29"}}
+  - {id: R-E25-i5-20251031, evidence: E25, dataset: DS-20251031, key: "20251031", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "14.45", field: "7.62", wins: "23", n: "24", p: "2.4e-7"}}
+  - {id: R-E25-d3-20251031, evidence: E25, dataset: DS-20251031, key: "20251031", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "24.40", field: "11.48", wins: "22", n: "24"}}
+  - {id: R-E25-i5-20251222, evidence: E25, dataset: DS-20251222, key: "20251222", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "12.54", field: "7.25", wins: "41", n: "44", p: "4.9e-12"}}
+  - {id: R-E25-d3-20251222, evidence: E25, dataset: DS-20251222, key: "20251222", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "13.27", field: "11.71", wins: "36", n: "44"}}
+  - {id: R-E25-i5-20260319, evidence: E25, dataset: DS-20260319, key: "20260319", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "61.53", field: "59.47", wins: "23", n: "37", p: "0.145"}}
+  - {id: R-E25-d3-20260319, evidence: E25, dataset: DS-20260319, key: "20260319", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "67.14", field: "76.60", wins: "23", n: "37"}}
+  - {id: R-E25-i5-20260524, evidence: E25, dataset: DS-20260524, key: "20260524", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "24.25", field: "23.85", wins: "14", n: "27", p: "0.413"}}
+  - {id: R-E25-d3-20260524, evidence: E25, dataset: DS-20260524, key: "20260524", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "39.41", field: "43.66", wins: "5", n: "27"}}
+  - {id: R-E25-i5-20260526, evidence: E25, dataset: DS-20260526, key: "20260526", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "41.31", field: "30.31", wins: "11", n: "11", p: "0.0010"}}
+  - {id: R-E25-d3-20260526, evidence: E25, dataset: DS-20260526, key: "20260526", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "46.25", field: "32.57", wins: "10", n: "11"}}
+  - {id: R-E25-i5-20260526_2, evidence: E25, dataset: DS-20260526_2, key: "20260526_2", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "16.76", field: "7.58", wins: "25", n: "25", p: "6.0e-8"}}
+  - {id: R-E25-d3-20260526_2, evidence: E25, dataset: DS-20260526_2, key: "20260526_2", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "21.74", field: "11.49", wins: "25", n: "25"}}
+  - {id: R-E25-d3p-20241125, evidence: E25, dataset: DS-20241125, key: "20241125", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "wilcoxon_p", check: e25_split_depth3, reported: {p: "0.0676"}}
+  - {id: R-E25-d3p-20250813, evidence: E25, dataset: DS-20250813, key: "20250813", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "wilcoxon_p", check: e25_split_depth3, reported: {p: "0.252"}}
+  - {id: R-E25-d3p-20260319, evidence: E25, dataset: DS-20260319, key: "20260319", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "wilcoxon_p", check: e25_split_depth3, reported: {p: "0.952"}}
+  - {id: R-E25-d3p-20260524, evidence: E25, dataset: DS-20260524, key: "20260524", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "wilcoxon_p", check: e25_split_depth3, reported: {p: "0.00138"}}
+  - {id: R-E25-r-20260319, evidence: E25, dataset: DS-20260319, key: "20260319", protocol: "interleaved5", observer: "LK13", metric: "split_half_r", check: e25_stability, reported: {r: "0.944", q05: "0.780"}}
+  - {id: R-E25-r-20260524, evidence: E25, dataset: DS-20260524, key: "20260524", protocol: "interleaved5", observer: "LK13", metric: "split_half_r", check: e25_stability, reported: {r: "0.875", q05: "0.277"}}
+  - {id: R-C37-i5-20251222, evidence: E25, dataset: DS-20251222, key: "20251222", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "12.48", field: "7.87", n: "43"}}
+  - {id: R-C37-i5-20260526_2, evidence: E25, dataset: DS-20260526_2, key: "20260526_2", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "19.67", field: "9.39", n: "25"}}
+  - {id: R-C37-paired-20260526_2, evidence: E18, dataset: DS-20260526_2, key: "20260526_2", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261005_0526_2_corner_field/summary.json", paired_path: "paired.pnp|eval_pnp", check: corner37_paired, reported: {wins: "25"}}
+  - {id: R-C37-i5-20260526, evidence: E25, dataset: DS-20260526, key: "20260526", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "39.35", field: "27.67", n: "11"}}
+  - {id: R-C37-paired-20260526, evidence: E19, dataset: DS-20260526, key: "20260526", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261007_20260526_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "11", p: "9.8e-4"}}
+  - {id: R-C37-i5-20260524, evidence: E25, dataset: DS-20260524, key: "20260524", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "20.97", field: "20.37", n: "27"}}
+  - {id: R-C37-paired-20260524, evidence: E19, dataset: DS-20260524, key: "20260524", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261007_20260524_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "14–15", p: "0.27–0.35"}}
+  - {id: R-C37-i5-20260319, evidence: E25, dataset: DS-20260319, key: "20260319", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "56.21", field: "56.26", n: "33"}}
+  - {id: R-C37-paired-20260319, evidence: E23, dataset: DS-20260319, key: "20260319", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261008_20260319_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "19", p: "0.33–0.37"}}
+  - {id: R-C37-i5-20250903, evidence: E25, dataset: DS-20250903, key: "20250903", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "13.31", field: "6.94", n: "29"}}
+  - {id: R-C37-paired-20250903, evidence: E23, dataset: DS-20250903, key: "20250903", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261008_20250903_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "26–28", p: "5.1e-7–1.4e-5"}}
+  - {id: R-E20-20251222, evidence: E20, dataset: DS-20251222, key: "20251222", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.961", A: "-16719"}}
+  - {id: R-E20-20260526_2, evidence: E20, dataset: DS-20260526_2, key: "20260526_2", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.980", A: "-3493"}}
+  - {id: R-E20-20260526, evidence: E20, dataset: DS-20260526, key: "20260526", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.967", A: "-712"}}
+  - {id: R-E20-20260524, evidence: E20, dataset: DS-20260524, key: "20260524", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.688", A: "-6321", q05: "0.05"}}
+  - {id: R-E23-r-20250903, evidence: E23, dataset: DS-20250903, key: "20250903", observer: "corner37", metric: "split_half_r_predicted", check: e23_predict, reported: {r: "0.964"}}
+  - {id: R-E23-r-20260319, evidence: E23, dataset: DS-20260319, key: "20260319", observer: "corner37", metric: "split_half_r_predicted", check: e23_predict, reported: {r: "0.585"}}
+  - {id: R-E28-ubuntu_0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "26.579", field: "14.747", wins: "132", n: "143", p: "2.0e-22"}}
+  - {id: R-E28-ubuntu_0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "25.089", field: "10.403", wins: "90", n: "95", p: "1.2e-16"}}
+  - {id: R-E28-ubuntu_0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "18.782", field: "9.475", wins: "89", n: "95", p: "3.3e-16"}}
+  - {id: R-E28-ubuntu_0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "11.227", field: "4.577", wins: "68", n: "68", p: "7.6e-13"}}
+  - {id: R-E28-ubuntu_0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "20.584", field: "17.250", wins: "12", n: "17", p: "0.0079"}}
+  - {id: R-E28-fo-0703-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "field_only_target_ac", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "25.089", field: "11.586", own: "10.403", wins: "85", n: "95"}}
+  - {id: R-E28-pk-0703-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "package_frozen", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "25.12", field: "15.49"}}
+  - {id: R-E28-fo-0703-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "field_only_target_ac", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "18.782", field: "9.890", own: "9.475", wins: "90", n: "95"}}
+  - {id: R-E28-pk-0703-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "package_frozen", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0703-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "field_only_target_ac", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "11.227", field: "5.138", own: "4.577", wins: "68", n: "68"}}
+  - {id: R-E28-pk-0703-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "package_frozen", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {field: "71.52"}}
+  - {id: R-E28-fo-0703-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "field_only_target_ac", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0703-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "package_frozen", source_key: "ubuntu_0703", source_dataset: "DS-ubuntu-0703", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0704-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "field_only_target_ac", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0704-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "package_frozen", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0704-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "field_only_target_ac", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0704-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "package_frozen", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0704-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "field_only_target_ac", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0704-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "package_frozen", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0704-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "field_only_target_ac", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "20.584", field: "17.525", own: "17.250", wins: "13", n: "17"}}
+  - {id: R-E28-pk-0704-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "package_frozen", source_key: "ubuntu_0704", source_dataset: "DS-ubuntu-0704", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0709-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "field_only_target_ac", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0709-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "package_frozen", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0709-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "field_only_target_ac", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0709-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "package_frozen", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0709-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "field_only_target_ac", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0709-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "package_frozen", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0709-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "field_only_target_ac", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0709-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "package_frozen", source_key: "ubuntu_0709", source_dataset: "DS-ubuntu-0709", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0811_refocus-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "field_only_target_ac", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0811_refocus-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "package_frozen", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0811_refocus-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "field_only_target_ac", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "25.089", field: "14.748", own: "10.403", wins: "79", n: "95"}}
+  - {id: R-E28-pk-0811_refocus-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "package_frozen", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0811_refocus-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "field_only_target_ac", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0811_refocus-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "package_frozen", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0811_refocus-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "field_only_target_ac", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0811_refocus-0916, evidence: E28, dataset: DS-ubuntu-0916, key: "ubuntu_0916", protocol: "package_frozen", source_key: "ubuntu_0811_refocus", source_dataset: "DS-ubuntu-0811", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0916-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "field_only_target_ac", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {raw: "26.579", field: "21.519", own: "14.747", wins: "104", n: "143"}}
+  - {id: R-E28-pk-0916-0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "package_frozen", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0916-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "field_only_target_ac", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0916-0704, evidence: E28, dataset: DS-ubuntu-0704, key: "ubuntu_0704", protocol: "package_frozen", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0916-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "field_only_target_ac", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0916-0709, evidence: E28, dataset: DS-ubuntu-0709, key: "ubuntu_0709", protocol: "package_frozen", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-fo-0916-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "field_only_target_ac", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E28-pk-0916-0811_refocus, evidence: E28, dataset: DS-ubuntu-0811, key: "ubuntu_0811_refocus", protocol: "package_frozen", source_key: "ubuntu_0916", source_dataset: "DS-ubuntu-0916", observer: "session_corners", ref: "pnp/pnp", metric: "transfer_MAE_mm", check: e28_transfer, reported: {}}
+  - {id: R-E43-index5-20251031, evidence: E43, dataset: DS-20251031, key: "20251031", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "13.246", field: "5.284"}}
+  - {id: R-E43-depth3-20251031, evidence: E43, dataset: DS-20251031, key: "20251031", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "24.392", field: "10.135"}}
+  - {id: R-E43-fov3-20251031, evidence: E43, dataset: DS-20251031, key: "20251031", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "14.585", field: "6.007"}}
+  - {id: R-E43-index5-20251222, evidence: E43, dataset: DS-20251222, key: "20251222", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "12.326", field: "6.075"}}
+  - {id: R-E43-depth3-20251222, evidence: E43, dataset: DS-20251222, key: "20251222", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "13.433", field: "11.255"}}
+  - {id: R-E43-fov3-20251222, evidence: E43, dataset: DS-20251222, key: "20251222", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "12.462", field: "7.998"}}
+  - {id: R-E43-index5-20260524, evidence: E43, dataset: DS-20260524, key: "20260524", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "16.074", field: "15.535"}}
+  - {id: R-E43-depth3-20260524, evidence: E43, dataset: DS-20260524, key: "20260524", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "27.904", field: "29.084"}}
+  - {id: R-E43-fov3-20260524, evidence: E43, dataset: DS-20260524, key: "20260524", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "17.450", field: "17.961"}}
+  - {id: R-E43-index5-20260526, evidence: E43, dataset: DS-20260526, key: "20260526", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "47.861", field: "35.595"}}
+  - {id: R-E43-depth3-20260526, evidence: E43, dataset: DS-20260526, key: "20260526", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "48.053", field: "37.894"}}
+  - {id: R-E43-fov3-20260526, evidence: E43, dataset: DS-20260526, key: "20260526", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "48.159", field: "35.877"}}
+  - {id: R-E43-index5-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "18.843", field: "6.006"}}
+  - {id: R-E43-depth3-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "22.786", field: "12.061"}}
+  - {id: R-E43-fov3-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "19.216", field: "6.524"}}
+  - {id: R-M09-r1-h, evidence: M09, dataset: DS-MER3-20261012-checker, key: "1h", radius: "1", axis: "horizontal", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.040", fraction: "0.149"}}
+  - {id: R-M09-r1-v, evidence: M09, dataset: DS-MER3-20261012-checker, key: "1v", radius: "1", axis: "vertical", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.155", fraction: "0.166"}}
+  - {id: R-M09-r2-h, evidence: M09, dataset: DS-MER3-20261012-checker, key: "2h", radius: "2", axis: "horizontal", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.483", fraction: "0.106"}}
+  - {id: R-M09-r2-v, evidence: M09, dataset: DS-MER3-20261012-checker, key: "2v", radius: "2", axis: "vertical", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.965", fraction: "0.141"}}
+  - {id: R-E11-1222-model-out, evidence: E11, dataset: DS-20251222, key: "20251222", protocol: "output_domain", observer: "model", metric: "frame_mean_MAE_mm", note: "输出域最好（A2：角点field＋模型A/C重拟）", check: null, reported: {raw: "12.5", field: "6.81"}}
+  - {id: R-E12-1222-model-img, evidence: E12, dataset: DS-20251222, key: "20251222", protocol: "image_domain", observer: "model", metric: "frame_mean_MAE_mm", note: "field_pnp严格版，pnp/pnp", check: null, reported: {raw: "12.5", field: "5.768"}}
+  - {id: R-E12-1222-corner-img, evidence: E12, dataset: DS-20251222, key: "20251222", protocol: "image_domain", observer: "corner37", metric: "frame_mean_MAE_mm", note: "field_pnp严格版，pnp/pnp", check: null, reported: {field: "7.197"}}
+  - {id: R-E13-1222-model-out, evidence: E13, dataset: DS-20251222, key: "20251222", protocol: "output_domain", observer: "model", metric: "frame_mean_MAE_mm", note: "pointboard 36样本，pnp包", check: null, reported: {raw: "15.75", field: "10.74"}}
+  - {id: R-E13-1222-model-img, evidence: E13, dataset: DS-20251222, key: "20251222", protocol: "image_domain", observer: "model", metric: "frame_mean_MAE_mm", note: "pointboard 36样本，pnp包", check: null, reported: {raw: "15.75", field: "10.45"}}
+  - {id: R-E13-1222-slope, evidence: E13, dataset: DS-20251222, key: "20251222", protocol: "image_domain", observer: "model", metric: "distance_slope_mm_per_m", note: "距离趋势不被field消除", check: null, reported: {slope_raw: "-13.8", slope_img: "-19.2"}}
+  - {id: R-E14-1222, evidence: E14, dataset: DS-20251222, key: "20251222", protocol: "reference_divergence", observer: "none", metric: "pnp_minus_sl", note: "PnP−SL参考分歧", check: null, reported: {delta_rms: "7.80", between: "7.79", within: "0.42", slope: "-10.38"}}
+  - {id: R-E18-0526_2-out, evidence: E18, dataset: DS-20260526_2, key: "20260526_2", protocol: "output_domain", observer: "corner37", metric: "frame_mean_MAE_mm", note: "四格范围", check: null, reported: {raw: "19.5–19.9", field: "9.4–9.7"}}
+  - {id: R-E18-0526_2-img, evidence: E18, dataset: DS-20260526_2, key: "20260526_2", protocol: "image_domain", observer: "corner37", metric: "frame_mean_MAE_mm", note: "严格协议8格范围", check: null, reported: {field: "6.465–7.135"}}
+  - {id: R-E38-1031-scene, evidence: E38, dataset: DS-20251031, key: "20251031", protocol: "checker_to_scene", observer: "coded_LK", metric: "scene_MAE_mm", note: "仅24棋盘→66场景", check: null, reported: {raw: "24.55", field: "18.98"}}
+  - {id: R-E38-1031to1222, evidence: E38, dataset: DS-20251222, key: "20251222", protocol: "cross_batch_transfer", observer: "coded_LK", metric: "scene_MAE_mm", note: "源1031棋盘field冻结，目标重拟A/C", check: null, reported: {raw: "54.98", own: "50.95", field: "47.84", wins: "100", n: "107"}}
+  - {id: R-E38-1222to1031, evidence: E38, dataset: DS-20251031, key: "20251031", protocol: "cross_batch_transfer", observer: "coded_LK", metric: "scene_MAE_mm", note: "目标real2", check: null, reported: {raw: "24.45", own: "20.25", field: "24.56", wins: "15", n: "34"}}
+  - {id: R-E38-0526to0526_2, evidence: E38, dataset: DS-20260526_2, key: "20260526_2", protocol: "cross_batch_transfer", observer: "coded_LK", metric: "scene_MAE_mm", note: "25mm→50mm", check: null, reported: {raw: "47.85", own: "24.22", field: "35.62"}}
+  - {id: R-E45-1031, evidence: E45, dataset: DS-20251031, key: "20251031", protocol: "index5", observer: "coded_core9", metric: "MAE_mm", check: null, reported: {linear50: "5.301", minus_free194: "+0.017"}}
+  - {id: R-E45-1222, evidence: E45, dataset: DS-20251222, key: "20251222", protocol: "index5", observer: "coded_core9", metric: "MAE_mm", check: null, reported: {linear50: "6.064", minus_free194: "-0.010"}}
+  - {id: R-E45-0526_2, evidence: E45, dataset: DS-20260526_2, key: "20260526_2", protocol: "index5", observer: "coded_core9", metric: "MAE_mm", check: null, reported: {linear50: "6.051", minus_free194: "+0.045"}}

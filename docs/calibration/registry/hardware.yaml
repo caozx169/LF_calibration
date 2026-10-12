@@ -1,0 +1,119 @@
+# 硬件组件登记（试点）。相机、MLA、主镜头分开登记；数据批次在 datasets.yaml 中逐项绑定并注明证据等级。
+# 规格数值只记录来源，不由日期或像素焦距反推身份。证据等级词表见 README.md。
+schema: lf-registry/hardware/v0.1
+updated: 2026-10-12
+
+cameras:
+  - id: CAM-MARS-GMAX3265
+    label: 6500万大面阵（大恒MARS / GMAX3265）
+    sensor: GMAX3265
+    color: mono
+    pixel_um: 3.2
+    raw_wh: [9344, 7000]
+    bit_depth: 8
+    mount: F
+    known_defects: 坏点与胶水残留
+    spec_grade: historical_config
+    spec_basis: docs/dataset_inventory.md 硬件平台；0526/0526_2属6500万大相机由用户09/30确认（families.md §1）
+    notes: 旧代码 pixelpitch=3.4µm 与3.2µm冲突，仅作遗留常数登记（families.md §3）
+
+  - id: CAM-MER2-IMX183
+    label: 2000万小面阵（大恒MERCURY2 MER2-2000-19U3M / Sony IMX183）
+    sensor: IMX183
+    color: mono
+    pixel_um: 2.4
+    raw_wh: [5496, 3672]
+    bit_depth: 8
+    mount: C
+    spec_grade: historical_config
+    spec_basis: docs/dataset_inventory.md 小面阵系统；families.md 表“20260319、0524”
+    notes: 用户报告这套安装不好、可能MLA歪斜（user_recollection，原因未独立确认）
+
+  - id: CAM-MER3-2020
+    label: MER3 彩色面阵（MER3-2020-42U3DC，SN MAE26070011）
+    sensor: unknown
+    color: BayerRG8
+    pixel_um: 2.74
+    raw_wh: [4504, 4504]
+    bit_depth: 8
+    mount: unknown
+    spec_grade: file_verified
+    spec_basis: SDK DeviceModelName/序列号见 M01；像元2.74µm为用户提供（M05）
+    notes: 采集主机 P16Gen2（LAPTOP-UT6VA9I1），Galaxy SDK 2.6.2608.9131；Windows USB描述显示MER2，不作身份依据
+
+mlas:
+  - id: MLA-65MP-9x9
+    label: 6500万线9×9微透镜阵列
+    nnum: 9
+    lattice_wh: [1038, 777]
+    pitch_raw_px: 9.017
+    pitch_um_derived: 28.85
+    focal_um: null
+    spec_grade: historical_config
+    spec_basis: 格分辨率见 dataset_inventory.md；格距9.017raw px见E42；0526/0526_2两镜头802125格最近索引一致（E42）
+    notes: 微透镜焦距未登记——用于名义模型绝对值检查时须用户补充；pitch_um_derived=9.017×3.2µm，仅推算
+
+  - id: MLA-65MP-13x13
+    label: 6500万线13×13微透镜阵列（户外支线）
+    nnum: 13
+    lattice_wh: null
+    pitch_raw_px: null
+    focal_um: null
+    spec_grade: user_confirmed
+    spec_basis: 用户09/30确认户外主要为13×13（families.md §1）；具体规格未登记
+    notes: 本试点不涉及其结果
+
+  - id: MLA-20MP-9x9
+    label: 2000万小面阵9×9微透镜阵列
+    nnum: 9
+    lattice_wh: [610, 408]
+    pitch_raw_px: 9.01
+    pitch_um_derived: 21.62
+    focal_um: null
+    spec_grade: historical_config
+    spec_basis: dataset_inventory.md 微透镜下分辨率610×408；pitch_raw_px=5496/610推算
+    notes: 历史记录左下/右上MLA基底缺陷；0524 White右上/左下微像边界模糊（families.md §4）
+
+  - id: MLA-MER3-7x7
+    label: MER3 7×7微透镜阵列（MLA-0.019-0.027-C）
+    nnum: 7
+    lattice_wh: [643, 642]
+    pitch_raw_px: 6.9997
+    pitch_um: 19.0
+    focal_um: 27.0
+    substrate_mm: 0.6
+    spec_grade: user_confirmed
+    spec_basis: 器件参数由用户提供（M05）；实测格距6.99918/7.00020 raw px与642×643格点见M01/M08
+    notes: 小光圈孔径像格距7.0069 raw px，与宽白场相位格点全场P95差2.826px（M08），两种中心定义不同
+
+lenses:
+  - id: LENS-105-F2.8
+    focal_mm: 105
+    f_number: 2.8
+    spec_grade: historical_config
+    spec_basis: dataset_inventory.md 数据集总览（1031/1222）
+  - id: LENS-50-F2.8
+    focal_mm: 50
+    f_number: 2.8
+    spec_grade: historical_config
+    spec_basis: dataset_inventory.md（0526_2）；用户确认0526/0526_2/0604为25/50mm切换
+  - id: LENS-25-F2.8
+    focal_mm: 25
+    f_number: 2.8
+    spec_grade: historical_config
+    spec_basis: dataset_inventory.md（0526）
+  - id: LENS-50-F1.8
+    focal_mm: 50
+    f_number: 1.8
+    spec_grade: historical_config
+    spec_basis: dataset_inventory.md（0524）；0319配置亦为50mm
+  - id: LENS-NIKON-70-200
+    focal_mm: 200
+    f_number: null
+    spec_grade: user_confirmed
+    spec_basis: 用户确认户外尼康70–200通常设200mm；实际zoom未知
+  - id: LENS-25-F1.4
+    focal_mm: 25
+    f_number: 1.4
+    spec_grade: user_confirmed
+    spec_basis: 用户提供（M05）；无转接环

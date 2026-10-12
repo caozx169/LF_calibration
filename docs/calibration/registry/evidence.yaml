@@ -1,0 +1,288 @@
+# 实验证据登记（试点：空间标定簇＋MER3线）。
+# E编号沿用覆盖矩阵 current_experiment_evidence；MER3报告新编 M01–M09（按采集/分析顺序），不占用E序列。
+# report/outputs 为仓库相对路径；outputs 位于 tmp/（被 .gitignore 忽略），校验脚本会报告缺失。
+schema: lf-registry/evidence/v0.1
+updated: 2026-10-12
+
+evidence:
+  - id: E09
+    title: 1222角点半表：prefield/折内D空间校正×PnP/SL交叉评价
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_corner_2x2_half_table.md
+    outputs: [tmp/calibration/20260930_corner_2x2_half_table]
+    observer: 生产37角点（MATLAB检测）
+    reference: [PnP, SL]
+    design: interleaved5，训练折内拟合A/C与4×3块D空间校正
+    datasets: [DS-20251222]
+    summary: 对角MAE 12.5→7.9mm；跨参考±7mm偏移与翻号斜率在裸视差层已见
+    limits: 简化块中位数协议，非生产GA链；现役资产7.05mm含全帧泄漏仅作诊断
+
+  - id: E11
+    title: 1222模型输出域折内D空间校正
+    date: 2026-10-02
+    report: docs/calibration/experiments/20261002_model_dspace_correction.md
+    outputs: [tmp/calibration/20261002_model_dspace_correction]
+    observer: V6模型（A1003 last.ckpt）
+    reference: [PnP, SL]
+    design: 角点训练校正包迁移到模型输出；A/C重拟控制
+    datasets: [DS-20251222]
+    summary: 模型对角12.5/12.6→7.66/7.67mm（40/43帧）；角点field＋模型A/C重拟与模型自拟合未检出差异
+    limits: 不证明网络学到或没学到field
+    revisions:
+      - {date: 2026-10-04, change: 补控制变量后撤回“迁移包交叉格过拟合”归因；own额外增益可由A/C重拟解释}
+
+  - id: E12
+    title: 1222图像域折内field三组对照（严格复核版）
+    date: 2026-10-04
+    report: docs/calibration/experiments/20261004_image_domain_field.md
+    outputs: [tmp/calibration/20261004_image_domain_field]
+    observer: [V6模型, 生产角点]
+    reference: [PnP, SL]
+    design: raw/零位移重采样/训练折内非零field；严格版按评价折生成同一field下训练/测试输入
+    datasets: [DS-20251222]
+    summary: 严格版模型对角5.768/5.713mm(field_pnp)，角点7.197/7.170mm；优于输出域最好6.8mm
+    limits: 最小位移二维构造是候选方法；收益归因于“位移＋伴随重采样”整体处理
+    revisions:
+      - {date: 2026-10-04, change: 初版跨折field依赖标记待复核；同日严格复核帧级未检出差异，数值以严格版为准}
+
+  - id: E13
+    title: 1222 pointboard独立场景验证
+    date: 2026-10-04
+    report: docs/calibration/experiments/20261004_pointboard_independent.md
+    outputs: [tmp/calibration/20261004_pointboard_independent]
+    observer: [V6模型, 独立跟踪器]
+    reference: [SL]
+    design: 43棋盘帧拟合并冻结，36个从未参与拟合的pointboard样本零重拟
+    datasets: [DS-20251222]
+    summary: 模型raw 15.75/16.82→输出域10.74/10.64→图像域10.45/10.68mm；img−out帧级未检出差异；距离趋势raw −13.8→img −19.2mm/m
+    limits: 单参考族（SL/mpdat），无PnP分支；pointboard绝对水平高于棋盘留出，仅组内对比有意义
+    revisions:
+      - {date: 2026-10-05, change: 配对差值方向统一为“A−B”；NCC方向检查作废为锚点，改用亚像素胜负平局检查器}
+
+  - id: E14
+    title: 1222 PnP–SL参考分歧模式分解
+    date: 2026-10-04
+    report: docs/calibration/experiments/20261004_reference_divergence_modes.md
+    outputs: [tmp/calibration/20261004_reference_divergence_modes]
+    observer: 无（参考对参考）
+    reference: [PnP, SL]
+    design: 分歧平方分解为帧间/帧内；距离趋势回归
+    datasets: [DS-20251222]
+    summary: δ总RMS 7.80≈帧间7.79＋帧内0.42；整板偏移中位−7.10mm；距离趋势−10.38mm/m（r=−0.93）
+    limits: 分歧来源（K/板尺/SL/T）未定位
+
+  - id: E18
+    title: 跨家族误差模式总表与0526_2角点/图像域对照
+    date: 2026-10-05
+    report: docs/calibration/experiments/20261005_cross_family_e18.md
+    outputs: [tmp/calibration/20261005_cross_family_modes, tmp/calibration/20261005_0526_2_corner_field, tmp/calibration/20261005_0526_2_image_field]
+    observer: 生产37角点
+    reference: [PnP, SL]
+    design: 0526_2 interleaved5；输出域与严格同field图像域
+    datasets: [DS-20260526_2]
+    summary: 0526_2输出域19.5–19.9→9.4–9.7mm（25/25）；图像域6.465–7.135mm，比输出域再改善2.6–2.9mm
+    limits: 未跑V6推理；候选解释（输入域warp同改几何与检测定位）非已识别机制
+    revisions:
+      - {date: 2026-10-05, change: 初版评估脚本误用帧所属折参考，改为评价折参考链口径复跑}
+
+  - id: E19
+    title: 输出域折内D空间校正扩展到0526与0524
+    date: 2026-10-07
+    report: docs/calibration/experiments/20261007_corner_field_0526_0524_e19.md
+    outputs: [tmp/calibration/20261007_20260526_corner_field, tmp/calibration/20261007_20260524_corner_field]
+    observer: 生产37角点
+    reference: [PnP, SL]
+    design: interleaved5；家族通用脚本corner_correction_family.py
+    datasets: [DS-20260526, DS-20260524]
+    summary: 0526 39.4–39.9→27.6–28.3mm（11/11，p=9.8e−4）；0524 20.8–21.1→20.2–20.5mm（p≈0.27–0.35）
+    limits: 0526 n=11小样本
+    revisions:
+      - {date: 2026-10-07, change: 0524收益差异的机制解释（共同均值/帧间份额）撤回为假设}
+      - {date: 2026-10-09, change: 0524改列设备/估计实现诊断，不作一般空间标定反例（见SR-01）}
+
+  - id: E20
+    title: 四家族视差残差结构直接比较
+    date: 2026-10-07
+    report: docs/calibration/experiments/20261007_residual_structure_e20.md
+    outputs: [tmp/calibration/20261007_residual_structure_4family]
+    observer: 生产37角点
+    reference: [PnP]
+    design: resid=D−(a/z+c)，自身折train-only拟合；块×视角静态场折半稳定性200次分割
+    datasets: [DS-20251222, DS-20260526_2, DS-20260526, DS-20260524]
+    summary: 折半r中位0.961/0.980/0.967/0.688；A折均值−16719/−3493/−712/−6321
+    limits: r<0.8仅为待验证筛查假设
+    revisions:
+      - {date: 2026-10-08, change: 复审收窄：r=0.688不排除0524静态场；“离散度×灵敏度≈MAE”仅量级检查}
+
+  - id: E23
+    title: 检测源家族链接入0319/0903（先记预测再看收益）
+    date: 2026-10-08
+    report: docs/calibration/experiments/20261008_detect_family_chain_e23.md
+    outputs: [tmp/calibration/20261008_20250903_corner_field, tmp/calibration/20261008_20260319_corner_field, tmp/calibration/20261008_detect_family_predict]
+    observer: 检测源37角点（复刻生产配方）
+    reference: [PnP, SL]
+    design: 先记折半r预测，再跑interleaved5校正
+    datasets: [DS-20250903, DS-20260319]
+    summary: 0319预测r=0.585→无显著收益（56.2→56.3mm）；0903预测r=0.964→显著收益（13.2→6.7mm）
+    limits: 筛查假设仍为小样本归纳
+    revisions:
+      - {date: 2026-10-08, change: 修复池化Hungarian跨帧偷行缺陷，0319初跑作废}
+
+  - id: E24
+    title: 0319失效尾部拆解与0524三观察器
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_observer_failure_followup_e24.md
+    outputs: [tmp/calibration/20261009_observer_failure_followup]
+    observer: [OpenCV逐视角角点A, NCC跟踪B, 生产MAT角点C]
+    reference: [PnP]
+    design: 0524同12帧共同角点三观察器；0319最差四帧仅施加field vs 仅换A/C
+    datasets: [DS-20260319, DS-20260524]
+    summary: 0524 A/B/C约65.32/26.40/22.71mm；0319最差四帧仅施加field约111/110/191/157mm
+    limits: C不是真值；物理真因未定位
+
+  - id: E25
+    title: 20批历史角域链扩展、曲线候选与距离留出
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_historical_corner_expansion_e25.md
+    outputs: [tmp/calibration/20261009_historical_corner_expansion]
+    observer: LK13（seeded_forward_backward_LK_cross13_v2）；附LK9与旧37角点对照
+    reference: [PnP, SL]
+    design: interleaved5与depth3；4×3块×视角field；每批自有系数
+    datasets: [DS-20241013, DS-20241111, DS-20241125, DS-20250514, DS-20250515_1, DS-20250515_2, DS-20250802, DS-20250813, DS-20250820, DS-20250901, DS-20250903, DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 主表17批均值全部下降，15批名义p<0.05；depth3 13批改善、0524显著恶化；LK13下0319 r=0.944、0524 r=0.875仍无收益
+    limits: 改善是对当前参考的一致性改善；17批含不同资格与部分共享观测，非17次独立复现
+    revisions:
+      - {date: 2026-10-09, change: 讨论修订：0319/0524负结果只定位具体硬件/观察器/估计方案}
+
+  - id: E28
+    title: Ubuntu五会话条件性留出与20方向参数迁移
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_deploy_history_validation_e28.md
+    outputs: [tmp/calibration/20261009_deploy_history_validation]
+    observer: 会话保存角点视差
+    reference: [PnP]
+    design: 五折重标K/D与PnP；跨会话“仅迁移field＋目标重拟A/C”与“整包冻结”两协议
+    datasets: [DS-ubuntu-0703, DS-ubuntu-0704, DS-ubuntu-0709, DS-ubuntu-0811, DS-ubuntu-0916]
+    summary: 五会话418帧field均改善；20方向仅迁移field均值改善、17方向名义p<0.05；整包冻结到0916可达约1m误差
+    limits: 无SL，条件于历史筛选名册；不是公制认证
+
+  - id: E38
+    title: 普通棋盘/场景与角点联合A/C＋二维field、整组及跨批迁移
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_natural_texture_e38.md
+    outputs: [tmp/calibration/20261009_natural_texture_e38]
+    observer: 编码LK观察器
+    reference: [SL]
+    design: 五批247场景/142棋盘十分支五折；1031整组场景互留；四方向field迁移（源棋盘五折field冻结、目标重拟A/C）
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 仅24棋盘→1031全部66场景24.55→18.98mm；1031→1222 54.98→47.84mm优于目标自拟50.95；1222→1031 real2 24.45→24.56未检出改善
+    limits: K/T固定，SL相对参考；0526含点板/平台，非纯自然场景
+
+  - id: E43
+    title: 固定参考链的整段距离/板心半径留出
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mla_holdouts_e43.md
+    outputs: [tmp/calibration/20261010_mla_holdouts_e43]
+    observer: 编码观察器（冻结E41 ideal）
+    reference: [PnP]
+    design: 55split：index5/depth3/fov3整组留出；参考K/T/Z冻结
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: depth3 curve→field 1031 24.39→10.13、1222 13.43→11.26、0526 48.05→37.89、0526_2 22.79→12.06mm
+    limits: 训练Z范围外角点约54–65%；fov3非完整区域外推；参考未重标，非全链独立留出
+
+  - id: E45
+    title: 角域耦合二维场与未拟合角步预测
+    date: 2026-10-11
+    report: docs/calibration/experiments/20261011_angular_field_e45.md
+    outputs: [tmp/calibration/20261011_angular_field_e45]
+    observer: 编码观察器（十字core9）
+    reference: [PnP]
+    design: linear50/quadratic98/free194参数，同index5/depth3及双向角圈留出
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: linear50在1031/1222/0526_2 index5为5.301/6.064/6.051mm，与free194差+0.017/−0.010/+0.045
+    limits: 十字uxuy全零，不检验混合角域项；0526压缩depth3代价约3.83mm
+
+  # ---------- MER3 7×7 新硬件线 ----------
+  - id: M01
+    title: MER3 首张白场RAW与格点初始化
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mer3_7x7_white_initial.md
+    outputs: [tmp/mer3_7x7_20261010/capture_20261010_162124]
+    datasets: [DS-MER3-20261010-white]
+    summary: 4504×4504 BayerRG8原始阵列逐像素读回一致；642×643仿射格点候选
+    limits: 单帧；饱和像素未分类
+
+  - id: M02
+    title: MER3 泡沫白场9档多曝光与盖帽暗场
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mer3_7x7_foam_exposure_dark.md
+    outputs: [tmp/mer3_7x7_20261010]
+    datasets: [DS-MER3-20261010-foam-dark]
+    summary: 168帧原始阵列；每档均值与无偏时间方差；响应斜率图可用于平场
+    limits: MacBook白屏对照未采；逐帧RAW留在P16Gen2
+
+  - id: M03
+    title: MER3 棋盘试拍与49视图角点检测
+    date: 2026-10-10
+    report: docs/calibration/experiments/20261010_mer3_7x7_checkerboard_trial.md
+    outputs: [tmp/mer3_7x7_20261010/checkerboard_trials]
+    datasets: [DS-MER3-20261010-checker-trial]
+    summary: 完整棋盘在49/49灰度子视图各检出88内角点，可与中心网格对应
+    limits: 仅试解码与检测；未求K/D、field或公制深度
+
+  - id: M04
+    title: MER3 20张棋盘批次检查
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_7x7_checkerboard_batch.md
+    outputs: [tmp/mer3_7x7_20261012_batch]
+    datasets: [DS-MER3-20261012-checker]
+    summary: 20/20中心及抽查180/180组检出88内角点；棋盘RAW区域无饱和
+    limits: 对焦已改，沿用旧White仅为临时检查；须补当前状态White
+
+  - id: M05
+    title: MER3 不拆机装配检查协议与已有数据检查
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_assembly_check_protocol.md
+    outputs: []
+    datasets: [DS-MER3-20261010-foam-dark, DS-MER3-20261012-checker]
+    summary: 9区7×7平均响应低对比周期结构；160/160绿色控制视图检出；±2/±3表观位移不按简单模型同比扩大
+    limits: 不是后焦/倾斜量测量
+
+  - id: M06
+    title: MER3 7档逐次收光圈白场
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_aperture_sweep.md
+    outputs: [tmp/mer3_7x7_20261012_aperture]
+    datasets: [DS-MER3-20261012-aperture]
+    summary: 微像随光圈缩小而集中，九区均有分开点阵；中央末档亮核约2.0×2.1 sensor px
+    limits: F数未知；不认证微米级后焦或平行度
+
+  - id: M07
+    title: MER3 卡片横向扫动角度响应
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_pupil_mask_sweep.md
+    outputs: [tmp/mer3_7x7_20261012_pupil_mask]
+    datasets: [DS-MER3-20261012-pupil-mask]
+    summary: 同一固定ROI在第04/07张左右端归一化差+6.51%/−12.77%，四种CFA相位一致反号
+    limits: 纵向遮挡与49射线几何未验证
+
+  - id: M08
+    title: MER3 小光圈中心核对与中心十字几何检查
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_centers_geometry_validation.md
+    outputs: [tmp/mer3_7x7_20261012_center_validation]
+    observer: 绿色CFA原生取样＋OpenCV SB
+    reference: [中心PnP（受限K）]
+    design: 旧白场相位与小光圈孔径像两套中心，同观察器；Δxy=a+b/Z逐角度拟合与留一棋盘
+    datasets: [DS-MER3-20261012-aperture, DS-MER3-20261012-checker]
+    summary: cross3×3旧/新均100/100检出，R²约0.87–0.91；小光圈中心与旧相位全场P95差2.826px，未改善棋盘相对几何
+    limits: 中心K/PnP由全部中心图拟合；无独立深度真值
+
+  - id: M09
+    title: MER3 中心十字视差与名义理论曲线
+    date: 2026-10-12
+    report: docs/calibration/experiments/20261012_mer3_disparity_theory_comparison.md
+    outputs: [tmp/mer3_7x7_20261012_center_validation/theory_comparison]
+    datasets: [DS-MER3-20261012-checker]
+    summary: 中心±1实测系数约1.0–1.2px·m，条件化名义理论约6.6–7.0px·m（14.9–16.6%）
+    limits: 名义模型为近轴标准光场1.0；出瞳与混合核未测

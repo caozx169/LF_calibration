@@ -1,0 +1,348 @@
+# 采集批次/会话登记（试点范围：E25主表17批、E28五个Ubuntu会话、0604、MER3六次采集）。
+# 每个硬件绑定字段单独给证据等级：fingerprint 只表示数据尺寸/格点与某硬件一致，不是身份证明。
+# workgroup 对应 coverage_matrix.json 的 families[].id；null 表示尚未进入覆盖矩阵。
+# board.nominal_mm 为历史保存的名义格距（E25 inventory.csv nominal_square_mm），不是实物计量。
+schema: lf-registry/datasets/v0.1
+updated: 2026-10-12
+
+fingerprints:
+  FP-65MP-9x9: 81页栈，空间尺寸为776×1037/775×1035/768×1024（裁切）或其3倍2328×3111，与6500万线9×9微透镜格（约777×1038）一致
+  FP-20MP-9x9: 81页栈，空间尺寸约400×608/407×609，与小面阵9×9格（610×408）一致
+
+datasets:
+  # ---------- 2024 旧批次：硬件身份未绑定，仅格点尺寸指纹 ----------
+  - id: DS-20241013
+    date: 2024-10-13
+    workgroup: legacy-2024
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（776×1037 uint8）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 15, grade: historical_config}
+    stack: {pages: 81, shape: [776, 1037]}
+    notes: real目录存在LF/SL同stem不同场景（families.md §9）；E37字符纹理板批次之一
+
+  - id: DS-20241111
+    date: 2024-11-11
+    workgroup: legacy-2024
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111 float32）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: Dataset/tmp 与本批为同观测、名义40/10mm不同的参数分支（不独立）
+
+  - id: DS-20241125
+    date: 2024-11-25
+    workgroup: legacy-2024
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111 float32）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+
+  # ---------- 2025 旧配对批次：硬件身份未绑定 ----------
+  - id: DS-20250514
+    date: 2025-05-14
+    workgroup: legacy-paired-depth
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: 几何放大Zbar²/|A|中位约2217mm/(px/step)（E25），近逆映射极点长尾
+
+  - id: DS-20250515_1
+    date: 2025-05-15
+    workgroup: legacy-paired-depth
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+
+  - id: DS-20250515_2
+    date: 2025-05-15
+    workgroup: legacy-paired-depth
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+
+  - id: DS-20250802
+    date: 2025-08-02
+    workgroup: legacy-paired-depth
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（775×1035）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: historical_config}
+    stack: {pages: 81, shape: [775, 1035]}
+
+  - id: DS-20250813
+    date: 2025-08-13
+    workgroup: legacy-paired-depth
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 记为未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+
+  - id: DS-20250820
+    date: 2025-08-20
+    workgroup: paired-0820
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原始RAW 9344×7000（families.md 表）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 全部原始栈产物为81页9×9角域布局（E22）}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: false, scan: scan与noscan为深度处理分支（E22）, focus_state: unknown}
+    board: {nominal_mm: 15, grade: historical_config, entity: 十字标记棋盘＋USAF背景}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: 0901/board 49帧中28帧为本批board处理后观测的字节级副本（E22），二者不能计作独立复现
+
+  - id: DS-20250901
+    date: 2025-09-01
+    workgroup: legacy-paired-depth
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 产物层81页9×9行主序（E22）；“13×13户外线”标签在产物层被证伪}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: historical_config}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: 内参不可约束（E08/E27）；与0820/board存在观测级副本
+
+  - id: DS-20250903
+    date: 2025-09-03
+    workgroup: paired-0903
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原始RAW 9344×7000（families.md 表）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: false, scan: scan/noscan共存, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config, entity: 普通棋盘}
+    stack: {pages: 81, shape: [2328, 3111]}
+
+  # ---------- 105mm 主线 ----------
+  - id: DS-20251031
+    date: 2025-10-31
+    workgroup: 1031-noscan
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户：1031与1222同一相机、MLA和主镜头（families.md §1）}
+    mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同上}
+    lens: {id: LENS-105-F2.8, grade: user_confirmed, basis: 同上}
+    optics: {mirror: true, scan: 原采集3×3空间扫描，现役noscan3取首帧, focus_state: 与1222相同（user_recollection，“应该没有漂移”）}
+    board: {nominal_mm: 20, grade: historical_config, entity: A4纸目标（用户补充）}
+    stack: {pages: 81, shape: [768, 1024]}
+    notes: 借1222 White/MLA/K；自身LF–SL T；1109 real2为同硬件延续拍摄
+
+  - id: DS-20251222
+    date: 2025-12-22
+    workgroup: "1222"
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: families.md §1}
+    mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: families.md §1}
+    lens: {id: LENS-105-F2.8, grade: user_confirmed, basis: families.md §1}
+    optics: {mirror: false, scan: 全非扫描, focus_state: 1222基准态}
+    board: {nominal_mm: 25, grade: user_confirmed, entity: 定制25mm 12×9硬板}
+    stack: {pages: 81, shape: [768, 1024]}
+    sets: {checker: 44, checker2: 26, pointboard: 37, real1: 107}
+    notes: pointboard/00033缺MPDAT与Z（cleanup C03），E13实际36样本
+
+  # ---------- 小面阵支线 ----------
+  - id: DS-20260319
+    date: 2026-03-19
+    workgroup: "0319"
+    qualification: comparable
+    camera: {id: CAM-MER2-IMX183, grade: fingerprint, basis: RAW 3672×5496；配置2.4µm/50mm（families.md 表）}
+    mla: {id: MLA-20MP-9x9, grade: fingerprint, basis: FP-20MP-9x9（407×609）}
+    lens: {id: null, nominal_focal_mm: 50, grade: historical_config, basis: 配置50mm；F数与是否同0524镜头未登记}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    stack: {pages: 81, shape: [407, 609]}
+    notes: 用户：0319与0524换过相机/MLA/主镜头，这套安装不好、可能MLA歪（原因待验证）；crop配置768×1024与实存407×609冲突（C04）
+
+  - id: DS-20260524
+    date: 2026-05-24
+    workgroup: "0524"
+    qualification: comparable
+    camera: {id: CAM-MER2-IMX183, grade: historical_config, basis: dataset_inventory.md 平台“小面阵”}
+    mla: {id: MLA-20MP-9x9, grade: fingerprint, basis: FP-20MP-9x9（400×608）}
+    lens: {id: LENS-50-F1.8, grade: historical_config, basis: dataset_inventory.md}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    stack: {pages: 81, shape: [400, 608]}
+    sets: {checker: 27, checker2: 22, pointboard: 11, real1: 32}
+    notes: White右上/左下微像边界比中央模糊（families.md §4）；主/次板SL折算约20/25mm
+
+  # ---------- 6500万 25/50mm ----------
+  - id: DS-20260526
+    date: 2026-05-26
+    workgroup: "0526"
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户09/30确认0526为6500万大相机}
+    mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同相机/MLA；E42格索引对应}
+    lens: {id: LENS-25-F2.8, grade: user_confirmed, basis: 用户确认25/50mm镜头切换}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 25, grade: historical_config}
+    stack: {pages: 81, shape: [768, 1024]}
+    sets: {checker: 16, real1: 12}
+    notes: 16姿态中5个无SL配对，评分11帧；场标定只覆盖粗分视场6/12格
+
+  - id: DS-20260526_2
+    date: 2026-05-26
+    workgroup: 0526-2
+    qualification: comparable
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户09/30确认}
+    mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同相机/MLA；E42格索引对应}
+    lens: {id: LENS-50-F2.8, grade: user_confirmed, basis: 用户确认25/50mm镜头切换}
+    optics: {mirror: false, scan: noscan, focus_state: 0526_2态}
+    board: {nominal_mm: 25, grade: historical_config}
+    stack: {pages: 81, shape: [768, 1024]}
+    sets: {checker: 32, real1: 31}
+    notes: 32姿态中7个无SL参考，评分25帧
+
+  - id: DS-20260604
+    date: 2026-06-04
+    workgroup: "0604"
+    qualification: conditional
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: 用户09/26确认与0526/0526_2同相机/MLA}
+    mla: {id: MLA-65MP-9x9, grade: user_confirmed, basis: 同上；White/MLA借用0526_2}
+    lens: {id: LENS-50-F2.8, grade: user_confirmed, basis: 同上}
+    optics: {mirror: false, scan: noscan, focus_state: unknown（是否相对0526_2调焦未知）}
+    board: {nominal_mm: 25, grade: historical_config}
+    stack: {pages: 81, shape: [768, 1024]}
+    notes: 仅存量K/D，E25只做跟踪QC，未进入正式留出
+
+  # ---------- Ubuntu 部署会话（LF-only，无SL） ----------
+  - id: DS-ubuntu-0703
+    date: 2026-07-03
+    workgroup: ubuntu-0703
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原生PNG 7000×9344}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: Ubuntu0704 White格775×1035/802058有效中心}
+    lens: {id: null, nominal_focal_mm: 50, grade: historical_config, basis: 七月文档支持50mm路线（families.md 表）}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 25, grade: historical_config, entity: 20→25mm尺度纠正支线}
+    notes: E28 key ubuntu_0703；对焦变化只按会话来源字段判断
+
+  - id: DS-ubuntu-0704
+    date: 2026-07-04
+    workgroup: ubuntu-0704
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原生PNG 7000×9344}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 同0703}
+    lens: {id: null, nominal_focal_mm: 50, grade: historical_config, basis: 七月文档支持50mm路线}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 25, grade: historical_config, entity: 20→25mm尺度纠正支线}
+    notes: E28 key ubuntu_0704
+
+  - id: DS-ubuntu-0709
+    date: 2026-07-09
+    workgroup: ubuntu-0709
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原生PNG 7000×9344}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 同0703}
+    lens: {id: null, nominal_focal_mm: 50, grade: historical_config, basis: 七月文档支持50mm路线}
+    optics: {mirror: false, scan: noscan, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config, entity: Piper机械臂20mm板}
+    notes: E28 key ubuntu_0709
+
+  - id: DS-ubuntu-0811
+    date: 2026-08-11
+    workgroup: ubuntu-0811
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原生PNG 7000×9344}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 同0703}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: false, scan: noscan, focus_state: refocus（会话来源字段）}
+    board: {nominal_mm: 15, grade: historical_config, entity: Flexiv机械臂15mm LF板}
+    notes: E28 key ubuntu_0811_refocus
+
+  - id: DS-ubuntu-0916
+    date: 2026-09-16
+    workgroup: ubuntu-0916
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 原生PNG 7000×9344}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 同0703}
+    lens: {id: LENS-105-F2.8, grade: historical_config, basis: 会话名checker_105mm；families.md 0916同105mm硬件线}
+    optics: {mirror: false, scan: noscan, focus_state: 0916态（0916→0924未动，用户确认）}
+    board: {nominal_mm: 25, grade: file_verified, entity: DFvision Q12-340-25}
+    notes: E28 key ubuntu_0916；与1222焦点态不同（P16 0806已调焦）
+
+  # ---------- MER3 7×7 新硬件线（P16Gen2采集） ----------
+  - id: DS-MER3-20261010-white
+    date: 2026-10-10
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: file_verified, basis: SDK DeviceModelName/序列号（M01）}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: 用户提供器件参数（M05）}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-A（首张白场时）}
+    capture: {exposure_us: 40000, gain_db: 10, format: BayerRG8, roi: full, auto: off, gamma: false, frames: 1}
+    raw_path: D:\LF_calibration_7x7_20261010\white\capture_20261010_162124（P16Gen2）
+    local_copy: tmp/mer3_7x7_20261010/capture_20261010_162124
+    notes: 首次拍到桌面探查图已排除；5/20,286,016饱和像素
+
+  - id: DS-MER3-20261010-foam-dark
+    date: 2026-10-10
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: file_verified, basis: M02 serial一致}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-A}
+    capture: {exposure_ms: [10, 20, 30, 40, 60, 80, 100, 120, 150], frames_per_level: 8, reference_frames: 12, gain_db: 0, white_frames: 84, dark_frames: 84}
+    raw_path: D:\LF_calibration_7x7_20261010\multiexposure（P16Gen2）
+    notes: 近距离白色泡沫覆盖全视场；暗场为盖帽；逐帧RAW与方差图保存在P16Gen2
+
+  - id: DS-MER3-20261010-checker-trial
+    date: 2026-10-10
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: file_verified, basis: M03}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-A}
+    capture: {gain_db: 0, captures: {capture_20261010_171200: 镜头盖未取下-排除, capture_20261010_171436: 40ms棋盘左侧超出, capture_20261010_171713: 80ms完整棋盘-主证据}}
+    board: {nominal_mm: null, grade: unknown, inner_corners: [11, 8]}
+
+  - id: DS-MER3-20261012-checker
+    date: 2026-10-12
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: 文件无内嵌元数据；用户确认同相机（M04）}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-B（镜头重新拧到无穷远端，与白场时不同）}
+    capture: {exposure_ms: 20, gain_db: 0, frames: 20, format: headerless BayerRG8 4504×4504, aperture: 未动}
+    board: {nominal_mm: 20, grade: user_confirmed, inner_corners: [11, 8]}
+    raw_path: D:\20261012（P16Gen2）
+    local_copy: tmp/mer3_7x7_20261012_batch/source_raw
+    notes: 中心PnP距离约0.65–1.35m；沿用旧白场仅作临时检查
+
+  - id: DS-MER3-20261012-aperture
+    date: 2026-10-12
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: M06（READONLY读取设置失败，未验证）}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-B}
+    capture: {frames: 7, f_numbers: 未知（逐次收小）, exposure_gain: 用户认为未变，文件无元数据}
+    local_copy: tmp/mer3_7x7_20261012_aperture/source_raw
+
+  - id: DS-MER3-20261012-pupil-mask
+    date: 2026-10-12
+    workgroup: null
+    camera: {id: CAM-MER3-2020, grade: user_confirmed, basis: M07}
+    mla: {id: MLA-MER3-7x7, grade: user_confirmed, basis: M05}
+    lens: {id: LENS-25-F1.4, grade: user_confirmed, basis: M05}
+    optics: {mirror: false, scan: none, focus_state: FS-MER3-B}
+    capture: {frames: 8, mask: 卡片由左向右遮挡镜头，逐张位置未标注}
+    local_copy: tmp/mer3_7x7_20261012_pupil_mask/source_raw

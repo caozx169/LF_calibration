@@ -1,0 +1,279 @@
+# 结论登记（试点：空间标定簇 SF、MER3线 MR、跨硬件派生检查 X）。
+# 每条结论原子化：一个可检验陈述＋状态＋适用范围＋支持/反例证据＋修订记录。
+# results 选择器把结论连到 results.yaml 的结果行；视图据此按硬件分组计算覆盖（V4）。
+# 状态词表见 README.md。本文件不改写任何历史数值；数值以结果行和原报告为准。
+schema: lf-registry/claims/v0.1
+updated: 2026-10-12
+
+scope_rules:
+  - id: SR-01
+    title: 0319/0524小面阵支线不计入空间标定一般结论的泛化分母
+    applies_to: [DS-20260319, DS-20260524]
+    criterion_as_written: 用户报告该套安装不良、可能MLA歪斜；0524 White右上/左下微像边界模糊；0524观察器定位差（E24）；0319估计场施加导致尾部退化（E24）
+    recorded: 2026-10-09
+    timeline:
+      - {date: 2026-09-26, event: 用户报告0319/0524“这套安装不好，可能MLA歪了”（families.md §1）}
+      - {date: 2026-10-07, event: E19 0524未检出收益}
+      - {date: 2026-10-08, event: E23 0319未检出收益}
+      - {date: 2026-10-09, event: 讨论修订写入“不作一般空间标定反例”}
+    confound: 两批是试点范围内唯一绑定到另一相机本体/MLA（CAM-MER2-IMX183 / MLA-20MP-9x9）的数据；“安装缺陷”与“方法不跨本体泛化”在现有数据上不能区分，见SF-11
+    what_would_test_it: 在另一相机本体（MER3 7×7）上跑同协议空间校正；或给出与收益无关、可在9×9大面阵上同样计算的安装缺陷判据（例如White边缘微像清晰度指标），检查是否只在0319/0524超阈
+    effect: 视图中这两批的格子标注SR-01；结论的“支持”计数不含它们，但反例列表保留原数值
+
+claims:
+  # ===================== 空间标定簇 =====================
+  - id: SF-01
+    cluster: spatial_field
+    statement: 训练折内估计的块×视角空间校正（field），在同批交错留出上降低相对该批参考的深度误差
+    status: supported_in_scope
+    scope:
+      hardware: MLA-65MP-9x9线（4批用户确认＋11批及5个Ubuntu会话为格点指纹）；25/50/105mm；含1031镜面
+      observers: [LK13, 旧37角点, 会话角点]
+      protocol: interleaved5
+      reference: 各批自身PnP（另有SL交叉格），非公制认证
+    results:
+      - {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}
+      - {evidence: E25, protocol: interleaved5, observer: corner37, metric: frame_mean_MAE_mm}
+      - {evidence: E28, protocol: interleaved5}
+      - {evidence: E43, protocol: index5}
+    support: [E09, E18, E19, E23, E25, E28, E43]
+    contra: [{evidence: E25, datasets: [DS-20260319, DS-20260524], governed_by: SR-01}]
+    boundary: 改善是相对当前参考的一致性改善；17批含不同资格与共享观测，不是17次独立复现；名义p未做多重校正
+    revisions:
+      - {date: 2026-10-09, change: 0319/0524由“反例”改为SR-01诊断支线}
+
+  - id: SF-02
+    cluster: spatial_field
+    statement: 改为整段距离留出（depth3）后收益多数保留但缩小，存在外推代价
+    status: supported_in_scope
+    scope:
+      hardware: 同SF-01
+      protocol: depth3（E25重估K/D/T/A/C/field；E43冻结参考链）
+    results:
+      - {evidence: E25, protocol: depth3, observer: LK13, metric: frame_mean_MAE_mm}
+      - {evidence: E43, protocol: depth3}
+    support: [E25, E43]
+    contra:
+      - {evidence: E25, datasets: [DS-20241125, DS-20250813], note: depth3未检出差异}
+      - {evidence: E25, datasets: [DS-20260524], note: depth3显著恶化, governed_by: SR-01}
+    boundary: E25的depth3同时改变K/D/T，退化不能单独归于field；E43训练Z范围外角点54–65%
+    next: 把“有效距离/FOV范围”写入参数包元数据
+
+  - id: SF-03
+    cluster: spatial_field
+    statement: 在棋盘上冻结的field，迁移到未参与拟合的场景仍降低误差
+    status: supported_in_scope
+    scope:
+      hardware: 1222（pointboard，单参考SL）、1031（普通场景）
+    results:
+      - {evidence: E13, metric: frame_mean_MAE_mm}
+      - {id: R-E38-1031-scene}
+    support: [E13, E38]
+    boundary: pointboard绝对水平高于棋盘留出，仅组内比较；1031场景为SL相对参考
+    next: 其他已有场景的批次（0526/0526_2 real）按同协议补测
+
+  - id: SF-04
+    cluster: spatial_field
+    statement: 空间残差结构在不同视差观察器之间共享（角点、LK、V6模型同向受益）
+    status: supported_in_scope
+    scope:
+      hardware: 1222（模型）；6批（旧37角点 vs LK13）
+    results:
+      - {evidence: E25, observer: corner37, metric: frame_mean_MAE_mm}
+      - {evidence: E11}
+      - {evidence: E12}
+    support: [E11, E12, E25]
+    boundary: 同向受益不等于逐点等价；不裁决网络是否“学到”field
+
+  - id: SF-05
+    cluster: spatial_field
+    statement: 图像域field相对输出域field的额外收益依家族与场景而异
+    status: mixed
+    results:
+      - {evidence: E11}
+      - {evidence: E12, observer: model}
+      - {evidence: E13, metric: frame_mean_MAE_mm}
+      - {evidence: E18}
+    support: [{evidence: E12, note: 1222模型棋盘：图像域5.77 vs 输出域6.81mm}, {evidence: E18, note: 0526_2角点：6.5–7.1 vs 9.4–9.7mm}]
+    contra: [{evidence: E13, note: 1222 pointboard图像域≈输出域（帧级未检出差异）}]
+    boundary: 输出域免重推理、成本低；图像域收益大但需重推理与重检测；不替换生产包
+
+  - id: SF-06
+    cluster: spatial_field
+    statement: 跨会话/跨批复用时，仅迁移field并在目标重拟A/C通常有效；field＋A/C整包冻结在光学状态改变时失效；迁移有方向性
+    status: supported_in_scope
+    scope:
+      hardware: Ubuntu五会话（50mm七月、0811 refocus、0916 105mm）；1031↔1222；0526→0526_2
+    results:
+      - {evidence: E28, protocol: field_only_target_ac}
+      - {evidence: E28, protocol: package_frozen}
+      - {evidence: E38, protocol: cross_batch_transfer}
+    support: [E28, E38]
+    contra:
+      - {evidence: E28, note: 指向0916（换105mm）的3/4个field-only方向未检出帧级差异}
+      - {evidence: E38, note: 1222→1031 real2未改善}
+    boundary: 迁移收益始终弱于目标自拟field；不证明两场物理相同
+    stale_mentions: [KI-01]
+
+  - id: SF-07
+    cluster: spatial_field
+    statement: field不消除整板级距离趋势与PnP–SL参考分歧
+    status: supported_in_scope
+    scope:
+      hardware: 1222
+    results:
+      - {evidence: E13, metric: distance_slope_mm_per_m}
+      - {evidence: E14}
+    support: [E13, E14]
+    boundary: 分歧来源（焦距/板尺/SL-z）一阶不可辨识（E16）
+
+  - id: SF-08
+    cluster: spatial_field
+    statement: 静态场折半稳定性r≥0.8可预先筛查某批能否从field获益
+    status: hypothesis
+    scope:
+      observers: 仅在37角点观察器上成立过；LK13下失效
+    results:
+      - {evidence: E20}
+      - {evidence: E23}
+      - {evidence: E25, metric: split_half_r}
+    support: [{evidence: E20, note: 四家族r与收益同向}, {evidence: E23, note: 0903/0319先记预测后检验均正确}]
+    contra: [{evidence: E25, note: LK13下0319 r=0.944、0524 r=0.875仍无收益}]
+    boundary: 指标定义依赖观察器与胞聚合；不得据此跳过新家族实测
+    revisions:
+      - {date: 2026-10-07, change: E20提出}
+      - {date: 2026-10-08, change: E23首个先验检验通过}
+      - {date: 2026-10-09, change: E25限制跨观察器使用}
+
+  - id: SF-09
+    cluster: spatial_field
+    statement: 逐视角field具有低维角域共享结构，50参数linear可保住194参数free的大部分深度收益并预测未拟合角步
+    status: supported_in_scope
+    scope:
+      hardware: 1031/1222/0526_2（十字core9）
+    results:
+      - {evidence: E45}
+    support: [E45]
+    boundary: 十字视角uxuy全零，未检验混合角域项；0526压缩有约3.83mm代价
+
+  - id: SF-10
+    cluster: spatial_field
+    statement: 小面阵0319/0524上，当前简化field估计方案未检出收益
+    status: supported_in_scope
+    scope:
+      hardware: MLA-20MP-9x9
+    results:
+      - {evidence: E25, dataset: DS-20260319, metric: frame_mean_MAE_mm}
+      - {evidence: E25, dataset: DS-20260524, metric: frame_mean_MAE_mm}
+      - {evidence: E43, dataset: DS-20260524}
+    support: [E19, E23, E24, E25, E43]
+    governed_by: [SR-01]
+    boundary: 观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位
+
+  - id: SF-11
+    cluster: spatial_field
+    statement: 空间标定收益可跨相机本体/MLA泛化
+    status: open
+    derived_by: registry pilot 2026-10-12（V4硬件覆盖）
+    basis: 试点范围内所有正向结果都落在MLA-65MP-9x9线上（确认或指纹）；唯一另一已绑定本体MLA-20MP-9x9两批均无收益且由SR-01排除。因此“跨年份/跨支线”的普遍性在硬件轴上相当于一套微透镜格配三种镜头
+    support: []
+    contra: []
+    next: MER3 7×7完成中心K/T与参考后，按E25或37角点协议跑一次空间校正；与SR-01的独立判据检查配合
+
+  # ===================== MER3 7×7 线 =====================
+  - id: MR-00
+    cluster: mer3
+    statement: MER3原始RAW可按7×7格点解码，完整棋盘在全部抽查子视图中可检出88内角点
+    status: supported_in_scope
+    scope: {hardware: CAM-MER3-2020＋MLA-MER3-7x7；试拍49/49视图、批次20中心＋180抽查视图}
+    support: [M01, M03, M04]
+    boundary: 只证明可解码与可检测；未求K/D、field或公制深度
+
+  - id: MR-01
+    cluster: mer3
+    statement: MER3中心十字±1/±2视角的相对位移随逆距离有可重复的趋势
+    status: supported_in_scope
+    scope: {hardware: CAM-MER3-2020＋MLA-MER3-7x7，FS-MER3-B；20张棋盘，0.65–1.35m}
+    results: [{evidence: M09}]
+    support: [M08, M09]
+    boundary: 中心K/PnP由全部中心图拟合；留一只留出相对位移回归
+
+  - id: MR-02
+    cluster: mer3
+    statement: MER3实测距离系数只有条件化名义理论的约10–17%
+    status: supported_in_scope
+    scope: {hardware: 同MR-01}
+    results: [{evidence: M09}]
+    support: [M09]
+    boundary: 原因（实际出瞳/角域混合、轴向后焦、取样补色、观察器）不可辨识；不以此判定MLA间距偏长/偏短
+    next: 见X-01：同一名义模型在9×9线上是否成立
+
+  - id: MR-03
+    cluster: mer3
+    statement: 小光圈孔径像中心与宽白场相位格点是不同定义，更贴亮斑未改善棋盘相对几何
+    status: supported_in_scope
+    scope: {hardware: 同MR-01}
+    support: [M01, M02, M06, M08]
+    boundary: 保持旧解码为基线，小光圈中心作候选与独立校验；多曝光斜率格点复现旧相位（P95 0.107px）
+
+  - id: MR-04
+    cluster: mer3
+    statement: 水平方向存在角度选择响应；纵向未验证
+    status: supported_in_scope
+    scope: {hardware: 同MR-01}
+    support: [M07]
+    boundary: 不换算光学串扰、后焦偏差或公制基线
+
+  - id: MR-05
+    cluster: mer3
+    statement: 逐像素平场不是MER3中心十字表观位移模式的主要解释
+    status: supported_in_scope
+    scope: {hardware: 同MR-01；旧泡沫白场＋20张棋盘的绿色±2/±3控制}
+    support: [M02, M05]
+    boundary: 平场改变斜率约10%量级（±2：−1.528→−1.369px·m），不改变±3小于±2的格局；不是后焦/倾斜测量
+
+  # ===================== 跨硬件派生检查 =====================
+  - id: X-01
+    cluster: cross_hardware
+    statement: 近轴名义光场模型 A_step = F²·p/(pitch·f_MLA) 对9×9两条线给出一阶正确的距离系数；MER3的偏离不能用规格不确定解释
+    status: hypothesis
+    derived_by: registry pilot 2026-10-12（registry_check.py 计算，见views/cross_hardware_nominal.md）
+    results:
+      - {evidence: E20, metric: split_half_r / A_px_mm_per_step}
+      - {evidence: M09}
+    support: [E20, M09]
+    assumptions:
+      - E20的D为输出栈每角域步的位移，输出1px≈1微透镜（768×1024/400×608为格点裁切）
+      - 主镜头取标称焦距，忽略有限对焦的像距放大（105mm在约2m处约使A增大约11%）
+      - 1222/0526/0526_2为同一MLA（用户确认），格距9.017 raw px（E42）
+      - 9×9 MLA焦距未登记；隐含焦距与“匹配主镜头F数”的估计对照
+    next: 请用户补充6500万9×9与小面阵MLA的焦距/节距规格，把隐含值换成直接预测
+
+known_issues:
+  - id: KI-01
+    title: dataset_inventory.md 无条件写“fieldoffset 不共享”
+    file: docs/dataset_inventory.md
+    present_pattern: "fieldoffset 不共享"
+    detail: E28（仅迁移field＋目标重拟A/C，20方向均值改善）与E38（1031→1222有效，反向无效）表明可迁移性取决于协议与方向；原句只对应“同newK下直接套用1222 fieldoffset”这一历史检查
+    suggested_fix: 改为有条件表述并链接SF-06
+  - id: KI-02
+    title: E20把单折A值写成“折均值”
+    file: docs/calibration/experiments/20261007_residual_structure_e20.md
+    present_pattern: "折均值：1222 −16719"
+    detail: V2（2026-10-12）：源数组a_prefield_pnp_folds的5折均值为−16742.0/−3494.9/−705.9/−6334.8；报告值分别等于第4折（1222、0524）、第0折（0526）、第0/4折（0526_2）的单折值，既非均值也非一致的中位数。灵敏度计算按每帧所属折的A进行（residual_structure_4family.py:224），不受影响；差异0.05–0.9%，不改变E20任何结论
+    suggested_fix: 报告改写为5折均值或注明“单折示例值”；conclusions.md 对应行同步
+  - id: KI-03
+    title: MER3 7×7线未进入家族登记
+    file: docs/calibration/families.md
+    absent_pattern: "MER3"
+    suggested_fix: 增加MER3一节（试点已完成）
+  - id: KI-04
+    title: MER3 7×7线未进入覆盖矩阵
+    file: docs/calibration/coverage_matrix.json
+    absent_pattern: "MER3"
+    suggested_fix: 增加工作组；需同步修改validate_historical_delivery.py中59工作组的硬编码
+  - id: KI-05
+    title: 交付校验器硬编码E01–E46与59工作组
+    file: scripts/calibration_validation/validate_historical_delivery.py
+    present_pattern: "range(1, 47)"
+    suggested_fix: 改为从登记读取ID集合
