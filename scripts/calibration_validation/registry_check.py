@@ -149,8 +149,15 @@ def source_value(record, field_spec, field_name=None):
         field_spec = {"col": field_spec}
     if "_aggregated" in record:
         return float(record[field_name])
-    value = get_path(record, field_spec["col"])
     agg = field_spec.get("agg")
+    if agg == "exists":
+        # Explicit schema-presence counts (optional coef keys), not a numeric fallback.
+        try:
+            get_path(record, field_spec["col"])
+        except KeyError:
+            return 0.0
+        return 1.0
+    value = get_path(record, field_spec["col"])
     if agg == "mean":
         value = statistics.fmean(float(v) for v in value)
     elif agg == "median":
@@ -915,6 +922,40 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                 lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
         lines += ["", "E10的43帧与E30的44帧不得当作精度变化。模型/LK差异也不是纯网络结构效应；保留0319、0524与短焦大尾部。", ""]
         (VIEWS / "model_observers.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- forward curves and independent asset/coordinate identity
+    curve_rows = select_rows(rows, {"evidence": "E32", "metric": "forward_curve_D_px_per_step",
+                                   "source_observer": "LK_cross13", "ref": "pnp", "protocol": "interleaved5"})
+    if curve_rows:
+        lines = ["# 曲线误差、逆解覆盖与资产身份（CI簇）", "", GEN,
+                 "前向D单位为输出子视图px/角向步；每格raw→二次，名义p，合法逆解覆盖。†为尺度冲突/同观测诊断支线。",
+                 "前向D、逆向Z、逆解覆盖各自保留，不能将剩余合法点的低误差当部署通过。", "",
+                 "| 批次 | MLA / 证据等级 | 交错五折 | 距离三组 |", "|---|---|---|---|"]
+        for row in sorted(curve_rows, key=lambda r: r["key"]):
+            mla, _, grade = binding(ds_by_id[row["dataset"]])
+            cells = []
+            for protocol in ("interleaved5", "depth3"):
+                v = vals(f"R-E32-{row['key']}-{protocol}-LK_cross13-pnp")
+                cells.append(f"{fmt(v['raw'],5)}→{fmt(v['quadratic'],5)}；p={fmt(v['p'],5)}；{100*v['inverse_fraction']:.2f}%")
+            lines.append(f"| {row['key']}{'' if row['primary'] else ' †'} | {mla} / {grade} | " + " | ".join(cells) + " |")
+        lines += ["", "## 指定源主板身份（E33）", "", "| 批次 | 已证源块 | 严格帧/名册 | 角点 | 未解尾部文件/行 |", "|---|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E33", "metric": "source_identity"}):
+            v = vals(row["id"])
+            lines.append(f"| {row['key']} | {int(v['blocks'])} | {int(v['frames'])}/{int(v['roster'])} | {int(v['corners'])} | {fmt(v.get('tail_files'),0)}/{fmt(v.get('tail_rows'),0)} |")
+        lines += ["", "## Ubuntu二维坐标约定与姿态覆盖（E33）", "",
+                  "| 会话 | 副本帧 | 姿态绑定帧 | 棋盘顺序 / pixel offset | 重投影中位px |", "|---|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E33", "metric": "pixel_base_binding"}):
+            v = row_all_values(row, v2_by_id)
+            lines.append(f"| {row['key']} | {int(v['frames'])} | {int(v['pose_frames'])} | {v['order']} / {int(v['offset'])} | {fmt(v['reproj'],4)} |")
+        v = vals("R-E33-ubuntu-total")
+        lines += ["", f"副本共{int(v['frames'])}帧；姿态约定实际绑定{int(v['pose_frames'])}/{int(v['frames'])}（KI-10）。",
+                  "24个真实MAT是资产版本数，非独立采集数；9×9内部坐标自洽不代表13×13或MER3验证。", "",
+                  "## 计数复核", "", "| ID | 内容 | 报告/登记 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in counts:
+            if c["id"].startswith("CC-CI"):
+                lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+        lines.append("")
+        (VIEWS / "curve_asset_identity.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}

@@ -3,9 +3,9 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：mismatch 1，source_only 327，unverified_report_only 22，verified 821，verified_double_rounding 6
-- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致
-- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 open
+- V2 数值：mismatch 1，source_only 760，unverified_report_only 22，verified 850，verified_double_rounding 6
+- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致
+- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 open，KI-10 open
 
 ## V2 不一致与取数问题
 
@@ -62,6 +62,43 @@
 | CC-MO-09 | MO-05 | 17/17 | 17/17 | 是 |
 | CC-MO-10 | MO-02 | 12/17 | 12/17 | 是 |
 | CC-MO-11 | MO-02 | 10/10 | 10/10 | 是 |
+| CC-CI-01 | CI-01 | 7/17 | 7/17 | 是 |
+| CC-CI-02 | CI-01 | 1/17 | 1/17 | 是 |
+| CC-CI-03 | CI-02 | 14/17 | 14/17 | 是 |
+| CC-CI-04 | CI-01 | 4/17 | 4/17 | 是 |
+| CC-CI-05 | CI-01 | 0/17 | 0/17 | 是 |
+| CC-CI-06 | CI-02 | 12/17 | 12/17 | 是 |
+| CC-CI-07 | CI-01 | 160/160 | 160/160 | 是 |
+| CC-CI-08 | CI-01 | 20/20 | 20/20 | 是 |
+| CC-CI-09 | CI-01 | 17/20 | 17/20 | 是 |
+| CC-CI-10 | CI-03 | 106/107 | 106/107 | 是 |
+| CC-CI-11 | CI-03 | 4/4 | 4/4 | 是 |
+| CC-CI-12 | CI-03 | 118/118 | 118/118 | 是 |
+| CC-CI-13 | CI-03 | 118/118 | 118/118 | 是 |
+| CC-CI-14 | CI-04 | 24/58 | 24/58 | 是 |
+| CC-CI-15 | CI-04 | 32/58 | 32/58 | 是 |
+| CC-CI-16 | CI-04 | 2/58 | 2/58 | 是 |
+| CC-CI-17 | CI-04 | 24/24 | 24/24 | 是 |
+| CC-CI-18 | CI-04 | 24/24 | 24/24 | 是 |
+| CC-CI-19 | CI-04 | 24/24 | 24/24 | 是 |
+| CC-CI-20 | CI-04 | 24/24 | 24/24 | 是 |
+| CC-CI-21 | CI-04 | 24/24 | 24/24 | 是 |
+| CC-CI-22 | CI-04 | 19/24 | 19/24 | 是 |
+| CC-CI-23 | CI-04 | 19/19 | 19/19 | 是 |
+| CC-CI-24 | CI-06 | 5/5 | 5/5 | 是 |
+| CC-CI-25 | CI-05 | 14/14 | 14/14 | 是 |
+| CC-CI-26 | CI-07 | 0/15 | 0/15 | 是 |
+| CC-CI-27 | CI-07 | 0/15 | 0/15 | 是 |
+| CC-CI-28 | CI-07 | 1/2 | 1/2 | 是 |
+| CC-CI-29 | CI-07 | 0/2 | 0/2 | 是 |
+| CC-CI-30 | CI-07 | 5/15 | 5/15 | 是 |
+| CC-CI-31 | CI-07 | 12/15 | 12/15 | 是 |
+| CC-CI-32 | CI-07 | 4/15 | 4/15 | 是 |
+| CC-CI-33 | CI-07 | 10/15 | 10/15 | 是 |
+| CC-CI-34 | CI-07 | 2/2 | 2/2 | 是 |
+| CC-CI-35 | CI-07 | 2/2 | 2/2 | 是 |
+| CC-CI-36 | CI-07 | 0/2 | 0/2 | 是 |
+| CC-CI-37 | CI-07 | 2/2 | 2/2 | 是 |
 
 ## V3 文档问题跟踪
 
@@ -76,9 +113,10 @@
 | KI-07 | resolved | `docs/calibration/experiments/20261005_cross_family_e18.md` | E18误差模式表中0901深度跨度写作1152mm |
 | KI-08 | resolved | `docs/calibration/experiments/20261009_historical_frontend_checks_e26.md` | E26资产表中0526的401.60ppm缺少解读 |
 | KI-09 | open | `docs/calibration/experiments/20261002_model_2x2_column.md` | E10同帧配对表PnP/SL均值差符号错误 |
+| KI-10 | open | `docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md` | E33的418副本帧未区分412帧姿态绑定覆盖 |
 
 ## V5 范围规则影响
 
-- SR-01：120 个结果行（被 33 条结论引用），结局分布 n/a×57, ns×16, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
-- SR-02：54 个结果行（被 15 条结论引用），结局分布 +×10, n/a×27, ns×10, 取舍×4, 斜率+×2, 斜率−×1
-- SR-03：2 个结果行（被 2 条结论引用），结局分布 取舍×2
+- SR-01：200 个结果行（被 39 条结论引用），结局分布 n/a×137, ns×16, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
+- SR-02：78 个结果行（被 16 条结论引用），结局分布 +×10, n/a×51, ns×10, 取舍×4, 斜率+×2, 斜率−×1
+- SR-03：9 个结果行（被 4 条结论引用），结局分布 n/a×7, 取舍×2

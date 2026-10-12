@@ -735,6 +735,69 @@ claims:
     support: [E10, E30]
     boundary: 仅一个完整视差图锚；几何五折隔离不证明checkpoint从未见过历史数据，训练谱系未审计。
 
+  - id: CI-01
+    cluster: curve_asset_identity
+    statement: E32在17个非名义尺度冲突批的LK13–PnP主支上，交错仅1批前向D名义帧级显著改善，距离留出0批；增加1/Z²未形成全面升级依据
+    status: supported_in_scope
+    results:
+    - {evidence: E32, metric: forward_curve_D_px_per_step, primary: true}
+    support: [E32]
+    boundary: D误差为输出子视图px/角向步，非公制深度精度；名义p未经多重校正；简单式未由此获得物理证明。
+  - id: CI-02
+    cluster: curve_asset_identity
+    statement: 前向D误差、反向Z误差与合法逆解覆盖必须并报：0515_1交错D均值下降但二次合法逆解仅18.75%；0319距离D略差而逆Z均值下降
+    status: supported_in_scope
+    results:
+    - {evidence: E32}
+    support: [E32, E25]
+    boundary: inverse Z相对PnP/SL参考；失效点不被前向分母排除；不能据剩余合法点的条件均值宣布部署通过。
+  - id: CI-03
+    cluster: curve_asset_identity
+    statement: E33四条本地当前MAT主链的106评价帧/9328角点中，严格按源绑定与旧池化的ref_idx、实际MAT行及37视角坐标逐点一致
+    status: supported_in_scope
+    results:
+    - {evidence: E33, metric: source_identity}
+    - {evidence: E33, metric: identity_frame}
+    - {evidence: E33, metric: source_block}
+    support: [E33]
+    boundary: 只覆盖已证主板prefix；1222缺帧和SL参考缺角保留。1222/0524次板1308/978行边界仍未知；不得据此推广旧跨帧池化接口。
+  - id: CI-04
+    cluster: curve_asset_identity
+    statement: E33有界普查的24个真实MAT在角域offset、9×9页布局、normD重算与field中心gauge上内部一致；其中19个完整保存a/b/c且b=0
+    status: supported_in_scope
+    results:
+    - {evidence: E33, metric: asset_coordinates}
+    support: [E33]
+    boundary: 58路径含32合成fixture、2缺失；24为资产版本而非独立采集。坐标自洽不等于帧身份恢复或物理正确；仅9×9，未覆盖MER3 7×7或13×13。
+  - id: CI-05
+    cluster: curve_asset_identity
+    statement: 1222根目录coef与field资产目录coef为不同参数版本，A差2.414%；coef导出a/c符号与field MAT相反不构成尺度矛盾
+    status: supported_in_scope
+    results:
+    - {evidence: E33, metric: coef_versions}
+    - {evidence: E33, metric: asset_coordinates}
+    support: [E33]
+    boundary: 参数差不能单独推断重新调焦或硬件漂移；跨会话A/C必须绑定像素域、角向步、D符号、深度单位/参考、raw/field与资产版本。
+  - id: CI-06
+    cluster: curve_asset_identity
+    statement: MAT扩展名和uv_index_base不能确定二维pixel base：四本地主链为MATLAB 1-based，而五Ubuntu副本的可绑定姿态支持OpenCV row顺序、pixel offset=0；0916同值staging MAT仍声明uv_index_base=1
+    status: supported_in_scope
+    results:
+    - {evidence: E33, metric: pixel_base_binding}
+    - {evidence: E33, metric: pose_binding_coverage}
+    support: [E33]
+    stale_mentions: [KI-10]
+    boundary: 418为副本总帧数；实际姿态绑定412/418，0709与0811各缺3帧。共同坐标平移在view−center中抵消，normD零差不能检出0/1像素基。未保留fieldoffset/a/b/c的副本不作该字段检验。
+  - id: CI-07
+    cluster: curve_asset_identity
+    statement: E32 LK13–PnP主支按MLA绑定分组后，6500万9×9线15批在交错与距离两协议均0批前向D显著改善；唯一交错显著改善批0524在小面阵9×9线
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（CC-CI-26…29）
+    results:
+    - {evidence: E32, metric: forward_curve_D_px_per_step, primary: true}
+    support: [E32]
+    boundary: MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -793,6 +856,9 @@ known_issues:
 
   - {id: KI-09, title: E10同帧配对表PnP/SL均值差符号错误, file: docs/calibration/experiments/20261002_model_2x2_column.md, present_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |',
     detail: 报告定义为|dz|模型−对照，pnp/sl原源diff_mean=-0.101387；主表13.951−14.052同样为负。逐帧CSV均值差也为-0.101387。该格应-0.101，其余配对格与源一致；幅度与帧级p=0.93不变，不改变总体接近结论。, suggested_fix: 保留原值并加2026-10-12更正注；等待用户授权，当前不改实验报告。}
+
+  - {id: KI-10, title: E33的418副本帧未区分412帧姿态绑定覆盖, file: docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md, absent_pattern: 412/418, detail: ubuntu_numeric_copy_checks.json的n_frames合计418，pose_binding.n合计412；0709为92/95，0811为65/68，其余143/143、95/95、17/17。报告“418帧”是副本规模，五会话pixel约定结论仍有支持；“每帧姿态”未说明6帧无绑定，不应读成418/418均已姿态验证。,
+    suggested_fix: 保留418帧规模，加2026-10-12日期补注：姿态绑定412/418，0709与0811各3帧未绑定；其余normD检查覆盖副本保存字段。}
 
 count_checks:
   - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}
@@ -914,3 +980,295 @@ count_checks:
     where:
     - [diagnostic, ==, false]
     derived_by: registry 2026-10-12
+
+  - id: CC-CI-01
+    claim: CI-01
+    text: E32交错前向D均值下降批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 7/17
+  - id: CC-CI-02
+    claim: CI-01
+    text: E32交错前向D名义帧级显著改善批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 1/17
+  - id: CC-CI-03
+    claim: CI-02
+    text: E32交错二次曲线合法逆解全覆盖批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 14/17
+  - id: CC-CI-04
+    claim: CI-01
+    text: E32距离前向D均值下降批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 4/17
+  - id: CC-CI-05
+    claim: CI-01
+    text: E32距离前向D名义帧级显著改善批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 0/17
+  - id: CC-CI-06
+    claim: CI-02
+    text: E32距离二次曲线合法逆解全覆盖批数
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: depth3}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 12/17
+  - id: CC-CI-07
+    claim: CI-01
+    text: E32全部汇总格
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step}
+    numerator: []
+    reported: 160/160
+  - id: CC-CI-08
+    claim: CI-01
+    text: E32实际计算批次
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step}
+    numerator: []
+    reported: 20/20
+    group_by: [dataset]
+  - id: CC-CI-09
+    claim: CI-01
+    text: E32非名义冲突主批
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step}
+    numerator:
+    - [diagnostic, ==, false]
+    reported: 17/20
+    group_by: [dataset]
+  - id: CC-CI-10
+    claim: CI-03
+    text: E33评价帧逐点科学输入一致，保留1222缺失帧分母
+    rows: {evidence: E33, metric: identity_frame}
+    numerator:
+    - [same_ref, ==, true]
+    - [same_rows, ==, true]
+    - [same_views, ==, true]
+    reported: 106/107
+  - id: CC-CI-11
+    claim: CI-03
+    text: E33四主链科学输入一致
+    rows: {evidence: E33, metric: source_identity}
+    numerator:
+    - [identical, ==, true]
+    reported: 4/4
+  - id: CC-CI-12
+    claim: CI-03
+    text: E33独立指定源图118/118检出88角点
+    rows: {evidence: E33, metric: source_block}
+    numerator:
+    - [detected, ==, 88]
+    reported: 118/118
+  - id: CC-CI-13
+    claim: CI-03
+    text: E33指定源块锚点均为0px
+    rows: {evidence: E33, metric: source_block}
+    numerator:
+    - [anchor, ==, 0]
+    reported: 118/118
+  - id: CC-CI-14
+    claim: CI-04
+    text: E33真实资产24个
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [status, ==, inspected]
+    reported: 24/58
+    where: []
+  - id: CC-CI-15
+    claim: CI-04
+    text: E33合成fixture32个
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [status, ==, excluded_synthetic_test_fixture]
+    reported: 32/58
+    where: []
+  - id: CC-CI-16
+    claim: CI-04
+    text: E33配置期望但缺失2个
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [status, ==, configured_or_inventoried_missing]
+    reported: 2/58
+    where: []
+  - id: CC-CI-17
+    claim: CI-04
+    text: E3324资产中心唯一
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [center, ==, unique_center]
+    reported: 24/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-18
+    claim: CI-04
+    text: E3324资产uv差一致
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [uv_error, ==, 0]
+    reported: 24/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-19
+    claim: CI-04
+    text: E3324资产页布局一致
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [layout_ok, ==, 1]
+    reported: 24/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-20
+    claim: CI-04
+    text: E3324资产normD重算差≤1.78e-15
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [norm_error, <=, 1.78e-15]
+    reported: 24/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-21
+    claim: CI-04
+    text: E3324资产中心gauge为零
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [gauge, ==, 0]
+    reported: 24/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-22
+    claim: CI-04
+    text: E3319资产有a/b/c
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [coef_available, ==, true]
+    reported: 19/24
+    where:
+    - [status, ==, inspected]
+  - id: CC-CI-23
+    claim: CI-04
+    text: E3319完整coef资产b为零
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [bmin, ==, 0]
+    - [bmax, ==, 0]
+    reported: 19/19
+    where:
+    - [status, ==, inspected]
+    - [coef_available, ==, true]
+  - id: CC-CI-24
+    claim: CI-06
+    text: E33五副本均为row顺序、pixel offset=0
+    rows: {evidence: E33, metric: pixel_base_binding}
+    numerator:
+    - [order, ==, row]
+    - [offset, ==, 0]
+    reported: 5/5
+  - id: CC-CI-25
+    claim: CI-05
+    text: E33有兄弟coef的14资产均满足a/c反号、b同号（登记派生；浮点容差1e-10）
+    rows: {evidence: E33, metric: asset_coordinates}
+    numerator:
+    - [export_a_error, <=, 1.0e-10]
+    - [export_b_error, <=, 1.0e-10]
+    - [export_c_error, <=, 1.0e-10]
+    reported: 14/14
+    where:
+    - [coef_sibling_available, ==, true]
+  - id: CC-CI-26
+    claim: CI-07
+    text: E32按MLA绑定分组前向D显著改善（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 0/15
+  - id: CC-CI-27
+    claim: CI-07
+    text: E32按MLA绑定分组前向D显著改善（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 0/15
+  - id: CC-CI-28
+    claim: CI-07
+    text: E32按MLA绑定分组前向D显著改善（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 1/2
+  - id: CC-CI-29
+    claim: CI-07
+    text: E32按MLA绑定分组前向D显著改善（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.05]
+    reported: 0/2
+  - id: CC-CI-30
+    claim: CI-07
+    text: E32按MLA绑定前向D均值下降（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 5/15
+  - id: CC-CI-31
+    claim: CI-07
+    text: E32按MLA绑定二次逆解全覆盖（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: interleaved5}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 12/15
+  - id: CC-CI-32
+    claim: CI-07
+    text: E32按MLA绑定前向D均值下降（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 4/15
+  - id: CC-CI-33
+    claim: CI-07
+    text: E32按MLA绑定二次逆解全覆盖（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: depth3}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 10/15
+  - id: CC-CI-34
+    claim: CI-07
+    text: E32按MLA绑定前向D均值下降（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 2/2
+  - id: CC-CI-35
+    claim: CI-07
+    text: E32按MLA绑定二次逆解全覆盖（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: interleaved5}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 2/2
+  - id: CC-CI-36
+    claim: CI-07
+    text: E32按MLA绑定前向D均值下降（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, <, raw]
+    reported: 0/2
+  - id: CC-CI-37
+    claim: CI-07
+    text: E32按MLA绑定二次逆解全覆盖（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: depth3}
+    numerator:
+    - [inverse_fraction, ==, 1]
+    reported: 2/2

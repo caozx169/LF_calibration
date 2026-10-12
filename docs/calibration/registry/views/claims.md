@@ -577,3 +577,59 @@
 - 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 1行/1批
 - 支持：[E10](../../experiments/20261002_model_2x2_column.md)；[E30](../../experiments/20261009_history_model_batch_e30.md)
 - 边界：仅一个完整视差图锚；几何五折隔离不证明checkpoint从未见过历史数据，训练谱系未审计。
+
+## CI-01 · supported_in_scope
+
+**E32在17个非名义尺度冲突批的LK13–PnP主支上，交错仅1批前向D名义帧级显著改善，距离留出0批；增加1/Z²未形成全面升级依据**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 30行/15批；MLA-20MP-9x9: n/a 4行/2批
+- 支持：[E32](../../experiments/20261009_historical_forward_curve_check_e32.md)
+- 边界：D误差为输出子视图px/角向步，非公制深度精度；名义p未经多重校正；简单式未由此获得物理证明。
+
+## CI-02 · supported_in_scope
+
+**前向D误差、反向Z误差与合法逆解覆盖必须并报：0515_1交错D均值下降但二次合法逆解仅18.75%；0319距离D略差而逆Z均值下降**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 144行/18批；MLA-20MP-9x9: n/a 18行/2批
+- 支持：[E32](../../experiments/20261009_historical_forward_curve_check_e32.md)；[E25](../../experiments/20261009_historical_corner_expansion_e25.md)
+- 边界：inverse Z相对PnP/SL参考；失效点不被前向分母排除；不能据剩余合法点的条件均值宣布部署通过。
+
+## CI-03 · supported_in_scope
+
+**E33四条本地当前MAT主链的106评价帧/9328角点中，严格按源绑定与旧池化的ref_idx、实际MAT行及37视角坐标逐点一致**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 174行/3批；MLA-20MP-9x9: n/a 55行/1批
+- 支持：[E33](../../experiments/20261009_historical_field_asset_identity_e33.md)
+- 边界：只覆盖已证主板prefix；1222缺帧和SL参考缺角保留。1222/0524次板1308/978行边界仍未知；不得据此推广旧跨帧池化接口。
+
+## CI-04 · supported_in_scope
+
+**E33有界普查的24个真实MAT在角域offset、9×9页布局、normD重算与field中心gauge上内部一致；其中19个完整保存a/b/c且b=0**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 22行/5批；MLA-20MP-9x9: n/a 7行/2批；aggregate: n/a 29行/29批
+- 支持：[E33](../../experiments/20261009_historical_field_asset_identity_e33.md)
+- 边界：58路径含32合成fixture、2缺失；24为资产版本而非独立采集。坐标自洽不等于帧身份恢复或物理正确；仅9×9，未覆盖MER3 7×7或13×13。
+
+## CI-05 · supported_in_scope
+
+**1222根目录coef与field资产目录coef为不同参数版本，A差2.414%；coef导出a/c符号与field MAT相反不构成尺度矛盾**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 23行/5批；MLA-20MP-9x9: n/a 7行/2批；aggregate: n/a 29行/29批
+- 支持：[E33](../../experiments/20261009_historical_field_asset_identity_e33.md)
+- 边界：参数差不能单独推断重新调焦或硬件漂移；跨会话A/C必须绑定像素域、角向步、D符号、深度单位/参考、raw/field与资产版本。
+
+## CI-06 · supported_in_scope
+
+**MAT扩展名和uv_index_base不能确定二维pixel base：四本地主链为MATLAB 1-based，而五Ubuntu副本的可绑定姿态支持OpenCV row顺序、pixel offset=0；0916同值staging MAT仍声明uv_index_base=1**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 5行/5批；aggregate: n/a 1行/1批
+- 支持：[E33](../../experiments/20261009_historical_field_asset_identity_e33.md)
+- 边界：418为副本总帧数；实际姿态绑定412/418，0709与0811各缺3帧。共同坐标平移在view−center中抵消，normD零差不能检出0/1像素基。未保留fieldoffset/a/b/c的副本不作该字段检验。
+
+## CI-07 · supported_in_scope
+
+**E32 LK13–PnP主支按MLA绑定分组后，6500万9×9线15批在交错与距离两协议均0批前向D显著改善；唯一交错显著改善批0524在小面阵9×9线**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 30行/15批；MLA-20MP-9x9: n/a 4行/2批
+- 支持：[E32](../../experiments/20261009_historical_forward_curve_check_e32.md)
+- 边界：MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。

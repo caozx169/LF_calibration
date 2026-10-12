@@ -586,3 +586,28 @@ evidence:
       DS-20250903, DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-legacy_tmp]
     summary: 20批434帧，主复现17批371帧；候选12批221帧；距离留出评分427/434与214/221。
     limits: 保留3个冲突/同观测支线、逆解与覆盖损失；冻结checkpoint训练谱系未审计；不择优拼表。
+
+  - id: E32
+    title: 前向视差误差、逆深度误差与逆解覆盖分开评价
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_historical_forward_curve_check_e32.md
+    outputs: [tmp/calibration/20261009_historical_forward_curve_check]
+    observer: LK9/LK13（复用E25轨迹）
+    reference: [PnP, SL]
+    design: 复用E25外折曲线与参考；20批×2角域×2参考×2分折；前向同点分母包含非法逆解点
+    datasets: [DS-20241013, DS-20241025, DS-20241111, DS-20241125, DS-20241126, DS-20250514, DS-20250515_1, DS-20250515_2, DS-20250802, DS-20250813, DS-20250820, DS-20250901,
+      DS-20250903, DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-legacy_tmp]
+    summary: 主支17批：交错前向D均值下降7/17、显著1/17、合法逆解全覆盖14/17；距离4/17、0/17、12/17
+    limits: 不新拟合、不读新图；前向D与逆Z不可替代；探索性p未多重校正
+  - id: E33
+    title: 生产field资产的帧身份、角域与视差单位审计
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md
+    outputs: [tmp/calibration/20261009_historical_field_asset_identity]
+    observer: 本地生产37角点/Ubuntu副本9十字视角；指定源图独立检测
+    reference: [源文件与保存中心观测, 每帧姿态, 旧函数重放]
+    design: 四主链主板prefix严格source绑定、逐点身份比较；58候选路径有界资产普查；五Ubuntu副本坐标约定核验
+    datasets: [DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-20260604, DS-ubuntu-0703, DS-ubuntu-0704, DS-ubuntu-0709, DS-ubuntu-0811,
+      DS-ubuntu-0916]
+    summary: 106评价帧9328角点一致；118指定源块全部88角点；24真实MAT坐标自洽；412/418帧有姿态绑定
+    limits: 未知次板边界不猜；资产版本非独立采集；坐标自洽非公制真值，副本字段缺失不补造

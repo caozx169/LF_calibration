@@ -398,6 +398,114 @@ checks:
       finite: audit.min_dense_prediction_finite_fraction, synthetic: anchors.curve_field_synthetic_anchor.known_curve_plus_field_max_abs_depth_error_mm, bytes_in: counts.lossless_transfer.original_bytes,
       bytes_out: counts.lossless_transfer.transfer_bytes}
 
+  e32_curve:
+    file: tmp/calibration/20261009_historical_forward_curve_check/summary.json
+    records: results
+    match: {dataset: '{key}', scheme: '{protocol}', protocol: '{source_observer}', reference: '{ref}'}
+    fields: {raw: raw_D_mae, quadratic: quadratic_D_mae, p: wilcoxon, inverse_fraction: quadratic_inverse_valid_fraction, raw_inverse_fraction: raw_inverse_valid_fraction,
+      n: n_frames, points: n_forward, nonmonotone: nonmonotone_fold_count}
+  e32_inverse_z:
+    file: tmp/calibration/20261009_historical_corner_expansion/{inverse_subdir}family_comparison.csv
+    match: {dataset: '20260319', protocol: LK_cross13, train_ref: pnp, eval_ref: pnp, reference_scheme: '{protocol}'}
+    fields: {raw_z: raw_frame_equal_mae, quadratic_z: quadratic_frame_equal_mae, inverse_p: quadratic_wilcoxon_p}
+  e33_main:
+    file: tmp/calibration/20261009_historical_field_asset_identity/main_chain_results.json
+    match: {dataset: '{key}'}
+    fields: {total_rows: total_observer_rows, files: total_valid_files, blocks: primary_files_bound, roster: n_roster, frames: n_strict_frames, corners: n_strict_corners,
+      anchor: source_center_anchor_max_px, mismatch_frames: n_mismatch_frames, identical: scientific_inputs_identical, tail_rows: unresolved_tail.trailing_rows, tail_files: unresolved_tail.trailing_files}
+  e33_main_totals:
+    file: tmp/calibration/20261009_historical_field_asset_identity/main_chain_results.json
+    aggregate: mean
+    fields: {mean_blocks: primary_files_bound, mean_frames: n_strict_frames, mean_corners: n_strict_corners}
+  e33_frame:
+    file: tmp/calibration/20261009_historical_field_asset_identity/main_chain_identity_per_frame.csv
+    match: {dataset: '{key}', key: '{frame_key}'}
+    fields: {strict: n_strict, legacy: n_legacy, sl_valid: n_ref_SL_valid, same_ref: same_reference_corner_indices, same_rows: same_mat_row_ids, same_views: same_all_view_point_values,
+      status: status}
+  e33_source:
+    file: tmp/calibration/20261009_historical_field_asset_identity/{key}_strict_source_boundaries.json
+    match: {valid_file_index: '{index}'}
+    fields: {n: source_corner_count, anchor: source_center_anchor_max_px, detected: source_image_check.n, dmedian: source_image_check.match_median_px, status: source_image_check.status}
+  e33_detector_20251222_median:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20251222_strict_source_boundaries.json
+    match: {dataset: '20251222'}
+    aggregate: median
+    fields: {median: source_image_check.match_median_px}
+  e33_detector_20251222_max:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20251222_strict_source_boundaries.json
+    match: {dataset: '20251222'}
+    aggregate: max
+    fields: {max: source_image_check.match_median_px}
+  e33_detector_20260524_median:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260524_strict_source_boundaries.json
+    match: {dataset: '20260524'}
+    aggregate: median
+    fields: {median: source_image_check.match_median_px}
+  e33_detector_20260524_max:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260524_strict_source_boundaries.json
+    match: {dataset: '20260524'}
+    aggregate: max
+    fields: {max: source_image_check.match_median_px}
+  e33_detector_20260526_2_median:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260526_2_strict_source_boundaries.json
+    match: {dataset: '20260526_2'}
+    aggregate: median
+    fields: {median: source_image_check.match_median_px}
+  e33_detector_20260526_2_max:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260526_2_strict_source_boundaries.json
+    match: {dataset: '20260526_2'}
+    aggregate: max
+    fields: {max: source_image_check.match_median_px}
+  e33_detector_20260526_median:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260526_strict_source_boundaries.json
+    match: {dataset: '20260526'}
+    aggregate: median
+    fields: {median: source_image_check.match_median_px}
+  e33_detector_20260526_max:
+    file: tmp/calibration/20261009_historical_field_asset_identity/20260526_strict_source_boundaries.json
+    match: {dataset: '20260526'}
+    aggregate: max
+    fields: {max: source_image_check.match_median_px}
+  e33_inventory:
+    file: tmp/calibration/20261009_historical_field_asset_identity/summary.json
+    fields: {paths: candidate_paths, fixtures: status_counts.excluded_synthetic_test_fixture, inspected: status_counts.inspected, missing: status_counts.configured_or_inventoried_missing}
+  e33_asset:
+    file: tmp/calibration/20261009_historical_field_asset_identity/asset_manifest.json
+    match: {path: '{asset_path}'}
+    fields:
+      status: status
+      center: coordinate_status
+      uv_error: uv_offsets_vs_uvs_center_maxdiff
+      layout: page_layout_exact_candidates
+      norm_error: norm_D_recompute_vu_maxdiff
+      gauge: fieldoffset_center_absmax_px
+      bmax: b.max
+      bmin: b.min
+      a: a
+      b: b
+      c: c
+      export_a_error: coef_export_sign_checks.a.max_abs_export_rule_diff
+      export_b_error: coef_export_sign_checks.b.max_abs_export_rule_diff
+      export_c_error: coef_export_sign_checks.c.max_abs_export_rule_diff
+      coef_a: {col: fields.a, agg: exists}
+      coef_b: {col: fields.b, agg: exists}
+      coef_c: {col: fields.c, agg: exists}
+      coef_sibling_available: {col: coef_export_sign_checks, agg: exists}
+  e33_coef:
+    file: tmp/calibration/20261009_historical_field_asset_identity/main_chain_results.json
+    match: {dataset: '20251222'}
+    fields: {root_a: root_vs_asset_coef.root_values.a, root_c: root_vs_asset_coef.root_values.c, asset_a: root_vs_asset_coef.asset_values.a, asset_c: root_vs_asset_coef.asset_values.c,
+      fraction: root_vs_asset_coef.relative_A_difference}
+  e33_ubuntu:
+    file: tmp/calibration/20261009_historical_field_asset_identity/ubuntu_numeric_copy_checks.json
+    match: {name: '{key}'}
+    fields: {frames: n_frames, views: n_views, norm_error: norm_D_maxdiff, offset: pose_binding.offset, order: pose_binding.order, pose_frames: pose_binding.n, reproj: pose_binding.median_px,
+      staging_same: staging_impts_exact_same, uv_base: staging_uv_index_base}
+  e33_ubuntu_total:
+    file: tmp/calibration/20261009_historical_field_asset_identity/ubuntu_numeric_copy_checks.json
+    aggregate: mean
+    fields: {mean_frames: n_frames, mean_pose_frames: pose_binding.n}
+
 results:
   - {id: R-E25-i5-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "11.73", field: "7.50", wins: "15", n: "15", p: "6.1e-5"}}
   - {id: R-E25-d3-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "10.96", field: "7.25", wins: "15", n: "15"}}
@@ -6591,3 +6699,4706 @@ results:
       GB_out: '33.599', saving: '19.2'}
     check: e30_anchors
     derive: {GB_in: bytes_in/1e9, GB_out: bytes_out/1e9, saving: 100*(1-bytes_out/bytes_in)}
+
+  - id: R-E32-20241013-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241013-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241013-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241013-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241013-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241013-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241013-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241013-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241013
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241013'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241025-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241025
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241025'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241111-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241111-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241111-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241111
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241111'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241125-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20241125-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241125-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241125
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241125'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20241126-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20241126
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20241126'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250514-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.15400', quadratic: '0.21603', p: '0.432', inverse_pct: '37.27', nonmonotone: '3'}
+    key: '20250514'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250514-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250514-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250514
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250514'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250515_1-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.14359', quadratic: '0.12018', p: '0.275', inverse_pct: '18.75', invalid_pct: '81.25'}
+    key: '20250515_1'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250515_1-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_1-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250515_1
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_1'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250515_2-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250515_2-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250515_2-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250515_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250515_2'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250802-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250802-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250802-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250802
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250802'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250813-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250813-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250813-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250813
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250813'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250820-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250820-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250820-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250820
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250820'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250901-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250901-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250901-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250901
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250901'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250903-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20250903-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20250903-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20250903
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20250903'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20251031-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20251031-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251031-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20251031
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251031'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.07145', quadratic: '0.10265', p: '0.00071', inverse_pct: '100'}
+    key: '20251222'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20251222-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20251222-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20251222-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20251222
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20251222'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.20779', quadratic: '0.21509', p: '0.858', inverse_pct: '100'}
+    key: '20260319'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-20MP-9x9
+  - id: R-E32-20260319-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.19842', quadratic: '0.19757', p: '0.219', inverse_pct: '100'}
+    key: '20260319'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-20MP-9x9
+  - id: R-E32-20260319-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260319-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260319
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260319'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-20MP-9x9
+  - id: R-E32-20260524-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.07345', quadratic: '0.06628', p: '0.0082', inverse_pct: '100'}
+    key: '20260524'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-20MP-9x9
+  - id: R-E32-20260524-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260524-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260524
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260524'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {raw: '0.02994', quadratic: '0.07076', p: '0.0186', inverse_pct: '100'}
+    key: '20260526'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20260526-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20260526-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260526
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20260526_2-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: false
+    primary: true
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+    mla_group: MLA-65MP-9x9
+  - id: R-E32-20260526_2-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-20260526_2-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-20260526_2
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: '20260526_2'
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: false
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-depth3-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-depth3-LK_cross13-sl
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: depth3
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-depth3-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-depth3-LK_cross9-sl
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: depth3
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-interleaved5-LK_cross13-pnp
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-interleaved5-LK_cross13-sl
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: interleaved5
+    source_observer: LK_cross13
+    observer: LK13
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-interleaved5-LK_cross9-pnp
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: pnp
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-legacy_tmp-interleaved5-LK_cross9-sl
+    evidence: E32
+    dataset: DS-legacy_tmp
+    metric: forward_curve_D_px_per_step
+    check: e32_curve
+    reported: {}
+    key: legacy_tmp
+    protocol: interleaved5
+    source_observer: LK_cross9
+    observer: LK9
+    ref: sl
+    diagnostic: true
+    primary: false
+    derive: {inverse_pct: inverse_fraction * 100, invalid_pct: (1 - inverse_fraction) * 100}
+  - id: R-E32-0319-inverse-distance
+    evidence: E32
+    dataset: DS-20260319
+    metric: inverse_curve_Z_mm
+    check: e32_inverse_z
+    reported: {raw_z: '67.14', quadratic_z: '59.23'}
+    protocol: depth3
+    inverse_subdir: depth_holdout/
+  - id: R-E32-0319-inverse-interleaved
+    evidence: E32
+    dataset: DS-20260319
+    metric: inverse_curve_Z_mm
+    check: e32_inverse_z
+    reported: {inverse_p: '0.009'}
+    protocol: interleaved5
+    inverse_subdir: ''
+  - id: R-E33-main-20251222
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_identity
+    check: e33_main
+    reported: {total_rows: '5092', files: '61', blocks: '43', corners_per_block: '88', roster: '44', frames: '43', corners: '3784', anchor: '0.000', different_row_ids: '0',
+      tail_rows: '1308', ntail: '18'}
+    key: '20251222'
+    derive: {corners_per_block: corners / frames, different_row_ids: 0 if identical else -1, ntail: files - blocks}
+  - id: R-E33-main-20260524
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_identity
+    check: e33_main
+    reported: {total_rows: '3354', files: '42', blocks: '27', corners_per_block: '88', roster: '27', frames: '27', corners: '2376', anchor: '0.000', different_row_ids: '0',
+      tail_rows: '978', ntail: '15'}
+    key: '20260524'
+    derive: {corners_per_block: corners / frames, different_row_ids: 0 if identical else -1, ntail: files - blocks}
+  - id: R-E33-main-20260526_2
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_identity
+    check: e33_main
+    reported: {total_rows: '2816', files: '32', blocks: '32', corners_per_block: '88', roster: '25', frames: '25', corners: '2200', anchor: '0.000', different_row_ids: '0'}
+    key: '20260526_2'
+    derive: {corners_per_block: corners / frames, different_row_ids: 0 if identical else -1}
+  - id: R-E33-main-20260526
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_identity
+    check: e33_main
+    reported: {total_rows: '1408', files: '16', blocks: '16', corners_per_block: '88', roster: '11', frames: '11', corners: '968', anchor: '0.000', different_row_ids: '0'}
+    key: '20260526'
+    derive: {corners_per_block: corners / frames, different_row_ids: 0 if identical else -1}
+  - id: R-E33-main-totals
+    evidence: E33
+    dataset: null
+    metric: identity_totals
+    check: e33_main_totals
+    reported: {blocks: '118', frames: '106', corners: '9328'}
+    derive: {blocks: mean_blocks * 4, frames: mean_frames * 4, corners: mean_corners * 4}
+  - id: R-E33-frame-20251222-00002
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00002
+  - id: R-E33-frame-20251222-00003
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00003
+  - id: R-E33-frame-20251222-00005
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00005
+  - id: R-E33-frame-20251222-00006
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00006
+  - id: R-E33-frame-20251222-00007
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00007
+  - id: R-E33-frame-20251222-00008
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00008
+  - id: R-E33-frame-20251222-00009
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00009
+  - id: R-E33-frame-20251222-00010
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00010
+  - id: R-E33-frame-20251222-00011
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00011
+  - id: R-E33-frame-20251222-00012
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00012
+  - id: R-E33-frame-20251222-00013
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00013
+  - id: R-E33-frame-20251222-00014
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00014
+  - id: R-E33-frame-20251222-00015
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00015
+  - id: R-E33-frame-20251222-00016
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00016
+  - id: R-E33-frame-20251222-00017
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00017
+  - id: R-E33-frame-20251222-00018
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00018
+  - id: R-E33-frame-20251222-00019
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00019
+  - id: R-E33-frame-20251222-00020
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00020
+  - id: R-E33-frame-20251222-00021
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00021
+  - id: R-E33-frame-20251222-00022
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00022
+  - id: R-E33-frame-20251222-00023
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00023
+  - id: R-E33-frame-20251222-00024
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00024
+  - id: R-E33-frame-20251222-00025
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00025
+  - id: R-E33-frame-20251222-00026
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00026
+  - id: R-E33-frame-20251222-00027
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00027
+  - id: R-E33-frame-20251222-00028
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {strict: '0', legacy: '0'}
+    key: '20251222'
+    frame_key: checkerboard/00028
+  - id: R-E33-frame-20251222-00029
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00029
+  - id: R-E33-frame-20251222-00030
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00030
+  - id: R-E33-frame-20251222-00031
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00031
+  - id: R-E33-frame-20251222-00032
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00032
+  - id: R-E33-frame-20251222-00033
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00033
+  - id: R-E33-frame-20251222-00034
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00034
+  - id: R-E33-frame-20251222-00035
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00035
+  - id: R-E33-frame-20251222-00036
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00036
+  - id: R-E33-frame-20251222-00037
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00037
+  - id: R-E33-frame-20251222-00038
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00038
+  - id: R-E33-frame-20251222-00039
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00039
+  - id: R-E33-frame-20251222-00040
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00040
+  - id: R-E33-frame-20251222-00041
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00041
+  - id: R-E33-frame-20251222-00042
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00042
+  - id: R-E33-frame-20251222-00043
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00043
+  - id: R-E33-frame-20251222-00044
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00044
+  - id: R-E33-frame-20251222-00045
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00045
+  - id: R-E33-frame-20251222-00046
+    evidence: E33
+    dataset: DS-20251222
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20251222'
+    frame_key: checkerboard/00046
+  - id: R-E33-frame-20260524-00001
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00001
+  - id: R-E33-frame-20260524-00002
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00002
+  - id: R-E33-frame-20260524-00003
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00003
+  - id: R-E33-frame-20260524-00004
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00004
+  - id: R-E33-frame-20260524-00005
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00005
+  - id: R-E33-frame-20260524-00006
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00006
+  - id: R-E33-frame-20260524-00007
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00007
+  - id: R-E33-frame-20260524-00008
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00008
+  - id: R-E33-frame-20260524-00009
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00009
+  - id: R-E33-frame-20260524-00010
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00010
+  - id: R-E33-frame-20260524-00011
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00011
+  - id: R-E33-frame-20260524-00012
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00012
+  - id: R-E33-frame-20260524-00013
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00013
+  - id: R-E33-frame-20260524-00014
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00014
+  - id: R-E33-frame-20260524-00015
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00015
+  - id: R-E33-frame-20260524-00016
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00016
+  - id: R-E33-frame-20260524-00017
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00017
+  - id: R-E33-frame-20260524-00018
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00018
+  - id: R-E33-frame-20260524-00019
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00019
+  - id: R-E33-frame-20260524-00020
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00020
+  - id: R-E33-frame-20260524-00021
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00021
+  - id: R-E33-frame-20260524-00022
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00022
+  - id: R-E33-frame-20260524-00023
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00023
+  - id: R-E33-frame-20260524-00024
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00024
+  - id: R-E33-frame-20260524-00025
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00025
+  - id: R-E33-frame-20260524-00026
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00026
+  - id: R-E33-frame-20260524-00027
+    evidence: E33
+    dataset: DS-20260524
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260524'
+    frame_key: checker_remap/00027
+  - id: R-E33-frame-20260526_2-00001
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00001
+  - id: R-E33-frame-20260526_2-00002
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00002
+  - id: R-E33-frame-20260526_2-00003
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00003
+  - id: R-E33-frame-20260526_2-00004
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00004
+  - id: R-E33-frame-20260526_2-00005
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00005
+  - id: R-E33-frame-20260526_2-00006
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00006
+  - id: R-E33-frame-20260526_2-00007
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00007
+  - id: R-E33-frame-20260526_2-00008
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00008
+  - id: R-E33-frame-20260526_2-00012
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00012
+  - id: R-E33-frame-20260526_2-00013
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00013
+  - id: R-E33-frame-20260526_2-00014
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00014
+  - id: R-E33-frame-20260526_2-00015
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00015
+  - id: R-E33-frame-20260526_2-00016
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {strict: '88', sl_valid: '79'}
+    key: '20260526_2'
+    frame_key: checker_remap/00016
+  - id: R-E33-frame-20260526_2-00017
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00017
+  - id: R-E33-frame-20260526_2-00018
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00018
+  - id: R-E33-frame-20260526_2-00019
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00019
+  - id: R-E33-frame-20260526_2-00020
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00020
+  - id: R-E33-frame-20260526_2-00021
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00021
+  - id: R-E33-frame-20260526_2-00022
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00022
+  - id: R-E33-frame-20260526_2-00023
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00023
+  - id: R-E33-frame-20260526_2-00024
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00024
+  - id: R-E33-frame-20260526_2-00027
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00027
+  - id: R-E33-frame-20260526_2-00028
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00028
+  - id: R-E33-frame-20260526_2-00029
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00029
+  - id: R-E33-frame-20260526_2-00032
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526_2'
+    frame_key: checker_remap/00032
+  - id: R-E33-frame-20260526-00001
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00001
+  - id: R-E33-frame-20260526-00003
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00003
+  - id: R-E33-frame-20260526-00004
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00004
+  - id: R-E33-frame-20260526-00011
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {strict: '88', sl_valid: '73'}
+    key: '20260526'
+    frame_key: checker_remap/00011
+  - id: R-E33-frame-20260526-00012
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00012
+  - id: R-E33-frame-20260526-00013
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00013
+  - id: R-E33-frame-20260526-00014
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00014
+  - id: R-E33-frame-20260526-00015
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00015
+  - id: R-E33-frame-20260526-00016
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00016
+  - id: R-E33-frame-20260526-00017
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00017
+  - id: R-E33-frame-20260526-00018
+    evidence: E33
+    dataset: DS-20260526
+    metric: identity_frame
+    check: e33_frame
+    reported: {}
+    key: '20260526'
+    frame_key: checker_remap/00018
+  - id: R-E33-detector-20251222
+    evidence: E33
+    dataset: DS-20251222
+    metric: detector_difference_px
+    check: [e33_detector_20251222_median, e33_detector_20251222_max]
+    reported: {median: '0.095', max: '0.695'}
+    mapping_note: 严格匹配dataset的全部指定源块；分别对逐帧定位差中位数取median/max，不重选科学帧。
+  - id: R-E33-source-20251222-0
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 0
+  - id: R-E33-source-20251222-1
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 1
+  - id: R-E33-source-20251222-2
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 2
+  - id: R-E33-source-20251222-3
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 3
+  - id: R-E33-source-20251222-4
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 4
+  - id: R-E33-source-20251222-5
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 5
+  - id: R-E33-source-20251222-6
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 6
+  - id: R-E33-source-20251222-7
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 7
+  - id: R-E33-source-20251222-8
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 8
+  - id: R-E33-source-20251222-9
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 9
+  - id: R-E33-source-20251222-10
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 10
+  - id: R-E33-source-20251222-11
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 11
+  - id: R-E33-source-20251222-12
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 12
+  - id: R-E33-source-20251222-13
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 13
+  - id: R-E33-source-20251222-14
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 14
+  - id: R-E33-source-20251222-15
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 15
+  - id: R-E33-source-20251222-16
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 16
+  - id: R-E33-source-20251222-17
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 17
+  - id: R-E33-source-20251222-18
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 18
+  - id: R-E33-source-20251222-19
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 19
+  - id: R-E33-source-20251222-20
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 20
+  - id: R-E33-source-20251222-21
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 21
+  - id: R-E33-source-20251222-22
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 22
+  - id: R-E33-source-20251222-23
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 23
+  - id: R-E33-source-20251222-24
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 24
+  - id: R-E33-source-20251222-25
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 25
+  - id: R-E33-source-20251222-26
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 26
+  - id: R-E33-source-20251222-27
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 27
+  - id: R-E33-source-20251222-28
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 28
+  - id: R-E33-source-20251222-29
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 29
+  - id: R-E33-source-20251222-30
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 30
+  - id: R-E33-source-20251222-31
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 31
+  - id: R-E33-source-20251222-32
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 32
+  - id: R-E33-source-20251222-33
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 33
+  - id: R-E33-source-20251222-34
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 34
+  - id: R-E33-source-20251222-35
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 35
+  - id: R-E33-source-20251222-36
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 36
+  - id: R-E33-source-20251222-37
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 37
+  - id: R-E33-source-20251222-38
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 38
+  - id: R-E33-source-20251222-39
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 39
+  - id: R-E33-source-20251222-40
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 40
+  - id: R-E33-source-20251222-41
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 41
+  - id: R-E33-source-20251222-42
+    evidence: E33
+    dataset: DS-20251222
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20251222'
+    index: 42
+  - id: R-E33-detector-20260524
+    evidence: E33
+    dataset: DS-20260524
+    metric: detector_difference_px
+    check: [e33_detector_20260524_median, e33_detector_20260524_max]
+    reported: {median: '0.189', max: '0.275'}
+    mapping_note: 严格匹配dataset的全部指定源块；分别对逐帧定位差中位数取median/max，不重选科学帧。
+  - id: R-E33-source-20260524-0
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 0
+  - id: R-E33-source-20260524-1
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 1
+  - id: R-E33-source-20260524-2
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 2
+  - id: R-E33-source-20260524-3
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 3
+  - id: R-E33-source-20260524-4
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 4
+  - id: R-E33-source-20260524-5
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 5
+  - id: R-E33-source-20260524-6
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 6
+  - id: R-E33-source-20260524-7
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 7
+  - id: R-E33-source-20260524-8
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 8
+  - id: R-E33-source-20260524-9
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 9
+  - id: R-E33-source-20260524-10
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 10
+  - id: R-E33-source-20260524-11
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 11
+  - id: R-E33-source-20260524-12
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 12
+  - id: R-E33-source-20260524-13
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 13
+  - id: R-E33-source-20260524-14
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 14
+  - id: R-E33-source-20260524-15
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 15
+  - id: R-E33-source-20260524-16
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 16
+  - id: R-E33-source-20260524-17
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 17
+  - id: R-E33-source-20260524-18
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 18
+  - id: R-E33-source-20260524-19
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 19
+  - id: R-E33-source-20260524-20
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 20
+  - id: R-E33-source-20260524-21
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 21
+  - id: R-E33-source-20260524-22
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 22
+  - id: R-E33-source-20260524-23
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 23
+  - id: R-E33-source-20260524-24
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 24
+  - id: R-E33-source-20260524-25
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 25
+  - id: R-E33-source-20260524-26
+    evidence: E33
+    dataset: DS-20260524
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260524'
+    index: 26
+  - id: R-E33-detector-20260526_2
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: detector_difference_px
+    check: [e33_detector_20260526_2_median, e33_detector_20260526_2_max]
+    reported: {median: '0.151', max: '0.320'}
+    mapping_note: 严格匹配dataset的全部指定源块；分别对逐帧定位差中位数取median/max，不重选科学帧。
+  - id: R-E33-source-20260526_2-0
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 0
+  - id: R-E33-source-20260526_2-1
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 1
+  - id: R-E33-source-20260526_2-2
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 2
+  - id: R-E33-source-20260526_2-3
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 3
+  - id: R-E33-source-20260526_2-4
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 4
+  - id: R-E33-source-20260526_2-5
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 5
+  - id: R-E33-source-20260526_2-6
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 6
+  - id: R-E33-source-20260526_2-7
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 7
+  - id: R-E33-source-20260526_2-8
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 8
+  - id: R-E33-source-20260526_2-9
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 9
+  - id: R-E33-source-20260526_2-10
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 10
+  - id: R-E33-source-20260526_2-11
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 11
+  - id: R-E33-source-20260526_2-12
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 12
+  - id: R-E33-source-20260526_2-13
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 13
+  - id: R-E33-source-20260526_2-14
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 14
+  - id: R-E33-source-20260526_2-15
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 15
+  - id: R-E33-source-20260526_2-16
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 16
+  - id: R-E33-source-20260526_2-17
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 17
+  - id: R-E33-source-20260526_2-18
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 18
+  - id: R-E33-source-20260526_2-19
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 19
+  - id: R-E33-source-20260526_2-20
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 20
+  - id: R-E33-source-20260526_2-21
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 21
+  - id: R-E33-source-20260526_2-22
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 22
+  - id: R-E33-source-20260526_2-23
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 23
+  - id: R-E33-source-20260526_2-24
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 24
+  - id: R-E33-source-20260526_2-25
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 25
+  - id: R-E33-source-20260526_2-26
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 26
+  - id: R-E33-source-20260526_2-27
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 27
+  - id: R-E33-source-20260526_2-28
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 28
+  - id: R-E33-source-20260526_2-29
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 29
+  - id: R-E33-source-20260526_2-30
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 30
+  - id: R-E33-source-20260526_2-31
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526_2'
+    index: 31
+  - id: R-E33-detector-20260526
+    evidence: E33
+    dataset: DS-20260526
+    metric: detector_difference_px
+    check: [e33_detector_20260526_median, e33_detector_20260526_max]
+    reported: {median: '0.102', max: '0.234'}
+    mapping_note: 严格匹配dataset的全部指定源块；分别对逐帧定位差中位数取median/max，不重选科学帧。
+  - id: R-E33-source-20260526-0
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 0
+  - id: R-E33-source-20260526-1
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 1
+  - id: R-E33-source-20260526-2
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 2
+  - id: R-E33-source-20260526-3
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 3
+  - id: R-E33-source-20260526-4
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 4
+  - id: R-E33-source-20260526-5
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 5
+  - id: R-E33-source-20260526-6
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 6
+  - id: R-E33-source-20260526-7
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 7
+  - id: R-E33-source-20260526-8
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 8
+  - id: R-E33-source-20260526-9
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 9
+  - id: R-E33-source-20260526-10
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 10
+  - id: R-E33-source-20260526-11
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 11
+  - id: R-E33-source-20260526-12
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 12
+  - id: R-E33-source-20260526-13
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 13
+  - id: R-E33-source-20260526-14
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 14
+  - id: R-E33-source-20260526-15
+    evidence: E33
+    dataset: DS-20260526
+    metric: source_block
+    check: e33_source
+    reported: {}
+    key: '20260526'
+    index: 15
+  - id: R-E33-inventory
+    evidence: E33
+    dataset: null
+    metric: asset_inventory
+    check: e33_inventory
+    reported: {paths: '58', fixtures: '32', inspected: '24', missing: '2'}
+  - id: R-E33-asset-0
+    evidence: E33
+    dataset: DS-20251031
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20251031\noscan3\field_calib_assets\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-1
+    evidence: E33
+    dataset: DS-20251031
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20251031\noscan3\field_calib_assets\field_calibration_photometric.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-2
+    evidence: E33
+    dataset: DS-20251222
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20251222\field_calib_assets\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-3
+    evidence: E33
+    dataset: DS-20251222
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20251222\field_calib_assets\field_calibration_photometric.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-4
+    evidence: E33
+    dataset: DS-20260319
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260319\field_calib_assets\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-5
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260524\field_calib_assets\backup_before_fixed_mad_20260602_201645\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-6
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260524\field_calib_assets\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-7
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260524\field_calib_assets\field_calibration_before_robust.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-8
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260524\field_calib_assets\field_calibration_photometric.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-9
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526\field_calib_assets\backup_before_fixed_mad_20260602_201645\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-10
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526\field_calib_assets\backup_before_fullblock_fix_20260602_212605\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-11
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526\field_calib_assets\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-12
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526\field_calib_assets\field_calibration_photometric.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-13
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526_2\field_calib_assets\backup_before_fixed_mad_20260602_201645\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-14
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526_2\field_calib_assets\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-15
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260526_2\field_calib_assets\field_calibration_photometric.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-16
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\Dataset\20260604\field_calib_assets\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-17
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\debug\photometric_warp_probe\field_calibration_photometric_probe.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-18
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\field_calib_rerun_fixed_mad\20260524\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-19
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\field_calib_rerun_fixed_mad\20260526\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-20
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\field_calib_rerun_fixed_mad\20260526_2\field_calibration.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-21
+    evidence: E33
+    dataset: DS-20260524
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\photometric_candidates_fixed_field_heldout\20260524_field_calibration_photometric_heldout.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-22
+    evidence: E33
+    dataset: DS-20260526_2
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\photometric_candidates_fixed_field_heldout\20260526_2_field_calibration_photometric_heldout.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-23
+    evidence: E33
+    dataset: DS-20260526
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\photometric_candidates_fixed_field_heldout\20260526_field_calibration_photometric_heldout.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-24
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-audit\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-25
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-audit\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-26
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-contract-review\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-27
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-contract-review\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-28
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-current-review\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-29
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-current-review\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-30
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-final-review\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-31
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-final-review\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-32
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-freshness-review\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-33
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-freshness-review\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-34
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-precommit\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-35
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-precommit\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-36
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-review-final\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-37
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-review-final\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-38
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-review2\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-39
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest-review2\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-40
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest2\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-41
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest2\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-42
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest3\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-43
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest3\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-44
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest4\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-45
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest4\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-46
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-47
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-48
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_contract_20260604_1526\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-49
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_contract_20260604_1526\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-50
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_review_20260604_01\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-51
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_review_20260604_01\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-52
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_review_20260604_02\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-53
+    evidence: E33
+    dataset: DS-20260604
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_review_20260604_02\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-54
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_tmp\pytest-of-Admin\pytest-0\test_load_field_calibration_re0\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-55
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\BBNC\LF_calibration_v2\tmp\pytest_tmp\pytest-of-Admin\pytest-0\test_load_field_calibration_re1\field_calibration.mat
+    derive: {coef_available: 1 if coef_a and coef_b and coef_c else 0}
+  - id: R-E33-asset-56
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\LFdisp_0916_staging\field_calibration_pnp_105mm_20260916.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-asset-57
+    evidence: E33
+    dataset: null
+    metric: asset_coordinates
+    check: e33_asset
+    reported: {}
+    asset_path: D:\LFdisp_0916_staging\kimi_analysis\field_calibration_pnp_0807.mat
+    derive: {layout_ok: '1 if layout == [{''grid'': 9, ''order'': ''row_major_vu'', ''index_base'': 1}] else 0', coef_available: 1 if coef_a and coef_b and coef_c else
+        0}
+  - id: R-E33-coef-1222
+    evidence: E33
+    dataset: DS-20251222
+    metric: coef_versions
+    check: e33_coef
+    reported: {root_a: '16915.181', root_c: −8.452294, asset_a: '16516.427', asset_c: −8.300164, pct: '2.414'}
+    derive: {pct: fraction * 100}
+  - id: R-E33-ubuntu_0703
+    evidence: E33
+    dataset: DS-ubuntu-0703
+    metric: pixel_base_binding
+    check: e33_ubuntu
+    reported: {views: '9', norm_error: '0', offset: '0', reproj: '0.0367'}
+    key: ubuntu_0703
+  - id: R-E33-ubuntu_0704
+    evidence: E33
+    dataset: DS-ubuntu-0704
+    metric: pixel_base_binding
+    check: e33_ubuntu
+    reported: {views: '9', norm_error: '0', offset: '0'}
+    key: ubuntu_0704
+  - id: R-E33-ubuntu_0709
+    evidence: E33
+    dataset: DS-ubuntu-0709
+    metric: pixel_base_binding
+    check: e33_ubuntu
+    reported: {views: '9', norm_error: '0', offset: '0', reproj: '0.0565'}
+    key: ubuntu_0709
+  - id: R-E33-ubuntu_0811_refocus
+    evidence: E33
+    dataset: DS-ubuntu-0811
+    metric: pixel_base_binding
+    check: e33_ubuntu
+    reported: {views: '9', norm_error: '0', offset: '0'}
+    key: ubuntu_0811_refocus
+  - id: R-E33-ubuntu_0916
+    evidence: E33
+    dataset: DS-ubuntu-0916
+    metric: pixel_base_binding
+    check: e33_ubuntu
+    reported: {views: '9', norm_error: '0', offset: '0', uv_base: '1'}
+    key: ubuntu_0916
+  - id: R-E33-ubuntu-total
+    evidence: E33
+    dataset: null
+    metric: pose_binding_coverage
+    check: e33_ubuntu_total
+    reported: {frames: '418'}
+    derive: {frames: mean_frames * 5, pose_frames: mean_pose_frames * 5, unbound: (mean_frames - mean_pose_frames) * 5}

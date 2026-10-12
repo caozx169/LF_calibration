@@ -1,8 +1,8 @@
 # 标定知识登记（试点）
 
-返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX）、模型观察器簇（MO），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** 其余结论仍以原文件为准，转换前不删改原文。
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX）、模型观察器簇（MO）、曲线/资产身份簇（CI），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** 其余结论仍以原文件为准，转换前不删改原文。
 
-转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)、[模型观察器簇（MO）](cluster_model_observer_20261012.md)。
+转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)、[模型观察器簇（MO）](cluster_model_observer_20261012.md)、[曲线/资产身份簇（CI）](cluster_curve_identity_20261012.md)。
 
 ## 四层登记
 
@@ -48,6 +48,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 - **派生字段**：结果行可用 derive 由源字段计算（如 E16 的趋势变化量 = 扰动后斜率 − 基线斜率），再与报告值比较。
 - **取数扩展**：`records`/`fields`数字路径可索引数组（如`K.0.0`），键中的字面点用`\.`；`aggregate`支持mean/median/min/max/sum，字段的`agg`另支持len以核对列表计数。头条计数的`sum_fields: {numerator: scored, denominator: requested}`按批相加重算帧级覆盖，避免把批次数当帧数。
 - [模型×硬件视图](views/model_observers.md)分别保留原loader、共同p99.9和严格同点模型/LK9比较；KI-09的已登记mismatch不被自动隐藏，`--strict`仍返回非零。
+- [曲线与资产身份视图](views/curve_asset_identity.md)并列前向D、逆解覆盖与指定源身份；`agg: exists`重读可选coef键的存在性，不把登记时的布尔快照当重新核对的计数。
 
 脚本只写 views/，不改原始数据、生产资产或任何报告。`--strict` 时 V2 mismatch 也返回非零。它校验登记一致性与转录，不认证物理精度。
 
