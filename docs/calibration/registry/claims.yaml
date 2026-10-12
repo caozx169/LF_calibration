@@ -437,7 +437,7 @@ claims:
   - id: X-02
     cluster: cross_hardware
     statement: 参考K的fx可作为未绑定批次的主镜头类别线索：多数2024–2025未绑定批落在105mm级，0514与0515_1约为35mm级，而同日0515_2与0802为50mm级
-    status: hypothesis
+    status: supported_in_scope
     observations:
       - 已绑定批校准尺度：105mm→F_eff 117.8（1222）/126.5（1031镜面）；50mm→55.2（0526_2）、52.3/52.5（小面阵0524/0319）；25mm→25.9（0526）；F_eff为像距，较焦距大1–20%
       - 未绑定：1025/1111/1125/1126/0813/0820/0901/0903/legacy_tmp在110–128mm（105mm级）；0515_2 52.4、0802 53.6（50mm级）；0514 36.2、0515_1 35.9（约35mm级，登记中无对应镜头）
@@ -447,7 +447,10 @@ claims:
     results: [{evidence: E18, metric: error_modes}]
     support: [E18, E08]
     boundary: F_eff是有效像距而非镜头型号；K域按主点推断；不改datasets.yaml中的镜头绑定
-    next: 请用户确认2025-05-14/15是否用过约35mm镜头；确认后可把0514/0515_1/0515_2的镜头绑定从unknown升为user_confirmed
+    next: 逐会话的镜头绑定仍为fingerprint；如有采集记录可把0514/0515_1/0515_2/0802升为file_verified
+    revisions:
+      - {date: 2026-10-12, change: 由fx指纹提出0514/0515_1约35mm（hypothesis）}
+      - {date: 2026-10-12, change: 用户确认2025年5月使用过35mm镜头，先于确认作出的预测得到支持；状态改为supported_in_scope，镜头绑定按fingerprint登记}
 
 known_issues:
   - id: KI-01
@@ -482,9 +485,10 @@ known_issues:
   - id: KI-06
     title: 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8”
     file: docs/calibration/conclusions.md
-    present_pattern: "∓9.9/±9.9/∓9.8"
+    present_pattern: "每+1%改变趋势∓9.9"
     detail: E16报告表与源数据e16_2_variants.csv（重拟T、+1%）为焦距+9.94、板尺+9.90、SL-z−9.83mm/m：焦距与板尺同号（PnP深度同时随两者放大），SL-z反号。conclusions.md:80与README第十四批日志写成焦距与SL-z同号、板尺反号。等价性与不可辨识的结论不受影响
     suggested_fix: 改为“+9.9/+9.9/−9.8”并注明符号约定；README日志加更正注
+    resolution: 2026-10-12 用户授权后conclusions.md:80与README第十四批日志改为+9.9/+9.9/−9.8并加更正注
 
   - id: KI-07
     title: E18误差模式表中0901深度跨度写作1152mm
@@ -492,6 +496,7 @@ known_issues:
     present_pattern: "| 20250901 | 条件 | 13×13户外线(与0820同观测族) | 36 | 1152 |"
     detail: 源per_batch_modes.csv为1151.38mm，四舍五入应为1151；其余25行全部一致。不影响任何结论
     suggested_fix: 改为1151
+    resolution: 2026-10-12 用户授权后E18表改为1151并在表后加更正注
 
 count_checks:
   - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}

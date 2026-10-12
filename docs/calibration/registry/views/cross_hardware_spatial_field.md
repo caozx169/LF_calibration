@@ -12,10 +12,10 @@
 | DS-20241013 | fingerprint/fingerprint/?(unknown) | 11.73→7.50 (15/15) **+** | 10.96→7.25 (15/15) **+** | — | — | — | — | — |
 | DS-20241111 | fingerprint/fingerprint/?(unknown) | 13.87→5.89 (20/20) **+** | 13.75→6.09 (20/20) **+** | — | — | — | — | — |
 | DS-20241125 | fingerprint/fingerprint/?(unknown) | 26.02→17.13 (13/14) **+** | 25.59→18.30 (12/14) ns | — | — | — | — | — |
-| DS-20250514 | fingerprint/fingerprint/?(unknown) | 334.11→140.27 (9/10) **+** | 2389.44→186.78 (8/10) **+** | — | — | — | — | — |
-| DS-20250515_1 | fingerprint/fingerprint/?(unknown) | 193.41→97.55 (10/10) **+** | 548.55→124.22 (10/10) **+** | — | — | — | — | — |
-| DS-20250515_2 | fingerprint/fingerprint/?(unknown) | 37.03→23.34 (10/10) **+** | 40.90→24.42 (10/10) **+** | — | — | — | — | — |
-| DS-20250802 | fingerprint/fingerprint/?(unknown) | 39.75→28.69 (16/16) **+** | 38.81→28.17 (16/16) **+** | — | — | — | — | — |
+| DS-20250514 | fingerprint/fingerprint/LENS-35(fingerprint) | 334.11→140.27 (9/10) **+** | 2389.44→186.78 (8/10) **+** | — | — | — | — | — |
+| DS-20250515_1 | fingerprint/fingerprint/LENS-35(fingerprint) | 193.41→97.55 (10/10) **+** | 548.55→124.22 (10/10) **+** | — | — | — | — | — |
+| DS-20250515_2 | fingerprint/fingerprint/50mm?(fingerprint) | 37.03→23.34 (10/10) **+** | 40.90→24.42 (10/10) **+** | — | — | — | — | — |
+| DS-20250802 | fingerprint/fingerprint/50mm?(fingerprint) | 39.75→28.69 (16/16) **+** | 38.81→28.17 (16/16) **+** | — | — | — | — | — |
 | DS-20250813 | fingerprint/fingerprint/?(unknown) | 14.54→7.48 (14/15) **+** | 13.04→11.97 (10/15) ns | — | — | — | — | — |
 | DS-20250820 | fingerprint/fingerprint/?(unknown) | 17.80→4.68 (28/28) **+** | 18.66→4.83 (28/28) **+** | — | — | — | — | — |
 | DS-20250901 | fingerprint/fingerprint/?(unknown) | 22.32→9.73 (33/36) **+** | 25.27→14.53 (30/36) **+** | — | — | — | — | — |

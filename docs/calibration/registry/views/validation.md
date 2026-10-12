@@ -3,9 +3,9 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，6 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：mismatch 1，source_only 62，unverified_report_only 19，verified 163
+- V2 数值：source_only 62，unverified_report_only 19，verified 164
 - 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致
-- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 open，KI-05 open，KI-06 open，KI-07 open
+- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 open，KI-05 open，KI-06 resolved，KI-07 resolved
 
 ## V1 提示
 
@@ -15,12 +15,6 @@
 - DS-MER3-20261012-checker has no coverage-matrix workgroup
 - DS-MER3-20261012-aperture has no coverage-matrix workgroup
 - DS-MER3-20261012-pupil-mask has no coverage-matrix workgroup
-
-## V2 不一致与取数问题
-
-| 结果行 | 状态 | 明细 |
-|---|---|---|
-| R-E18-20250901 | mismatch | span: 报告1152 vs 源1151.3843 |
 
 ## 头条计数复核
 
@@ -46,8 +40,8 @@
 | KI-03 | resolved | `docs/calibration/families.md` | MER3 7×7线未进入家族登记 |
 | KI-04 | open | `docs/calibration/coverage_matrix.json` | MER3 7×7线未进入覆盖矩阵 |
 | KI-05 | open | `scripts/calibration_validation/validate_historical_delivery.py` | 交付校验器硬编码E01–E46与59工作组 |
-| KI-06 | open | `docs/calibration/conclusions.md` | 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8” |
-| KI-07 | open | `docs/calibration/experiments/20261005_cross_family_e18.md` | E18误差模式表中0901深度跨度写作1152mm |
+| KI-06 | resolved | `docs/calibration/conclusions.md` | 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8” |
+| KI-07 | resolved | `docs/calibration/experiments/20261005_cross_family_e18.md` | E18误差模式表中0901深度跨度写作1152mm |
 
 ## V5 范围规则影响
 

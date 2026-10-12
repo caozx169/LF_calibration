@@ -304,11 +304,13 @@
 - 支持：[E04](../../experiments/20260930_all_sl_datasets.md)
 - 边界：探索性分层；不划分制造精度等级
 
-## X-02 · hypothesis
+## X-02 · supported_in_scope
 
 **参考K的fx可作为未绑定批次的主镜头类别线索：多数2024–2025未绑定批落在105mm级，0514与0515_1约为35mm级，而同日0515_2与0802为50mm级**
 
 - 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 斜率+ 8行/8批, 斜率− 10行/10批；unknown: n/a 2行/2批, 斜率+ 3行/3批, 斜率− 1行/1批；MLA-20MP-9x9: 斜率+ 2行/2批
 - 支持：[E18](../../experiments/20261005_cross_family_e18.md)；[E08](../../experiments/20260930_kd_stability.md)
 - 边界：F_eff是有效像距而非镜头型号；K域按主点推断；不改datasets.yaml中的镜头绑定
-- 下一步：请用户确认2025-05-14/15是否用过约35mm镜头；确认后可把0514/0515_1/0515_2的镜头绑定从unknown升为user_confirmed
+- 下一步：逐会话的镜头绑定仍为fingerprint；如有采集记录可把0514/0515_1/0515_2/0802升为file_verified
+- 修订 2026-10-12：由fx指纹提出0514/0515_1约35mm（hypothesis）
+- 修订 2026-10-12：用户确认2025年5月使用过35mm镜头，先于确认作出的预测得到支持；状态改为supported_in_scope，镜头绑定按fingerprint登记
