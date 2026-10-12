@@ -295,6 +295,109 @@ checks:
     records: datasets
     match: {dataset: "{key}"}
     fields: {rms: "candidates[name=local_full_current].displacement_from_savedideal_raw_px.rms", p99: "candidates[name=local_full_current].displacement_from_savedideal_raw_px.p99", max: "candidates[name=local_full_current].displacement_from_savedideal_raw_px.max"}
+  e10_main:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    records: results.model_prefield|{train_ref}|eval_{eval_ref}
+    fields: {mae: mae, slope: slope_mm_per_m, bias: bias, n: n, p95: p95_abs}
+  e10_corner:
+    file: tmp/calibration/20260930_corner_2x2_half_table/summary.json
+    records: results.prefield|{train_ref}|eval_{eval_ref}
+    fields: {mae: mae, slope: slope_mm_per_m}
+  e10_pair:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    records: paired_diffs.corner_{comparison}|model_train_{train_ref}|eval_{eval_ref}
+    fields: {delta_median: diff_median, abs_delta: diff_abs_median, pred_difference: pred_depth_absdiff_median, delta_mean: diff_mean, wins: frame_model_wins, n: frame_n,
+      p: frame_wilcoxon_p}
+  e10_groups:
+    file: '{source_file}'
+    records: '{record_path}'
+    fields: {left: mae_by_x_third.g0, middle: mae_by_x_third.g1, right: mae_by_x_third.g2}
+  e10_depth_groups:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    records: results.model_prefield|{train_ref}|eval_{eval_ref}
+    fields: {near: mae_by_z_third.g0, middle: mae_by_z_third.g1, far: mae_by_z_third.g2}
+  e10_anchors:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    fields: {reference: reference_sanity_frame_equal_test_mae_mm, disparity: disparity_implementation_check_max_abs_diff, match_max: corner_match_distance_px.max,
+      match_median: corner_match_distance_px.median, order: parquet_ordering_check_max_abs_diff, offset: model_vs_corner_D_sanity.median_frame_offset, worst: model_vs_corner_D_sanity.worst_frame.offset_median}
+  e10_fit:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    records: fits.model_prefield|{train_ref}
+    aggregate: mean
+    fields: {A: a_legacy, C: c_legacy}
+  e10_ranking:
+    file: tmp/calibration/20261002_model_2x2_column/summary.json
+    records: rankings.eval_{eval_ref}
+    match: {row: '{ranking_row}'}
+    fields: {mae: mae}
+  e30_interleaved5_loader_saved:
+    file: tmp/calibration/20261009_history_model_batch/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: '{train_ref}', eval_ref: '{eval_ref}'}
+    fields: {raw: raw_mae, field: dspace_mae, n: n, wins: wins, p: wilcoxon, points: common_points, requested_points: requested_points, supported: common_points_field_supported,
+      invalid_raw: raw_invalid_inverse, invalid_field: dspace_invalid_inverse, worst_raw: raw_max_frame_mae, worst_field: dspace_max_frame_mae}
+  e30_interleaved5_loader_saved_status:
+    file: tmp/calibration/20261009_history_model_batch/summary.json
+    records: datasets
+    match: {dataset: '{key}'}
+    fields: {requested: requested, scored: frames_evaluated, conflict: nominal_conflict_or_duplicate_branch}
+  e30_interleaved5_stack_p999:
+    file: tmp/calibration/20261009_history_model_batch/eval_p999/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: '{train_ref}', eval_ref: '{eval_ref}'}
+    fields: {raw: raw_mae, field: dspace_mae, n: n, wins: wins, p: wilcoxon, points: common_points, requested_points: requested_points, supported: common_points_field_supported,
+      invalid_raw: raw_invalid_inverse, invalid_field: dspace_invalid_inverse, worst_raw: raw_max_frame_mae, worst_field: dspace_max_frame_mae}
+  e30_interleaved5_stack_p999_status:
+    file: tmp/calibration/20261009_history_model_batch/eval_p999/summary.json
+    records: datasets
+    match: {dataset: '{key}'}
+    fields: {requested: requested, scored: frames_evaluated, conflict: nominal_conflict_or_duplicate_branch}
+  e30_depth3_loader_saved:
+    file: tmp/calibration/20261009_history_model_batch/depth3/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: '{train_ref}', eval_ref: '{eval_ref}'}
+    fields: {raw: raw_mae, field: dspace_mae, n: n, wins: wins, p: wilcoxon, points: common_points, requested_points: requested_points, supported: common_points_field_supported,
+      invalid_raw: raw_invalid_inverse, invalid_field: dspace_invalid_inverse, worst_raw: raw_max_frame_mae, worst_field: dspace_max_frame_mae}
+  e30_depth3_loader_saved_status:
+    file: tmp/calibration/20261009_history_model_batch/depth3/summary.json
+    records: datasets
+    match: {dataset: '{key}'}
+    fields: {requested: requested, scored: frames_evaluated, conflict: nominal_conflict_or_duplicate_branch}
+  e30_depth3_stack_p999:
+    file: tmp/calibration/20261009_history_model_batch/depth3_p999/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: '{train_ref}', eval_ref: '{eval_ref}'}
+    fields: {raw: raw_mae, field: dspace_mae, n: n, wins: wins, p: wilcoxon, points: common_points, requested_points: requested_points, supported: common_points_field_supported,
+      invalid_raw: raw_invalid_inverse, invalid_field: dspace_invalid_inverse, worst_raw: raw_max_frame_mae, worst_field: dspace_max_frame_mae}
+  e30_depth3_stack_p999_status:
+    file: tmp/calibration/20261009_history_model_batch/depth3_p999/summary.json
+    records: datasets
+    match: {dataset: '{key}'}
+    fields: {requested: requested, scored: frames_evaluated, conflict: nominal_conflict_or_duplicate_branch}
+  e30_lk_raw:
+    file: tmp/calibration/20261009_history_model_batch/{comparison_dir}/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: pnp, eval_ref: pnp, state: raw}
+    fields: {model: model_mae, lk: LK9_mae, delta: mean_model_minus_LK9, wins: model_wins, n: n, p: p, points: common_points, requested_points: requested_points,
+      pred_difference: median_of_frame_median_abs_prediction_difference_mm}
+  e30_lk_dspace:
+    file: tmp/calibration/20261009_history_model_batch/{comparison_dir}/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: pnp, eval_ref: pnp, state: dspace}
+    fields: {model: model_mae, lk: LK9_mae, delta: mean_model_minus_LK9, wins: model_wins, n: n, p: p, points: common_points, requested_points: requested_points,
+      pred_difference: median_of_frame_median_abs_prediction_difference_mm}
+  e30_policy:
+    file: tmp/calibration/20261009_history_model_batch/comparison_intensity/summary.json
+    records: results
+    match: {dataset: '{key}', train_ref: pnp, eval_ref: pnp, state: '{state}'}
+    fields: {saved: loader_saved_mae, p999: stack_p999_mae, delta: mean_p999_minus_saved, wins: p999_wins, n: n, p: p, points: common_points, requested_points: requested_points}
+  e30_anchors:
+    file: tmp/calibration/20261009_history_model_batch/summary_complete.json
+    fields: {full_map: anchors.inference_anchor.max_abs_diff, corner_D: anchors.corner_sampling_anchor.corner_D_model_anchor_max_abs_diff, corner_XY: anchors.corner_sampling_anchor.corner_XY_anchor_max_abs_diff,
+      corners: anchors.corner_sampling_anchor.n, outputs: audit.outputs_checked, coordinate: audit.coordinate_max_difference_px, padding: audit.padding_mismatches,
+      finite: audit.min_dense_prediction_finite_fraction, synthetic: anchors.curve_field_synthetic_anchor.known_curve_plus_field_max_abs_depth_error_mm, bytes_in: counts.lossless_transfer.original_bytes,
+      bytes_out: counts.lossless_transfer.transfer_bytes}
+
 results:
   - {id: R-E25-i5-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "interleaved5", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split, reported: {raw: "11.73", field: "7.50", wins: "15", n: "15", p: "6.1e-5"}}
   - {id: R-E25-d3-20241013, evidence: E25, dataset: DS-20241013, key: "20241013", protocol: "depth3", observer: "LK13", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e25_split_depth3, reported: {raw: "10.96", field: "7.25", wins: "15", n: "15"}}
@@ -1034,3 +1137,5457 @@ results:
   - {id: R-E44-white-20260524, evidence: E44, dataset: DS-20260524, key: "20260524", metric: "white_local_displacement", variant: "local_full_current", check: e44_white, reported: {rms: "0.2874", p99: "1.4427", max: "3.6742"}}
   - {id: R-E44-white-20260526, evidence: E44, dataset: DS-20260526, key: "20260526", metric: "white_local_displacement", variant: "local_full_current", check: e44_white, reported: {rms: "0.1070", p99: "0.2852", max: "0.4462"}}
   - {id: R-E44-white-20260526_2, evidence: E44, dataset: DS-20260526_2, key: "20260526_2", metric: "white_local_displacement", variant: "local_full_current", check: e44_white, reported: {rms: "0.0726", p99: "0.2018", max: "0.2903"}}
+
+  - id: R-E10-main-model-pnp-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: cross_reference_MAE_mm
+    reported: {mae: '12.515', slope: '-3.28', n: '3784'}
+    check: e10_main
+    train_ref: pnp
+    eval_ref: pnp
+    protocol: interleaved5
+  - id: R-E10-main-model-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: cross_reference_MAE_mm
+    reported: {mae: '13.951', slope: '-13.55', bias: '-6.90', n: '3784'}
+    check: e10_main
+    train_ref: pnp
+    eval_ref: sl
+    protocol: interleaved5
+  - id: R-E10-main-model-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: cross_reference_MAE_mm
+    reported: {mae: '13.845', slope: '+7.31', bias: '+6.91', n: '3784'}
+    check: e10_main
+    train_ref: sl
+    eval_ref: pnp
+    protocol: interleaved5
+  - id: R-E10-main-model-sl-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: cross_reference_MAE_mm
+    reported: {mae: '12.642', slope: '-3.06', n: '3784'}
+    check: e10_main
+    train_ref: sl
+    eval_ref: sl
+    protocol: interleaved5
+  - id: R-E10-main-corner37-pnp-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: cross_reference_MAE_mm
+    reported: {mae: '12.481', slope: '-4.47'}
+    check: e10_corner
+    train_ref: pnp
+    eval_ref: pnp
+    protocol: interleaved5
+  - id: R-E10-main-corner37-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: cross_reference_MAE_mm
+    reported: {mae: '14.052', slope: '-14.73'}
+    check: e10_corner
+    train_ref: pnp
+    eval_ref: sl
+    protocol: interleaved5
+  - id: R-E10-main-corner37-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: cross_reference_MAE_mm
+    reported: {mae: '13.785', slope: '+6.09'}
+    check: e10_corner
+    train_ref: sl
+    eval_ref: pnp
+    protocol: interleaved5
+  - id: R-E10-main-corner37-sl-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: cross_reference_MAE_mm
+    reported: {mae: '12.617', slope: '-4.27'}
+    check: e10_corner
+    train_ref: sl
+    eval_ref: sl
+    protocol: interleaved5
+  - id: R-E10-pair-prefield-pnp-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '-0.052', abs_delta: '2.720', pred_difference: '2.957', delta_mean: '+0.034', wins: '19', n: '43', p: '0.73'}
+    check: e10_pair
+    comparison: prefield
+    train_ref: pnp
+    eval_ref: pnp
+  - id: R-E10-pair-prefield-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '-0.131', abs_delta: '2.714', pred_difference: '2.957', delta_mean: '+0.101', wins: '18', n: '43', p: '0.93'}
+    check: e10_pair
+    comparison: prefield
+    train_ref: pnp
+    eval_ref: sl
+    known_issue: KI-09
+  - id: R-E10-pair-prefield-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '-0.021', abs_delta: '2.757', pred_difference: '2.996', delta_mean: '+0.060', wins: '20', n: '43', p: '0.63'}
+    check: e10_pair
+    comparison: prefield
+    train_ref: sl
+    eval_ref: pnp
+  - id: R-E10-pair-prefield-sl-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '-0.024', abs_delta: '2.755', pred_difference: '2.996', delta_mean: '+0.024', wins: '18', n: '43', p: '0.72'}
+    check: e10_pair
+    comparison: prefield
+    train_ref: sl
+    eval_ref: sl
+  - id: R-E10-pair-dspace_infold-pnp-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '+4.293', abs_delta: '6.743', pred_difference: '9.599', delta_mean: '+4.649', wins: '7', n: '43', p: '3.4e-9'}
+    check: e10_pair
+    comparison: dspace_infold
+    train_ref: pnp
+    eval_ref: pnp
+  - id: R-E10-pair-dspace_infold-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '+3.726', abs_delta: '7.478', pred_difference: '9.599', delta_mean: '+3.370', wins: '9', n: '43', p: '4.8e-4'}
+    check: e10_pair
+    comparison: dspace_infold
+    train_ref: pnp
+    eval_ref: sl
+  - id: R-E10-pair-dspace_infold-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '+3.911', abs_delta: '7.337', pred_difference: '9.670', delta_mean: '+4.395', wins: '8', n: '43', p: '2.6e-6'}
+    check: e10_pair
+    comparison: dspace_infold
+    train_ref: sl
+    eval_ref: pnp
+  - id: R-E10-pair-dspace_infold-sl-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: model_minus_corner
+    reported: {delta_median: '+4.336', abs_delta: '6.831', pred_difference: '9.670', delta_mean: '+4.767', wins: '7', n: '43', p: '2.3e-9'}
+    check: e10_pair
+    comparison: dspace_infold
+    train_ref: sl
+    eval_ref: sl
+  - id: R-E10-x-model-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: x_thirds
+    reported: {left: '20.34', middle: '11.24', right: '10.27'}
+    check: e10_groups
+    train_ref: pnp
+    eval_ref: sl
+    source_file: tmp/calibration/20261002_model_2x2_column/summary.json
+    record_path: results.model_prefield|pnp|eval_sl
+  - id: R-E10-x-model-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: x_thirds
+    reported: {left: '10.25', middle: '9.76', right: '21.53'}
+    check: e10_groups
+    train_ref: sl
+    eval_ref: pnp
+    source_file: tmp/calibration/20261002_model_2x2_column/summary.json
+    record_path: results.model_prefield|sl|eval_pnp
+  - id: R-E10-x-corner37-pnp-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: x_thirds
+    reported: {left: '19.8', middle: '11.9', right: '10.5'}
+    check: e10_groups
+    train_ref: pnp
+    eval_ref: sl
+    source_file: tmp/calibration/20260930_corner_2x2_half_table/summary.json
+    record_path: results.prefield|pnp|eval_sl
+  - id: R-E10-x-corner37-sl-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: x_thirds
+    reported: {left: '10.5', middle: '10.2', right: '20.6'}
+    check: e10_groups
+    train_ref: sl
+    eval_ref: pnp
+    source_file: tmp/calibration/20260930_corner_2x2_half_table/summary.json
+    record_path: results.prefield|sl|eval_pnp
+  - id: R-E10-z-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: z_thirds
+    reported: {near: '11.33', middle: '13.01', far: '13.20'}
+    check: e10_depth_groups
+    train_ref: pnp
+    eval_ref: pnp
+  - id: R-E10-z-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: z_thirds
+    reported: {near: '11.30', middle: '13.21', far: '13.42'}
+    check: e10_depth_groups
+    train_ref: sl
+    eval_ref: sl
+  - id: R-E10-anchors
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: anchors
+    reported: {reference: '6.983', disparity: '1.8e-15', match_max: '0.000', match_median: '0.000', order: '0.0', offset: '+0.0096', worst: '+0.0775'}
+    check: e10_anchors
+  - id: R-E10-fit-pnp
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: curve_fit_fold_mean_legacy
+    reported: {A: '16552', C: '-8.355'}
+    check: e10_fit
+    train_ref: pnp
+  - id: R-E10-fit-sl
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: curve_fit_fold_mean_legacy
+    reported: {A: '16487', C: '-8.289'}
+    check: e10_fit
+    train_ref: sl
+  - id: R-E10-ranking-pnp-0
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '7.05'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: corner:postfield_asset(leak-diag) train matching eval
+  - id: R-E10-ranking-pnp-1
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '7.87'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: corner:dspace_infold|pnp|eval_pnp
+  - id: R-E10-ranking-pnp-2
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '9.45'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: corner:dspace_infold|sl|eval_pnp
+  - id: R-E10-ranking-pnp-3
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '12.48'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: corner:prefield|pnp|eval_pnp
+  - id: R-E10-ranking-pnp-4
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: descriptive_ranking
+    reported: {mae: '12.51'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: model_prefield|pnp
+  - id: R-E10-ranking-pnp-5
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '13.79'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: corner:prefield|sl|eval_pnp
+  - id: R-E10-ranking-pnp-6
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: descriptive_ranking
+    reported: {mae: '13.84'}
+    check: e10_ranking
+    eval_ref: pnp
+    ranking_row: model_prefield|sl
+  - id: R-E10-ranking-sl-0
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '7.05'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: corner:postfield_asset(leak-diag) train matching eval
+  - id: R-E10-ranking-sl-1
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '7.87'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: corner:dspace_infold|sl|eval_sl
+  - id: R-E10-ranking-sl-2
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '10.58'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: corner:dspace_infold|pnp|eval_sl
+  - id: R-E10-ranking-sl-3
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '12.62'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: corner:prefield|sl|eval_sl
+  - id: R-E10-ranking-sl-4
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: descriptive_ranking
+    reported: {mae: '12.64'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: model_prefield|sl
+  - id: R-E10-ranking-sl-5
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: descriptive_ranking
+    reported: {mae: '13.95'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: model_prefield|pnp
+  - id: R-E10-ranking-sl-6
+    evidence: E10
+    dataset: DS-20251222
+    observer: corner37
+    metric: descriptive_ranking
+    reported: {mae: '14.05'}
+    check: e10_ranking
+    eval_ref: sl
+    ranking_row: corner:prefield|pnp|eval_sl
+  - id: R-E10-annex-description
+    evidence: E10
+    dataset: DS-20251222
+    observer: model
+    metric: single_frame_annex
+    reported: {n: '79', mae: 8.26–20.61, bias: +0.96–+20.6, slope: 933–1092}
+    check: null
+    note: 00028仅报告区间；不进入43帧共同主表或物理斜率结论
+  - id: R-E30-interleaved5-loader_saved-20241013-pnp-pnp
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '12.20', field: '8.11', n: '15', wins: '15', p: '6.1e-05', points: '3705', requested_points: '3705'}
+    check: e30_interleaved5_loader_saved
+    key: '20241013'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241013-pnp-sl
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241013'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241013-sl-pnp
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241013'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241013-sl-sl
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '11.23', field: '6.46', n: '15'}
+    check: e30_interleaved5_loader_saved
+    key: '20241013'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241025-pnp-pnp
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '11.42', field: '5.255', n: '30', wins: '28', p: '1.3e-08', points: '2640', requested_points: '2640'}
+    check: e30_interleaved5_loader_saved
+    key: '20241025'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241025-pnp-sl
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {field: '531.016'}
+    check: e30_interleaved5_loader_saved
+    key: '20241025'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241025-sl-pnp
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {field: '531.582'}
+    check: e30_interleaved5_loader_saved
+    key: '20241025'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241025-sl-sl
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '15.15', field: '6.980', n: '30'}
+    check: e30_interleaved5_loader_saved
+    key: '20241025'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241111-pnp-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '22.89', field: '15.75', n: '20', wins: '20', p: '1.9e-06', points: '8840', requested_points: '8840'}
+    check: e30_interleaved5_loader_saved
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241111-pnp-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241111-sl-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241111'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241111-sl-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '20.02', field: '14.24', n: '20'}
+    check: e30_interleaved5_loader_saved
+    key: '20241111'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241125-pnp-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '74.08', field: '72.54', n: '14', wins: '9', p: '0.3', points: '1232', requested_points: '1232'}
+    check: e30_interleaved5_loader_saved
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241125-pnp-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241125-sl-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241125'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241125-sl-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '74.54', field: '72.54', n: '14'}
+    check: e30_interleaved5_loader_saved
+    key: '20241125'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20241126-pnp-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '49.25', field: '41.20', n: '22', wins: '22', p: '4.8e-07', points: '1936', requested_points: '1936'}
+    check: e30_interleaved5_loader_saved
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241126-pnp-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241126-sl-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20241126'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20241126-sl-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '24.38', field: '20.48', n: '22'}
+    check: e30_interleaved5_loader_saved
+    key: '20241126'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-20250514-pnp-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '1178.58', field: '598.02', n: '10', wins: '9', p: '0.0039', points: '865', requested_points: '880'}
+    check: e30_interleaved5_loader_saved
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250514-pnp-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250514-sl-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250514'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250514-sl-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '1168.93', field: '599.60', n: '10'}
+    check: e30_interleaved5_loader_saved
+    key: '20250514'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_1-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '449.29', field: '433.27', n: '10', wins: '5', p: '0.62', points: '880', requested_points: '880'}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_1-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_1-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_1-sl-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '460.34', field: '440.12', n: '10'}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '60.37', field: '56.82', n: '10', wins: '9', p: '0.014', points: '880', requested_points: '880'}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_2-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_2-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250515_2-sl-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '60.86', field: '57.20', n: '10'}
+    check: e30_interleaved5_loader_saved
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250802-pnp-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '316.76', field: '381.00', n: '16', wins: '1', p: '0.00031', points: '1408', requested_points: '1408'}
+    check: e30_interleaved5_loader_saved
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250802-pnp-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250802-sl-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250802'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250802-sl-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '318.67', field: '384.23', n: '16'}
+    check: e30_interleaved5_loader_saved
+    key: '20250802'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250813-pnp-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '23.69', field: '20.31', n: '15', wins: '13', p: '0.00031', points: '1320', requested_points: '1320'}
+    check: e30_interleaved5_loader_saved
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250813-pnp-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250813-sl-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250813'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250813-sl-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '23.76', field: '20.21', n: '15'}
+    check: e30_interleaved5_loader_saved
+    key: '20250813'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250820-pnp-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '33.80', field: '25.75', n: '28', wins: '25', p: '2.5e-07', points: '4312', requested_points: '4312'}
+    check: e30_interleaved5_loader_saved
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250820-pnp-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250820-sl-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250820'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250820-sl-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '34.09', field: '27.72', n: '28'}
+    check: e30_interleaved5_loader_saved
+    key: '20250820'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250901-pnp-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '35.88', field: '29.90', n: '36', wins: '29', p: '7.4e-06', points: '16625', requested_points: '16625'}
+    check: e30_interleaved5_loader_saved
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250901-pnp-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250901-sl-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250901'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250901-sl-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '33.28', field: '28.37', n: '36'}
+    check: e30_interleaved5_loader_saved
+    key: '20250901'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250903-pnp-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '39.54', field: '37.15', n: '29', wins: '21', p: '0.016', points: '2552', requested_points: '2552'}
+    check: e30_interleaved5_loader_saved
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250903-pnp-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250903-sl-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20250903'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20250903-sl-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '39.18', field: '36.64', n: '29'}
+    check: e30_interleaved5_loader_saved
+    key: '20250903'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251031-pnp-pnp
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '15.69', field: '8.21', n: '24', wins: '23', p: '2.4e-07', points: '2112', requested_points: '2112'}
+    check: e30_interleaved5_loader_saved
+    key: '20251031'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251031-pnp-sl
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20251031'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251031-sl-pnp
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20251031'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251031-sl-sl
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '12.82', field: '6.27', n: '24'}
+    check: e30_interleaved5_loader_saved
+    key: '20251031'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251222-pnp-pnp
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '12.50', field: '6.92', n: '44', wins: '43', p: '5.7e-13', points: '3863', requested_points: '3863'}
+    check: e30_interleaved5_loader_saved
+    key: '20251222'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251222-pnp-sl
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20251222'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251222-sl-pnp
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20251222'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20251222-sl-sl
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '12.62', field: '6.92', n: '44'}
+    check: e30_interleaved5_loader_saved
+    key: '20251222'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260319-pnp-pnp
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '39.02', field: '37.99', n: '37', wins: '24', p: '0.29', points: '3256', requested_points: '3256'}
+    check: e30_interleaved5_loader_saved
+    key: '20260319'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260319-pnp-sl
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260319'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260319-sl-pnp
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260319'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260319-sl-sl
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '38.59', field: '37.49', n: '37'}
+    check: e30_interleaved5_loader_saved
+    key: '20260319'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260524-pnp-pnp
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '27.93', field: '27.90', n: '27', wins: '14', p: '0.75', points: '2376', requested_points: '2376'}
+    check: e30_interleaved5_loader_saved
+    key: '20260524'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260524-pnp-sl
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260524'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260524-sl-pnp
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260524'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260524-sl-sl
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '27.76', field: '27.70', n: '27'}
+    check: e30_interleaved5_loader_saved
+    key: '20260524'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526-pnp-pnp
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '36.10', field: '22.72', n: '11', wins: '11', p: '0.00098', points: '953', requested_points: '968'}
+    check: e30_interleaved5_loader_saved
+    key: '20260526'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526-pnp-sl
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260526'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526-sl-pnp
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260526'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526-sl-sl
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '36.24', field: '22.91', n: '11'}
+    check: e30_interleaved5_loader_saved
+    key: '20260526'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '19.21', field: '8.67', n: '25', wins: '25', p: 6e-08, points: '2191', requested_points: '2200'}
+    check: e30_interleaved5_loader_saved
+    key: '20260526_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526_2-pnp-sl
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260526_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526_2-sl-pnp
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: '20260526_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-20260526_2-sl-sl
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '19.12', field: '8.73', n: '25'}
+    check: e30_interleaved5_loader_saved
+    key: '20260526_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-loader_saved-legacy_tmp-pnp-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '87.10', field: '56.61', n: '11', wins: '11', p: '0.00098', points: '4862', requested_points: '4862'}
+    check: e30_interleaved5_loader_saved
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-legacy_tmp-pnp-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-legacy_tmp-sl-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_loader_saved
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-loader_saved-legacy_tmp-sl-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '19.04', field: '12.78', n: '11'}
+    check: e30_interleaved5_loader_saved
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-coverage-interleaved5-loader_saved-20241013
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20241013'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20241025
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20241025'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20241111'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20241125'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20241126'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250514'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250515_1'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250515_2'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250802'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250813'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250820'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250901'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20250903'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20251031
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20251031'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20251222
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20251222'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20260319
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20260319'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20260524
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20260524'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20260526
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20260526'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-20260526_2
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: '20260526_2'
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-coverage-interleaved5-loader_saved-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_loader_saved_status
+    key: legacy_tmp
+    protocol: interleaved5
+    policy: loader_saved
+  - id: R-E30-interleaved5-stack_p999-20241111-pnp-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '14.18', field: '5.92', n: '20'}
+    check: e30_interleaved5_stack_p999
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241111-pnp-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241111-sl-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20241111'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241111-sl-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '11.71', field: '4.86', n: '20'}
+    check: e30_interleaved5_stack_p999
+    key: '20241111'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241125-pnp-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '27.18', field: '17.64', n: '14'}
+    check: e30_interleaved5_stack_p999
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241125-pnp-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241125-sl-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20241125'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241125-sl-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '27.50', field: '17.96', n: '14'}
+    check: e30_interleaved5_stack_p999
+    key: '20241125'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20241126-pnp-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '38.63', field: '12.549', n: '22'}
+    check: e30_interleaved5_stack_p999
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-20241126-pnp-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {field: '2144.371'}
+    check: e30_interleaved5_stack_p999
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-20241126-sl-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {field: '2144.422'}
+    check: e30_interleaved5_stack_p999
+    key: '20241126'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-20241126-sl-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '18.79', field: '6.111', n: '22'}
+    check: e30_interleaved5_stack_p999
+    key: '20241126'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-20250514-pnp-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '345.28', field: '142.44', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250514-pnp-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250514-sl-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250514'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250514-sl-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '336.42', field: '140.95', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250514'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_1-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '203.21', field: '95.18', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_1-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_1-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_1-sl-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '206.02', field: '95.78', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '37.65', field: '23.65', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_2-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_2-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250515_2-sl-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '38.08', field: '23.87', n: '10'}
+    check: e30_interleaved5_stack_p999
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250802-pnp-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '38.52', field: '27.49', n: '16'}
+    check: e30_interleaved5_stack_p999
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250802-pnp-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250802-sl-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250802'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250802-sl-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '39.01', field: '27.84', n: '16'}
+    check: e30_interleaved5_stack_p999
+    key: '20250802'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250813-pnp-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '14.38', field: '7.26', n: '15'}
+    check: e30_interleaved5_stack_p999
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250813-pnp-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250813-sl-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250813'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250813-sl-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '14.72', field: '7.48', n: '15'}
+    check: e30_interleaved5_stack_p999
+    key: '20250813'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250820-pnp-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '17.80', field: '4.63', n: '28'}
+    check: e30_interleaved5_stack_p999
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250820-pnp-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250820-sl-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250820'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250820-sl-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '16.76', field: '4.87', n: '28'}
+    check: e30_interleaved5_stack_p999
+    key: '20250820'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250901-pnp-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '23.01', field: '9.45', n: '36'}
+    check: e30_interleaved5_stack_p999
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250901-pnp-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250901-sl-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250901'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250901-sl-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '20.88', field: '10.58', n: '36'}
+    check: e30_interleaved5_stack_p999
+    key: '20250901'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250903-pnp-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '13.75', field: '6.76', n: '29'}
+    check: e30_interleaved5_stack_p999
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250903-pnp-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250903-sl-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: '20250903'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-20250903-sl-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '14.15', field: '7.09', n: '29'}
+    check: e30_interleaved5_stack_p999
+    key: '20250903'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: false
+  - id: R-E30-interleaved5-stack_p999-legacy_tmp-pnp-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '57.26', field: '22.67', n: '11'}
+    check: e30_interleaved5_stack_p999
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-legacy_tmp-pnp-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-legacy_tmp-sl-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_interleaved5_stack_p999
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-interleaved5-stack_p999-legacy_tmp-sl-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {raw: '11.81', field: '4.88', n: '11'}
+    check: e30_interleaved5_stack_p999
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: interleaved5
+    diagnostic: true
+  - id: R-E30-coverage-interleaved5-stack_p999-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20241111'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20241125'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20241126'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250514'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250515_1'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250515_2'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250802'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250813'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250820'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250901'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: '20250903'
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-coverage-interleaved5-stack_p999-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_interleaved5_stack_p999_status
+    key: legacy_tmp
+    protocol: interleaved5
+    policy: stack_p999
+  - id: R-E30-depth3-loader_saved-20241013-pnp-pnp
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241013'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241013-pnp-sl
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241013'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241013-sl-pnp
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241013'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241013-sl-sl
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241013'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241025-pnp-pnp
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241025'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241025-pnp-sl
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241025'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241025-sl-pnp
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241025'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241025-sl-sl
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241025'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241111-pnp-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241111-pnp-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241111-sl-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241111'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241111-sl-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241111'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241125-pnp-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241125-pnp-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241125-sl-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241125'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241125-sl-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241125'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20241126-pnp-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241126-pnp-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241126-sl-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241126'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20241126-sl-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20241126'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-20250514-pnp-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250514-pnp-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250514-sl-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250514'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250514-sl-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250514'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_1-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_1-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_1-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_1-sl-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_2-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_2-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250515_2-sl-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250802-pnp-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250802-pnp-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250802-sl-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250802'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250802-sl-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250802'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250813-pnp-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250813-pnp-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250813-sl-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250813'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250813-sl-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250813'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250820-pnp-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250820-pnp-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250820-sl-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250820'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250820-sl-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250820'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250901-pnp-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250901-pnp-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250901-sl-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250901'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250901-sl-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250901'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250903-pnp-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250903-pnp-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250903-sl-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250903'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20250903-sl-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20250903'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251031-pnp-pnp
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251031'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251031-pnp-sl
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251031'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251031-sl-pnp
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251031'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251031-sl-sl
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251031'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251222-pnp-pnp
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251222'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251222-pnp-sl
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251222'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251222-sl-pnp
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251222'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20251222-sl-sl
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20251222'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260319-pnp-pnp
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260319'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260319-pnp-sl
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260319'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260319-sl-pnp
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260319'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260319-sl-sl
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260319'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260524-pnp-pnp
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260524'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260524-pnp-sl
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260524'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260524-sl-pnp
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260524'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260524-sl-sl
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260524'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526-pnp-pnp
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526-pnp-sl
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526-sl-pnp
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526-sl-sl
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526_2-pnp-sl
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526_2-sl-pnp
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-20260526_2-sl-sl
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: '20260526_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-loader_saved-legacy_tmp-pnp-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-legacy_tmp-pnp-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-legacy_tmp-sl-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: pnp
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-loader_saved-legacy_tmp-sl-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_loader_saved
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: sl
+    policy: loader_saved
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-coverage-depth3-loader_saved-20241013
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20241013'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20241025
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20241025'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20241111'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20241125'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20241126'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250514'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250515_1'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250515_2'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250802'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250813'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250820'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250901'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20250903'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20251031
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20251031'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20251222
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20251222'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20260319
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20260319'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20260524
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20260524'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20260526
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20260526'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-20260526_2
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: '20260526_2'
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-coverage-depth3-loader_saved-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_loader_saved_status
+    key: legacy_tmp
+    protocol: depth3
+    policy: loader_saved
+  - id: R-E30-depth3-stack_p999-20241111-pnp-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241111-pnp-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241111'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241111-sl-pnp
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241111'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241111-sl-sl
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241111'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241125-pnp-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241125-pnp-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241125'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241125-sl-pnp
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241125'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241125-sl-sl
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241125'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20241126-pnp-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-20241126-pnp-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241126'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-20241126-sl-pnp
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241126'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-20241126-sl-sl
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20241126'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-20250514-pnp-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250514-pnp-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250514'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250514-sl-pnp
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250514'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250514-sl-sl
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250514'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_1-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_1-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_1'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_1-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_1-sl-sl
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_1'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_2-pnp-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_2-pnp-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_2'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_2-sl-pnp
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250515_2-sl-sl
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250515_2'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250802-pnp-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250802-pnp-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250802'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250802-sl-pnp
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250802'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250802-sl-sl
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250802'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250813-pnp-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250813-pnp-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250813'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250813-sl-pnp
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250813'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250813-sl-sl
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250813'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250820-pnp-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250820-pnp-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250820'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250820-sl-pnp
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250820'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250820-sl-sl
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250820'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250901-pnp-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250901-pnp-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250901'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250901-sl-pnp
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250901'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250901-sl-sl
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250901'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250903-pnp-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250903-pnp-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250903'
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250903-sl-pnp
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250903'
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-20250903-sl-sl
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: '20250903'
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: false
+  - id: R-E30-depth3-stack_p999-legacy_tmp-pnp-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-legacy_tmp-pnp-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: legacy_tmp
+    train_ref: pnp
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-legacy_tmp-sl-pnp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: pnp
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-depth3-stack_p999-legacy_tmp-sl-sl
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_mean_MAE_mm
+    reported: {}
+    check: e30_depth3_stack_p999
+    key: legacy_tmp
+    train_ref: sl
+    eval_ref: sl
+    policy: stack_p999
+    protocol: depth3
+    diagnostic: true
+  - id: R-E30-coverage-depth3-stack_p999-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20241111'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20241125'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20241126'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250514'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250515_1'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250515_2'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250802'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250813'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250820'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250901'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: '20250903'
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-coverage-depth3-stack_p999-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: frame_coverage
+    reported: {}
+    check: e30_depth3_stack_p999_status
+    key: legacy_tmp
+    protocol: depth3
+    policy: stack_p999
+  - id: R-E30-lk-loader_saved-raw-20241013
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '12.20', lk: '11.46'}
+    check: e30_lk_raw
+    key: '20241013'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20241013
+    evidence: E30
+    dataset: DS-20241013
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '8.11', lk: '7.50', delta: '0.61', wins: '5', n: '15', p: '0.23', points: '3705', requested_points: '3705'}
+    check: e30_lk_dspace
+    key: '20241013'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20241025
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '11.42', lk: '10.85'}
+    check: e30_lk_raw
+    key: '20241025'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20241025
+    evidence: E30
+    dataset: DS-20241025
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '5.25', lk: '4.89', delta: '0.37', wins: '9', n: '30', p: '0.11', points: '2640', requested_points: '2640'}
+    check: e30_lk_dspace
+    key: '20241025'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '22.89', lk: '14.03'}
+    check: e30_lk_raw
+    key: '20241111'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '15.75', lk: '5.71', delta: '10.04', wins: '0', n: '20', p: '1.9e-06', points: '8839', requested_points: '8840'}
+    check: e30_lk_dspace
+    key: '20241111'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '14.18', lk: '14.03'}
+    check: e30_lk_raw
+    key: '20241111'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '5.92', lk: '5.71', delta: '0.21', wins: '8', n: '20', p: '0.097', points: '8839', requested_points: '8840'}
+    check: e30_lk_dspace
+    key: '20241111'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '74.03', lk: '26.21'}
+    check: e30_lk_raw
+    key: '20241125'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '72.55', lk: '17.57', delta: '54.97', wins: '0', n: '14', p: '0.00012', points: '1228', requested_points: '1232'}
+    check: e30_lk_dspace
+    key: '20241125'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '27.17', lk: '26.21'}
+    check: e30_lk_raw
+    key: '20241125'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '17.67', lk: '17.57', delta: '0.09', wins: '3', n: '14', p: '0.14', points: '1228', requested_points: '1232'}
+    check: e30_lk_dspace
+    key: '20241125'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '49.25', lk: '38.65'}
+    check: e30_lk_raw
+    key: '20241126'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '41.20', lk: '12.64', delta: '28.55', wins: '0', n: '22', p: '4.8e-07', points: '1936', requested_points: '1936'}
+    check: e30_lk_dspace
+    key: '20241126'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '38.63', lk: '38.65'}
+    check: e30_lk_raw
+    key: '20241126'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '12.55', lk: '12.64', delta: '-0.10', wins: '13', n: '22', p: '0.34', points: '1936', requested_points: '1936'}
+    check: e30_lk_dspace
+    key: '20241126'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '1178.58', lk: '342.53'}
+    check: e30_lk_raw
+    key: '20250514'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '598.02', lk: '137.35', delta: '460.67', wins: '0', n: '10', p: '0.002', points: '865', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250514'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '345.28', lk: '342.91'}
+    check: e30_lk_raw
+    key: '20250514'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '142.44', lk: '138.03', delta: '4.42', wins: '2', n: '10', p: '0.11', points: '880', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250514'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '449.29', lk: '199.71'}
+    check: e30_lk_raw
+    key: '20250515_1'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '433.27', lk: '96.15', delta: '337.11', wins: '0', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250515_1'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '203.21', lk: '199.71'}
+    check: e30_lk_raw
+    key: '20250515_1'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '95.18', lk: '96.15', delta: '-0.98', wins: '6', n: '10', p: '0.56', points: '880', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250515_1'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '60.37', lk: '38.88'}
+    check: e30_lk_raw
+    key: '20250515_2'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '56.82', lk: '24.53', delta: '32.29', wins: '0', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250515_2'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '37.65', lk: '38.88'}
+    check: e30_lk_raw
+    key: '20250515_2'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '23.65', lk: '24.53', delta: '-0.88', wins: '9', n: '10', p: '0.037', points: '880', requested_points: '880'}
+    check: e30_lk_dspace
+    key: '20250515_2'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '316.76', lk: '39.83'}
+    check: e30_lk_raw
+    key: '20250802'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '381.00', lk: '29.69', delta: '351.31', wins: '0', n: '16', p: '3.1e-05', points: '1408', requested_points: '1408'}
+    check: e30_lk_dspace
+    key: '20250802'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '38.52', lk: '39.83'}
+    check: e30_lk_raw
+    key: '20250802'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '27.49', lk: '29.69', delta: '-2.19', wins: '8', n: '16', p: '0.74', points: '1408', requested_points: '1408'}
+    check: e30_lk_dspace
+    key: '20250802'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '23.69', lk: '14.63'}
+    check: e30_lk_raw
+    key: '20250813'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '20.31', lk: '7.34', delta: '12.97', wins: '0', n: '15', p: '6.1e-05', points: '1320', requested_points: '1320'}
+    check: e30_lk_dspace
+    key: '20250813'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '14.38', lk: '14.63'}
+    check: e30_lk_raw
+    key: '20250813'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '7.26', lk: '7.34', delta: '-0.07', wins: '9', n: '15', p: '0.36', points: '1320', requested_points: '1320'}
+    check: e30_lk_dspace
+    key: '20250813'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '33.80', lk: '17.81'}
+    check: e30_lk_raw
+    key: '20250820'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '25.75', lk: '4.58', delta: '21.17', wins: '0', n: '28', p: '7.5e-09', points: '4312', requested_points: '4312'}
+    check: e30_lk_dspace
+    key: '20250820'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '17.80', lk: '17.81'}
+    check: e30_lk_raw
+    key: '20250820'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '4.63', lk: '4.58', delta: '0.05', wins: '14', n: '28', p: '0.85', points: '4312', requested_points: '4312'}
+    check: e30_lk_dspace
+    key: '20250820'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '35.87', lk: '22.50'}
+    check: e30_lk_raw
+    key: '20250901'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '29.90', lk: '9.05', delta: '20.85', wins: '0', n: '36', p: '2.9e-11', points: '16623', requested_points: '16625'}
+    check: e30_lk_dspace
+    key: '20250901'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '23.01', lk: '22.50'}
+    check: e30_lk_raw
+    key: '20250901'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '9.45', lk: '9.05', delta: '0.40', wins: '12', n: '36', p: '0.017', points: '16623', requested_points: '16625'}
+    check: e30_lk_dspace
+    key: '20250901'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '39.54', lk: '13.49'}
+    check: e30_lk_raw
+    key: '20250903'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '37.15', lk: '6.62', delta: '30.53', wins: '0', n: '29', p: '3.7e-09', points: '2552', requested_points: '2552'}
+    check: e30_lk_dspace
+    key: '20250903'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '13.75', lk: '13.49'}
+    check: e30_lk_raw
+    key: '20250903'
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '6.76', lk: '6.62', delta: '0.14', wins: '9', n: '29', p: '0.12', points: '2552', requested_points: '2552'}
+    check: e30_lk_dspace
+    key: '20250903'
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20251031
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '15.69', lk: '14.72'}
+    check: e30_lk_raw
+    key: '20251031'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20251031
+    evidence: E30
+    dataset: DS-20251031
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '8.21', lk: '7.79', delta: '0.43', wins: '9', n: '24', p: '0.06', points: '2112', requested_points: '2112'}
+    check: e30_lk_dspace
+    key: '20251031'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20251222
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '12.50', lk: '12.41'}
+    check: e30_lk_raw
+    key: '20251222'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20251222
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '6.92', lk: '6.76', delta: '0.16', wins: '22', n: '44', p: '0.79', points: '3863', requested_points: '3863'}
+    check: e30_lk_dspace
+    key: '20251222'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20260319
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '39.02', lk: '52.10'}
+    check: e30_lk_raw
+    key: '20260319'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20260319
+    evidence: E30
+    dataset: DS-20260319
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '37.99', lk: '50.87', delta: '-12.88', wins: '36', n: '37', p: '2.9e-11', points: '3256', requested_points: '3256'}
+    check: e30_lk_dspace
+    key: '20260319'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20260524
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '27.93', lk: '22.31'}
+    check: e30_lk_raw
+    key: '20260524'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20260524
+    evidence: E30
+    dataset: DS-20260524
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '27.90', lk: '21.72', delta: '6.18', wins: '1', n: '27', p: '4.5e-08', points: '2376', requested_points: '2376'}
+    check: e30_lk_dspace
+    key: '20260524'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20260526
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '36.10', lk: '46.07'}
+    check: e30_lk_raw
+    key: '20260526'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20260526
+    evidence: E30
+    dataset: DS-20260526
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '22.72', lk: '36.70', delta: '-13.98', wins: '11', n: '11', p: '0.00098', points: '953', requested_points: '953'}
+    check: e30_lk_dspace
+    key: '20260526'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-20260526_2
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '19.21', lk: '16.75'}
+    check: e30_lk_raw
+    key: '20260526_2'
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-20260526_2
+    evidence: E30
+    dataset: DS-20260526_2
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '8.67', lk: '7.51', delta: '1.16', wins: '1', n: '25', p: 2e-06, points: '2191', requested_points: '2191'}
+    check: e30_lk_dspace
+    key: '20260526_2'
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-raw-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '87.12', lk: '55.19'}
+    check: e30_lk_raw
+    key: legacy_tmp
+    policy: loader_saved
+    state: raw
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-loader_saved-dspace-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '56.61', lk: '20.60', delta: '36.01', wins: '0', n: '11', p: '0.00098', points: '4861', requested_points: '4862'}
+    check: e30_lk_dspace
+    key: legacy_tmp
+    policy: loader_saved
+    state: dspace
+    comparison_dir: comparison
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-raw-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '57.25', lk: '55.19'}
+    check: e30_lk_raw
+    key: legacy_tmp
+    policy: stack_p999
+    state: raw
+    comparison_dir: comparison_p999
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-lk-stack_p999-dspace-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: model_vs_LK9
+    reported: {model: '22.68', lk: '20.60', delta: '2.07', wins: '1', n: '11', p: '0.002', points: '4861', requested_points: '4862'}
+    check: e30_lk_dspace
+    key: legacy_tmp
+    policy: stack_p999
+    state: dspace
+    comparison_dir: comparison_p999
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '22.89', p999: '14.18', wins: '20', n: '20', p: '1.9e-06', points: '8840', requested_points: '8840'}
+    check: e30_policy
+    key: '20241111'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20241111
+    evidence: E30
+    dataset: DS-20241111
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '15.75', p999: '5.92', wins: '20', n: '20', p: '1.9e-06', points: '8840', requested_points: '8840'}
+    check: e30_policy
+    key: '20241111'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '74.08', p999: '27.18', wins: '14', n: '14', p: '0.00012', points: '1232', requested_points: '1232'}
+    check: e30_policy
+    key: '20241125'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20241125
+    evidence: E30
+    dataset: DS-20241125
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '72.54', p999: '17.64', wins: '14', n: '14', p: '0.00012', points: '1232', requested_points: '1232'}
+    check: e30_policy
+    key: '20241125'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '49.25', p999: '38.63', wins: '16', n: '22', p: '0.0037', points: '1936', requested_points: '1936'}
+    check: e30_policy
+    key: '20241126'
+    state: raw
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20241126
+    evidence: E30
+    dataset: DS-20241126
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '41.20', p999: '12.55', wins: '22', n: '22', p: '4.8e-07', points: '1936', requested_points: '1936'}
+    check: e30_policy
+    key: '20241126'
+    state: dspace
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '1178.58', p999: '344.94', wins: '10', n: '10', p: '0.002', points: '865', requested_points: '880'}
+    check: e30_policy
+    key: '20250514'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250514
+    evidence: E30
+    dataset: DS-20250514
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '598.02', p999: '141.82', wins: '10', n: '10', p: '0.002', points: '865', requested_points: '880'}
+    check: e30_policy
+    key: '20250514'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '449.29', p999: '203.21', wins: '10', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_policy
+    key: '20250515_1'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250515_1
+    evidence: E30
+    dataset: DS-20250515_1
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '433.27', p999: '95.18', wins: '10', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_policy
+    key: '20250515_1'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '60.37', p999: '37.65', wins: '10', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_policy
+    key: '20250515_2'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250515_2
+    evidence: E30
+    dataset: DS-20250515_2
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '56.82', p999: '23.65', wins: '10', n: '10', p: '0.002', points: '880', requested_points: '880'}
+    check: e30_policy
+    key: '20250515_2'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '316.76', p999: '38.52', wins: '16', n: '16', p: '3.1e-05', points: '1408', requested_points: '1408'}
+    check: e30_policy
+    key: '20250802'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250802
+    evidence: E30
+    dataset: DS-20250802
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '381.00', p999: '27.49', wins: '16', n: '16', p: '3.1e-05', points: '1408', requested_points: '1408'}
+    check: e30_policy
+    key: '20250802'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '23.69', p999: '14.38', wins: '15', n: '15', p: '6.1e-05', points: '1320', requested_points: '1320'}
+    check: e30_policy
+    key: '20250813'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250813
+    evidence: E30
+    dataset: DS-20250813
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '20.31', p999: '7.26', wins: '15', n: '15', p: '6.1e-05', points: '1320', requested_points: '1320'}
+    check: e30_policy
+    key: '20250813'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '33.80', p999: '17.80', wins: '24', n: '28', p: '3.3e-06', points: '4312', requested_points: '4312'}
+    check: e30_policy
+    key: '20250820'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250820
+    evidence: E30
+    dataset: DS-20250820
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '25.75', p999: '4.63', wins: '28', n: '28', p: '7.5e-09', points: '4312', requested_points: '4312'}
+    check: e30_policy
+    key: '20250820'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '35.88', p999: '23.01', wins: '34', n: '36', p: '2.9e-10', points: '16625', requested_points: '16625'}
+    check: e30_policy
+    key: '20250901'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250901
+    evidence: E30
+    dataset: DS-20250901
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '29.90', p999: '9.45', wins: '36', n: '36', p: '2.9e-11', points: '16625', requested_points: '16625'}
+    check: e30_policy
+    key: '20250901'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '39.54', p999: '13.75', wins: '29', n: '29', p: '3.7e-09', points: '2552', requested_points: '2552'}
+    check: e30_policy
+    key: '20250903'
+    state: raw
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-20250903
+    evidence: E30
+    dataset: DS-20250903
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '37.15', p999: '6.76', wins: '29', n: '29', p: '3.7e-09', points: '2552', requested_points: '2552'}
+    check: e30_policy
+    key: '20250903'
+    state: dspace
+    diagnostic: false
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-raw-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '87.10', p999: '57.26', wins: '11', n: '11', p: '0.00098', points: '4862', requested_points: '4862'}
+    check: e30_policy
+    key: legacy_tmp
+    state: raw
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-policy-dspace-legacy_tmp
+    evidence: E30
+    dataset: DS-legacy_tmp
+    observer: model
+    metric: intensity_common_domain
+    reported: {saved: '56.61', p999: '22.67', wins: '11', n: '11', p: '0.00098', points: '4862', requested_points: '4862'}
+    check: e30_policy
+    key: legacy_tmp
+    state: dspace
+    diagnostic: true
+    report_table: tmp/calibration/20261009_history_model_batch/tables.md
+  - id: R-E30-anchors
+    evidence: E30
+    dataset: DS-20251222
+    observer: model
+    metric: anchors
+    reported: {full_map: '0.0', corner_D: '0', corner_XY: '0', corners: '88', outputs: '655', coordinate: '0', padding: '0', finite: '1.0', synthetic: '9.1e-13', GB_in: '41.587',
+      GB_out: '33.599', saving: '19.2'}
+    check: e30_anchors
+    derive: {GB_in: bytes_in/1e9, GB_out: bytes_out/1e9, saving: 100*(1-bytes_out/bytes_in)}

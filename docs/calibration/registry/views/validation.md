@@ -3,9 +3,9 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：source_only 75，unverified_report_only 21，verified 626，verified_double_rounding 6
-- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致
-- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved
+- V2 数值：mismatch 1，source_only 327，unverified_report_only 22，verified 821，verified_double_rounding 6
+- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致
+- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 open
 
 ## V2 不一致与取数问题
 
@@ -17,6 +17,7 @@
 | R-E39-lattice-real-20260524 | verified_double_rounding | mae_ideal: 报告78.84 vs 源78.8345（两次取整） |
 | R-E39-lattice-real-20260526_2 | verified_double_rounding | mae_smooth: 报告20.65 vs 源20.6551（两次取整） |
 | R-E44-motion-20251222 | verified_double_rounding | center_rms: 报告0.0805 vs 源0.0804（两次取整） |
+| R-E10-pair-prefield-pnp-sl | mismatch | delta_mean: 报告+0.101 vs 源-0.1014；已登记 KI-09（保留原报告） |
 
 ## 头条计数复核
 
@@ -50,6 +51,17 @@
 | CC-TX-08 | TX-08 | 4/5 | 4/5 | 是 |
 | CC-TX-09 | TX-01 | 3/3 | 3/3 | 是 |
 | CC-SR-01 | X-04 | 1/5 | 1/5 | 是 |
+| CC-MO-01 | MO-05 | 20/20 | 20/20 | 是 |
+| CC-MO-02 | MO-05 | 434/434 | 434/434 | 是 |
+| CC-MO-03 | MO-05 | 12/12 | 12/12 | 是 |
+| CC-MO-04 | MO-05 | 221/221 | 221/221 | 是 |
+| CC-MO-05 | MO-05 | 427/434 | 427/434 | 是 |
+| CC-MO-06 | MO-05 | 214/221 | 214/221 | 是 |
+| CC-MO-07 | MO-03 | 24/24 | 24/24 | 是 |
+| CC-MO-08 | MO-05 | 371/371 | 371/371 | 是 |
+| CC-MO-09 | MO-05 | 17/17 | 17/17 | 是 |
+| CC-MO-10 | MO-02 | 12/17 | 12/17 | 是 |
+| CC-MO-11 | MO-02 | 10/10 | 10/10 | 是 |
 
 ## V3 文档问题跟踪
 
@@ -63,9 +75,10 @@
 | KI-06 | resolved | `docs/calibration/conclusions.md` | 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8” |
 | KI-07 | resolved | `docs/calibration/experiments/20261005_cross_family_e18.md` | E18误差模式表中0901深度跨度写作1152mm |
 | KI-08 | resolved | `docs/calibration/experiments/20261009_historical_frontend_checks_e26.md` | E26资产表中0526的401.60ppm缺少解读 |
+| KI-09 | open | `docs/calibration/experiments/20261002_model_2x2_column.md` | E10同帧配对表PnP/SL均值差符号错误 |
 
 ## V5 范围规则影响
 
-- SR-01：108 个结果行（被 30 条结论引用），结局分布 n/a×53, ns×8, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
-- SR-02：20 个结果行（被 10 条结论引用），结局分布 n/a×13, 取舍×4, 斜率+×2, 斜率−×1
+- SR-01：120 个结果行（被 33 条结论引用），结局分布 n/a×57, ns×16, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
+- SR-02：54 个结果行（被 15 条结论引用），结局分布 +×10, n/a×27, ns×10, 取舍×4, 斜率+×2, 斜率−×1
 - SR-03：2 个结果行（被 2 条结论引用），结局分布 取舍×2

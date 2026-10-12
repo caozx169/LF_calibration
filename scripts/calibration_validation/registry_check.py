@@ -62,7 +62,8 @@ def parse_reported(text):
 
 
 def get_path(obj, path):
-    for part in path.split(".") if path else []:
+    for part in re.split(r"(?<!\\)\.", path) if path else []:
+        part = part.replace(r"\.", ".")  # literal dots in MAT/JSON dictionary keys
         if isinstance(obj, str) and obj.lstrip().startswith("{"):
             obj = json.loads(obj)  # JSON stored inside a CSV cell
         selector = re.fullmatch(r"(\w+)\[(\w+)=([\w.]+)\]", part)
@@ -75,6 +76,11 @@ def get_path(obj, path):
             continue
         if isinstance(obj, dict):
             obj = obj[part]
+        elif isinstance(obj, list) and part.isdigit():
+            try:
+                obj = obj[int(part)]
+            except IndexError as exc:
+                raise KeyError(part) from exc
         else:
             raise KeyError(part)
     return obj
@@ -126,9 +132,12 @@ def select_record(spec, row):
         return data, None
     match = {k: v.format_map(ctx) if isinstance(v, str) else v for k, v in spec.get("match", {}).items()}
     hits = [r for r in data if all(same(r.get(k), v) for k, v in match.items())]
-    if spec.get("aggregate") == "mean" and hits:
-        # e.g. per-fold fit records -> one record of fold means
-        return {field: statistics.fmean(float(get_path(r, col if isinstance(col, str) else col["col"])) for r in hits)
+    reducers = {"mean": statistics.fmean, "median": statistics.median,
+                "min": min, "max": max, "sum": sum}
+    if spec.get("aggregate") in reducers and hits:
+        # Per-frame/fold records -> one explicitly named summary operation.
+        reducer = reducers[spec["aggregate"]]
+        return {field: reducer(float(get_path(r, col if isinstance(col, str) else col["col"])) for r in hits)
                 for field, col in spec["fields"].items()} | {"_aggregated": len(hits)}, None
     if len(hits) != 1:
         return None, f"{len(hits)} records match {match} in {path}"
@@ -146,6 +155,10 @@ def source_value(record, field_spec, field_name=None):
         value = statistics.fmean(float(v) for v in value)
     elif agg == "median":
         value = statistics.median(float(v) for v in value)
+    elif agg in ("min", "max", "sum"):
+        value = {"min": min, "max": max, "sum": sum}[agg](float(v) for v in value)
+    elif agg == "len":
+        value = len(value)
     if value in ("", None):
         return None
     try:
@@ -467,6 +480,12 @@ def check_counts(claims, results, v2_by_id):
         pool = [r for r in rows if all(_holds(p, env(r)) for p in cc.get("where", []))]
         hits = [r for r in pool if all(_holds(p, env(r)) for p in cc["numerator"])]
         computed = f"{len(hits)}/{len(pool)}"
+        if cc.get("sum_fields"):
+            # Frame coverage must sum per-batch counts, not count qualifying batches.
+            fields = cc["sum_fields"]
+            n = sum(float(env(r)[fields["numerator"]]) for r in hits)
+            d = sum(float(env(r)[fields["denominator"]]) for r in pool)
+            computed = f"{n:g}/{d:g}"
         if cc.get("group_by"):
             # count groups (e.g. candidates) whose rows ALL satisfy the numerator
             groups = defaultdict(list)
@@ -864,6 +883,39 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
     lines.append("")
     (VIEWS / "texture_tradeoffs.md").write_text("\n".join(lines), encoding="utf-8")
 
+    # --- model observers: policies retain their own coverage; paired LK rows use a stricter domain
+    model_rows = select_rows(rows, {"evidence": "E30", "metric": "frame_mean_MAE_mm",
+                                   "protocol": "interleaved5", "policy": "loader_saved",
+                                   "train_ref": "pnp", "eval_ref": "pnp"})
+    if model_rows:
+        lines = ["# 模型观察器 × 硬件与命名强度政策（MO簇）", "", GEN,
+                 "主表为PnP/PnP帧均MAE mm，raw/field共同有效域；两政策之间不能直接相减，正式政策效应见下表。",
+                 "硬件指纹仅表示尺寸一致；†为尺度冲突或同观测参数分支，不进入主复现分母。",
+                 "", "| 批次 | MLA / 证据等级 | 原loader raw→field | 共同p99.9 raw→field | 原loader / p99.9的模型−LK9（field，同点mm） |",
+                 "|---|---|---|---|---|"]
+        for row in sorted(model_rows, key=lambda r: r["key"]):
+            key = row["key"]
+            mla, _, grade = binding(ds_by_id[row["dataset"]])
+            p999 = vals(f"R-E30-interleaved5-stack_p999-{key}-pnp-pnp")
+            delta = [vals(f"R-E30-lk-{policy}-dspace-{key}").get("delta")
+                     for policy in ("loader_saved", "stack_p999")]
+            lines.append(f"| {key}{' †' if row['diagnostic'] else ''} | {mla} / {grade} | "
+                         f"{cell(vals(row['id']))} | {cell(p999) if p999 else '未请求'} | "
+                         f"{fmt(delta[0])} / {fmt(delta[1])} |")
+        lines += ["", "## 固定政策同点比较（PnP/PnP）", "",
+                  "| 批次 | 状态 | 原loader | p99.9 | Δp99.9−原loader | 共同点/参考点 | 名义p |",
+                  "|---|---|---|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E30", "metric": "intensity_common_domain"}):
+            v = vals(row["id"])
+            lines.append(f"| {row['key']} | {row['state']} | {fmt(v['saved'])} | {fmt(v['p999'])} | "
+                         f"{fmt(v['delta'])} | {int(v['points'])}/{int(v['requested_points'])} | {fmt(v['p'], 4)} |")
+        lines += ["", "## 覆盖与派生计数", "", "| ID | 内容 | 报告/登记 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in counts:
+            if c["id"].startswith("CC-MO"):
+                lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+        lines += ["", "E10的43帧与E30的44帧不得当作精度变化。模型/LK差异也不是纯网络结构效应；保留0319、0524与短焦大尾部。", ""]
+        (VIEWS / "model_observers.md").write_text("\n".join(lines), encoding="utf-8")
+
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}
     lines = ["# 结论卡片", "", GEN]
@@ -922,6 +974,8 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                                + ("（两次取整）" if f["ok"] == "rounding" else "")
                                for k, f in entry["fields"].items() if f["ok"] is not True)
             detail = "; ".join(filter(None, [detail] + entry["problems"]))
+            if rows_by_id[entry["id"]].get("known_issue"):
+                detail += f"；已登记 {rows_by_id[entry['id']]['known_issue']}（保留原报告）"
             lines.append(f"| {entry['id']} | {entry['status']} | {detail} |")
         lines.append("")
     if counts:

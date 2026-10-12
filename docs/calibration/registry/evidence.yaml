@@ -562,3 +562,27 @@ evidence:
     datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2]
     summary: 固定J.05联合权重使五批场景帧级改善、棋盘有代价（0526检出退化）；poly2全局先验在四批12象限改善，0524四象限全变差，0526最坏点增大
     limits: J.05同时改变几何/正则比例，不是光度单独贡献；原K/T/Z冻结，非全链象限隔离
+
+  - id: E10
+    title: 1222 V6 prefield模型观察器双参考2×2
+    date: '2026-10-02'
+    report: docs/calibration/experiments/20261002_model_2x2_column.md
+    outputs: [tmp/calibration/20261002_model_2x2_column]
+    observer: [V6模型, 生产37角点]
+    reference: [PnP, SL]
+    design: 共同43帧、外折名册与角点坐标相同；prefield模型与角点及校正角点配对
+    datasets: [DS-20251222]
+    summary: 模型prefield与角点总体MAE接近、逐点差约3mm；模型列复现参考分裂，不认证绝对尺度。
+    limits: E10未对模型自身加field；00028独立annex，分母保留44。
+  - id: E30
+    title: 历史20批模型观察器与命名强度政策
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_history_model_batch_e30.md
+    outputs: [tmp/calibration/20261009_history_model_batch]
+    observer: [V6模型, LK9]
+    reference: [PnP, SL]
+    design: interleaved5/depth3；train-only K/D/T/A/C/field；固定原loader与共同9页p99.9；同点政策/LK9配对
+    datasets: [DS-20241013, DS-20241025, DS-20241111, DS-20241125, DS-20241126, DS-20250514, DS-20250515_1, DS-20250515_2, DS-20250802, DS-20250813, DS-20250820, DS-20250901,
+      DS-20250903, DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-legacy_tmp]
+    summary: 20批434帧，主复现17批371帧；候选12批221帧；距离留出评分427/434与214/221。
+    limits: 保留3个冲突/同观测支线、逆解与覆盖损失；冻结checkpoint训练谱系未审计；不择优拼表。

@@ -676,6 +676,65 @@ claims:
       - {date: 2026-10-12, change: 初版读作“SR-01对0319缺少独立支持”}
       - {date: 2026-10-12, change: 用户确认0319为严重未对准的另一次安装；改读为该White代理对0319那类未对准不敏感}
 
+  - id: MO-01
+    cluster: model_observer
+    statement: 1222共同43帧上，V6与角点prefield总体MAE接近，但逐点预测深度有约3mm差异
+    status: supported_in_scope
+    results:
+    - {evidence: E10, metric: model_minus_corner, comparison: prefield}
+    support: [E10]
+    boundary: 帧级p=0.63–0.93不是等价性检验；不以3784点作为独立样本。跨参考均值差符号见KI-09。
+  - id: MO-02
+    cluster: model_observer
+    statement: 裸V6相对折内校正角点有约4.65–4.77mm对角误差代价；模型自身仍有可校正残差
+    status: supported_in_scope
+    results:
+    - {evidence: E10, metric: model_minus_corner, comparison: dspace_infold}
+    - {evidence: E30, metric: frame_mean_MAE_mm, protocol: interleaved5}
+    support: [E10, E11, E12, E30]
+    boundary: E10同时改变观察器与校正状态；E11/E30直接校正模型输出支持后半句，不能裁决网络学到了什么。
+  - id: MO-03
+    cluster: model_observer
+    statement: 同一冻结模型的高值float输入单位会改变完整处理链结果；固定共同p99.9在12个请求批次的同点raw与field比较均降低误差
+    status: supported_in_scope
+    results:
+    - {evidence: E30, metric: intensity_common_domain}
+    support: [E30]
+    boundary: 12批含2个尺度冲突/同观测支线，不是12次独立硬件复现；其余213帧未请求此诊断。不能逐批按测试结果择优。
+  - id: MO-04
+    cluster: model_observer
+    statement: 模型与LK9的差异取决于命名输入政策与家族；强度适配缩小多数高值float批的差异，但小面阵及短焦批仍有方向分裂
+    status: mixed
+    results:
+    - {evidence: E30, metric: model_vs_LK9, state: dspace}
+    support: [E30]
+    boundary: 同角域/同训练角点/同测试共同域；LK9仍有独立每页归一，比较的是完整观察器处理链，非网络结构机制。0319与0524不同安装；0526深度放大大。
+  - id: MO-05
+    cluster: model_observer
+    statement: 深度段留出保留评分覆盖缺口：legacy_tmp一折因少于5训练帧未评分7帧；其余19批完整
+    status: supported_in_scope
+    results:
+    - {evidence: E30, metric: frame_coverage, protocol: depth3}
+    support: [E30]
+    boundary: 427/434和214/221是评分覆盖而非推理成功率；K/D/T也随分折变化，不将其性能变化单独归于模型或field。
+  - id: MO-06
+    cluster: model_observer
+    statement: 尺度冲突批在模型上可分别拟合PnP与SL而跨参考差约531/2144mm；小对角误差不认证绝对尺度
+    status: supported_in_scope
+    results:
+    - {evidence: E30, metric: frame_mean_MAE_mm, protocol: interleaved5, diagnostic: true}
+    support: [E30]
+    boundary: 20241025/20241126只作诊断；legacy_tmp是1111同观测参数子集，不算独立采集。
+    governed_by: [SR-02]
+  - id: MO-07
+    cluster: model_observer
+    statement: 推理完整图与角点采样锚复现E10逐值0；不据此要求E30的44帧汇总等于E10的43帧
+    status: supported_in_scope
+    results:
+    - {evidence: E30, metric: anchors}
+    support: [E10, E30]
+    boundary: 仅一个完整视差图锚；几何五折隔离不证明checkpoint从未见过历史数据，训练谱系未审计。
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -732,6 +791,9 @@ known_issues:
     suggested_fix: 在表后加日期补注并链接E47，保留原数值
     resolution: 2026-10-12 用户授权后在E26表后加补注
 
+  - {id: KI-09, title: E10同帧配对表PnP/SL均值差符号错误, file: docs/calibration/experiments/20261002_model_2x2_column.md, present_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |',
+    detail: 报告定义为|dz|模型−对照，pnp/sl原源diff_mean=-0.101387；主表13.951−14.052同样为负。逐帧CSV均值差也为-0.101387。该格应-0.101，其余配对格与源一致；幅度与帧级p=0.93不变，不改变总体接近结论。, suggested_fix: 保留原值并加2026-10-12更正注；等待用户授权，当前不改实验报告。}
+
 count_checks:
   - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}
   - {id: CC-SF-02, claim: SF-02, text: E25主表depth3显著改善批数, rows: {evidence: E25, protocol: depth3, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "13/17"}
@@ -761,3 +823,94 @@ count_checks:
   - {id: CC-TX-08, claim: TX-08, text: E46普通场景free G相对curve改善的批数（登记派生）, rows: {evidence: E46, metric: texture_pair}, numerator: [[dfield, "<", 0]], reported: "4/5"}
   - {id: CC-TX-09, claim: TX-01, text: E37棋盘空间场改善独立纹理LK的批数, rows: {evidence: E37, metric: texture_pair}, numerator: [[dlk, "<", 0]], reported: "3/3"}
   - {id: CC-SR-01, claim: X-04, text: White局部中心全格位移p99超过1px的源数（登记派生）, rows: {evidence: E44, metric: white_local_displacement}, numerator: [[p99, ">", 1.0]], reported: "1/5"}
+
+  - id: CC-MO-01
+    claim: MO-05
+    text: 模型主/候选请求批次均完成评分
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: loader_saved}
+    numerator:
+    - [scored, ==, requested]
+    reported: 20/20
+  - id: CC-MO-02
+    claim: MO-05
+    text: 由逐批计数重算主/候选评分帧
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: loader_saved}
+    numerator: []
+    reported: 434/434
+    sum_fields: {numerator: scored, denominator: requested}
+  - id: CC-MO-03
+    claim: MO-05
+    text: 模型主/候选请求批次均完成评分
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: stack_p999}
+    numerator:
+    - [scored, ==, requested]
+    reported: 12/12
+  - id: CC-MO-04
+    claim: MO-05
+    text: 由逐批计数重算主/候选评分帧
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: stack_p999}
+    numerator: []
+    reported: 221/221
+    sum_fields: {numerator: scored, denominator: requested}
+  - id: CC-MO-05
+    claim: MO-05
+    text: 距离段留出实际评分/请求帧
+    rows: {evidence: E30, metric: frame_coverage, protocol: depth3, policy: loader_saved}
+    numerator: []
+    reported: 427/434
+    sum_fields: {numerator: scored, denominator: requested}
+  - id: CC-MO-06
+    claim: MO-05
+    text: 距离段留出实际评分/请求帧
+    rows: {evidence: E30, metric: frame_coverage, protocol: depth3, policy: stack_p999}
+    numerator: []
+    reported: 214/221
+    sum_fields: {numerator: scored, denominator: requested}
+  - id: CC-MO-07
+    claim: MO-03
+    text: 同点政策配对p99.9误差低于原loader的批次×状态数
+    rows: {evidence: E30, metric: intensity_common_domain}
+    numerator:
+    - [p999, <, saved]
+    reported: 24/24
+    derived_by: registry 2026-10-12
+  - id: CC-MO-08
+    claim: MO-05
+    text: 非冲突主复现逐批计数重算371帧
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: loader_saved}
+    numerator: []
+    reported: 371/371
+    where:
+    - [conflict, ==, 0]
+    sum_fields: {numerator: scored, denominator: requested}
+  - id: CC-MO-09
+    claim: MO-05
+    text: 非冲突主复现17批全部完整评分
+    rows: {evidence: E30, metric: frame_coverage, protocol: interleaved5, policy: loader_saved}
+    numerator:
+    - [scored, ==, requested]
+    reported: 17/17
+    where:
+    - [conflict, ==, 0]
+  - id: CC-MO-10
+    claim: MO-02
+    text: 非冲突批模型自身field降低误差且名义p<0.05（登记派生）
+    rows: {evidence: E30, metric: frame_mean_MAE_mm, protocol: interleaved5, policy: loader_saved, train_ref: pnp, eval_ref: pnp}
+    numerator:
+    - [field, <, raw]
+    - [p, <, 0.05]
+    reported: 12/17
+    where:
+    - [diagnostic, ==, false]
+    derived_by: registry 2026-10-12
+  - id: CC-MO-11
+    claim: MO-02
+    text: 非冲突批模型自身field降低误差且名义p<0.05（登记派生）
+    rows: {evidence: E30, metric: frame_mean_MAE_mm, protocol: interleaved5, policy: stack_p999, train_ref: pnp, eval_ref: pnp}
+    numerator:
+    - [field, <, raw]
+    - [p, <, 0.05]
+    reported: 10/10
+    where:
+    - [diagnostic, ==, false]
+    derived_by: registry 2026-10-12
