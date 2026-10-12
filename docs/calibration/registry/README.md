@@ -47,7 +47,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 - **头条计数**：claims.yaml 的 count_checks 用结果行重算“20/22”之类的计数（where 过滤池、numerator 判定命中），与报告写法比较。
 - **派生字段**：结果行可用 derive 由源字段计算（如 E16 的趋势变化量 = 扰动后斜率 − 基线斜率），再与报告值比较。
 - **取数扩展**：`records`/`fields`数字路径可索引数组（如`K.0.0`），键中的字面点用`\.`；`aggregate`支持mean/median/min/max/sum，字段的`agg`另支持len以核对列表计数。头条计数的`sum_fields: {numerator: scored, denominator: requested}`按批相加重算帧级覆盖，避免把批次数当帧数。
-- [模型×硬件视图](views/model_observers.md)分别保留原loader、共同p99.9和严格同点模型/LK9比较；KI-09的已登记mismatch不被自动隐藏，`--strict`仍返回非零。
+- [模型×硬件视图](views/model_observers.md)分别保留原loader、共同p99.9和严格同点模型/LK9比较；2026-10-12经用户授权补注KI-09，原表值保留，reported取更正值并留修订记录；KI-09/10均已resolved，`--strict`通过。
 - [曲线与资产身份视图](views/curve_asset_identity.md)并列前向D、逆解覆盖与指定源身份；`agg: exists`重读可选coef键的存在性，不把登记时的布尔快照当重新核对的计数。
 - [LF与其他模态视图](views/lf_other_modalities.md)保留本地图域的像素单位、协议内field收益和保存ToF数组覆盖；未知硬件身份保持unknown。
 

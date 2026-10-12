@@ -2723,12 +2723,17 @@ results:
     dataset: DS-20251222
     observer: model
     metric: model_minus_corner
-    reported: {delta_median: '-0.131', abs_delta: '2.714', pred_difference: '2.957', delta_mean: '+0.101', wins: '18', n: '43', p: '0.93'}
+    reported: {delta_median: '-0.131', abs_delta: '2.714', pred_difference: '2.957', delta_mean: '-0.101', wins: '18', n: '43', p: '0.93'}
     check: e10_pair
     comparison: prefield
     train_ref: pnp
     eval_ref: sl
     known_issue: KI-09
+    revisions:
+      - date: 2026-10-12
+        original_reported: {delta_mean: '+0.101'}
+        corrected_reported: {delta_mean: '-0.101'}
+        change: 用户授权应用E10日期更正注；reported取更正后的报告值，原表数字保留在报告及本修订记录，不改变其他字段
   - id: R-E10-pair-prefield-sl-pnp
     evidence: E10
     dataset: DS-20251222

@@ -1005,11 +1005,22 @@ known_issues:
     suggested_fix: 在表后加日期补注并链接E47，保留原数值
     resolution: 2026-10-12 用户授权后在E26表后加补注
 
-  - {id: KI-09, title: E10同帧配对表PnP/SL均值差符号错误, file: docs/calibration/experiments/20261002_model_2x2_column.md, present_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |',
-    detail: 报告定义为|dz|模型−对照，pnp/sl原源diff_mean=-0.101387；主表13.951−14.052同样为负。逐帧CSV均值差也为-0.101387。该格应-0.101，其余配对格与源一致；幅度与帧级p=0.93不变，不改变总体接近结论。, suggested_fix: 保留原值并加2026-10-12更正注；等待用户授权，当前不改实验报告。}
+  - id: KI-09
+    title: E10同帧配对表PnP/SL均值差符号错误
+    file: docs/calibration/experiments/20261002_model_2x2_column.md
+    original_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |'
+    absent_pattern: '2026-10-12更正：上表角点prefield、pnp/sl格的帧均MAE差原写+0.101mm，按本表“模型−对照”定义应为−0.101mm'
+    detail: 报告定义为|dz|模型−对照，pnp/sl原源diff_mean=-0.101387；主表13.951−14.052同样为负。逐帧CSV均值差也为-0.101387。该格应-0.101，其余配对格与源一致；幅度与帧级p=0.93不变，不改变总体接近结论。
+    suggested_fix: 保留原值并加2026-10-12更正注
+    resolution: 2026-10-12 用户授权后在E10配对表后加日期更正注，原表保留；结果行reported改取更正值−0.101，并在revisions保留原+0.101。自动状态按更正注判断，不再按保留的原表判断。
 
-  - {id: KI-10, title: E33的418副本帧未区分412帧姿态绑定覆盖, file: docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md, absent_pattern: 412/418, detail: ubuntu_numeric_copy_checks.json的n_frames合计418，pose_binding.n合计412；0709为92/95，0811为65/68，其余143/143、95/95、17/17。报告“418帧”是副本规模，五会话pixel约定结论仍有支持；“每帧姿态”未说明6帧无绑定，不应读成418/418均已姿态验证。,
-    suggested_fix: 保留418帧规模，加2026-10-12日期补注：姿态绑定412/418，0709与0811各3帧未绑定；其余normD检查覆盖副本保存字段。}
+  - id: KI-10
+    title: E33的418副本帧未区分412帧姿态绑定覆盖
+    file: docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md
+    absent_pattern: '2026-10-12补注：418帧为五个数值副本的总规模；姿态重投影约定检查实际绑定412/418帧'
+    detail: ubuntu_numeric_copy_checks.json的n_frames合计418，pose_binding.n合计412；0709为92/95，0811为65/68，其余143/143、95/95、17/17。报告“418帧”是副本规模，五会话pixel约定结论仍有支持；“每帧姿态”未说明6帧无绑定，不应读成418/418均已姿态验证。
+    suggested_fix: 保留418帧规模，加2026-10-12日期补注：姿态绑定412/418，0709与0811各3帧未绑定；其余normD检查覆盖副本保存字段。
+    resolution: 2026-10-12 用户授权后在E33第3节首段后加日期补注，保留418帧原数值，明确412/418姿态覆盖及0709/0811各3帧未绑定。
 
 count_checks:
   - {id: CC-LM-85, claim: LM-15, text: 早期双倍角步chosen页面内容绑定数, rows: {evidence: E31, metric: source_set_coverage}, where: [[chosen_multiplier, "==", 2]], numerator: [], sum_fields: {numerator: matched, denominator: evaluated}, reported: "12/12"}

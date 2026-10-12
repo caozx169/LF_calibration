@@ -3,9 +3,9 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：mismatch 1，source_only 1193，unverified_report_only 22，verified 1002，verified_double_rounding 6
+- V2 数值：source_only 1193，unverified_report_only 22，verified 1003，verified_double_rounding 6
 - 头条计数：CC-LM-85 一致，CC-LM-86 一致，CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致，CC-LM-10 一致，CC-LM-11 一致，CC-LM-12 一致，CC-LM-13 一致，CC-LM-14 一致，CC-LM-15 一致，CC-LM-16 一致，CC-LM-17 一致，CC-LM-18 一致，CC-LM-19 一致，CC-LM-20 一致，CC-LM-21 一致，CC-LM-22 一致，CC-LM-23 一致，CC-LM-24 一致，CC-LM-25 一致，CC-LM-26 一致，CC-LM-27 一致，CC-LM-28 一致，CC-LM-29 一致，CC-LM-30 一致，CC-LM-31 一致，CC-LM-32 一致，CC-LM-33 一致，CC-LM-01 一致，CC-LM-02 一致，CC-LM-03 一致，CC-LM-04 一致，CC-LM-40 一致，CC-LM-41 一致，CC-LM-42 一致，CC-LM-43 一致，CC-LM-45 一致，CC-LM-46 一致，CC-LM-47 一致，CC-LM-50 一致，CC-LM-51 一致，CC-LM-52 一致，CC-LM-53 一致，CC-LM-55 一致，CC-LM-56 一致，CC-LM-57 一致，CC-LM-60 一致，CC-LM-61 一致，CC-LM-62 一致，CC-LM-70 一致，CC-LM-71 一致，CC-LM-72 一致，CC-LM-73 一致，CC-LM-74 一致，CC-LM-75 一致，CC-LM-76 一致，CC-LM-77 一致，CC-LM-78 一致，CC-LM-79 一致，CC-LM-80 一致，CC-LM-81 一致，CC-LM-82 一致，CC-LM-83 一致，CC-LM-84 一致
-- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 open，KI-10 open
+- V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 resolved，KI-10 resolved
 
 ## V2 不一致与取数问题
 
@@ -17,7 +17,6 @@
 | R-E39-lattice-real-20260524 | verified_double_rounding | mae_ideal: 报告78.84 vs 源78.8345（两次取整） |
 | R-E39-lattice-real-20260526_2 | verified_double_rounding | mae_smooth: 报告20.65 vs 源20.6551（两次取整） |
 | R-E44-motion-20251222 | verified_double_rounding | center_rms: 报告0.0805 vs 源0.0804（两次取整） |
-| R-E10-pair-prefield-pnp-sl | mismatch | delta_mean: 报告+0.101 vs 源-0.1014；已登记 KI-09（保留原报告） |
 
 ## 头条计数复核
 
@@ -174,8 +173,8 @@
 | KI-06 | resolved | `docs/calibration/conclusions.md` | 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8” |
 | KI-07 | resolved | `docs/calibration/experiments/20261005_cross_family_e18.md` | E18误差模式表中0901深度跨度写作1152mm |
 | KI-08 | resolved | `docs/calibration/experiments/20261009_historical_frontend_checks_e26.md` | E26资产表中0526的401.60ppm缺少解读 |
-| KI-09 | open | `docs/calibration/experiments/20261002_model_2x2_column.md` | E10同帧配对表PnP/SL均值差符号错误 |
-| KI-10 | open | `docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md` | E33的418副本帧未区分412帧姿态绑定覆盖 |
+| KI-09 | resolved | `docs/calibration/experiments/20261002_model_2x2_column.md` | E10同帧配对表PnP/SL均值差符号错误 |
+| KI-10 | resolved | `docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md` | E33的418副本帧未区分412帧姿态绑定覆盖 |
 
 ## V5 范围规则影响
 
