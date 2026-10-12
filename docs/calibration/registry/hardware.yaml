@@ -13,8 +13,8 @@ cameras:
     bit_depth: 8
     mount: F
     known_defects: 坏点与胶水残留
-    spec_grade: historical_config
-    spec_basis: docs/dataset_inventory.md 硬件平台；0526/0526_2属6500万大相机由用户09/30确认（families.md §1）
+    spec_grade: user_confirmed
+    spec_basis: 用户2026-10-12确认6500万9×9与13×13两条线均为GMAX3265、3.2µm像元；其余规格见 docs/dataset_inventory.md 硬件平台
     notes: 旧代码 pixelpitch=3.4µm 与3.2µm冲突，仅作遗留常数登记（families.md §3）
 
   - id: CAM-MER2-IMX183
@@ -31,7 +31,8 @@ cameras:
 
   - id: CAM-MER3-2020
     label: MER3 彩色面阵（MER3-2020-42U3DC，SN MAE26070011）
-    sensor: unknown
+    sensor: IMX541
+    sensor_basis: 用户2026-10-12提供的MLA器件标注“IMX541_F1.4_7x7”；与SDK读得的2.74µm/4504×4504全幅一致
     color: BayerRG8
     pixel_um: 2.74
     raw_wh: [4504, 4504]
@@ -48,19 +49,23 @@ mlas:
     lattice_wh: [1038, 777]
     pitch_raw_px: 9.017
     pitch_um_derived: 28.85
-    focal_um: null
-    spec_grade: historical_config
-    spec_basis: 格分辨率见 dataset_inventory.md；格距9.017raw px见E42；0526/0526_2两镜头802125格最近索引一致（E42）
-    notes: 微透镜焦距未登记——用于名义模型绝对值检查时须用户补充；pitch_um_derived=9.017×3.2µm，仅推算
+    design_pitch_um: 28.8
+    f_number: 2.8
+    focal_um: 80.64
+    spec_grade: user_confirmed
+    spec_basis: 用户2026-10-12确认MLA为F/2.8、配3.2µm像元9×9；design_pitch_um=9×3.2µm、focal_um=2.8×28.8µm为推算；实测格距9.017raw px见E42；0526/0526_2两镜头802125格最近索引一致（E42）
+    notes: 实测格距（28.85µm）比设计节距大约0.19%，量级与主光线放大一致，未单独认证
 
   - id: MLA-65MP-13x13
     label: 6500万线13×13微透镜阵列（户外支线）
     nnum: 13
     lattice_wh: null
     pitch_raw_px: null
-    focal_um: null
+    design_pitch_um: 41.6
+    f_number: 2.8
+    focal_um: 116.48
     spec_grade: user_confirmed
-    spec_basis: 用户09/30确认户外主要为13×13（families.md §1）；具体规格未登记
+    spec_basis: 用户09/30确认户外主要为13×13；2026-10-12确认同为GMAX3265 3.2µm、MLA F/2.8；节距13×3.2µm与焦距2.8×41.6µm为推算
     notes: 本试点不涉及其结果
 
   - id: MLA-20MP-9x9
@@ -80,27 +85,31 @@ mlas:
     lattice_wh: [643, 642]
     pitch_raw_px: 6.9997
     pitch_um: 19.0
+    design_pitch_um: 19.18
+    f_number: 1.4
     focal_um: 27.0
     substrate_mm: 0.6
+    array_mm: [13.36, 13.36]
+    part_label: MLA-0.019-0.027-C / IMX541_F1.4_7x7
     spec_grade: user_confirmed
-    spec_basis: 器件参数由用户提供（M05）；实测格距6.99918/7.00020 raw px与642×643格点见M01/M08
+    spec_basis: 器件参数由用户提供（M05；2026-10-12补器件标注与13.36×13.36×0.6mm尺寸）；design_pitch_um=7×2.74µm按“7x7”设计意图推算，标注0.019mm为取整；实测格距6.99918/7.00020 raw px（≈19.18µm）与642×643格点见M01/M08
     notes: 小光圈孔径像格距7.0069 raw px，与宽白场相位格点全场P95差2.826px（M08），两种中心定义不同
 
 lenses:
   - id: LENS-105-F2.8
     focal_mm: 105
     f_number: 2.8
-    spec_grade: historical_config
-    spec_basis: dataset_inventory.md 数据集总览（1031/1222）
+    spec_grade: user_confirmed
+    spec_basis: dataset_inventory.md 数据集总览（1031/1222）；用户2026-10-12确认6500万线主镜头为F/2.8（型号可由用户提供）
   - id: LENS-50-F2.8
     focal_mm: 50
     f_number: 2.8
-    spec_grade: historical_config
+    spec_grade: user_confirmed
     spec_basis: dataset_inventory.md（0526_2）；用户确认0526/0526_2/0604为25/50mm切换
   - id: LENS-25-F2.8
     focal_mm: 25
     f_number: 2.8
-    spec_grade: historical_config
+    spec_grade: user_confirmed
     spec_basis: dataset_inventory.md（0526）
   - id: LENS-50-F1.8
     focal_mm: 50

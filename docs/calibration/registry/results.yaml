@@ -62,6 +62,11 @@ checks:
     file: tmp/calibration/20261010_mla_holdouts_e43/paired_checker.csv
     match: {dataset: "{key}", protocol: "{protocol}"}
     fields: {wins: field_better_frames, p: nominal_frame_Wilcoxon_p}
+  corner_fits:
+    file: "{fits_file}"
+    records: "fits.prefield|pnp"
+    aggregate: mean
+    fields: {A_fit: a, C_fit: c}
   m09_theory:
     file: tmp/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_theory_comparison.json
     records: rows
@@ -120,10 +125,10 @@ results:
   - {id: R-C37-paired-20260319, evidence: E23, dataset: DS-20260319, key: "20260319", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261008_20260319_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "19", p: "0.33–0.37"}}
   - {id: R-C37-i5-20250903, evidence: E25, dataset: DS-20250903, key: "20250903", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", note: "旧37角点链；数值取自E25共同帧对照表", check: [e25_prod37_raw, e25_prod37_field], reported: {raw: "13.31", field: "6.94", n: "29"}}
   - {id: R-C37-paired-20250903, evidence: E23, dataset: DS-20250903, key: "20250903", protocol: "interleaved5", observer: "corner37", ref: "pnp/pnp", metric: "paired_frames", paired_file: "tmp/calibration/20261008_20250903_corner_field/paired_dspace_vs_prefield.json", paired_path: "pnp|eval_pnp", check: corner37_paired, reported: {wins: "26–28", p: "5.1e-7–1.4e-5"}}
-  - {id: R-E20-20251222, evidence: E20, dataset: DS-20251222, key: "20251222", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.961", A: "-16719"}}
-  - {id: R-E20-20260526_2, evidence: E20, dataset: DS-20260526_2, key: "20260526_2", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.980", A: "-3493"}}
-  - {id: R-E20-20260526, evidence: E20, dataset: DS-20260526, key: "20260526", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.967", A: "-712"}}
-  - {id: R-E20-20260524, evidence: E20, dataset: DS-20260524, key: "20260524", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "报告称A为“折均值”", check: e20_family, reported: {r: "0.688", A: "-6321", q05: "0.05"}}
+  - {id: R-E20-20251222, evidence: E20, dataset: DS-20251222, key: "20251222", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "E20报告2026-10-12更正为5折均值（原为单折值，KI-02）", check: e20_family, reported: {r: "0.961", A: "-16742"}}
+  - {id: R-E20-20260526_2, evidence: E20, dataset: DS-20260526_2, key: "20260526_2", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "E20报告2026-10-12更正为5折均值（原为单折值，KI-02）", check: e20_family, reported: {r: "0.980", A: "-3495"}}
+  - {id: R-E20-20260526, evidence: E20, dataset: DS-20260526, key: "20260526", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "E20报告2026-10-12更正为5折均值（原为单折值，KI-02）", check: e20_family, reported: {r: "0.967", A: "-706"}}
+  - {id: R-E20-20260524, evidence: E20, dataset: DS-20260524, key: "20260524", observer: "corner37", ref: "pnp", metric: "split_half_r / A_px_mm_per_step", note: "E20报告2026-10-12更正为5折均值（原为单折值，KI-02）", check: e20_family, reported: {r: "0.688", A: "-6335", q05: "0.05"}}
   - {id: R-E23-r-20250903, evidence: E23, dataset: DS-20250903, key: "20250903", observer: "corner37", metric: "split_half_r_predicted", check: e23_predict, reported: {r: "0.964"}}
   - {id: R-E23-r-20260319, evidence: E23, dataset: DS-20260319, key: "20260319", observer: "corner37", metric: "split_half_r_predicted", check: e23_predict, reported: {r: "0.585"}}
   - {id: R-E28-ubuntu_0703, evidence: E28, dataset: DS-ubuntu-0703, key: "ubuntu_0703", protocol: "interleaved5", observer: "session_corners", ref: "pnp/pnp", metric: "frame_mean_MAE_mm", check: e28_session, reported: {raw: "26.579", field: "14.747", wins: "132", n: "143", p: "2.0e-22"}}
@@ -186,6 +191,10 @@ results:
   - {id: R-E43-index5-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "index5", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "18.843", field: "6.006"}}
   - {id: R-E43-depth3-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "depth3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "22.786", field: "12.061"}}
   - {id: R-E43-fov3-20260526_2, evidence: E43, dataset: DS-20260526_2, key: "20260526_2", protocol: "fov3", observer: "coded_E41_ideal", ref: "pnp(frozen)", metric: "MAE_mm", check: [e43_curve, e43_field, e43_paired], reported: {raw: "19.216", field: "6.524"}}
+  - {id: R-FIT-20251222, evidence: E09, dataset: DS-20251222, key: "20251222", protocol: "interleaved5", observer: "corner37", ref: "pnp", metric: "curve_fit_fold_mean", fits_file: "tmp/calibration/20260930_corner_2x2_half_table/summary.json", check: corner_fits, reported: {}, note: "prefield A/C五折均值；Z0=−A/C为零视差（对焦）距离，供X-01有限对焦修正"}
+  - {id: R-FIT-20260526_2, evidence: E18, dataset: DS-20260526_2, key: "20260526_2", protocol: "interleaved5", observer: "corner37", ref: "pnp", metric: "curve_fit_fold_mean", fits_file: "tmp/calibration/20261005_0526_2_corner_field/summary.json", check: corner_fits, reported: {}, note: "prefield A/C五折均值；Z0=−A/C为零视差（对焦）距离，供X-01有限对焦修正"}
+  - {id: R-FIT-20260526, evidence: E19, dataset: DS-20260526, key: "20260526", protocol: "interleaved5", observer: "corner37", ref: "pnp", metric: "curve_fit_fold_mean", fits_file: "tmp/calibration/20261007_20260526_corner_field/summary.json", check: corner_fits, reported: {}, note: "prefield A/C五折均值；Z0=−A/C为零视差（对焦）距离，供X-01有限对焦修正"}
+  - {id: R-FIT-20260524, evidence: E19, dataset: DS-20260524, key: "20260524", protocol: "interleaved5", observer: "corner37", ref: "pnp", metric: "curve_fit_fold_mean", fits_file: "tmp/calibration/20261007_20260524_corner_field/summary.json", check: corner_fits, reported: {}, note: "prefield A/C五折均值；Z0=−A/C为零视差（对焦）距离，供X-01有限对焦修正"}
   - {id: R-M09-r1-h, evidence: M09, dataset: DS-MER3-20261012-checker, key: "1h", radius: "1", axis: "horizontal", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.040", fraction: "0.149"}}
   - {id: R-M09-r1-v, evidence: M09, dataset: DS-MER3-20261012-checker, key: "1v", radius: "1", axis: "vertical", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.155", fraction: "0.166"}}
   - {id: R-M09-r2-h, evidence: M09, dataset: DS-MER3-20261012-checker, key: "2h", radius: "2", axis: "horizontal", observer: "green_native_SB", ref: "center_PnP", metric: "px_m", check: m09_theory, reported: {slope: "-1.483", fraction: "0.106"}}

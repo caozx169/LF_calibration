@@ -116,14 +116,20 @@ def select_record(spec, row):
         return data, None
     match = {k: v.format_map(ctx) if isinstance(v, str) else v for k, v in spec.get("match", {}).items()}
     hits = [r for r in data if all(same(r.get(k), v) for k, v in match.items())]
+    if spec.get("aggregate") == "mean" and hits:
+        # e.g. per-fold fit records -> one record of fold means
+        return {field: statistics.fmean(float(get_path(r, col if isinstance(col, str) else col["col"])) for r in hits)
+                for field, col in spec["fields"].items()} | {"_aggregated": len(hits)}, None
     if len(hits) != 1:
         return None, f"{len(hits)} records match {match} in {path}"
     return hits[0], None
 
 
-def source_value(record, field_spec):
+def source_value(record, field_spec, field_name=None):
     if isinstance(field_spec, str):
         field_spec = {"col": field_spec}
+    if "_aggregated" in record:
+        return float(record[field_name])
     value = get_path(record, field_spec["col"])
     agg = field_spec.get("agg")
     if agg == "mean":
@@ -265,7 +271,7 @@ def check_numbers(results):
                 continue
             for field, field_spec in spec["fields"].items():
                 try:
-                    value = source_value(record, field_spec)
+                    value = source_value(record, field_spec, field)
                 except KeyError as exc:
                     entry["problems"].append(f"{name}.{field}: column {exc} missing")
                     continue
@@ -374,10 +380,17 @@ def hardware_coverage(claims, results, datasets, v2_by_id):
 # ---------------------------------------------------------------- X-01
 
 def nominal_check(hw, datasets, results, v2_by_id):
+    """Measured disparity coefficient A vs. paraxial plenoptic-1.0 prediction.
+
+    A_step = v² · p / (pitch · f_MLA) in sub-view px·mm per angular step, with the
+    main-lens image distance v = F·Z0/(Z0−F).  Z0 = −A/C from the fitted curve when a
+    fit row exists; otherwise v = F (infinity focus) and the correction is left blank.
+    """
     cams = {c["id"]: c for c in hw["cameras"]}
     mlas = {m["id"]: m for m in hw["mlas"]}
     lenses = {l["id"]: l for l in hw["lenses"]}
     ds_by_id = {d["id"]: d for d in datasets}
+    fits = {r["dataset"]: v2_by_id[r["id"]]["source"] for r in select_rows(results["results"], {"metric": "curve_fit_fold_mean"})}
     rows = []
 
     def geometry(ds):
@@ -386,40 +399,50 @@ def nominal_check(hw, datasets, results, v2_by_id):
         lens = lenses[ds["lens"]["id"]]
         # Spatial sampling pitch on the sensor: measured lattice period when known (as M09 does).
         pitch_um = mla["pitch_raw_px"] * cam["pixel_um"] if mla.get("pitch_raw_px") else mla["pitch_um"]
-        return cam["pixel_um"], pitch_um, lens["focal_mm"], lens.get("f_number"), mla.get("focal_um")
+        if mla.get("focal_um"):
+            f_mla, basis = mla["focal_um"], f"{mla['spec_grade']}"
+        else:
+            f_mla, basis = lens["f_number"] * pitch_um, "assumed: MLA F-number = main-lens F-number"
+        return cam["pixel_um"], pitch_um, lens["focal_mm"], lens.get("f_number"), f_mla, basis
+
+    def entry(label, ds, a_abs, reported):
+        p_um, pitch_um, focal, f_number, f_mla, basis = geometry(ds)
+        a_inf = focal ** 2 * p_um / (pitch_um * f_mla) * 1000.0
+        out = {"dataset": label, "focal_mm": focal, "f_number": f_number, "pitch_um": round(pitch_um, 3),
+               "f_mla_um": round(f_mla, 2), "f_mla_basis": basis,
+               "A_measured_px_mm_per_step": round(a_abs, 1), "A_reported": reported,
+               "implied_f_mla_um": round(focal ** 2 * p_um / (pitch_um * a_abs) * 1000.0, 1),
+               "measured_over_nominal_infinity": round(a_abs / a_inf, 3),
+               "Z0_mm": None, "measured_over_nominal_focused": None}
+        fit = fits.get(ds["id"])
+        if fit:
+            z0 = -fit["A_fit"] / fit["C_fit"]
+            out["Z0_mm"] = round(z0)
+            out["measured_over_nominal_focused"] = round(a_abs / (a_inf * (z0 / (z0 - focal)) ** 2), 3)
+        return out
 
     for row in select_rows(results["results"], {"evidence": "E20"}):
         ds = ds_by_id[row["dataset"]]
-        p_um, pitch_um, focal, f_number, f_mla = geometry(ds)
-        source_a = v2_by_id[row["id"]]["source"].get("A")
-        a_abs = abs(source_a)
-        f_match = f_number * pitch_um
-        a_nominal = focal ** 2 * p_um / (pitch_um * f_match) * 1000.0
-        rows.append({"dataset": row["dataset"], "focal_mm": focal, "f_number": f_number, "pitch_um": round(pitch_um, 3),
-                     "A_measured_px_mm_per_step": round(a_abs, 1),
-                     "A_reported": row["reported"]["A"],
-                     "implied_f_mla_um": round(focal ** 2 * p_um / (pitch_um * a_abs) * 1000.0, 1),
-                     "f_mla_if_f_number_matched_um": round(f_match, 1),
-                     "measured_over_nominal": round(a_abs / a_nominal, 3)})
+        rows.append(entry(row["dataset"], ds, abs(v2_by_id[row["id"]]["source"]["A"]), row["reported"]["A"]))
     for row in select_rows(results["results"], {"evidence": "M09"}):
         ds = ds_by_id[row["dataset"]]
-        p_um, pitch_um, focal, f_number, f_mla = geometry(ds)
         slope = abs(v2_by_id[row["id"]]["source"]["slope"])
-        steps = 2 * int(row["radius"])
-        a_abs = slope / steps * 1000.0
-        a_nominal = focal ** 2 * p_um / (pitch_um * f_mla) * 1000.0
-        rows.append({"dataset": f"{row['dataset']} ±{row['radius']} {row['axis']}", "focal_mm": focal,
-                     "f_number": f_number, "pitch_um": round(pitch_um, 3),
-                     "A_measured_px_mm_per_step": round(a_abs, 1), "A_reported": row["reported"]["slope"],
-                     "implied_f_mla_um": round(focal ** 2 * p_um / (pitch_um * a_abs) * 1000.0, 1),
-                     "f_mla_spec_um": f_mla, "measured_over_nominal": round(a_abs / a_nominal, 3)})
+        a_abs = slope / (2 * int(row["radius"])) * 1000.0
+        rows.append(entry(f"{row['dataset']} ±{row['radius']} {row['axis']}", ds, a_abs, row["reported"]["slope"]))
     by_ds = {r["dataset"]: r for r in rows}
     scaling = []
     for hi, lo in [("DS-20251222", "DS-20260526_2"), ("DS-20260526_2", "DS-20260526")]:
         if hi in by_ds and lo in by_ds:
+            a, b = by_ds[hi], by_ds[lo]
+            focused = None
+            if a["Z0_mm"] and b["Z0_mm"]:
+                va = a["focal_mm"] * a["Z0_mm"] / (a["Z0_mm"] - a["focal_mm"])
+                vb = b["focal_mm"] * b["Z0_mm"] / (b["Z0_mm"] - b["focal_mm"])
+                focused = round((va / vb) ** 2, 3)
             scaling.append({"pair": f"{hi[3:]}/{lo[3:]}",
-                            "measured_A_ratio": round(by_ds[hi]["A_measured_px_mm_per_step"] / by_ds[lo]["A_measured_px_mm_per_step"], 3),
-                            "focal_squared_ratio": round((by_ds[hi]["focal_mm"] / by_ds[lo]["focal_mm"]) ** 2, 3)})
+                            "measured_A_ratio": round(a["A_measured_px_mm_per_step"] / b["A_measured_px_mm_per_step"], 3),
+                            "focal_squared_ratio": round((a["focal_mm"] / b["focal_mm"]) ** 2, 3),
+                            "image_distance_squared_ratio": focused})
     return rows, scaling
 
 
@@ -529,18 +552,21 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
     # --- nominal model check
     rows_n, scaling = nominal
     lines = ["# X-01 名义光场模型的距离系数核对", "", GEN,
-             "A_step = F²·p/(pitch·f_MLA)，单位为输出栈子视图px·mm每角域步；实测A取源数组（E20为5折均值，MER3为中心十字斜率/步数）。",
-             "9×9两条线的MLA焦距未登记，表中给出“隐含MLA焦距”与“按主镜头F数匹配时的MLA焦距”对照；MER3使用用户提供的27µm规格。", "",
-             "| 数据 | 主镜头mm | F数 | 节距µm | 实测\\|A\\| | 报告值 | 隐含f_MLA µm | 参照f_MLA µm | 实测/名义 |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+             "名义模型（近轴标准光场1.0）：A_step = v²·p/(pitch·f_MLA)，单位为子视图px·mm每角域步；v为主镜头像距。",
+             "“无穷远”列取v=F；“对焦修正”列取v=F·Z0/(Z0−F)，Z0=−A/C取自同族prefield曲线五折均值（零视差距离）。",
+             "实测A：E20为5折均值，MER3为中心十字斜率/步数。f_MLA依据见列；6500万9×9为用户确认的F/2.8设计值，小面阵为假设。", "",
+             r"| 数据 | 主镜头mm | 节距µm | f_MLA µm（依据） | 实测\|A\| | 报告值 | 隐含f_MLA µm | 实测/名义（无穷远） | Z0 mm | 实测/名义（对焦修正） |",
+             "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|"]
     for r in rows_n:
-        ref = r.get("f_mla_spec_um") or r.get("f_mla_if_f_number_matched_um")
-        lines.append(f"| {r['dataset']} | {r['focal_mm']} | {r['f_number']} | {r['pitch_um']} | {r['A_measured_px_mm_per_step']} | "
-                     f"{r['A_reported']} | {r['implied_f_mla_um']} | {ref} | {r['measured_over_nominal']} |")
-    lines += ["", "同一MLA换镜头的标度检查（与MLA焦距无关）：", "", "| 对 | 实测A比 | F²比 |", "|---|---:|---:|"]
+        lines.append(f"| {r['dataset']} | {r['focal_mm']} | {r['pitch_um']} | {r['f_mla_um']}（{r['f_mla_basis']}） | "
+                     f"{r['A_measured_px_mm_per_step']} | {r['A_reported']} | {r['implied_f_mla_um']} | "
+                     f"{r['measured_over_nominal_infinity']} | {fmt(r['Z0_mm'])} | {fmt(r['measured_over_nominal_focused'], 3)} |")
+    lines += ["", "同一MLA换镜头的标度检查（与MLA焦距无关）：", "",
+              "| 对 | 实测A比 | F²比 | 像距²比（对焦修正） |", "|---|---:|---:|---:|"]
     for s in scaling:
-        lines.append(f"| {s['pair']} | {s['measured_A_ratio']} | {s['focal_squared_ratio']} |")
-    lines += ["", "假设与边界见 claims.yaml X-01。该表只检验名义模型的一阶量级，不认证任何硬件参数。", ""]
+        lines.append(f"| {s['pair']} | {s['measured_A_ratio']} | {s['focal_squared_ratio']} | {fmt(s['image_distance_squared_ratio'], 3)} |")
+    lines += ["", "MER3尚无拟合曲线Z0；棋盘距离0.65–1.35m内对焦修正因子约1.04–1.08，不改变其比例的量级。",
+              "假设与边界见 claims.yaml X-01。该表只检验名义模型的一阶量级，不认证任何硬件参数。", ""]
     (VIEWS / "cross_hardware_nominal.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- claim cards

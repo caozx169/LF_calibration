@@ -1649,9 +1649,9 @@
      "ok": true
     },
     "A": {
-     "reported": "-16719",
+     "reported": "-16742",
      "source": -16742.041972875104,
-     "ok": false
+     "ok": true
     }
    },
    "source": {
@@ -1660,7 +1660,7 @@
     "A": -16742.041972875104
    },
    "problems": [],
-   "status": "mismatch"
+   "status": "verified"
   },
   {
    "id": "R-E20-20260526_2",
@@ -1671,9 +1671,9 @@
      "ok": true
     },
     "A": {
-     "reported": "-3493",
+     "reported": "-3495",
      "source": -3494.858446836885,
-     "ok": false
+     "ok": true
     }
    },
    "source": {
@@ -1682,7 +1682,7 @@
     "A": -3494.858446836885
    },
    "problems": [],
-   "status": "mismatch"
+   "status": "verified"
   },
   {
    "id": "R-E20-20260526",
@@ -1693,9 +1693,9 @@
      "ok": true
     },
     "A": {
-     "reported": "-712",
+     "reported": "-706",
      "source": -705.9022444823388,
-     "ok": false
+     "ok": true
     }
    },
    "source": {
@@ -1704,7 +1704,7 @@
     "A": -705.9022444823388
    },
    "problems": [],
-   "status": "mismatch"
+   "status": "verified"
   },
   {
    "id": "R-E20-20260524",
@@ -1720,9 +1720,9 @@
      "ok": true
     },
     "A": {
-     "reported": "-6321",
+     "reported": "-6335",
      "source": -6334.838754797434,
-     "ok": false
+     "ok": true
     }
    },
    "source": {
@@ -1731,7 +1731,7 @@
     "A": -6334.838754797434
    },
    "problems": [],
-   "status": "mismatch"
+   "status": "verified"
   },
   {
    "id": "R-E23-r-20250903",
@@ -3052,6 +3052,46 @@
    "status": "verified"
   },
   {
+   "id": "R-FIT-20251222",
+   "fields": {},
+   "source": {
+    "A_fit": -16742.041973160278,
+    "C_fit": 8.44060609539974
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-FIT-20260526_2",
+   "fields": {},
+   "source": {
+    "A_fit": -3494.858446836885,
+    "C_fit": 3.7239765483122853
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-FIT-20260526",
+   "fields": {},
+   "source": {
+    "A_fit": -705.9022444823388,
+    "C_fit": 0.6430803274939493
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-FIT-20260524",
+   "fields": {},
+   "source": {
+    "A_fit": -6334.838754797434,
+    "C_fit": 4.4863008597393135
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
    "id": "R-M09-r1-h",
    "fields": {
     "slope": {
@@ -3257,15 +3297,15 @@
    "id": "KI-01",
    "title": "dataset_inventory.md 无条件写“fieldoffset 不共享”",
    "file": "docs/dataset_inventory.md",
-   "state": "open",
-   "hits": 1
+   "state": "resolved",
+   "hits": 0
   },
   {
    "id": "KI-02",
    "title": "E20把单折A值写成“折均值”",
    "file": "docs/calibration/experiments/20261007_residual_structure_e20.md",
-   "state": "open",
-   "hits": 1
+   "state": "resolved",
+   "hits": 0
   },
   {
    "id": "KI-03",
@@ -3431,7 +3471,7 @@
      ]
     },
     "n/a": {
-     "rows": 3,
+     "rows": 4,
      "datasets": [
       "DS-20260526_2"
      ]
@@ -3572,7 +3612,7 @@
   "X-01": {
    "MLA-65MP-9x9": {
     "n/a": {
-     "rows": 3,
+     "rows": 6,
      "datasets": [
       "DS-20251222",
       "DS-20260526",
@@ -3582,7 +3622,7 @@
    },
    "MLA-20MP-9x9": {
     "n/a": {
-     "rows": 1,
+     "rows": 2,
      "datasets": [
       "DS-20260524[SR-01]"
      ]
@@ -3724,6 +3764,11 @@
     "claim": "X-01",
     "row": "R-E20-20260524",
     "outcome": "n/a"
+   },
+   {
+    "claim": "X-01",
+    "row": "R-FIT-20260524",
+    "outcome": "n/a"
    }
   ]
  },
@@ -3734,100 +3779,126 @@
     "focal_mm": 105,
     "f_number": 2.8,
     "pitch_um": 28.854,
+    "f_mla_um": 80.64,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 16742.0,
-    "A_reported": "-16719",
+    "A_reported": "-16742",
     "implied_f_mla_um": 73.0,
-    "f_mla_if_f_number_matched_um": 80.8,
-    "measured_over_nominal": 1.106
+    "measured_over_nominal_infinity": 1.104,
+    "Z0_mm": 1984,
+    "measured_over_nominal_focused": 0.99
    },
    {
     "dataset": "DS-20260526_2",
     "focal_mm": 50,
     "f_number": 2.8,
     "pitch_um": 28.854,
+    "f_mla_um": 80.64,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 3494.9,
-    "A_reported": "-3493",
+    "A_reported": "-3495",
     "implied_f_mla_um": 79.3,
-    "f_mla_if_f_number_matched_um": 80.8,
-    "measured_over_nominal": 1.018
+    "measured_over_nominal_infinity": 1.016,
+    "Z0_mm": 938,
+    "measured_over_nominal_focused": 0.911
    },
    {
     "dataset": "DS-20260526",
     "focal_mm": 25,
     "f_number": 2.8,
     "pitch_um": 28.854,
+    "f_mla_um": 80.64,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 705.9,
-    "A_reported": "-712",
+    "A_reported": "-706",
     "implied_f_mla_um": 98.2,
-    "f_mla_if_f_number_matched_um": 80.8,
-    "measured_over_nominal": 0.823
+    "measured_over_nominal_infinity": 0.821,
+    "Z0_mm": 1098,
+    "measured_over_nominal_focused": 0.784
    },
    {
     "dataset": "DS-20260524",
     "focal_mm": 50,
     "f_number": 1.8,
     "pitch_um": 21.624,
+    "f_mla_um": 38.92,
+    "f_mla_basis": "assumed: MLA F-number = main-lens F-number",
     "A_measured_px_mm_per_step": 6334.8,
-    "A_reported": "-6321",
+    "A_reported": "-6335",
     "implied_f_mla_um": 43.8,
-    "f_mla_if_f_number_matched_um": 38.9,
-    "measured_over_nominal": 0.889
+    "measured_over_nominal_infinity": 0.889,
+    "Z0_mm": 1412,
+    "measured_over_nominal_focused": 0.827
    },
    {
     "dataset": "DS-MER3-20261012-checker ±1 horizontal",
     "focal_mm": 25,
     "f_number": 1.4,
     "pitch_um": 19.179,
+    "f_mla_um": 27.0,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 520.1,
     "A_reported": "-1.040",
     "implied_f_mla_um": 171.7,
-    "f_mla_spec_um": 27.0,
-    "measured_over_nominal": 0.157
+    "measured_over_nominal_infinity": 0.157,
+    "Z0_mm": null,
+    "measured_over_nominal_focused": null
    },
    {
     "dataset": "DS-MER3-20261012-checker ±1 vertical",
     "focal_mm": 25,
     "f_number": 1.4,
     "pitch_um": 19.179,
+    "f_mla_um": 27.0,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 577.7,
     "A_reported": "-1.155",
     "implied_f_mla_um": 154.6,
-    "f_mla_spec_um": 27.0,
-    "measured_over_nominal": 0.175
+    "measured_over_nominal_infinity": 0.175,
+    "Z0_mm": null,
+    "measured_over_nominal_focused": null
    },
    {
     "dataset": "DS-MER3-20261012-checker ±2 horizontal",
     "focal_mm": 25,
     "f_number": 1.4,
     "pitch_um": 19.179,
+    "f_mla_um": 27.0,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 370.7,
     "A_reported": "-1.483",
     "implied_f_mla_um": 240.9,
-    "f_mla_spec_um": 27.0,
-    "measured_over_nominal": 0.112
+    "measured_over_nominal_infinity": 0.112,
+    "Z0_mm": null,
+    "measured_over_nominal_focused": null
    },
    {
     "dataset": "DS-MER3-20261012-checker ±2 vertical",
     "focal_mm": 25,
     "f_number": 1.4,
     "pitch_um": 19.179,
+    "f_mla_um": 27.0,
+    "f_mla_basis": "user_confirmed",
     "A_measured_px_mm_per_step": 491.1,
     "A_reported": "-1.965",
     "implied_f_mla_um": 181.8,
-    "f_mla_spec_um": 27.0,
-    "measured_over_nominal": 0.149
+    "measured_over_nominal_infinity": 0.149,
+    "Z0_mm": null,
+    "measured_over_nominal_focused": null
    }
   ],
   "scaling": [
    {
     "pair": "20251222/20260526_2",
     "measured_A_ratio": 4.79,
-    "focal_squared_ratio": 4.41
+    "focal_squared_ratio": 4.41,
+    "image_distance_squared_ratio": 4.406
    },
    {
     "pair": "20260526_2/20260526",
     "measured_A_ratio": 4.951,
-    "focal_squared_ratio": 4.0
+    "focal_squared_ratio": 4.0,
+    "image_distance_squared_ratio": 4.262
    }
   ]
  }

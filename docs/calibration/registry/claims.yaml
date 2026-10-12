@@ -235,33 +235,45 @@ claims:
   # ===================== 跨硬件派生检查 =====================
   - id: X-01
     cluster: cross_hardware
-    statement: 近轴名义光场模型 A_step = F²·p/(pitch·f_MLA) 对9×9两条线给出一阶正确的距离系数；MER3的偏离不能用规格不确定解释
-    status: hypothesis
+    statement: 近轴名义光场模型 A_step = v²·p/(pitch·f_MLA) 对6500万9×9线给出一阶正确的距离系数（105mm几乎吻合，焦距越短实测越低）；MER3的偏离远超该线在同焦距下的偏差，不能用名义模型或规格不确定解释
+    status: supported_in_scope
     derived_by: registry pilot 2026-10-12（registry_check.py 计算，见views/cross_hardware_nominal.md）
+    scope:
+      hardware: MLA-65MP-9x9（F/2.8，用户确认）配105/50/25mm；MER3 7×7（F1.4，用户确认）；小面阵MLA规格未登记，仅作假设参照
     results:
       - {evidence: E20, metric: split_half_r / A_px_mm_per_step}
+      - {metric: curve_fit_fold_mean}
       - {evidence: M09}
-    support: [E20, M09]
+    support: [E09, E18, E19, E20, M09]
     assumptions:
       - E20的D为输出栈每角域步的位移，输出1px≈1微透镜（768×1024/400×608为格点裁切）
-      - 主镜头取标称焦距，忽略有限对焦的像距放大（105mm在约2m处约使A增大约11%）
-      - 1222/0526/0526_2为同一MLA（用户确认），格距9.017 raw px（E42）
-      - 9×9 MLA焦距未登记；隐含焦距与“匹配主镜头F数”的估计对照
-    next: 请用户补充6500万9×9与小面阵MLA的焦距/节距规格，把隐含值换成直接预测
+      - 主镜头焦距取标称值；像距v=F·Z0/(Z0−F)，Z0=−A/C取自同族prefield曲线五折均值（零视差距离，可能吸收其他常数偏置）
+      - 1222/0526/0526_2为同一MLA（用户确认），空间节距取实测格距9.017 raw px（E42），f_MLA取F/2.8设计值80.64µm
+      - 小面阵MLA焦距未登记，按与主镜头F数匹配假设
+    observations:
+      - 对焦修正后实测/名义：1222 0.990、0526_2 0.911、0526 0.784；小面阵0524（假设）0.827；MER3中心十字0.11–0.17（未做对焦修正，修正因子约1.04–1.08）
+      - 同一MLA换镜头：实测A比4.79/4.95，像距²比4.41/4.26；短焦端系统性偏低约15–20%
+    boundary: 短焦端偏低的原因未定位（实际焦距、入瞳/出瞳放大率等）；不认证任何硬件参数
+    next: 25mm镜头（0526的25mm F2.8与MER3的25mm F1.4）型号可用于查实际焦距与瞳孔放大率，检验短焦端偏差与MER3缺口中有多少来自主镜头
+    revisions:
+      - {date: 2026-10-12, change: 试点初版以F数匹配推算MLA焦距，状态hypothesis}
+      - {date: 2026-10-12, change: 用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope}
 
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
     file: docs/dataset_inventory.md
-    present_pattern: "fieldoffset 不共享"
+    present_pattern: "- **fieldoffset 不共享**"
     detail: E28（仅迁移field＋目标重拟A/C，20方向均值改善）与E38（1031→1222有效，反向无效）表明可迁移性取决于协议与方向；原句只对应“同newK下直接套用1222 fieldoffset”这一历史检查
     suggested_fix: 改为有条件表述并链接SF-06
+    resolution: 2026-10-12 用户授权后改写为有条件表述，保留原数值并链接SF-06与迁移矩阵
   - id: KI-02
     title: E20把单折A值写成“折均值”
     file: docs/calibration/experiments/20261007_residual_structure_e20.md
     present_pattern: "折均值：1222 −16719"
     detail: V2（2026-10-12）：源数组a_prefield_pnp_folds的5折均值为−16742.0/−3494.9/−705.9/−6334.8；报告值分别等于第4折（1222、0524）、第0折（0526）、第0/4折（0526_2）的单折值，既非均值也非一致的中位数。灵敏度计算按每帧所属折的A进行（residual_structure_4family.py:224），不受影响；差异0.05–0.9%，不改变E20任何结论
     suggested_fix: 报告改写为5折均值或注明“单折示例值”；conclusions.md 对应行同步
+    resolution: 2026-10-12 用户授权后E20报告改为5折均值并注明原值性质；README第十七批日志加更正注；conclusions.md未列这四个数值
   - id: KI-03
     title: MER3 7×7线未进入家族登记
     file: docs/calibration/families.md

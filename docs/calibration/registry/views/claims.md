@@ -47,7 +47,7 @@
 
 **图像域field相对输出域field的额外收益依家族与场景而异**
 
-- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/1批, ↓ 4行/1批
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 4行/1批, ↓ 4行/1批
 - 支持：[E12](../../experiments/20261004_image_domain_field.md)：1222模型棋盘：图像域5.77 vs 输出域6.81mm；[E18](../../experiments/20261005_cross_family_e18.md)：0526_2角点：6.5–7.1 vs 9.4–9.7mm
 - 反例/限制：[E13](../../experiments/20261004_pointboard_independent.md)：1222 pointboard图像域≈输出域（帧级未检出差异）
 - 边界：输出域免重推理、成本低；图像域收益大但需重推理与重检测；不替换生产包
@@ -161,10 +161,14 @@
 - 支持：[M02](../../experiments/20261010_mer3_7x7_foam_exposure_dark.md)；[M05](../../experiments/20261012_mer3_assembly_check_protocol.md)
 - 边界：平场改变斜率约10%量级（±2：−1.528→−1.369px·m），不改变±3小于±2的格局；不是后焦/倾斜测量
 
-## X-01 · hypothesis
+## X-01 · supported_in_scope
 
-**近轴名义光场模型 A_step = F²·p/(pitch·f_MLA) 对9×9两条线给出一阶正确的距离系数；MER3的偏离不能用规格不确定解释**
+**近轴名义光场模型 A_step = v²·p/(pitch·f_MLA) 对6500万9×9线给出一阶正确的距离系数（105mm几乎吻合，焦距越短实测越低）；MER3的偏离远超该线在同焦距下的偏差，不能用名义模型或规格不确定解释**
 
-- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批；MLA-20MP-9x9: n/a 1行/1批；MLA-MER3-7x7: n/a 4行/1批
-- 支持：[E20](../../experiments/20261007_residual_structure_e20.md)；[M09](../../experiments/20261012_mer3_disparity_theory_comparison.md)
-- 下一步：请用户补充6500万9×9与小面阵MLA的焦距/节距规格，把隐含值换成直接预测
+- 范围：hardware=MLA-65MP-9x9（F/2.8，用户确认）配105/50/25mm；MER3 7×7（F1.4，用户确认）；小面阵MLA规格未登记，仅作假设参照
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 6行/3批；MLA-20MP-9x9: n/a 2行/1批；MLA-MER3-7x7: n/a 4行/1批
+- 支持：[E09](../../experiments/20260930_corner_2x2_half_table.md)；[E18](../../experiments/20261005_cross_family_e18.md)；[E19](../../experiments/20261007_corner_field_0526_0524_e19.md)；[E20](../../experiments/20261007_residual_structure_e20.md)；[M09](../../experiments/20261012_mer3_disparity_theory_comparison.md)
+- 边界：短焦端偏低的原因未定位（实际焦距、入瞳/出瞳放大率等）；不认证任何硬件参数
+- 下一步：25mm镜头（0526的25mm F2.8与MER3的25mm F1.4）型号可用于查实际焦距与瞳孔放大率，检验短焦端偏差与MER3缺口中有多少来自主镜头
+- 修订 2026-10-12：试点初版以F数匹配推算MLA焦距，状态hypothesis
+- 修订 2026-10-12：用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope

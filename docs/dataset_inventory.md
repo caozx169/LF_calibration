@@ -98,8 +98,12 @@ angular bin 归一化；空间域影响用曝光归一化后的 `slope_map` 计�
   使用 1222 K 重新 PnP 后重投影均值从 1.64 px 降到 0.30 px
 - **coef 近似共享**：当前 1031 vs 1222 field asset 的 `a` 比值 1.0036，
   `c` 比值 1.0134，属于同一 105 mm 光学配置下的可共享量级
-- **fieldoffset 不共享**：同样 newK 条件下，1031 自身 fieldoffset 让 geo RMS
-  0.1369 → 0.0989；换 1222 fieldoffset 则 0.1369 → 0.1930
+- **直接套用他批 fieldoffset 不成立（本页历史检查）**：同样 newK 条件下，1031 自身
+  fieldoffset 让 geo RMS 0.1369 → 0.0989；换 1222 fieldoffset 则 0.1369 → 0.1930。
+  2026-10-12 更正表述：原写“fieldoffset 不共享”过于绝对。后续 E28/E38 表明只迁移
+  field 并在目标重拟 A/C 通常有收益，且有方向性（1031→1222 有效，1222→1031 未改善）；
+  field＋A/C 整包冻结在换镜头/重新对焦后失效。见登记结论 SF-06
+  （calibration/registry/views/claims.md）与迁移矩阵（calibration/registry/views/transfer_matrix.md）。
 - **不影响 view 间 photometric**：空间域渐晕差异在匹配点比较中自抵消
 - **不影响 centers_ideal**：几何操作，与亮度无关
 
