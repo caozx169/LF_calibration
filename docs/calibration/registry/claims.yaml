@@ -19,6 +19,11 @@ scope_rules:
     confound: 两批是试点范围内唯一绑定到另一相机本体/MLA（CAM-MER2-IMX183 / MLA-20MP-9x9）的数据；“安装缺陷”与“方法不跨本体泛化”在现有数据上不能区分，见SF-11
     what_would_test_it: 在另一相机本体（MER3 7×7）上跑同协议空间校正；或给出与收益无关、可在9×9大面阵上同样计算的安装缺陷判据（例如White边缘微像清晰度指标），检查是否只在0319/0524超阈
     effect: 视图中这两批的格子标注SR-01；结论的“支持”计数不含它们，但反例列表保留原数值
+    partial_test:
+      date: 2026-10-12
+      criterion: E44 White局部中心（local_full模板）相对现役ideal的全格位移p99，只来自White，不使用任何几何/深度结果
+      result: 0524为1.44px，其余四源0.13–0.34px（0319 0.34px，与6500万三源0.13–0.29px同量级）；p99>1px只标出0524（CC-SR-01）
+      reading: SR-01对0524有White侧独立支持；对0319没有——0319同样无空间标定收益，其原因（相机本体、407×609配置不一致C04或其他）仍开放，SF-11的问题对0319更突出
 
   - id: SR-02
     title: 名义尺度冲突批不进入精度排名与泛化计数
@@ -85,7 +90,7 @@ claims:
       hardware: 1222（pointboard，单参考SL）、1031（普通场景）
     results:
       - {evidence: E13, metric: frame_mean_MAE_mm}
-      - {id: R-E38-1031-scene}
+      - {evidence: E38, metric: whole_scene_holdout, scheme: full_checker}
     support: [E13, E38]
     boundary: pointboard绝对水平高于棋盘留出，仅组内比较；1031场景为SL相对参考
     next: 其他已有场景的批次（0526/0526_2 real）按同协议补测
@@ -125,7 +130,7 @@ claims:
     results:
       - {evidence: E28, protocol: field_only_target_ac}
       - {evidence: E28, protocol: package_frozen}
-      - {evidence: E38, protocol: cross_batch_transfer}
+      - {evidence: E38, metric: field_transfer}
     support: [E28, E38]
     contra:
       - {evidence: E28, note: 指向0916（换105mm）的3/4个field-only方向未检出帧级差异}
@@ -184,9 +189,9 @@ claims:
       - {evidence: E25, dataset: DS-20260319, metric: frame_mean_MAE_mm}
       - {evidence: E25, dataset: DS-20260524, metric: frame_mean_MAE_mm}
       - {evidence: E43, dataset: DS-20260524}
-    support: [E19, E23, E24, E25, E43]
+    support: [E19, E23, E24, E25, E43, E38, E46]
     governed_by: [SR-01]
-    boundary: 观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位
+    boundary: 观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位。2026-10-12纹理簇补充：普通场景与象限留出上0524加场后是明显变差（TX-07/TX-08）
 
   - id: SF-11
     cluster: spatial_field
@@ -583,6 +588,90 @@ claims:
     support: [{evidence: E42, note: 6500万与0524：15候选无一五批全胜}, {evidence: M08, note: MER3小光圈孔径像格点与宽白场相位全场P95差2.826px，但中心十字R²略低、未改善棋盘几何}]
     boundary: 观察器、视角范围与指标在两类硬件上不同，只比较“是否出现统一收益”这一定性结论
 
+  # ===================== 纹理 / 光度簇（2026-10-12转换） =====================
+  - id: TX-01
+    cluster: texture
+    statement: 原字符纹理板路线中，棋盘上估计的空间场迁移到独立纹理LK观察器后在三批全部改善
+    status: supported_in_scope
+    scope: {hardware: 2024年1013/1111/1126（格点指纹为6500万9×9）；1126为名义尺度冲突诊断}
+    results: [{evidence: E37, metric: texture_pair}, {evidence: E37, metric: texture_method}]
+    support: [{evidence: E37, note: 纹理LK 11.46→8.50、14.08→4.22、21.68→5.95mm，44/44帧改善}]
+    boundary: 冻结旧K/T的条件五折；不是旧全图交替b曲线算法的逐值复现
+
+  - id: TX-02
+    cluster: texture
+    statement: 纯光度目标与几何联合目标不可混称：纯光度可进一步降低纹理误差，却抬高棋盘误差
+    status: supported_in_scope
+    results: [{evidence: E37, metric: texture_method}]
+    support: [{evidence: E37, note: 1013纯光度纹理LK 8.50→5.42mm而棋盘4.41→6.17mm；联合保持棋盘4.494→4.498而纹理9.152→8.251mm}]
+    boundary: 图像一致性与参考Z分别验收；联合权重尚非最优
+
+  - id: TX-03
+    cluster: texture
+    statement: 标量与二维（vector）角点场深度结果相同，二维场进一步降低横向残差与图像L1；只看标量D会漏评横向对齐
+    status: supported_in_scope
+    results: [{evidence: E37, metric: texture_method}]
+    support: [E37]
+    boundary: 三批字符板；标量D沿[-dv,du]方向的不可辨识是代数事实，不否定完整二维路线
+
+  - id: TX-04
+    cluster: texture
+    statement: 专门字符纹理板不是必要条件：仅用棋盘求解的A/C＋二维场可迁移到完全未拟合的普通场景
+    status: supported_in_scope
+    scope: {hardware: 1031（全部66场景未参与拟合）；另全棋盘图像附件五批}
+    results: [{evidence: E38, metric: whole_scene_holdout}, {evidence: E38, metric: all_checker_attachment}]
+    support: [{evidence: E38, note: 1031仅24棋盘→66场景24.55→18.98mm}]
+    contra: [{evidence: E38, datasets: [DS-20260524], note: 全棋盘附件中0524加场后场景73.04→83.50mm, governed_by: SR-01}]
+    boundary: K/T固定、SL相对参考；原检测角点不动；0526含点板/平台
+
+  - id: TX-05
+    cluster: texture
+    statement: 图像联合权重有稳定方向的取舍：在E38与E46两套实现中，加入场景纹理的固定小权重方案都使五批场景误差下降、五批棋盘误差上升（仅0526的棋盘退化达到帧级显著）
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（CC-TX-01…04）
+    scope: {hardware: 1031/1222/0524/0526/0526_2}
+    results: [{evidence: E38, metric: texture_pair}, {evidence: E46, metric: joint005_minus_geometry}]
+    support: [E38, E46]
+    boundary: J.05同时改变几何/正则比例，不是光度单独贡献；不按测试选最优权重拼包；棋盘与场景两端须同时验收
+
+  - id: TX-06
+    cluster: texture
+    statement: 50参数角域linear场与194参数free场在联合场景上总体接近，但逐点并不等价
+    status: supported_in_scope
+    results: [{evidence: E46, metric: angular_texture}]
+    support: [{evidence: E46, note: linear−free J.05 ΔMAE −0.094…+0.304mm，逐点中位|ΔZ| 0.41–2.48mm}]
+    boundary: 不据总体接近宣称预测等价
+
+  - id: TX-07
+    cluster: texture
+    statement: 真正二维象限留出中，poly2全局平滑先验在四批12个可测象限全部改善，0524四个象限全部变差；0526同时空间/距离外推，最坏点增大
+    status: supported_in_scope
+    results: [{evidence: E46, metric: quadrant_holdout}]
+    support: [E46]
+    contra: [{evidence: E46, datasets: [DS-20260524], note: 四象限全部变差, governed_by: SR-01}]
+    boundary: bilinear无支持节点欠约束只作诊断；冻结参考非全链象限隔离；全局先验不是实测覆盖
+
+  - id: TX-08
+    cluster: texture
+    statement: 在普通场景上加入空间场，只有小面阵0524变差（E38 +6.2mm、E46 +10.0mm），其余四批均改善
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（CC-TX-07/08）
+    results: [{evidence: E38, metric: texture_pair}, {evidence: E46, metric: texture_pair}]
+    support: [E38, E46]
+    governed_by: [SR-01]
+    boundary: 与SF-10一致且方向更明确（场景上是变差而非未检出）；仍不能区分安装缺陷与相机本体差异（SF-11）
+
+  - id: X-04
+    cluster: cross_hardware
+    statement: 不依赖收益结果的White侧局部中心位移只把0524标为异常（p99 1.44px），0319与6500万批同量级（≤0.34px）；SR-01的安装缺陷理由在0524上有独立支持，在0319上没有
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（SR-01 partial_test，CC-SR-01）
+    scope: {hardware: 五个White源（1222/0319/0524/0526/0526_2）}
+    results: [{evidence: E44, metric: white_local_displacement}]
+    support: [E44, E42]
+    boundary: 局部模板位移是White代理，不是物理MLA形变测量；阈值1px为事后选择的筛查线，只用于区分这一组源；0319的无收益原因未定位
+    next: 对0319单独检查其407×609处理域与配置不一致（C04）是否影响空间场估计
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -658,3 +747,13 @@ count_checks:
   - {id: CC-FE-06, claim: FE-03, text: 未拟合场景field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15"}
   - {id: CC-FE-07, claim: FE-14, text: 1031棋盘field态候选不优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field, dataset: DS-20251031}, numerator: [[delta, ">=", 0]], reported: "14/15"}
   - {id: CC-FE-08, claim: FE-14, text: 1031场景field态候选优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field, dataset: DS-20251031}, numerator: [[delta, "<", 0]], reported: "10/15"}
+  - {id: CC-TX-01, claim: TX-05, text: E38联合λ=0.05场景误差低于角点XY的批数, rows: {evidence: E38, metric: texture_pair}, numerator: [[dscene, "<", 0]], reported: "5/5"}
+  - {id: CC-TX-02, claim: TX-05, text: E38联合λ=0.05棋盘误差高于角点XY的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dchecker, ">", 0]], reported: "5/5"}
+  - {id: CC-TX-03, claim: TX-05, text: E46 free J.05相对G场景帧级显著改善的批数, rows: {evidence: E46, metric: joint005_minus_geometry, set_type: real}, numerator: [[mean_delta, "<", 0], [p, "<", 0.05]], reported: "5/5"}
+  - {id: CC-TX-04, claim: TX-05, text: E46 free J.05相对G棋盘帧级显著退化的批数, rows: {evidence: E46, metric: joint005_minus_geometry, set_type: checker}, numerator: [[mean_delta, ">", 0], [p, "<", 0.05]], reported: "1/5"}
+  - {id: CC-TX-05, claim: TX-07, text: 0524以外四批poly2象限均值改善数, rows: {evidence: E46, metric: quadrant_holdout}, where: [[key, "!=", "20260524"]], numerator: [[field, "<", raw]], reported: "12/12"}
+  - {id: CC-TX-06, claim: TX-07, text: 0524 poly2象限改善数（登记派生）, rows: {evidence: E46, metric: quadrant_holdout, dataset: DS-20260524}, numerator: [[field, "<", raw]], reported: "0/4"}
+  - {id: CC-TX-07, claim: TX-08, text: E38普通场景加入角点场后改善的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dfield_scene, "<", 0]], reported: "4/5"}
+  - {id: CC-TX-08, claim: TX-08, text: E46普通场景free G相对curve改善的批数（登记派生）, rows: {evidence: E46, metric: texture_pair}, numerator: [[dfield, "<", 0]], reported: "4/5"}
+  - {id: CC-TX-09, claim: TX-01, text: E37棋盘空间场改善独立纹理LK的批数, rows: {evidence: E37, metric: texture_pair}, numerator: [[dlk, "<", 0]], reported: "3/3"}
+  - {id: CC-SR-01, claim: X-04, text: White局部中心全格位移p99超过1px的源数（登记派生）, rows: {evidence: E44, metric: white_local_displacement}, numerator: [[p99, ">", 1.0]], reported: "1/5"}

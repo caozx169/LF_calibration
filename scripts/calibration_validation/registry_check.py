@@ -65,6 +65,14 @@ def get_path(obj, path):
     for part in path.split(".") if path else []:
         if isinstance(obj, str) and obj.lstrip().startswith("{"):
             obj = json.loads(obj)  # JSON stored inside a CSV cell
+        selector = re.fullmatch(r"(\w+)\[(\w+)=([\w.]+)\]", part)
+        if selector and isinstance(obj, dict):  # list element by attribute, e.g. candidates[name=x]
+            key, attr, want = selector.groups()
+            hits = [x for x in obj[key] if str(x.get(attr)) == want]
+            if len(hits) != 1:
+                raise KeyError(part)
+            obj = hits[0]
+            continue
         if isinstance(obj, dict):
             obj = obj[part]
         else:
@@ -452,8 +460,12 @@ def check_counts(claims, results, v2_by_id):
     out = []
     for cc in claims.get("count_checks", []):
         rows = select_rows(results["results"], cc["rows"])
-        pool = [r for r in rows if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc.get("where", []))]
-        hits = [r for r in pool if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc["numerator"])]
+
+        def env(r):  # row attributes (dataset, key, ...) overlaid by reported/source values
+            return {**{k: v for k, v in r.items() if not isinstance(v, (dict, list))}, **row_all_values(r, v2_by_id)}
+
+        pool = [r for r in rows if all(_holds(p, env(r)) for p in cc.get("where", []))]
+        hits = [r for r in pool if all(_holds(p, env(r)) for p in cc["numerator"])]
         computed = f"{len(hits)}/{len(pool)}"
         if cc.get("group_by"):
             # count groups (e.g. candidates) whose rows ALL satisfy the numerator
@@ -812,6 +824,45 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
             lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
     lines.append("")
     (VIEWS / "frontend_candidates.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- texture trade-offs (TX cluster)
+    tx_batches = ["20251031", "20251222", "20260524", "20260526", "20260526_2"]
+    lines = ["# 纹理联合与区域留出 × 批次（TX簇）", "", GEN,
+             "E38：场景/棋盘帧等权MAE（mm），无field → 角点XY场 → 联合λ=0.05；E46：free几何G与固定联合J.05及其帧级配对p；象限：curve→poly2。",
+             "所有数值已由校验器对照源文件核对；p为名义帧级配对检验，未做多重校正。", ""]
+    lines += ["## 场景与棋盘两端（E38 / E46）", "",
+              "| 批次 | E38场景 raw→角点→联合 | E38棋盘 raw→角点→联合 | E46场景 G→J.05（p） | E46棋盘 G→J.05（p） |",
+              "|---|---|---|---|---|"]
+    for b in tx_batches:
+        raw, cor, jnt = (vals(f"R-E38-{m}-{b}") for m in ("raw", "corner_xy", "combined_joint_w005"))
+        g_r, j_r = vals(f"R-E46-real-free_geometry-{b}"), vals(f"R-E46-real-free_joint005-{b}")
+        g_c, j_c = vals(f"R-E46-checker-free_geometry-{b}"), vals(f"R-E46-checker-free_joint005-{b}")
+        p_r, p_c = vals(f"R-E46-paired-real-{b}"), vals(f"R-E46-paired-checker-{b}")
+        rule = rule_members.get(f"DS-{b}", "")
+        lines.append(f"| {b}{' `' + rule + '`' if rule else ''} | {fmt(raw.get('scene_mae'))}→{fmt(cor.get('scene_mae'))}→{fmt(jnt.get('scene_mae'))} | "
+                     f"{fmt(raw.get('checker_mae'))}→{fmt(cor.get('checker_mae'))}→{fmt(jnt.get('checker_mae'))} | "
+                     f"{fmt(g_r.get('mae'))}→{fmt(j_r.get('mae'))}（{fmt(p_r.get('p'), 3)}） | {fmt(g_c.get('mae'))}→{fmt(j_c.get('mae'))}（{fmt(p_c.get('p'), 3)}） |")
+    lines += ["", "## 真正二维象限留出（E46，curve→poly2）", "", "| 批次 | TL | TR | BL | BR |", "|---|---|---|---|---|"]
+    for b in tx_batches:
+        cells = []
+        for qd in ("TL", "TR", "BL", "BR"):
+            v = vals(f"R-E46-quadrant-{qd}-{b}")
+            cells.append(f"{fmt(v.get('raw'))}→{fmt(v.get('field'))}" if v else "无测试帧")
+        lines.append(f"| {b} | " + " | ".join(cells) + " |")
+    lines += ["", "## 原字符纹理板（E37，棋盘 / 纹理LK MAE mm）", "", "| 批次 | 无field | 标量角点场 | 二维角点场 | 纯光度 | 几何＋纹理联合 |", "|---|---|---|---|---|---|"]
+    for b in ("20241013", "20241111", "20241126"):
+        cells = []
+        for m in ("raw", "corner_scalar", "corner_vector", "corner_texture", "corner_joint"):
+            v = vals(f"R-E37-{m}-{b}")
+            cells.append(f"{fmt(v.get('checker_mae'))} / {fmt(v.get('texture_lk_mae'))}")
+        lines.append(f"| {b} | " + " | ".join(cells) + " |")
+    tx_counts = [c for c in counts if c["id"].startswith("CC-TX")]
+    if tx_counts:
+        lines += ["", "## 计数复核", "", "| ID | 内容 | 报告 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in tx_counts:
+            lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+    lines.append("")
+    (VIEWS / "texture_tradeoffs.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}

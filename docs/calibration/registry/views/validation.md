@@ -3,8 +3,8 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：source_only 62，unverified_report_only 25，verified 438，verified_double_rounding 6
-- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致
+- V2 数值：source_only 75，unverified_report_only 21，verified 626，verified_double_rounding 6
+- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致
 - V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved
 
 ## V2 不一致与取数问题
@@ -40,6 +40,16 @@
 | CC-FE-06 | FE-03 | 0/15 | 0/15 | 是 |
 | CC-FE-07 | FE-14 | 14/15 | 14/15 | 是 |
 | CC-FE-08 | FE-14 | 10/15 | 10/15 | 是 |
+| CC-TX-01 | TX-05 | 5/5 | 5/5 | 是 |
+| CC-TX-02 | TX-05 | 5/5 | 5/5 | 是 |
+| CC-TX-03 | TX-05 | 5/5 | 5/5 | 是 |
+| CC-TX-04 | TX-05 | 1/5 | 1/5 | 是 |
+| CC-TX-05 | TX-07 | 12/12 | 12/12 | 是 |
+| CC-TX-06 | TX-07 | 0/4 | 0/4 | 是 |
+| CC-TX-07 | TX-08 | 4/5 | 4/5 | 是 |
+| CC-TX-08 | TX-08 | 4/5 | 4/5 | 是 |
+| CC-TX-09 | TX-01 | 3/3 | 3/3 | 是 |
+| CC-SR-01 | X-04 | 1/5 | 1/5 | 是 |
 
 ## V3 文档问题跟踪
 
@@ -56,6 +66,6 @@
 
 ## V5 范围规则影响
 
-- SR-01：81 个结果行（被 24 条结论引用），结局分布 n/a×30, ns×8, Δ<0×26, Δ≥0×12, −×1, 双改善×1, 取舍×1, 斜率+×2
-- SR-02：12 个结果行（被 7 条结论引用），结局分布 n/a×5, 取舍×4, 斜率+×2, 斜率−×1
+- SR-01：108 个结果行（被 30 条结论引用），结局分布 n/a×53, ns×8, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
+- SR-02：20 个结果行（被 10 条结论引用），结局分布 n/a×13, 取舍×4, 斜率+×2, 斜率−×1
 - SR-03：2 个结果行（被 2 条结论引用），结局分布 取舍×2

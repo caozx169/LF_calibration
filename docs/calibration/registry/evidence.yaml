@@ -537,3 +537,28 @@ evidence:
     datasets: [DS-20251222, DS-20260526, DS-20260526_2]
     summary: 0526的26268个被标像素99.8%为slope≤0，98.5%在局部响应<25%且距中心>4px处；1222/0526_2不集中于低响应区
     limits: 只描述位置，不逐像素判定物理缺陷
+
+  # ---------- 纹理 / 光度簇（2026-10-12转换） ----------
+  - id: E37
+    title: 原字符纹理板＋SL二维空间场，与角点路线的共同对照
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_texture_sl_e37.md
+    outputs: [tmp/calibration/20261009_texture_sl_e37]
+    observer: [角点（标量/二维）, 独立纹理LK]
+    reference: [SL]
+    design: 1013/1111/1126共44字符纹理图、57棋盘帧，冻结历史K/T，八分支整帧五折
+    datasets: [DS-20241013, DS-20241111, DS-20241126]
+    summary: 棋盘空间场迁移到字符纹理LK三批44/44帧改善（11.46→8.50、14.08→4.22、21.68→5.95mm）；1013纯光度使纹理LK 8.50→5.42但棋盘4.41→6.17mm
+    limits: 冻结旧K/T的条件五折，不是旧全图交替b曲线算法的逐值复现；1126名义尺度冲突保留
+
+  - id: E46
+    title: 角域受约束的纹理联合与真正二维区域留出
+    date: 2026-10-11
+    report: docs/calibration/experiments/20261011_texture_angular_e46.md
+    outputs: [tmp/calibration/20261011_texture_angular_e46]
+    observer: [原MAT/LK, 编码观察器（E43）]
+    reference: [SL, PnP]
+    design: 原E38 MAT/LK五批389源帧、25分折九分支；另编码观察器20象限组（16可测）真正象限留出
+    datasets: [DS-20251031, DS-20251222, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 固定J.05联合权重使五批场景帧级改善、棋盘有代价（0526检出退化）；poly2全局先验在四批12象限改善，0524四象限全变差，0526最坏点增大
+    limits: J.05同时改变几何/正则比例，不是光度单独贡献；原K/T/Z冻结，非全链象限隔离

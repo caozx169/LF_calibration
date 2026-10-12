@@ -1,8 +1,8 @@
 # 标定知识登记（试点）
 
-返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）。** 其余结论仍以原文件为准，转换前不删改原文。
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** 其余结论仍以原文件为准，转换前不删改原文。
 
-转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)。
+转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)。
 
 ## 四层登记
 
@@ -14,7 +14,7 @@
 | [results.yaml](results.yaml) | 结果行：报告写出的数值＋指向实验输出的取数规则 | 某实验在某批上的一组数 |
 | [claims.yaml](claims.yaml) | 原子结论、范围规则（SR）、已登记文档问题（KI） | 一个可检验陈述 |
 
-生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/reference_chain_by_hardware.md](views/reference_chain_by_hardware.md) 参考链×硬件、[views/lens_fingerprint.md](views/lens_fingerprint.md) 镜头指纹、[views/frontend_candidates.md](views/frontend_candidates.md) MLA中心候选×批次、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
+生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/reference_chain_by_hardware.md](views/reference_chain_by_hardware.md) 参考链×硬件、[views/lens_fingerprint.md](views/lens_fingerprint.md) 镜头指纹、[views/frontend_candidates.md](views/frontend_candidates.md) MLA中心候选×批次、[views/texture_tradeoffs.md](views/texture_tradeoffs.md) 纹理联合与区域留出、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
 
 ## 词表
 

@@ -3236,34 +3236,6 @@
    "status": "unverified_report_only"
   },
   {
-   "id": "R-E38-1031-scene",
-   "fields": {},
-   "source": {},
-   "problems": [],
-   "status": "unverified_report_only"
-  },
-  {
-   "id": "R-E38-1031to1222",
-   "fields": {},
-   "source": {},
-   "problems": [],
-   "status": "unverified_report_only"
-  },
-  {
-   "id": "R-E38-1222to1031",
-   "fields": {},
-   "source": {},
-   "problems": [],
-   "status": "unverified_report_only"
-  },
-  {
-   "id": "R-E38-0526to0526_2",
-   "fields": {},
-   "source": {},
-   "problems": [],
-   "status": "unverified_report_only"
-  },
-  {
    "id": "R-E45-1031",
    "fields": {},
    "source": {},
@@ -12638,6 +12610,4083 @@
    "source": {},
    "problems": [],
    "status": "unverified_report_only"
+  },
+  {
+   "id": "R-E37-raw-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "5.70",
+     "source": 5.695486440309085,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "11.46",
+     "source": 11.455861605041132,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.884",
+     "source": 1.8842587979244336,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.018842587979244336,
+    "checker_mae": 5.695486440309085,
+    "texture_lk_mae": 11.455861605041132,
+    "photo_l1_pct": 1.8842587979244336
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_scalar-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "4.41",
+     "source": 4.412788833608602,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "8.50",
+     "source": 8.495383682036126,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.737",
+     "source": 1.736971433274448,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.01736971433274448,
+    "checker_mae": 4.412788833608602,
+    "texture_lk_mae": 8.495383682036126,
+    "photo_l1_pct": 1.736971433274448
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_vector-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "4.41",
+     "source": 4.412788818117182,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "8.50",
+     "source": 8.495383927438564,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.650",
+     "source": 1.6503022817362631,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.01650302281736263,
+    "checker_mae": 4.412788818117182,
+    "texture_lk_mae": 8.495383927438564,
+    "photo_l1_pct": 1.6503022817362631
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "6.17",
+     "source": 6.166166034159237,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.42",
+     "source": 5.4165841221907485,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.456",
+     "source": 1.45629333398704,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.014562933339870401,
+    "checker_mae": 6.166166034159237,
+    "texture_lk_mae": 5.4165841221907485,
+    "photo_l1_pct": 1.45629333398704
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture_fine-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "6.20",
+     "source": 6.203666193215493,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.50",
+     "source": 5.497928660958877,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.467",
+     "source": 1.4668195974081755,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.014668195974081755,
+    "checker_mae": 6.203666193215493,
+    "texture_lk_mae": 5.497928660958877,
+    "photo_l1_pct": 1.4668195974081755
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_joint-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "4.50",
+     "source": 4.497949897185432,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "8.25",
+     "source": 8.250636729962634,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.619",
+     "source": 1.6194467366273915,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016194467366273915,
+    "checker_mae": 4.497949897185432,
+    "texture_lk_mae": 8.250636729962634,
+    "photo_l1_pct": 1.6194467366273915
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-raw-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "10.59",
+     "source": 10.589730948657422,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "14.08",
+     "source": 14.077656835636624,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "2.796",
+     "source": 2.7955973396698632,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.027955973396698634,
+    "checker_mae": 10.589730948657422,
+    "texture_lk_mae": 14.077656835636624,
+    "photo_l1_pct": 2.7955973396698632
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_scalar-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.29",
+     "source": 2.2881551072030586,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.22",
+     "source": 4.22064350073095,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.745",
+     "source": 1.7445852359135945,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.017445852359135944,
+    "checker_mae": 2.2881551072030586,
+    "texture_lk_mae": 4.22064350073095,
+    "photo_l1_pct": 1.7445852359135945
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_vector-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.29",
+     "source": 2.2881551074734787,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.22",
+     "source": 4.2206435009506045,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.633",
+     "source": 1.6331909038126469,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.01633190903812647,
+    "checker_mae": 2.2881551074734787,
+    "texture_lk_mae": 4.2206435009506045,
+    "photo_l1_pct": 1.6331909038126469
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.09",
+     "source": 2.0852409928121416,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.27",
+     "source": 4.272814421049713,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.622",
+     "source": 1.6222400404512882,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016222400404512883,
+    "checker_mae": 2.0852409928121416,
+    "texture_lk_mae": 4.272814421049713,
+    "photo_l1_pct": 1.6222400404512882
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture_fine-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.13",
+     "source": 2.1321220341033333,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.29",
+     "source": 4.290867901743776,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.624",
+     "source": 1.6236782198150952,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016236782198150952,
+    "checker_mae": 2.1321220341033333,
+    "texture_lk_mae": 4.290867901743776,
+    "photo_l1_pct": 1.6236782198150952
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_joint-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.27",
+     "source": 2.265527306053253,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.25",
+     "source": 4.248189336521626,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.634",
+     "source": 1.6343232803046706,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016343232803046705,
+    "checker_mae": 2.265527306053253,
+    "texture_lk_mae": 4.248189336521626,
+    "photo_l1_pct": 1.6343232803046706
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-raw-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "15.95",
+     "source": 15.948426099774899,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "21.68",
+     "source": 21.680781218609958,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "2.814",
+     "source": 2.814305859307448,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.02814305859307448,
+    "checker_mae": 15.948426099774899,
+    "texture_lk_mae": 21.680781218609958,
+    "photo_l1_pct": 2.814305859307448
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_scalar-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.47",
+     "source": 2.472198231714195,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.95",
+     "source": 5.950795152579696,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.639",
+     "source": 1.6388702144225438,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.01638870214422544,
+    "checker_mae": 2.472198231714195,
+    "texture_lk_mae": 5.950795152579696,
+    "photo_l1_pct": 1.6388702144225438
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_vector-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.47",
+     "source": 2.472198231832528,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.95",
+     "source": 5.950795152787081,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.501",
+     "source": 1.500993656615416,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.015009936566154162,
+    "checker_mae": 2.472198231832528,
+    "texture_lk_mae": 5.950795152787081,
+    "photo_l1_pct": 1.500993656615416
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.98",
+     "source": 2.9803149432074303,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.60",
+     "source": 5.601311071354079,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.443",
+     "source": 1.44297502314051,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.0144297502314051,
+    "checker_mae": 2.9803149432074303,
+    "texture_lk_mae": 5.601311071354079,
+    "photo_l1_pct": 1.44297502314051
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_texture_fine-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "3.14",
+     "source": 3.1421486429748806,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.57",
+     "source": 5.565606946357733,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.454",
+     "source": 1.4542163908481598,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.014542163908481598,
+    "checker_mae": 3.1421486429748806,
+    "texture_lk_mae": 5.565606946357733,
+    "photo_l1_pct": 1.4542163908481598
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_joint-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.47",
+     "source": 2.4738914925855195,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "5.98",
+     "source": 5.980890806107764,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.504",
+     "source": 1.5038708597421646,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.015038708597421646,
+    "checker_mae": 2.4738914925855195,
+    "texture_lk_mae": 5.980890806107764,
+    "photo_l1_pct": 1.5038708597421646
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_geometry_l1-20241013",
+   "fields": {
+    "checker_mae": {
+     "reported": "4.494",
+     "source": 4.494117302145357,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "9.152",
+     "source": 9.151913076558374,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.674",
+     "source": 1.6744095931894014,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016744095931894014,
+    "checker_mae": 4.494117302145357,
+    "texture_lk_mae": 9.151913076558374,
+    "photo_l1_pct": 1.6744095931894014
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_geometry_l1-20241111",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.269",
+     "source": 2.2688345336650135,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "4.247",
+     "source": 4.247455284040539,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.636",
+     "source": 1.6363776413102944,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.016363776413102944,
+    "checker_mae": 2.2688345336650135,
+    "texture_lk_mae": 4.247455284040539,
+    "photo_l1_pct": 1.6363776413102944
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E37-corner_geometry_l1-20241126",
+   "fields": {
+    "checker_mae": {
+     "reported": "2.478",
+     "source": 2.4775133047112905,
+     "ok": true
+    },
+    "texture_lk_mae": {
+     "reported": "6.001",
+     "source": 6.000867408535571,
+     "ok": true
+    },
+    "photo_l1_pct": {
+     "reported": "1.507",
+     "source": 1.507031259437402,
+     "ok": true,
+     "derived": "100 * photo_l1"
+    }
+   },
+   "source": {
+    "photo_l1": 0.015070312594374021,
+    "checker_mae": 2.4775133047112905,
+    "texture_lk_mae": 6.000867408535571,
+    "photo_l1_pct": 1.507031259437402
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-raw-20251031",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.52",
+     "source": 24.520520734330223,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "14.08",
+     "source": 14.075398295868345,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.520520734330223,
+    "checker_mae": 14.075398295868345
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-corner_xy-20251031",
+   "fields": {
+    "scene_mae": {
+     "reported": "19.09",
+     "source": 19.08777646785363,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "7.05",
+     "source": 7.049628943315111,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 19.08777646785363,
+    "checker_mae": 7.049628943315111
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint-20251031",
+   "fields": {
+    "scene_mae": {
+     "reported": "19.13",
+     "source": 19.129071056767785,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "7.10",
+     "source": 7.097943953384274,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 19.129071056767785,
+    "checker_mae": 7.097943953384274
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w05-20251031",
+   "fields": {
+    "scene_mae": {
+     "reported": "18.90",
+     "source": 18.9026873536325,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "7.14",
+     "source": 7.139533752175329,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 18.9026873536325,
+    "checker_mae": 7.139533752175329
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w005-20251031",
+   "fields": {
+    "scene_mae": {
+     "reported": "17.82",
+     "source": 17.81653258253084,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "7.55",
+     "source": 7.546280895842815,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 17.81653258253084,
+    "checker_mae": 7.546280895842815
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-raw-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "54.98",
+     "source": 54.97763865580736,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "12.57",
+     "source": 12.566610429482315,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 54.97763865580736,
+    "checker_mae": 12.566610429482315
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-corner_xy-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "51.33",
+     "source": 51.33069766207468,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "6.17",
+     "source": 6.168868778753189,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 51.33069766207468,
+    "checker_mae": 6.168868778753189
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "50.83",
+     "source": 50.829091089655115,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "6.09",
+     "source": 6.086460007860915,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 50.829091089655115,
+    "checker_mae": 6.086460007860915
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w05-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "50.54",
+     "source": 50.53681940619736,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "6.08",
+     "source": 6.075396499023246,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 50.53681940619736,
+    "checker_mae": 6.075396499023246
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w005-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "48.50",
+     "source": 48.501099073571446,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "6.33",
+     "source": 6.333616947566922,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 48.501099073571446,
+    "checker_mae": 6.333616947566922
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-raw-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "72.94",
+     "source": 72.93945837467086,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "19.34",
+     "source": 19.335869284117095,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 72.93945837467086,
+    "checker_mae": 19.335869284117095
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-corner_xy-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "79.13",
+     "source": 79.12807323929593,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "18.17",
+     "source": 18.166108343714452,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 79.12807323929593,
+    "checker_mae": 18.166108343714452
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "82.78",
+     "source": 82.77698654342589,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "17.91",
+     "source": 17.910597383445047,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 82.77698654342589,
+    "checker_mae": 17.910597383445047
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w05-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "80.79",
+     "source": 80.7928274436175,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "18.05",
+     "source": 18.051984885744407,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 80.7928274436175,
+    "checker_mae": 18.051984885744407
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w005-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "70.94",
+     "source": 70.93509885770165,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "21.56",
+     "source": 21.563591383991373,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 70.93509885770165,
+    "checker_mae": 21.563591383991373
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-raw-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "108.96",
+     "source": 108.9619984865861,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "36.93",
+     "source": 36.92941187941815,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 108.9619984865861,
+    "checker_mae": 36.92941187941815
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-corner_xy-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "84.25",
+     "source": 84.25056752589364,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "16.87",
+     "source": 16.867399042436425,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 84.25056752589364,
+    "checker_mae": 16.867399042436425
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "82.67",
+     "source": 82.66743879785751,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "16.69",
+     "source": 16.688636035518915,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 82.66743879785751,
+    "checker_mae": 16.688636035518915
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w05-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "80.95",
+     "source": 80.95345874159634,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "16.74",
+     "source": 16.74021041591891,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 80.95345874159634,
+    "checker_mae": 16.74021041591891
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w005-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "75.97",
+     "source": 75.9715916991782,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "18.65",
+     "source": 18.64975685467439,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 75.9715916991782,
+    "checker_mae": 18.64975685467439
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-raw-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "47.85",
+     "source": 47.85172486715623,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "18.01",
+     "source": 18.012525453755387,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 47.85172486715623,
+    "checker_mae": 18.012525453755387
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-corner_xy-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "23.54",
+     "source": 23.54118451498587,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "5.86",
+     "source": 5.8648075892757925,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 23.54118451498587,
+    "checker_mae": 5.8648075892757925
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.06",
+     "source": 24.05909162885103,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "5.83",
+     "source": 5.834427410505354,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.05909162885103,
+    "checker_mae": 5.834427410505354
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w05-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "23.13",
+     "source": 23.126406884383414,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "5.83",
+     "source": 5.834033372033011,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 23.126406884383414,
+    "checker_mae": 5.834033372033011
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-combined_joint_w005-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "22.73",
+     "source": 22.72898302429707,
+     "ok": true
+    },
+    "checker_mae": {
+     "reported": "5.87",
+     "source": 5.869649001150873,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 22.72898302429707,
+    "checker_mae": 5.869649001150873
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-full_checker-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.55",
+     "source": 24.550006282921906,
+     "ok": true
+    },
+    "n": {
+     "reported": "66",
+     "source": 66.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.550006282921906,
+    "n": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-full_checker-geometry_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "18.99",
+     "source": 18.985970050470858,
+     "ok": true
+    },
+    "n": {
+     "reported": "66",
+     "source": 66.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 18.985970050470858,
+    "n": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-full_checker-checker_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "18.98",
+     "source": 18.980062636072866,
+     "ok": true
+    },
+    "n": {
+     "reported": "66",
+     "source": 66.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 18.980062636072866,
+    "n": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real1_to_real2-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.45",
+     "source": 24.450179762031027,
+     "ok": true
+    },
+    "n": {
+     "reported": "34",
+     "source": 34.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.450179762031027,
+    "n": 34.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real1_to_real2-geometry_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "20.08",
+     "source": 20.075191921124954,
+     "ok": true
+    },
+    "n": {
+     "reported": "34",
+     "source": 34.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 20.075191921124954,
+    "n": 34.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real1_to_real2-checker_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "20.07",
+     "source": 20.07274116172562,
+     "ok": true
+    },
+    "n": {
+     "reported": "34",
+     "source": 34.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 20.07274116172562,
+    "n": 34.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real1_to_real2-combined_joint_w005",
+   "fields": {
+    "scene_mae": {
+     "reported": "20.07",
+     "source": 20.06653621338314,
+     "ok": true
+    },
+    "n": {
+     "reported": "34",
+     "source": 34.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 20.06653621338314,
+    "n": 34.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real2_to_real1-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.66",
+     "source": 24.65607196136846,
+     "ok": true
+    },
+    "n": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.65607196136846,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real2_to_real1-geometry_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "17.83",
+     "source": 17.828671812900886,
+     "ok": true
+    },
+    "n": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 17.828671812900886,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real2_to_real1-checker_joint",
+   "fields": {
+    "scene_mae": {
+     "reported": "17.82",
+     "source": 17.81909170256681,
+     "ok": true
+    },
+    "n": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 17.81909170256681,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-whole-real2_to_real1-combined_joint_w005",
+   "fields": {
+    "scene_mae": {
+     "reported": "16.54",
+     "source": 16.5381424005989,
+     "ok": true
+    },
+    "n": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 16.5381424005989,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1031-1222-real1-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "54.98",
+     "source": 54.97686389494846,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 54.97686389494846,
+    "wins_vs_raw": 0.0,
+    "n": 107.0,
+    "p_vs_raw": 1.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1031-1222-real1-target_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "50.95",
+     "source": 50.95016830525722,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 50.95016830525722,
+    "wins_vs_raw": 86.0,
+    "n": 107.0,
+    "p_vs_raw": 4.2468149767602245e-11
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1031-1222-real1-source_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "47.84",
+     "source": 47.839726510255986,
+     "ok": true
+    },
+    "wins_vs_raw": {
+     "reported": "100",
+     "source": 100.0,
+     "ok": true
+    },
+    "n": {
+     "reported": "107",
+     "source": 107.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 47.839726510255986,
+    "wins_vs_raw": 100.0,
+    "n": 107.0,
+    "p_vs_raw": 2.4018773979176993e-18
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real1-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.66",
+     "source": 24.65607196136846,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.65607196136846,
+    "wins_vs_raw": 0.0,
+    "n": 32.0,
+    "p_vs_raw": 1.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real1-target_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "17.96",
+     "source": 17.963838089984314,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 17.963838089984314,
+    "wins_vs_raw": 31.0,
+    "n": 32.0,
+    "p_vs_raw": 9.313225746154785e-10
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real1-source_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "19.44",
+     "source": 19.436021632155224,
+     "ok": true
+    },
+    "wins_vs_raw": {
+     "reported": "22",
+     "source": 22.0,
+     "ok": true
+    },
+    "n": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 19.436021632155224,
+    "wins_vs_raw": 22.0,
+    "n": 32.0,
+    "p_vs_raw": 0.00033454643562436104
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real2-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.45",
+     "source": 24.450179762031027,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.450179762031027,
+    "wins_vs_raw": 0.0,
+    "n": 34.0,
+    "p_vs_raw": 1.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real2-target_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "20.25",
+     "source": 20.24622422263105,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 20.24622422263105,
+    "wins_vs_raw": 24.0,
+    "n": 34.0,
+    "p_vs_raw": 0.008589048986323178
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-1222-1031-real2-source_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.56",
+     "source": 24.562175665608244,
+     "ok": true
+    },
+    "wins_vs_raw": {
+     "reported": "15",
+     "source": 15.0,
+     "ok": true
+    },
+    "n": {
+     "reported": "34",
+     "source": 34.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.562175665608244,
+    "wins_vs_raw": 15.0,
+    "n": 34.0,
+    "p_vs_raw": 0.6484179915860295
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526-0526_2-real1-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "47.85",
+     "source": 47.85430247433009,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 47.85430247433009,
+    "wins_vs_raw": 0.0,
+    "n": 30.0,
+    "p_vs_raw": 1.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526-0526_2-real1-target_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.22",
+     "source": 24.217652299393894,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.217652299393894,
+    "wins_vs_raw": 30.0,
+    "n": 30.0,
+    "p_vs_raw": 1.862645149230957e-09
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526-0526_2-real1-source_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "35.62",
+     "source": 35.62307945003402,
+     "ok": true
+    },
+    "wins_vs_raw": {
+     "reported": "29",
+     "source": 29.0,
+     "ok": true
+    },
+    "n": {
+     "reported": "30",
+     "source": 30.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 35.62307945003402,
+    "wins_vs_raw": 29.0,
+    "n": 30.0,
+    "p_vs_raw": 3.725290298461914e-09
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526_2-0526-real1-raw",
+   "fields": {
+    "scene_mae": {
+     "reported": "106.98",
+     "source": 106.97940522339735,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 106.97940522339735,
+    "wins_vs_raw": 0.0,
+    "n": 12.0,
+    "p_vs_raw": 1.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526_2-0526-real1-target_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "83.54",
+     "source": 83.53923597075028,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 83.53923597075028,
+    "wins_vs_raw": 11.0,
+    "n": 12.0,
+    "p_vs_raw": 0.00927734375
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-tr-0526_2-0526-real1-source_checker_field",
+   "fields": {
+    "scene_mae": {
+     "reported": "83.46",
+     "source": 83.46467093307807,
+     "ok": true
+    },
+    "wins_vs_raw": {
+     "reported": "11",
+     "source": 11.0,
+     "ok": true
+    },
+    "n": {
+     "reported": "12",
+     "source": 12.0,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 83.46467093307807,
+    "wins_vs_raw": 11.0,
+    "n": 12.0,
+    "p_vs_raw": 0.0009765625
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-raw-20251031",
+   "fields": {
+    "scene_mae_all": {
+     "reported": "24.55",
+     "source": 24.550006282921906,
+     "ok": true,
+     "derived": "(scene_mae * n + scene_mae_r2 * n_r2) / (n + n_r2)"
+    }
+   },
+   "source": {
+    "scene_mae": 24.65607196136846,
+    "n": 32.0,
+    "scene_mae_r2": 24.450179762031027,
+    "n_r2": 34.0,
+    "scene_mae_all": 24.550006282921906
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-geometry_joint-20251031",
+   "fields": {
+    "scene_mae_all": {
+     "reported": "18.99",
+     "source": 18.985970050470858,
+     "ok": true,
+     "derived": "(scene_mae * n + scene_mae_r2 * n_r2) / (n + n_r2)"
+    }
+   },
+   "source": {
+    "scene_mae": 17.828671812900886,
+    "n": 32.0,
+    "scene_mae_r2": 20.075191921124954,
+    "n_r2": 34.0,
+    "scene_mae_all": 18.985970050470858
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-checker_joint-20251031",
+   "fields": {
+    "scene_mae_all": {
+     "reported": "19.01",
+     "source": 19.01171720685519,
+     "ok": true,
+     "derived": "(scene_mae * n + scene_mae_r2 * n_r2) / (n + n_r2)"
+    }
+   },
+   "source": {
+    "scene_mae": 17.83020792369212,
+    "n": 32.0,
+    "scene_mae_r2": 20.123725943949847,
+    "n_r2": 34.0,
+    "scene_mae_all": 19.01171720685519
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-raw-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "54.98",
+     "source": 54.97686389494846,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 54.97686389494846,
+    "n": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-geometry_joint-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "50.74",
+     "source": 50.74433706224867,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 50.74433706224867,
+    "n": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-checker_joint-20251222",
+   "fields": {
+    "scene_mae": {
+     "reported": "50.71",
+     "source": 50.70701454422405,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 50.70701454422405,
+    "n": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-raw-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "73.04",
+     "source": 73.03948592416674,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 73.03948592416674,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-geometry_joint-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "83.50",
+     "source": 83.50316674486248,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 83.50316674486248,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-checker_joint-20260524",
+   "fields": {
+    "scene_mae": {
+     "reported": "83.08",
+     "source": 83.08146728858742,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 83.08146728858742,
+    "n": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-raw-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "106.98",
+     "source": 106.97940522339735,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 106.97940522339735,
+    "n": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-geometry_joint-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "82.51",
+     "source": 82.51160236366225,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 82.51160236366225,
+    "n": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-checker_joint-20260526",
+   "fields": {
+    "scene_mae": {
+     "reported": "82.14",
+     "source": 82.14157177625816,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 82.14157177625816,
+    "n": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-raw-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "47.85",
+     "source": 47.85430247433009,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 47.85430247433009,
+    "n": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-geometry_joint-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.41",
+     "source": 24.407852220477547,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.407852220477547,
+    "n": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-allchecker-checker_joint-20260526_2",
+   "fields": {
+    "scene_mae": {
+     "reported": "24.32",
+     "source": 24.32344456372775,
+     "ok": true
+    }
+   },
+   "source": {
+    "scene_mae": 24.32344456372775,
+    "n": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-curve_only-20251031",
+   "fields": {
+    "mae": {
+     "reported": "24.521",
+     "source": 24.52052073431924,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 24.52052073431924,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_geometry-20251031",
+   "fields": {
+    "mae": {
+     "reported": "19.144",
+     "source": 19.143793676690805,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.143793676690805,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint5-20251031",
+   "fields": {
+    "mae": {
+     "reported": "19.129",
+     "source": 19.129459473279752,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.129459473279752,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint005-20251031",
+   "fields": {
+    "mae": {
+     "reported": "17.817",
+     "source": 17.817062241876034,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.817062241876034,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_geometry-20251031",
+   "fields": {
+    "mae": {
+     "reported": "19.151",
+     "source": 19.151286541168908,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.151286541168908,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint5-20251031",
+   "fields": {
+    "mae": {
+     "reported": "19.228",
+     "source": 19.2275728858044,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.2275728858044,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint005-20251031",
+   "fields": {
+    "mae": {
+     "reported": "17.806",
+     "source": 17.806302329320133,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.806302329320133,
+    "frames": 66.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-curve_only-20251222",
+   "fields": {
+    "mae": {
+     "reported": "54.978",
+     "source": 54.977638655789725,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 54.977638655789725,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_geometry-20251222",
+   "fields": {
+    "mae": {
+     "reported": "50.860",
+     "source": 50.859823637328844,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 50.859823637328844,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint5-20251222",
+   "fields": {
+    "mae": {
+     "reported": "50.829",
+     "source": 50.829254085612575,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 50.829254085612575,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint005-20251222",
+   "fields": {
+    "mae": {
+     "reported": "48.502",
+     "source": 48.50181208203314,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 48.50181208203314,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_geometry-20251222",
+   "fields": {
+    "mae": {
+     "reported": "51.152",
+     "source": 51.152066320409254,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 51.152066320409254,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint5-20251222",
+   "fields": {
+    "mae": {
+     "reported": "51.116",
+     "source": 51.116456781219966,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 51.116456781219966,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint005-20251222",
+   "fields": {
+    "mae": {
+     "reported": "48.806",
+     "source": 48.806228830803946,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 48.806228830803946,
+    "frames": 107.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-curve_only-20260524",
+   "fields": {
+    "mae": {
+     "reported": "72.939",
+     "source": 72.93945837465944,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 72.93945837465944,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_geometry-20260524",
+   "fields": {
+    "mae": {
+     "reported": "82.978",
+     "source": 82.9777571152454,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.9777571152454,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint5-20260524",
+   "fields": {
+    "mae": {
+     "reported": "82.778",
+     "source": 82.77760748860884,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.77760748860884,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint005-20260524",
+   "fields": {
+    "mae": {
+     "reported": "70.935",
+     "source": 70.93517159208673,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 70.93517159208673,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_geometry-20260524",
+   "fields": {
+    "mae": {
+     "reported": "82.928",
+     "source": 82.92811545644571,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.92811545644571,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint5-20260524",
+   "fields": {
+    "mae": {
+     "reported": "82.694",
+     "source": 82.69359952378636,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.69359952378636,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint005-20260524",
+   "fields": {
+    "mae": {
+     "reported": "70.841",
+     "source": 70.84070728786389,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 70.84070728786389,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-curve_only-20260526",
+   "fields": {
+    "mae": {
+     "reported": "108.962",
+     "source": 108.96199848658627,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 108.96199848658627,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_geometry-20260526",
+   "fields": {
+    "mae": {
+     "reported": "82.971",
+     "source": 82.9714993611962,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.9714993611962,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint5-20260526",
+   "fields": {
+    "mae": {
+     "reported": "82.664",
+     "source": 82.66356162817779,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 82.66356162817779,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint005-20260526",
+   "fields": {
+    "mae": {
+     "reported": "76.046",
+     "source": 76.04556365307614,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 76.04556365307614,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_geometry-20260526",
+   "fields": {
+    "mae": {
+     "reported": "87.099",
+     "source": 87.09850321223661,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 87.09850321223661,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint5-20260526",
+   "fields": {
+    "mae": {
+     "reported": "86.523",
+     "source": 86.52253957211747,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 86.52253957211747,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint005-20260526",
+   "fields": {
+    "mae": {
+     "reported": "76.250",
+     "source": 76.24988868931783,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 76.24988868931783,
+    "frames": 12.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-curve_only-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "47.852",
+     "source": 47.85172486716691,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 47.85172486716691,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_geometry-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "24.236",
+     "source": 24.235702685677335,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 24.235702685677335,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint5-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "24.059",
+     "source": 24.05905279486372,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 24.05905279486372,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-free_joint005-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "22.730",
+     "source": 22.730034036613848,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 22.730034036613848,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_geometry-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "23.785",
+     "source": 23.784987750019877,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 23.784987750019877,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint5-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "23.655",
+     "source": 23.65470075960963,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 23.65470075960963,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-real-linear_joint005-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "22.870",
+     "source": 22.86998172752975,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 22.86998172752975,
+    "frames": 30.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-curve_only-20251031",
+   "fields": {
+    "mae": {
+     "reported": "14.075",
+     "source": 14.075398295888549,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 14.075398295888549,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_geometry-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.091",
+     "source": 7.091268817241975,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.091268817241975,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint5-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.098",
+     "source": 7.098258860986733,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.098258860986733,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint005-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.546",
+     "source": 7.5458907335511975,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.5458907335511975,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_geometry-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.036",
+     "source": 7.035726040390357,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.035726040390357,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint5-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.041",
+     "source": 7.040705007754048,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.040705007754048,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint005-20251031",
+   "fields": {
+    "mae": {
+     "reported": "7.559",
+     "source": 7.559278068525345,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 7.559278068525345,
+    "frames": 24.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-curve_only-20251222",
+   "fields": {
+    "mae": {
+     "reported": "12.567",
+     "source": 12.566610429492233,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 12.566610429492233,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_geometry-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.088",
+     "source": 6.088275731634723,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.088275731634723,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint5-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.087",
+     "source": 6.0865750524997955,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.0865750524997955,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint005-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.333",
+     "source": 6.333321389812524,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.333321389812524,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_geometry-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.198",
+     "source": 6.197680620502809,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.197680620502809,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint5-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.194",
+     "source": 6.19423025722547,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.19423025722547,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint005-20251222",
+   "fields": {
+    "mae": {
+     "reported": "6.413",
+     "source": 6.413154961588365,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 6.413154961588365,
+    "frames": 43.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-curve_only-20260524",
+   "fields": {
+    "mae": {
+     "reported": "19.336",
+     "source": 19.335869284123742,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.335869284123742,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_geometry-20260524",
+   "fields": {
+    "mae": {
+     "reported": "17.901",
+     "source": 17.90120547485379,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.90120547485379,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint5-20260524",
+   "fields": {
+    "mae": {
+     "reported": "17.911",
+     "source": 17.910521551811684,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.910521551811684,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint005-20260524",
+   "fields": {
+    "mae": {
+     "reported": "21.564",
+     "source": 21.563642240631662,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 21.563642240631662,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_geometry-20260524",
+   "fields": {
+    "mae": {
+     "reported": "17.845",
+     "source": 17.845323417518077,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.845323417518077,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint5-20260524",
+   "fields": {
+    "mae": {
+     "reported": "17.855",
+     "source": 17.855085877217498,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.855085877217498,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint005-20260524",
+   "fields": {
+    "mae": {
+     "reported": "21.507",
+     "source": 21.50684402152089,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 21.50684402152089,
+    "frames": 27.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-curve_only-20260526",
+   "fields": {
+    "mae": {
+     "reported": "36.929",
+     "source": 36.92941187941199,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 36.92941187941199,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_geometry-20260526",
+   "fields": {
+    "mae": {
+     "reported": "16.734",
+     "source": 16.734137428659775,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 16.734137428659775,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint5-20260526",
+   "fields": {
+    "mae": {
+     "reported": "16.688",
+     "source": 16.68757995309465,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 16.68757995309465,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint005-20260526",
+   "fields": {
+    "mae": {
+     "reported": "18.656",
+     "source": 18.656031452786543,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 18.656031452786543,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_geometry-20260526",
+   "fields": {
+    "mae": {
+     "reported": "17.246",
+     "source": 17.245867512581476,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.245867512581476,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint5-20260526",
+   "fields": {
+    "mae": {
+     "reported": "17.178",
+     "source": 17.17824228398462,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 17.17824228398462,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint005-20260526",
+   "fields": {
+    "mae": {
+     "reported": "19.639",
+     "source": 19.639448368384556,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 19.639448368384556,
+    "frames": 16.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-curve_only-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "18.013",
+     "source": 18.012525453764034,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 18.012525453764034,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_geometry-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.834",
+     "source": 5.834280707109327,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.834280707109327,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint5-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.835",
+     "source": 5.834652236770252,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.834652236770252,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-free_joint005-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.869",
+     "source": 5.869220596281454,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.869220596281454,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_geometry-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.867",
+     "source": 5.86719648717692,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.86719648717692,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint5-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.866",
+     "source": 5.865651666185205,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.865651666185205,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-checker-linear_joint005-20260526_2",
+   "fields": {
+    "mae": {
+     "reported": "5.888",
+     "source": 5.887605494309279,
+     "ok": true
+    }
+   },
+   "source": {
+    "mae": 5.887605494309279,
+    "frames": 32.0
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-real-20251031",
+   "fields": {
+    "mean_delta": {
+     "reported": "-1.327",
+     "source": -1.3267314348147792,
+     "ok": true
+    },
+    "wins": {
+     "reported": "54",
+     "source": 54.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "66",
+     "source": 66.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "1.65e-7",
+     "source": 1.6495576078745094e-07,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": -1.3267314348147792,
+    "wins": 54.0,
+    "frames": 66.0,
+    "p": 1.6495576078745094e-07
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-checker-20251031",
+   "fields": {
+    "mean_delta": {
+     "reported": "+0.455",
+     "source": 0.45462191630922305,
+     "ok": true
+    },
+    "wins": {
+     "reported": "12",
+     "source": 12.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "24",
+     "source": 24.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "0.747",
+     "source": 0.746925950050354,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": 0.45462191630922305,
+    "wins": 12.0,
+    "frames": 24.0,
+    "p": 0.746925950050354
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-real-20251222",
+   "fields": {
+    "mean_delta": {
+     "reported": "-2.358",
+     "source": -2.3580115552956986,
+     "ok": true
+    },
+    "wins": {
+     "reported": "100",
+     "source": 100.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "107",
+     "source": 107.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "2.61e-18",
+     "source": 2.608327570832747e-18,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": -2.3580115552956986,
+    "wins": 100.0,
+    "frames": 107.0,
+    "p": 2.608327570832747e-18
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-checker-20251222",
+   "fields": {
+    "mean_delta": {
+     "reported": "+0.245",
+     "source": 0.2450456581778022,
+     "ok": true
+    },
+    "wins": {
+     "reported": "23",
+     "source": 23.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "43",
+     "source": 43.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "0.385",
+     "source": 0.38507096484067915,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": 0.2450456581778022,
+    "wins": 23.0,
+    "frames": 43.0,
+    "p": 0.38507096484067915
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-real-20260524",
+   "fields": {
+    "mean_delta": {
+     "reported": "-12.043",
+     "source": -12.042585523158667,
+     "ok": true
+    },
+    "wins": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "4.66e-10",
+     "source": 4.656612873077393e-10,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": -12.042585523158667,
+    "wins": 32.0,
+    "frames": 32.0,
+    "p": 4.656612873077393e-10
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-checker-20260524",
+   "fields": {
+    "mean_delta": {
+     "reported": "+3.662",
+     "source": 3.6624367657778776,
+     "ok": true
+    },
+    "wins": {
+     "reported": "14",
+     "source": 14.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "27",
+     "source": 27.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "0.279",
+     "source": 0.27924175560474396,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": 3.6624367657778776,
+    "wins": 14.0,
+    "frames": 27.0,
+    "p": 0.27924175560474396
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-real-20260526",
+   "fields": {
+    "mean_delta": {
+     "reported": "-6.926",
+     "source": -6.925935708120053,
+     "ok": true
+    },
+    "wins": {
+     "reported": "12",
+     "source": 12.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "12",
+     "source": 12.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "4.88e-4",
+     "source": 0.00048828125,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": -6.925935708120053,
+    "wins": 12.0,
+    "frames": 12.0,
+    "p": 0.00048828125
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-checker-20260526",
+   "fields": {
+    "mean_delta": {
+     "reported": "+1.922",
+     "source": 1.921894024126766,
+     "ok": true
+    },
+    "wins": {
+     "reported": "2",
+     "source": 2.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "16",
+     "source": 16.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "0.00336",
+     "source": 0.00335693359375,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": 1.921894024126766,
+    "wins": 2.0,
+    "frames": 16.0,
+    "p": 0.00335693359375
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-real-20260526_2",
+   "fields": {
+    "mean_delta": {
+     "reported": "-1.506",
+     "source": -1.5056686490634843,
+     "ok": true
+    },
+    "wins": {
+     "reported": "26",
+     "source": 26.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "30",
+     "source": 30.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "7.99e-6",
+     "source": 7.994472980499268e-06,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": -1.5056686490634843,
+    "wins": 26.0,
+    "frames": 30.0,
+    "p": 7.994472980499268e-06
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-paired-checker-20260526_2",
+   "fields": {
+    "mean_delta": {
+     "reported": "+0.035",
+     "source": 0.03493988917212586,
+     "ok": true
+    },
+    "wins": {
+     "reported": "18",
+     "source": 18.0,
+     "ok": true
+    },
+    "frames": {
+     "reported": "32",
+     "source": 32.0,
+     "ok": true
+    },
+    "p": {
+     "reported": "0.665",
+     "source": 0.6645215428434312,
+     "ok": true
+    }
+   },
+   "source": {
+    "mean_delta": 0.03493988917212586,
+    "wins": 18.0,
+    "frames": 32.0,
+    "p": 0.6645215428434312
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TL-20251031",
+   "fields": {
+    "raw": {
+     "reported": "34.64",
+     "source": 34.63530249257844,
+     "ok": true
+    },
+    "field": {
+     "reported": "9.05",
+     "source": 9.053014222131706,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 34.63530249257844,
+    "test_frames": 3.0,
+    "field": 9.053014222131706,
+    "max_error": 39.055023401071594
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BL-20251031",
+   "fields": {
+    "raw": {
+     "reported": "16.07",
+     "source": 16.06581994402427,
+     "ok": true
+    },
+    "field": {
+     "reported": "7.69",
+     "source": 7.691491509768223,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 16.06581994402427,
+    "test_frames": 12.0,
+    "field": 7.691491509768223,
+    "max_error": 36.738729407975825
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BR-20251031",
+   "fields": {
+    "raw": {
+     "reported": "28.59",
+     "source": 28.589535153256765,
+     "ok": true
+    },
+    "field": {
+     "reported": "8.34",
+     "source": 8.34457508287878,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 28.589535153256765,
+    "test_frames": 9.0,
+    "field": 8.34457508287878,
+    "max_error": 32.589334512359756
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TL-20251222",
+   "fields": {
+    "raw": {
+     "reported": "12.98",
+     "source": 12.980455999560682,
+     "ok": true
+    },
+    "field": {
+     "reported": "8.72",
+     "source": 8.721522947906236,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 12.980455999560682,
+    "test_frames": 6.0,
+    "field": 8.721522947906236,
+    "max_error": 27.56111746817396
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TR-20251222",
+   "fields": {
+    "raw": {
+     "reported": "29.11",
+     "source": 29.11358269773553,
+     "ok": true
+    },
+    "field": {
+     "reported": "4.99",
+     "source": 4.989566967699554,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 29.11358269773553,
+    "test_frames": 5.0,
+    "field": 4.989566967699554,
+    "max_error": 18.704474464904024
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BL-20251222",
+   "fields": {
+    "raw": {
+     "reported": "16.97",
+     "source": 16.97155968438629,
+     "ok": true
+    },
+    "field": {
+     "reported": "6.44",
+     "source": 6.440774936767298,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 16.97155968438629,
+    "test_frames": 24.0,
+    "field": 6.440774936767298,
+    "max_error": 32.13462070027299
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BR-20251222",
+   "fields": {
+    "raw": {
+     "reported": "12.75",
+     "source": 12.75260606377538,
+     "ok": true
+    },
+    "field": {
+     "reported": "9.52",
+     "source": 9.515809599071375,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 12.75260606377538,
+    "test_frames": 8.0,
+    "field": 9.515809599071375,
+    "max_error": 39.188704205576414
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TL-20260524",
+   "fields": {
+    "raw": {
+     "reported": "22.51",
+     "source": 22.5050969716136,
+     "ok": true
+    },
+    "field": {
+     "reported": "29.32",
+     "source": 29.316956222138977,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 22.5050969716136,
+    "test_frames": 1.0,
+    "field": 29.316956222138977,
+    "max_error": 48.64563866532194
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TR-20260524",
+   "fields": {
+    "raw": {
+     "reported": "32.67",
+     "source": 32.66644498155833,
+     "ok": true
+    },
+    "field": {
+     "reported": "32.81",
+     "source": 32.81337218827043,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 32.66644498155833,
+    "test_frames": 4.0,
+    "field": 32.81337218827043,
+    "max_error": 127.01511030537131
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BL-20260524",
+   "fields": {
+    "raw": {
+     "reported": "21.81",
+     "source": 21.809967279608284,
+     "ok": true
+    },
+    "field": {
+     "reported": "25.64",
+     "source": 25.63696196483217,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 21.809967279608284,
+    "test_frames": 7.0,
+    "field": 25.63696196483217,
+    "max_error": 105.62179573202138
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BR-20260524",
+   "fields": {
+    "raw": {
+     "reported": "13.59",
+     "source": 13.58630546822563,
+     "ok": true
+    },
+    "field": {
+     "reported": "18.07",
+     "source": 18.072807670256374,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 13.58630546822563,
+    "test_frames": 15.0,
+    "field": 18.072807670256374,
+    "max_error": 71.06052701150156
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BL-20260526",
+   "fields": {
+    "raw": {
+     "reported": "84.96",
+     "source": 84.95648673469655,
+     "ok": true
+    },
+    "field": {
+     "reported": "48.49",
+     "source": 48.494622097764186,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 84.95648673469655,
+    "test_frames": 11.0,
+    "field": 48.494622097764186,
+    "max_error": 528.6164230874417
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BR-20260526",
+   "fields": {
+    "raw": {
+     "reported": "46.75",
+     "source": 46.7461744935277,
+     "ok": true
+    },
+    "field": {
+     "reported": "24.74",
+     "source": 24.74444204149163,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 46.7461744935277,
+    "test_frames": 5.0,
+    "field": 24.74444204149163,
+    "max_error": 122.36891430515448
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-TL-20260526_2",
+   "fields": {
+    "raw": {
+     "reported": "19.26",
+     "source": 19.264755344695438,
+     "ok": true
+    },
+    "field": {
+     "reported": "7.33",
+     "source": 7.328687306695217,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 19.264755344695438,
+    "test_frames": 5.0,
+    "field": 7.328687306695217,
+    "max_error": 32.46202199033132
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BL-20260526_2",
+   "fields": {
+    "raw": {
+     "reported": "34.40",
+     "source": 34.40356489344098,
+     "ok": true
+    },
+    "field": {
+     "reported": "5.07",
+     "source": 5.0650202387311145,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 34.40356489344098,
+    "test_frames": 15.0,
+    "field": 5.0650202387311145,
+    "max_error": 34.90214762056064
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E46-quadrant-BR-20260526_2",
+   "fields": {
+    "raw": {
+     "reported": "23.51",
+     "source": 23.508395519121013,
+     "ok": true
+    },
+    "field": {
+     "reported": "6.34",
+     "source": 6.339929069766644,
+     "ok": true
+    }
+   },
+   "source": {
+    "raw": 23.508395519121013,
+    "test_frames": 12.0,
+    "field": 6.339929069766644,
+    "max_error": 31.770290377886795
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E38-pair-20251031",
+   "fields": {},
+   "source": {
+    "scene_mae": 17.81653258253084,
+    "checker_mae": 7.546280895842815,
+    "scene_ref": 19.08777646785363,
+    "checker_ref": 7.049628943315111,
+    "scene_raw": 24.520520734330223,
+    "checker_raw": 14.075398295868345,
+    "dscene": -1.2712438853227894,
+    "dchecker": 0.49665195252770467,
+    "dfield_scene": -5.432744266476593
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E46-fieldpair-20251031",
+   "fields": {},
+   "source": {
+    "mae": 19.143793676690805,
+    "frames": 66.0,
+    "mae_curve": 24.52052073431924,
+    "dfield": -5.376727057628436
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E38-pair-20251222",
+   "fields": {},
+   "source": {
+    "scene_mae": 48.501099073571446,
+    "checker_mae": 6.333616947566922,
+    "scene_ref": 51.33069766207468,
+    "checker_ref": 6.168868778753189,
+    "scene_raw": 54.97763865580736,
+    "checker_raw": 12.566610429482315,
+    "dscene": -2.829598588503231,
+    "dchecker": 0.1647481688137331,
+    "dfield_scene": -3.6469409937326844
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E46-fieldpair-20251222",
+   "fields": {},
+   "source": {
+    "mae": 50.859823637328844,
+    "frames": 107.0,
+    "mae_curve": 54.977638655789725,
+    "dfield": -4.117815018460881
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E38-pair-20260524",
+   "fields": {},
+   "source": {
+    "scene_mae": 70.93509885770165,
+    "checker_mae": 21.563591383991373,
+    "scene_ref": 79.12807323929593,
+    "checker_ref": 18.166108343714452,
+    "scene_raw": 72.93945837467086,
+    "checker_raw": 19.335869284117095,
+    "dscene": -8.192974381594283,
+    "dchecker": 3.3974830402769207,
+    "dfield_scene": 6.188614864625066
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E46-fieldpair-20260524",
+   "fields": {},
+   "source": {
+    "mae": 82.9777571152454,
+    "frames": 32.0,
+    "mae_curve": 72.93945837465944,
+    "dfield": 10.038298740585958
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E38-pair-20260526",
+   "fields": {},
+   "source": {
+    "scene_mae": 75.9715916991782,
+    "checker_mae": 18.64975685467439,
+    "scene_ref": 84.25056752589364,
+    "checker_ref": 16.867399042436425,
+    "scene_raw": 108.9619984865861,
+    "checker_raw": 36.92941187941815,
+    "dscene": -8.278975826715438,
+    "dchecker": 1.782357812237965,
+    "dfield_scene": -24.711430960692454
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E46-fieldpair-20260526",
+   "fields": {},
+   "source": {
+    "mae": 82.9714993611962,
+    "frames": 12.0,
+    "mae_curve": 108.96199848658627,
+    "dfield": -25.990499125390073
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E38-pair-20260526_2",
+   "fields": {},
+   "source": {
+    "scene_mae": 22.72898302429707,
+    "checker_mae": 5.869649001150873,
+    "scene_ref": 23.54118451498587,
+    "checker_ref": 5.8648075892757925,
+    "scene_raw": 47.85172486715623,
+    "checker_raw": 18.012525453755387,
+    "dscene": -0.8122014906887998,
+    "dchecker": 0.004841411875080581,
+    "dfield_scene": -24.31054035217036
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E46-fieldpair-20260526_2",
+   "fields": {},
+   "source": {
+    "mae": 24.235702685677335,
+    "frames": 30.0,
+    "mae_curve": 47.85172486716691,
+    "dfield": -23.616022181489573
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E37-pair-20241013",
+   "fields": {},
+   "source": {
+    "photo_l1": 0.01736971433274448,
+    "checker_mae": 4.412788833608602,
+    "texture_lk_mae": 8.495383682036126,
+    "texture_lk_raw": 11.455861605041132,
+    "checker_raw": 5.695486440309085,
+    "dlk": -2.9604779230050067
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E37-pair-20241111",
+   "fields": {},
+   "source": {
+    "photo_l1": 0.017445852359135944,
+    "checker_mae": 2.2881551072030586,
+    "texture_lk_mae": 4.22064350073095,
+    "texture_lk_raw": 14.077656835636624,
+    "checker_raw": 10.589730948657422,
+    "dlk": -9.857013334905673
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E37-pair-20241126",
+   "fields": {},
+   "source": {
+    "photo_l1": 0.01638870214422544,
+    "checker_mae": 2.472198231714195,
+    "texture_lk_mae": 5.950795152579696,
+    "texture_lk_raw": 21.680781218609958,
+    "checker_raw": 15.948426099774899,
+    "dlk": -15.729986066030262
+   },
+   "problems": [],
+   "status": "source_only"
+  },
+  {
+   "id": "R-E44-white-20251222",
+   "fields": {
+    "rms": {
+     "reported": "0.0490",
+     "source": 0.04896607272851825,
+     "ok": true
+    },
+    "p99": {
+     "reported": "0.1267",
+     "source": 0.1266569938647236,
+     "ok": true
+    },
+    "max": {
+     "reported": "0.1645",
+     "source": 0.16452165977014455,
+     "ok": true
+    }
+   },
+   "source": {
+    "rms": 0.04896607272851825,
+    "p99": 0.1266569938647236,
+    "max": 0.16452165977014455
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E44-white-20260319",
+   "fields": {
+    "rms": {
+     "reported": "0.1224",
+     "source": 0.12237007633592102,
+     "ok": true
+    },
+    "p99": {
+     "reported": "0.3360",
+     "source": 0.33598681991655677,
+     "ok": true
+    },
+    "max": {
+     "reported": "0.5821",
+     "source": 0.5820832751111987,
+     "ok": true
+    }
+   },
+   "source": {
+    "rms": 0.12237007633592102,
+    "p99": 0.33598681991655677,
+    "max": 0.5820832751111987
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E44-white-20260524",
+   "fields": {
+    "rms": {
+     "reported": "0.2874",
+     "source": 0.2873963015374856,
+     "ok": true
+    },
+    "p99": {
+     "reported": "1.4427",
+     "source": 1.442709315838494,
+     "ok": true
+    },
+    "max": {
+     "reported": "3.6742",
+     "source": 3.6741988545055326,
+     "ok": true
+    }
+   },
+   "source": {
+    "rms": 0.2873963015374856,
+    "p99": 1.442709315838494,
+    "max": 3.6741988545055326
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E44-white-20260526",
+   "fields": {
+    "rms": {
+     "reported": "0.1070",
+     "source": 0.10699504159105223,
+     "ok": true
+    },
+    "p99": {
+     "reported": "0.2852",
+     "source": 0.28522667407319796,
+     "ok": true
+    },
+    "max": {
+     "reported": "0.4462",
+     "source": 0.4462217451281317,
+     "ok": true
+    }
+   },
+   "source": {
+    "rms": 0.10699504159105223,
+    "p99": 0.28522667407319796,
+    "max": 0.4462217451281317
+   },
+   "problems": [],
+   "status": "verified"
+  },
+  {
+   "id": "R-E44-white-20260526_2",
+   "fields": {
+    "rms": {
+     "reported": "0.0726",
+     "source": 0.07261048054330164,
+     "ok": true
+    },
+    "p99": {
+     "reported": "0.2018",
+     "source": 0.20179094483049034,
+     "ok": true
+    },
+    "max": {
+     "reported": "0.2903",
+     "source": 0.2903385350242781,
+     "ok": true
+    }
+   },
+   "source": {
+    "rms": 0.07261048054330164,
+    "p99": 0.20179094483049034,
+    "max": 0.2903385350242781
+   },
+   "problems": [],
+   "status": "verified"
   }
  ],
  "v3": [
@@ -12790,10 +16839,15 @@
   "SF-03": {
    "MLA-65MP-9x9": {
     "↓": {
+     "rows": 2,
+     "datasets": [
+      "DS-20251222"
+     ]
+    },
+    "n/a": {
      "rows": 3,
      "datasets": [
-      "DS-20251031",
-      "DS-20251222"
+      "DS-20251031"
      ]
     }
    }
@@ -12937,17 +16991,13 @@
       "DS-ubuntu-0916"
      ]
     },
-    "↓": {
-     "rows": 2,
+    "n/a": {
+     "rows": 15,
      "datasets": [
+      "DS-20251031",
       "DS-20251222",
+      "DS-20260526",
       "DS-20260526_2"
-     ]
-    },
-    "↑": {
-     "rows": 1,
-     "datasets": [
-      "DS-20251031"
      ]
     }
    }
@@ -13798,6 +17848,168 @@
      ]
     }
    }
+  },
+  "TX-01": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 24,
+     "datasets": [
+      "DS-20241013",
+      "DS-20241111",
+      "DS-20241126[SR-02]"
+     ]
+    }
+   }
+  },
+  "TX-02": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 21,
+     "datasets": [
+      "DS-20241013",
+      "DS-20241111",
+      "DS-20241126[SR-02]"
+     ]
+    }
+   }
+  },
+  "TX-03": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 21,
+     "datasets": [
+      "DS-20241013",
+      "DS-20241111",
+      "DS-20241126[SR-02]"
+     ]
+    }
+   }
+  },
+  "TX-04": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 23,
+     "datasets": [
+      "DS-20251031",
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "n/a": {
+     "rows": 3,
+     "datasets": [
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
+  },
+  "TX-05": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 12,
+     "datasets": [
+      "DS-20251031",
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "n/a": {
+     "rows": 3,
+     "datasets": [
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
+  },
+  "TX-06": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 56,
+     "datasets": [
+      "DS-20251031",
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "n/a": {
+     "rows": 14,
+     "datasets": [
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
+  },
+  "TX-07": {
+   "MLA-65MP-9x9": {
+    "↓": {
+     "rows": 12,
+     "datasets": [
+      "DS-20251031",
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "↑": {
+     "rows": 4,
+     "datasets": [
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
+  },
+  "TX-08": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 8,
+     "datasets": [
+      "DS-20251031",
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "n/a": {
+     "rows": 2,
+     "datasets": [
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
+  },
+  "X-04": {
+   "MLA-65MP-9x9": {
+    "n/a": {
+     "rows": 3,
+     "datasets": [
+      "DS-20251222",
+      "DS-20260526",
+      "DS-20260526_2"
+     ]
+    }
+   },
+   "MLA-20MP-9x9": {
+    "n/a": {
+     "rows": 2,
+     "datasets": [
+      "DS-20260319[SR-01]",
+      "DS-20260524[SR-01]"
+     ]
+    }
+   }
   }
  },
  "v5": {
@@ -14536,6 +18748,146 @@
     "claim": "X-03",
     "row": "R-E44-real-field-local_full_current-20260524",
     "outcome": "Δ≥0"
+   },
+   {
+    "claim": "TX-04",
+    "row": "R-E38-allchecker-raw-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-04",
+    "row": "R-E38-allchecker-geometry_joint-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-04",
+    "row": "R-E38-allchecker-checker_joint-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-05",
+    "row": "R-E38-pair-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-05",
+    "row": "R-E46-paired-real-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-05",
+    "row": "R-E46-paired-checker-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-curve_only-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-free_geometry-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-free_joint5-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-free_joint005-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-linear_geometry-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-linear_joint5-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-real-linear_joint005-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-curve_only-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-free_geometry-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-free_joint5-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-free_joint005-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-linear_geometry-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-linear_joint5-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-06",
+    "row": "R-E46-checker-linear_joint005-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-07",
+    "row": "R-E46-quadrant-TL-20260524",
+    "outcome": "↑"
+   },
+   {
+    "claim": "TX-07",
+    "row": "R-E46-quadrant-TR-20260524",
+    "outcome": "↑"
+   },
+   {
+    "claim": "TX-07",
+    "row": "R-E46-quadrant-BL-20260524",
+    "outcome": "↑"
+   },
+   {
+    "claim": "TX-07",
+    "row": "R-E46-quadrant-BR-20260524",
+    "outcome": "↑"
+   },
+   {
+    "claim": "TX-08",
+    "row": "R-E38-pair-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-08",
+    "row": "R-E46-fieldpair-20260524",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "X-04",
+    "row": "R-E44-white-20260319",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "X-04",
+    "row": "R-E44-white-20260524",
+    "outcome": "n/a"
    }
   ],
   "SR-02": [
@@ -14677,6 +19029,116 @@
    {
     "claim": "X-02",
     "row": "R-E18-20250414",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-pair-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-raw-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_scalar-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_vector-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_texture-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_texture_fine-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_joint-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-01",
+    "row": "R-E37-corner_geometry_l1-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-raw-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_scalar-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_vector-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_texture-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_texture_fine-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_joint-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-02",
+    "row": "R-E37-corner_geometry_l1-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-raw-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_scalar-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_vector-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_texture-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_texture_fine-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_joint-20241126",
+    "outcome": "n/a"
+   },
+   {
+    "claim": "TX-03",
+    "row": "R-E37-corner_geometry_l1-20241126",
     "outcome": "n/a"
    }
   ],
@@ -15186,6 +19648,145 @@
     "DS-20251031",
     "DS-20251031",
     "DS-20251031"
+   ]
+  },
+  {
+   "id": "CC-TX-01",
+   "claim": "TX-05",
+   "text": "E38联合λ=0.05场景误差低于角点XY的批数",
+   "reported": "5/5",
+   "computed": "5/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20260524",
+    "DS-20260526",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-02",
+   "claim": "TX-05",
+   "text": "E38联合λ=0.05棋盘误差高于角点XY的批数（登记派生）",
+   "reported": "5/5",
+   "computed": "5/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20260524",
+    "DS-20260526",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-03",
+   "claim": "TX-05",
+   "text": "E46 free J.05相对G场景帧级显著改善的批数",
+   "reported": "5/5",
+   "computed": "5/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20260524",
+    "DS-20260526",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-04",
+   "claim": "TX-05",
+   "text": "E46 free J.05相对G棋盘帧级显著退化的批数",
+   "reported": "1/5",
+   "computed": "1/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20260526"
+   ]
+  },
+  {
+   "id": "CC-TX-05",
+   "claim": "TX-07",
+   "text": "0524以外四批poly2象限均值改善数",
+   "reported": "12/12",
+   "computed": "12/12",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251031",
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20251222",
+    "DS-20251222",
+    "DS-20251222",
+    "DS-20260526",
+    "DS-20260526",
+    "DS-20260526_2",
+    "DS-20260526_2",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-06",
+   "claim": "TX-07",
+   "text": "0524 poly2象限改善数（登记派生）",
+   "reported": "0/4",
+   "computed": "0/4",
+   "ok": true,
+   "numerator_datasets": []
+  },
+  {
+   "id": "CC-TX-07",
+   "claim": "TX-08",
+   "text": "E38普通场景加入角点场后改善的批数（登记派生）",
+   "reported": "4/5",
+   "computed": "4/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20260526",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-08",
+   "claim": "TX-08",
+   "text": "E46普通场景free G相对curve改善的批数（登记派生）",
+   "reported": "4/5",
+   "computed": "4/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20251031",
+    "DS-20251222",
+    "DS-20260526",
+    "DS-20260526_2"
+   ]
+  },
+  {
+   "id": "CC-TX-09",
+   "claim": "TX-01",
+   "text": "E37棋盘空间场改善独立纹理LK的批数",
+   "reported": "3/3",
+   "computed": "3/3",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20241013",
+    "DS-20241111",
+    "DS-20241126"
+   ]
+  },
+  {
+   "id": "CC-SR-01",
+   "claim": "X-04",
+   "text": "White局部中心全格位移p99超过1px的源数（登记派生）",
+   "reported": "1/5",
+   "computed": "1/5",
+   "ok": true,
+   "numerator_datasets": [
+    "DS-20260524"
    ]
   }
  ],

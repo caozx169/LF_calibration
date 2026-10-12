@@ -29,7 +29,7 @@
 **在棋盘上冻结的field，迁移到未参与拟合的场景仍降低误差**
 
 - 范围：hardware=1222（pointboard，单参考SL）、1031（普通场景）
-- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: ↓ 3行/2批
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/1批, ↓ 2行/1批
 - 支持：[E13](../../experiments/20261004_pointboard_independent.md)；[E38](../../experiments/20261009_natural_texture_e38.md)
 - 边界：pointboard绝对水平高于棋盘留出，仅组内比较；1031场景为SL相对参考
 - 下一步：其他已有场景的批次（0526/0526_2 real）按同协议补测
@@ -57,7 +57,7 @@
 **跨会话/跨批复用时，仅迁移field并在目标重拟A/C通常有效；field＋A/C整包冻结在光学状态改变时失效；迁移有方向性**
 
 - 范围：hardware=Ubuntu五会话（50mm七月、0811 refocus、0916 105mm）；1031↔1222；0526→0526_2
-- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: + 23行/5批, ns 14行/5批, ↑ 1行/1批, ↓ 2行/2批, − 3行/3批
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: + 23行/5批, n/a 15行/4批, ns 14行/5批, − 3行/3批
 - 支持：[E28](../../experiments/20261009_deploy_history_validation_e28.md)；[E38](../../experiments/20261009_natural_texture_e38.md)
 - 反例/限制：[E28](../../experiments/20261009_deploy_history_validation_e28.md)：指向0916（换105mm）的3/4个field-only方向未检出帧级差异；[E38](../../experiments/20261009_natural_texture_e38.md)：1222→1031 real2未改善
 - 边界：迁移收益始终弱于目标自拟field；不证明两场物理相同
@@ -99,8 +99,8 @@
 
 - 范围：hardware=MLA-20MP-9x9
 - 硬件覆盖（按MLA，结局 行数/批数）：MLA-20MP-9x9: ns 8行/2批, − 1行/1批
-- 支持：[E19](../../experiments/20261007_corner_field_0526_0524_e19.md)；[E23](../../experiments/20261008_detect_family_chain_e23.md)；[E24](../../experiments/20261009_observer_failure_followup_e24.md)；[E25](../../experiments/20261009_historical_corner_expansion_e25.md)；[E43](../../experiments/20261010_mla_holdouts_e43.md)
-- 边界：观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位
+- 支持：[E19](../../experiments/20261007_corner_field_0526_0524_e19.md)；[E23](../../experiments/20261008_detect_family_chain_e23.md)；[E24](../../experiments/20261009_observer_failure_followup_e24.md)；[E25](../../experiments/20261009_historical_corner_expansion_e25.md)；[E43](../../experiments/20261010_mla_holdouts_e43.md)；[E38](../../experiments/20261009_natural_texture_e38.md)；[E46](../../experiments/20261011_texture_angular_e46.md)
+- 边界：观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位。2026-10-12纹理簇补充：普通场景与象限留出上0524加场后是明显变差（TX-07/TX-08）
 - 受范围规则约束：SR-01
 
 ## SF-11 · open
@@ -438,3 +438,83 @@
 - 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: Δ<0 64行/4批, Δ≥0 88行/4批；MLA-20MP-9x9: Δ<0 26行/1批, Δ≥0 12行/1批
 - 支持：[E42](../../experiments/20261010_mla_phase_e42.md)：6500万与0524：15候选无一五批全胜；[M08](../../experiments/20261012_mer3_centers_geometry_validation.md)：MER3小光圈孔径像格点与宽白场相位全场P95差2.826px，但中心十字R²略低、未改善棋盘几何
 - 边界：观察器、视角范围与指标在两类硬件上不同，只比较“是否出现统一收益”这一定性结论
+
+## TX-01 · supported_in_scope
+
+**原字符纹理板路线中，棋盘上估计的空间场迁移到独立纹理LK观察器后在三批全部改善**
+
+- 范围：hardware=2024年1013/1111/1126（格点指纹为6500万9×9）；1126为名义尺度冲突诊断
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 24行/3批
+- 支持：[E37](../../experiments/20261009_texture_sl_e37.md)：纹理LK 11.46→8.50、14.08→4.22、21.68→5.95mm，44/44帧改善
+- 边界：冻结旧K/T的条件五折；不是旧全图交替b曲线算法的逐值复现
+
+## TX-02 · supported_in_scope
+
+**纯光度目标与几何联合目标不可混称：纯光度可进一步降低纹理误差，却抬高棋盘误差**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 21行/3批
+- 支持：[E37](../../experiments/20261009_texture_sl_e37.md)：1013纯光度纹理LK 8.50→5.42mm而棋盘4.41→6.17mm；联合保持棋盘4.494→4.498而纹理9.152→8.251mm
+- 边界：图像一致性与参考Z分别验收；联合权重尚非最优
+
+## TX-03 · supported_in_scope
+
+**标量与二维（vector）角点场深度结果相同，二维场进一步降低横向残差与图像L1；只看标量D会漏评横向对齐**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 21行/3批
+- 支持：[E37](../../experiments/20261009_texture_sl_e37.md)
+- 边界：三批字符板；标量D沿[-dv,du]方向的不可辨识是代数事实，不否定完整二维路线
+
+## TX-04 · supported_in_scope
+
+**专门字符纹理板不是必要条件：仅用棋盘求解的A/C＋二维场可迁移到完全未拟合的普通场景**
+
+- 范围：hardware=1031（全部66场景未参与拟合）；另全棋盘图像附件五批
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 23行/4批；MLA-20MP-9x9: n/a 3行/1批
+- 支持：[E38](../../experiments/20261009_natural_texture_e38.md)：1031仅24棋盘→66场景24.55→18.98mm
+- 反例/限制：[E38](../../experiments/20261009_natural_texture_e38.md)：全棋盘附件中0524加场后场景73.04→83.50mm（SR-01）
+- 边界：K/T固定、SL相对参考；原检测角点不动；0526含点板/平台
+
+## TX-05 · supported_in_scope
+
+**图像联合权重有稳定方向的取舍：在E38与E46两套实现中，加入场景纹理的固定小权重方案都使五批场景误差下降、五批棋盘误差上升（仅0526的棋盘退化达到帧级显著）**
+
+- 范围：hardware=1031/1222/0524/0526/0526_2
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 12行/4批；MLA-20MP-9x9: n/a 3行/1批
+- 支持：[E38](../../experiments/20261009_natural_texture_e38.md)；[E46](../../experiments/20261011_texture_angular_e46.md)
+- 边界：J.05同时改变几何/正则比例，不是光度单独贡献；不按测试选最优权重拼包；棋盘与场景两端须同时验收
+
+## TX-06 · supported_in_scope
+
+**50参数角域linear场与194参数free场在联合场景上总体接近，但逐点并不等价**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 56行/4批；MLA-20MP-9x9: n/a 14行/1批
+- 支持：[E46](../../experiments/20261011_texture_angular_e46.md)：linear−free J.05 ΔMAE −0.094…+0.304mm，逐点中位|ΔZ| 0.41–2.48mm
+- 边界：不据总体接近宣称预测等价
+
+## TX-07 · supported_in_scope
+
+**真正二维象限留出中，poly2全局平滑先验在四批12个可测象限全部改善，0524四个象限全部变差；0526同时空间/距离外推，最坏点增大**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: ↓ 12行/4批；MLA-20MP-9x9: ↑ 4行/1批
+- 支持：[E46](../../experiments/20261011_texture_angular_e46.md)
+- 反例/限制：[E46](../../experiments/20261011_texture_angular_e46.md)：四象限全部变差（SR-01）
+- 边界：bilinear无支持节点欠约束只作诊断；冻结参考非全链象限隔离；全局先验不是实测覆盖
+
+## TX-08 · supported_in_scope
+
+**在普通场景上加入空间场，只有小面阵0524变差（E38 +6.2mm、E46 +10.0mm），其余四批均改善**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 8行/4批；MLA-20MP-9x9: n/a 2行/1批
+- 支持：[E38](../../experiments/20261009_natural_texture_e38.md)；[E46](../../experiments/20261011_texture_angular_e46.md)
+- 边界：与SF-10一致且方向更明确（场景上是变差而非未检出）；仍不能区分安装缺陷与相机本体差异（SF-11）
+- 受范围规则约束：SR-01
+
+## X-04 · supported_in_scope
+
+**不依赖收益结果的White侧局部中心位移只把0524标为异常（p99 1.44px），0319与6500万批同量级（≤0.34px）；SR-01的安装缺陷理由在0524上有独立支持，在0319上没有**
+
+- 范围：hardware=五个White源（1222/0319/0524/0526/0526_2）
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批；MLA-20MP-9x9: n/a 2行/2批
+- 支持：[E44](../../experiments/20261010_mla_local_joint_e44.md)；[E42](../../experiments/20261010_mla_phase_e42.md)
+- 边界：局部模板位移是White代理，不是物理MLA形变测量；阈值1px为事后选择的筛查线，只用于区分这一组源；0319的无收益原因未定位
+- 下一步：对0319单独检查其407×609处理域与配置不一致（C04）是否影响空间场估计
