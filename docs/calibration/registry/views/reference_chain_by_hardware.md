@@ -53,6 +53,8 @@ F_eff：X-02由参考K的fx推得的有效主镜头像距（mm），只在K域�
 
 | ID | 结论 | 报告 | 由登记重算 | 一致 |
 |---|---|---|---|---|
+| CC-LM-85 | 早期双倍角步chosen页面内容绑定数 | 12/12 | 12/12 | 是 |
+| CC-LM-86 | 后期单倍角步chosen页面内容绑定数 | 29/29 | 29/29 | 是 |
 | CC-SF-01 | E25主表interleaved5显著改善批数 | 15/17 | 15/17 | 是 |
 | CC-SF-02 | E25主表depth3显著改善批数 | 13/17 | 13/17 | 是 |
 | CC-SF-03 | E28仅迁移field方向均值改善数 | 20/20 | 20/20 | 是 |
@@ -129,3 +131,63 @@ F_eff：X-02由参考K的fx推得的有效主镜头像距（mm），只在K域�
 | CC-CI-35 | E32按MLA绑定二次逆解全覆盖（登记派生） | 2/2 | 2/2 | 是 |
 | CC-CI-36 | E32按MLA绑定前向D均值下降（登记派生） | 0/2 | 0/2 | 是 |
 | CC-CI-37 | E32按MLA绑定二次逆解全覆盖（登记派生） | 2/2 | 2/2 | 是 |
+| CC-LM-10 | E31 0505 focus1 raw二阶胜帧 | 0/3 | 0/3 | 是 |
+| CC-LM-11 | E31 0505 focus1 exposure_normalized二阶胜帧 | 0/3 | 0/3 | 是 |
+| CC-LM-12 | E31 0505 focus2 raw二阶胜帧 | 0/3 | 0/3 | 是 |
+| CC-LM-13 | E31 0505 focus2 exposure_normalized二阶胜帧 | 1/3 | 1/3 | 是 |
+| CC-LM-14 | E31 0702 center raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-15 | E31 0702 center exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-16 | E31 0702 random raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-17 | E31 0702 random exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-18 | E31 1021 center raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-19 | E31 1021 center exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-20 | E31 1021 checker raw二阶胜帧 | 3/8 | 3/8 | 是 |
+| CC-LM-21 | E31 1021 checker exposure_normalized二阶胜帧 | 3/8 | 3/8 | 是 |
+| CC-LM-22 | E31 1021 mtf raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-23 | E31 1021 mtf exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-24 | E31 1021 random raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-25 | E31 1021 random exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-26 | E31 1021 real raw二阶胜帧 | 1/3 | 1/3 | 是 |
+| CC-LM-27 | E31 1021 real exposure_normalized二阶胜帧 | 0/3 | 0/3 | 是 |
+| CC-LM-28 | E31 1024 circle raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-29 | E31 1024 circle exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-30 | E31 1024 mtf raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-31 | E31 1024 mtf exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-32 | E31 1029 circle raw二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-33 | E31 1029 circle exposure_normalized二阶胜帧 | 3/3 | 3/3 | 是 |
+| CC-LM-01 | E31 扩大完整中心十字后共同覆盖下降 | 12/12 | 12/12 | 是 |
+| CC-LM-02 | E31 宽角profile可评价（共同点≥8） | 8/12 | 8/12 | 是 |
+| CC-LM-03 | E31 40511共享灰度全部8页共同点为0 | 14/14 | 14/14 | 是 |
+| CC-LM-04 | E31 40511归一后全部8页共同点大于0（登记派生：按报告范围重组分子/分母） | 14/14 | 14/14 | 是 |
+| CC-LM-40 | E34 旧总账当前存在性 | 204/204 | 204/204 | 是 |
+| CC-LM-41 | E34 旧未知根当前存在性 | 96/96 | 96/96 | 是 |
+| CC-LM-42 | E34 达到K/D拟合条件的协议 | 8/19 | 8/19 | 是 |
+| CC-LM-43 | E34 未达到K/D拟合条件的协议 | 11/19 | 11/19 | 是 |
+| CC-LM-45 | E35新增整图K/D会话（登记派生：按报告范围重组分子/分母） | 5/21 | 5/21 | 是 |
+| CC-LM-46 | E35新增field处理协议平均误差改善（登记派生：按报告范围重组分子/分母） | 6/6 | 6/6 | 是 |
+| CC-LM-47 | E35新增field协议胜帧数（协议帧出现次数，非独立场景） | 89/89 | 89/89 | 是 |
+| CC-LM-50 | E36 LF_ToF_paired_data_01共享灰度共同点为0 | 20/20 | 20/20 | 是 |
+| CC-LM-51 | E36 LF_ToF_paired_data_01归一后仍0共同点 | 4/20 | 4/20 | 是 |
+| CC-LM-52 | E36 LF_ToF_paired_data_02共享灰度共同点为0 | 21/21 | 21/21 | 是 |
+| CC-LM-53 | E36 LF_ToF_paired_data_02归一后仍0共同点 | 9/21 | 9/21 | 是 |
+| CC-LM-55 | E22 0319有效检测帧 | 33/37 | 33/37 | 是 |
+| CC-LM-56 | E22 SL-only有可测帧组 | 31/41 | 31/41 | 是 |
+| CC-LM-57 | E22 SL-only零可测组 | 10/41 | 10/41 | 是 |
+| CC-LM-60 | E31 chosen9页面内容匹配成功 | 41/41 | 41/41 | 是 |
+| CC-LM-61 | E31 0505/0702 chosen9为2倍角步（登记派生：按报告范围重组分子/分母） | 12/41 | 12/41 | 是 |
+| CC-LM-62 | E31 1021/1024/1029 chosen9为1倍角步（登记派生：按报告范围重组分子/分母） | 29/41 | 29/41 | 是 |
+| CC-LM-70 | E34旧未知根路由：multi_page_image_domain_unmapped | 31/96 | 31/96 | 是 |
+| CC-LM-71 | E34旧未知根路由：2D_checkerboard_candidate | 9/96 | 9/96 | 是 |
+| CC-LM-72 | E34旧未知根路由：2D_image_domain_board_unconfirmed | 15/96 | 15/96 | 是 |
+| CC-LM-73 | E34旧未知根路由：small_image_domain_semantics_unbound | 6/96 | 6/96 | 是 |
+| CC-LM-74 | E34旧未知根路由：raw_or_video_image_domain_unbound | 12/96 | 12/96 | 是 |
+| CC-LM-75 | E34旧未知根路由：linked_existing_work_group | 9/96 | 9/96 | 是 |
+| CC-LM-76 | E34旧未知根路由：raw_source_in_inventory_pairing_pending | 4/96 | 4/96 | 是 |
+| CC-LM-77 | E34旧未知根路由：point_cloud_image_candidate | 6/96 | 6/96 | 是 |
+| CC-LM-78 | E34旧未知根路由：empty_within_bounded_scan | 3/96 | 3/96 | 是 |
+| CC-LM-79 | E34旧未知根路由：camera_object_annotation_dataset | 1/96 | 1/96 | 是 |
+| CC-LM-80 | E34成功协议有效文件总数（登记派生：按报告范围重组分子/分母） | 120/120 | 120/120 | 是 |
+| CC-LM-81 | E35新增K/D有效帧总数（登记派生：按报告范围重组分子/分母） | 79/79 | 79/79 | 是 |
+| CC-LM-82 | E22已普查81页产物总数（登记派生：按报告范围重组分子/分母） | 147/147 | 147/147 | 是 |
+| CC-LM-83 | E31两PSF缓存合计patch出现次数（非独立采集） | 4862/4862 | 4862/4862 | 是 |
+| CC-LM-84 | E36全部命名配对的保存图/深度尺寸一致 | 41/41 | 41/41 | 是 |

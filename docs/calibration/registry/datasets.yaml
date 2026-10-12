@@ -465,3 +465,886 @@ datasets:
     board: {nominal_mm: 40, grade: conflict, sl_measured_mm: 10.016}
     stack: {pages: 81, shape: [2328, 3111]}
     notes: Dataset/tmp参数分支：20对中心页与SL观测同1111，LF角点差≤0.000244px，但旧WorldPoints用40mm；不是独立采集（SR-02）
+
+  - id: DS-20240511
+    date: null
+    workgroup: legacy-2024
+    camera: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    mla: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    lens: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20250505
+    date: null
+    workgroup: outdoor-0505
+    camera: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    mla: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    lens: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20250702
+    date: null
+    workgroup: outdoor-0702
+    camera: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    mla: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    lens: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20251021
+    date: null
+    workgroup: outdoor-1021
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: hardware.yaml 用户2026-10-12确认6500万9×9与13×13均为GMAX3265/3.2µm；families.md将1021/1029绑定户外13×13；不证明与9×9为同一台机身}
+    mla: {id: MLA-65MP-13x13, grade: user_confirmed, basis: families.md 用户确认户外13×13}
+    lens: {id: LENS-NIKON-70-200, grade: user_confirmed, basis: families.md 用户确认目标200mm；实际zoom未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20251024
+    date: null
+    workgroup: outdoor-1024
+    camera: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    mla: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    lens: {id: null, grade: unknown, basis: E31仅确认保存图域和页数；实体相机未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20251029
+    date: null
+    workgroup: outdoor-1029
+    camera: {id: CAM-MARS-GMAX3265, grade: user_confirmed, basis: hardware.yaml 用户2026-10-12确认6500万9×9与13×13均为GMAX3265/3.2µm；families.md将1021/1029绑定户外13×13；不证明与9×9为同一台机身}
+    mla: {id: MLA-65MP-13x13, grade: user_confirmed, basis: families.md 用户确认户外13×13}
+    lens: {id: LENS-NIKON-70-200, grade: user_confirmed, basis: families.md 用户确认目标200mm；实际zoom未知}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-E34-root-ledger
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: 目录实查路由不是物理家族或相机身份}
+    mla: {id: null, grade: unknown, basis: 目录实查路由不是物理家族或相机身份}
+    lens: {id: null, grade: unknown, basis: 目录实查路由不是物理家族或相机身份}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-unbound-2d-d-20250312-checkboard-776x1037-images
+    date: null
+    workgroup: unbound-2d-d-20250312-checkboard-776x1037-images
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20250312\lf\checkboard
+    stack:
+      pages: 1
+      shape: [776, 1037]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-20250320-checkboard_extrin-776x1037-images
+    date: null
+    workgroup: unbound-2d-d-20250320-checkboard_extrin-776x1037-images
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20250320\lf\checkboard_extrin
+    stack:
+      pages: 1
+      shape: [776, 1037]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-20250320-checkboard_intrin-776x1037-images
+    date: null
+    workgroup: unbound-2d-d-20250320-checkboard_intrin-776x1037-images
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20250320\lf\checkboard_intrin
+    stack:
+      pages: 1
+      shape: [776, 1037]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-20250324-checkboard_extrin-776x1037-images
+    date: null
+    workgroup: unbound-2d-d-20250324-checkboard_extrin-776x1037-images
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20250324\lf\checkboard_extrin
+    stack:
+      pages: 1
+      shape: [776, 1037]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-20250417-checkboard-537x717-images
+    date: null
+    workgroup: unbound-2d-d-20250417-checkboard-537x717-images
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20250417\lf\checkboard
+    stack:
+      pages: 1
+      shape: [537, 717]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-h-20250417-checkboard-7000x9344-bmp
+    date: null
+    workgroup: unbound-2d-h-20250417-checkboard-7000x9344-bmp
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: H:\20250417\lf\checkboard
+    stack:
+      pages: 1
+      shape: [7000, 9344]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-e-20250610-checkboard-918x1368-avi
+    date: null
+    workgroup: unbound-2d-e-20250610-checkboard-918x1368-avi
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: E:\rawdata\20250610\checkboard
+    stack:
+      pages: 1
+      shape: [918, 1368]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-e-20250611-checkboard-1836x2744-avi
+    date: null
+    workgroup: unbound-2d-e-20250611-checkboard-1836x2744-avi
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: E:\rawdata\20250611\checkboard
+    stack:
+      pages: 1
+      shape: [1836, 2744]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-e-20250611-checkboard-1836x2744-tif
+    date: null
+    workgroup: unbound-2d-e-20250611-checkboard-1836x2744-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: E:\rawdata\20250611\checkboard
+    stack:
+      pages: 1
+      shape: [1836, 2744]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-20241209-checkboard-2328x3111-tif
+    date: null
+    workgroup: unbound-2d-d-20241209-checkboard-2328x3111-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\20241209\raw\lf\checkboard
+    stack:
+      pages: 81
+      shape: [2328, 3111]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-1018-Tor_20231018_19_23_25_1-379x499-tif
+    date: null
+    workgroup: unbound-2d-d-1018-Tor_20231018_19_23_25_1-379x499-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\1018\8x8\Tor_20231018_19_23_25_1
+    stack:
+      pages: 64
+      shape: [379, 499]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-1018-Tor_20231018_19_26_07_2-3032x3992-tif
+    date: null
+    workgroup: unbound-2d-d-1018-Tor_20231018_19_26_07_2-3032x3992-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\1018\8x8\Tor_20231018_19_26_07_2
+    stack:
+      pages: 64
+      shape: [3032, 3992]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-1018-Tor_20231018_19_26_07_2-379x499-tif
+    date: null
+    workgroup: unbound-2d-d-1018-Tor_20231018_19_26_07_2-379x499-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\1018\8x8\Tor_20231018_19_26_07_2
+    stack:
+      pages: 64
+      shape: [379, 499]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-1018-Tor_20231018_20_01_00_1-3032x3992-tif
+    date: null
+    workgroup: unbound-2d-d-1018-Tor_20231018_20_01_00_1-3032x3992-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\1018\8x8\Tor_20231018_20_01_00_1
+    stack:
+      pages: 64
+      shape: [3032, 3992]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-unbound-2d-d-1018-Tor_20231018_20_01_00_1-379x499-tif
+    date: null
+    workgroup: unbound-2d-d-1018-Tor_20231018_20_01_00_1-379x499-tif
+    camera: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    mla: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    lens: {id: null, grade: unknown, basis: E34所有协议hardware_identity=unbound；派生/缩放尺寸不认证硬件}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    raw_path: D:\BBNC\Dataset\1018\8x8\Tor_20231018_20_01_00_1
+    stack:
+      pages: 64
+      shape: [379, 499]
+    notes: 固定二维图域；单位网格，无公制板尺；同根多个观察器不重复算采集
+  - id: DS-ubuntu-20260620_handeye_v1
+    date: null
+    workgroup: ubuntu-june
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-20260625_handeye_v2
+    date: null
+    workgroup: ubuntu-june
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-calib_checker_20260701_153457
+    date: null
+    workgroup: ubuntu-june
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-camera_lf_calib_20260704_2030
+    date: null
+    workgroup: ubuntu-white
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-camera_lf_calib_20260715_225107
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-camera_lf_calib_20260715_230357
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-checker_105mm_20260916_190312
+    date: null
+    workgroup: ubuntu-0916
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-checker_105mm_20260916_192028
+    date: null
+    workgroup: ubuntu-0916
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-daheng_holegrid_fix_20260824_205015
+    date: null
+    workgroup: ubuntu-handeye-only
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_handeye_recalib_20260812_205600
+    date: null
+    workgroup: ubuntu-handeye-only
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_handeye_replay_20260824_210626
+    date: null
+    workgroup: ubuntu-0824
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_handeye_sweep_src_20260824
+    date: null
+    workgroup: ubuntu-0824
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_lf_checkerboard_corrected_20260824
+    date: null
+    workgroup: ubuntu-0824
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_xy_checkerboard_fov_yaw_20260825
+    date: null
+    workgroup: ubuntu-0825
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-flexiv_xyz_checkerboard_scan_20260825_163029
+    date: null
+    workgroup: ubuntu-0825
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-ubuntu-lf_v6_corner_cross5x5_20260709
+    date: null
+    workgroup: ubuntu-0709
+    camera: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    mla: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    lens: {id: null, grade: unknown, basis: E35会话/角点来源可绑定，但当前源副本不恢复不可变硬件、White、安装或对焦版本}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: 命名事件不改作新光学状态；模型容器/空初始化不计新采集
+  - id: DS-LF_ToF_paired_data_01
+    date: null
+    workgroup: tof-pairs
+    camera: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    mla: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    lens: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    stack:
+      pages: 64
+      shape: [361, 481]
+    notes: 已配准LF页深度double，mm/0无效为历史约定；非原生ToF XYZ
+  - id: DS-LF_ToF_paired_data_02
+    date: null
+    workgroup: tof-pairs
+    camera: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    mla: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    lens: {id: null, grade: unknown, basis: 仅README声明第29保存页配准；实体相机、MLA、原生ToF K/T与同步未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    stack:
+      pages: 64
+      shape: [361, 481]
+    notes: 已配准LF页深度double，mm/0无效为历史约定；非原生ToF XYZ
+  - id: DS-SL-E22-0
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-1
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-2
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-3
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-5
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-6
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-7
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-15
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-16
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-17
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-18
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-19
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-20
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-21
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-22
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-23
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-24
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-25
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-26
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-27
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-28
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-29
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-30
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-31
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-32
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-33
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-34
+    date: null
+    workgroup: h-sl-september
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-35
+    date: null
+    workgroup: h-sl-september
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-36
+    date: null
+    workgroup: h-sl-september
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-37
+    date: null
+    workgroup: h-sl-september
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-38
+    date: null
+    workgroup: h-sl-september
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-39
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-SL-E22-40
+    date: null
+    workgroup: unclassified
+    camera: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    mla: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    lens: {id: null, grade: unknown, basis: E22 SL-only测量组；LF实体或逐帧配对未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+    notes: SL原生缓存单位mm；不因同日期合并光学会话
+  - id: DS-20240925
+    date: null
+    workgroup: early-2d-0925
+    camera: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    mla: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    lens: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}
+  - id: DS-20241120
+    date: null
+    workgroup: early-2d-1120
+    camera: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    mla: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    lens: {id: null, grade: unknown, basis: E22已检查目录无可用角域栈；普通二维相机身份未绑定}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: null, grade: unknown}
+    white: {source: null, grade: unknown}
+    installation: {id: null, grade: unknown, basis: 未绑定安装身份}

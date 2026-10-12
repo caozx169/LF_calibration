@@ -633,3 +633,137 @@
 - 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 30行/15批；MLA-20MP-9x9: n/a 4行/2批
 - 支持：[E32](../../experiments/20261009_historical_forward_curve_check_e32.md)
 - 边界：MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。
+
+## LM-01 · supported_in_scope
+
+**同源首帧从内圈十字扩大至完整中心十字时，12个profile的两处理共同覆盖全部下降**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 6行/3批；MLA-65MP-13x13: n/a 6行/2批
+- 支持：[E31](../../experiments/20261009_lf_only_angular_checks_e31.md)
+- 边界：4个1021 profile不足8共同点，不记作零误差；144个非中心行列页面未验证；不定位具体光学/跟踪原因
+
+## LM-02 · mixed
+
+**角域二阶模型的留目标页收益依set与处理而变，0505与1021棋盘保留反例**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 48行/3批；MLA-65MP-13x13: n/a 58行/2批
+- 支持：[E31](../../experiments/20261009_lf_only_angular_checks_e31.md)
+- 边界：轨迹模型混合处理、扫描、PSF与观察器；不检验距离函数D=A/Z+C，也不认证深度
+
+## LM-03 · supported_in_scope
+
+**40511无已恢复角域映射仍能检验固定页面的二维K/D与亮度处理对跟踪覆盖的影响**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 31行/1批
+- 支持：[E31](../../experiments/20261009_lf_only_angular_checks_e31.md)
+- 边界：page0不是确认光轴中心；条件重投影和稳定性不是物理K或深度真值
+
+## LM-04 · supported_in_scope
+
+**SL-only原生几何可在保留全部组、零可测与副本分母后核验；少数组的1.003比率不外推全部组**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 34行/34批；MLA-65MP-9x9: n/a 5行/4批；MLA-20MP-9x9: n/a 2行/2批；aggregate: n/a 1行/1批
+- 支持：[E22](../../experiments/20261007_coverage_extension_e22.md)
+- 边界：名义非独立长度标准，部分观测完全重复；格距不约束轴向深度尺度
+
+## LM-05 · supported_in_scope
+
+**0319重新检测的33个有效中心页与参考链检测逐值一致，扩展为37视角锚点**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-20MP-9x9: n/a 38行/1批
+- 支持：[E22](../../experiments/20261007_coverage_extension_e22.md)
+- 边界：仅证明检测配方复现；其他36页无第三方锚；4/37帧覆盖损失保留
+
+## LM-06 · supported_in_scope
+
+**E34消除96旧未知根完全未查的空白，但目录路由不是硬件或独立家族身份**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 205行/1批
+- 支持：[E34](../../experiments/20261009_unclassified_reconciliation_e34.md)
+- 边界：每根最多三图；未全盘扫描或验证全部历史帧；原108已分类根未重抽所有代表图
+
+## LM-07 · supported_in_scope
+
+**小像素残差与同模型K稳定性不能单独认证内参可辨识性或实际物理精度**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 32行/20批
+- 支持：[E34](../../experiments/20261009_unclassified_reconciliation_e34.md)；[E35](../../experiments/20261009_deploy_remaining_sessions_e35.md)
+- 边界：E0610 245.40%与1018 0.090%都保留；同日不同图域不合并硬件；pose条件重投影
+
+## LM-08 · supported_in_scope
+
+**E35新增5命名会话79帧K/D验证，同时保留21会话的空初始化、目标未绑定和已有E28状态**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 16行/16批；MLA-65MP-9x9: n/a 5行/5批；aggregate: n/a 1行/1批
+- 支持：[E35](../../experiments/20261009_deploy_remaining_sessions_e35.md)
+- 边界：事件名不决定光学状态；本轮未执行不等于无数据或永久不可做；无新增独立公制参考
+
+## LM-09 · supported_in_scope
+
+**E35六个历史处理协议各自降低相对该协议参考的平均误差，覆盖全部89协议帧出现次数**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: + 6行/3批
+- 支持：[E35](../../experiments/20261009_deploy_remaining_sessions_e35.md)
+- 边界：只对应44源路径/名册，非89独立场景；corrected弱K约束，冻结存量K为诊断；不跨角域排名
+
+## LM-10 · supported_in_scope
+
+**0825旧存量格距表横纵方向均改善，但纵向残差更大**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: ↓ 4行/2批
+- 支持：[E35](../../experiments/20261009_deploy_remaining_sessions_e35.md)
+- 边界：记录15mm名义未独立计量；未恢复全角点/多视角D，非新K/D或新field拟合
+
+## LM-11 · supported_in_scope
+
+**0317 PSF缓存的位置留出中二维二次R80描述优于常数和BBox径向模型**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 2行/1批；MLA-65MP-9x9: n/a 1行/1批
+- 支持：[E31](../../experiments/20261009_lf_only_angular_checks_e31.md)
+- 边界：crop px；group不等于视角或深度；当前采样位置内插，不宣布物理非径向像差或部署标定
+
+## LM-12 · supported_in_scope
+
+**两组LF–ToF逐页归一改善部分跟踪覆盖，归一后仍分别有4/20与9/21帧零共同点**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 43行/2批
+- 支持：[E36](../../experiments/20261009_historical_tof_checks_e36.md)
+- 边界：深度是已配准保存页输出，非原生XYZ；K/T/同步/角域映射未恢复；不认证精度或像素级配准
+
+## LM-13 · supported_in_scope
+
+**0901/0820保存产物按81页9×9布局处理，scan/noscan为保存深度分支**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 8行/2批
+- 支持：[E22](../../experiments/20261007_coverage_extension_e22.md)
+- 边界：布局证据不排除上游13×13选页或小位移扫描；一对raw页不同不推翻处理观测副本
+
+## LM-14 · supported_in_scope
+
+**LF–ToF两组保存深度各20/20与21/21同stem配对，尺寸一致且没有负数或非有限值**
+
+- 范围：hardware=逐项数据绑定；unknown不由日期/页数升级；reference=图像/内部一致性或存量参考
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 4行/2批
+- 支持：[E36](../../experiments/20261009_historical_tof_checks_e36.md)
+- 边界：同stem、同尺寸、README声明仅绑定保存数组；不独立核实像素配准、同步或公制深度准确性
+
+## LM-15 · supported_in_scope
+
+**历史chosen9不是固定角步协议：0505/0702使用±2/±4，1021/1024/1029使用±1/±2，41个paired TIFF有内容绑定**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：unknown: n/a 7行/4批；MLA-65MP-13x13: n/a 6行/2批；aggregate: n/a 2行/2批
+- 支持：[E31](../../experiments/20261009_lf_only_angular_checks_e31.md)
+- 边界：页内容匹配不是全部sensor像素逐值相等；同为9页不能共用D单位、coef或网络输入解释；不恢复振镜物理位移

@@ -908,7 +908,7 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                      for policy in ("loader_saved", "stack_p999")]
             lines.append(f"| {key}{' †' if row['diagnostic'] else ''} | {mla} / {grade} | "
                          f"{cell(vals(row['id']))} | {cell(p999) if p999 else '未请求'} | "
-                         f"{fmt(delta[0])} / {fmt(delta[1])} |")
+                         f"{fmt(delta[0])} / {fmt(delta[1]) if delta[1] is not None else '未请求'} |")
         lines += ["", "## 固定政策同点比较（PnP/PnP）", "",
                   "| 批次 | 状态 | 原loader | p99.9 | Δp99.9−原loader | 共同点/参考点 | 名义p |",
                   "|---|---|---|---|---|---|---|"]
@@ -941,7 +941,9 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
         lines += ["", "## 指定源主板身份（E33）", "", "| 批次 | 已证源块 | 严格帧/名册 | 角点 | 未解尾部文件/行 |", "|---|---|---|---|---|"]
         for row in select_rows(rows, {"evidence": "E33", "metric": "source_identity"}):
             v = vals(row["id"])
-            lines.append(f"| {row['key']} | {int(v['blocks'])} | {int(v['frames'])}/{int(v['roster'])} | {int(v['corners'])} | {fmt(v.get('tail_files'),0)}/{fmt(v.get('tail_rows'),0)} |")
+            tail = "/".join(fmt(v.get(k),0) if v.get(k) is not None else "未报告"
+                            for k in ("tail_files", "tail_rows"))
+            lines.append(f"| {row['key']} | {int(v['blocks'])} | {int(v['frames'])}/{int(v['roster'])} | {int(v['corners'])} | {tail} |")
         lines += ["", "## Ubuntu二维坐标约定与姿态覆盖（E33）", "",
                   "| 会话 | 副本帧 | 姿态绑定帧 | 棋盘顺序 / pixel offset | 重投影中位px |", "|---|---|---|---|---|"]
         for row in select_rows(rows, {"evidence": "E33", "metric": "pixel_base_binding"}):
@@ -956,6 +958,44 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                 lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
         lines.append("")
         (VIEWS / "curve_asset_identity.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- LF-only and other modalities: native units and observer domains stay separate
+    angular_rows = select_rows(rows, {"evidence": "E31", "metric": "angular_set_median", "mode": "raw"})
+    if angular_rows:
+        lines = ["# LF-only、未绑定图域与其他模态（LM簇）", "", GEN,
+                 "表间单位/参考不同，不跨表排名。已确认的型号、MLA与镜头不自动绑定机身个体、对焦、安装或当前参数。",
+                 "", "## 内圈留目标视角轨迹（E31，native output px）", "",
+                 "| 批次 / set | MLA / 等级 | 原强度 线性→二阶 | 归一强度 线性→二阶 |", "|---|---|---|---|"]
+        for row in angular_rows:
+            v = vals(row["id"])
+            norm_row = next(r for r in rows if r["evidence"] == "E31" and r["metric"] == "angular_set_median"
+                            and r["key"] == row["key"] and r["set"] == row["set"] and r["mode"] != "raw")
+            norm = vals(norm_row["id"])
+            mla, _, grade = binding(ds_by_id[row["dataset"]])
+            lines.append(f"| {row['key']} / {row['set']} | {mla} / {grade} | {fmt(v['linear'],4)}→{fmt(v['quadratic'],4)} | {fmt(norm['linear'],4)}→{fmt(norm['quadratic'],4)} |")
+        lines += ["", "## 未绑定二维图域（E34，各自拟合图域px）", "",
+                  "| 协议数据ID | 选取/有效 | radial2 RMS / 条件留出RMS | fx LOO std pinhole / radial2 (%) |", "|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E34", "metric": "2d_kd_stability"}):
+            v = vals(row["id"])
+            lines.append(f"| {row['dataset']} | {int(v['selected'])}/{int(v['valid'])} | {fmt(v['rms'],3)} / {fmt(v['held'],3)} | {fmt(v['fxcv0'],3)} / {fmt(v['fxcv1'],3)} |")
+        lines += ["", "## 历史几何处理协议（E35，相对本协议参考mm）", "",
+                  "| 协议 | raw→field | 胜帧/帧 | 共同/参考角点 |", "|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E35", "metric": "field_protocol"}):
+            v = vals(row["id"])
+            lines.append(f"| {row['key']} | {fmt(v['raw'],3)}→{fmt(v['field'],3)} | {int(v['wins'])}/{int(v['n'])} | {int(v['common'])}/{int(v['reference'])} |")
+        lines += ["", "六协议89次帧出现仅对应44源路径；corrected含弱K约束，冻结存量K单列为诊断。", "",
+                  "## LF–ToF保存数组与页面覆盖（E36）", "",
+                  "| 子集 | 同stem对 | 有效深度帧中位(%) | 深度中位mm | raw / 归一共同点帧中位 |", "|---|---|---|---|---|"]
+        for row in select_rows(rows, {"evidence": "E36", "metric": "tof_summary"}):
+            v = vals(row["id"])
+            lines.append(f"| {row['key']} | {int(v['measured'])}/{int(v['named'])} | {fmt(v['mid_pct'],3)} | {fmt(v['depth'],2)} | {int(v['raw'])} / {int(v['norm'])} |")
+        lines += ["", "保存depth为已配准页输出；缺原生ToF K/T、同步和角域生成，不是独立公制真值。", "",
+                  "## 覆盖、失败与计数", "", "| ID | 内容 | 报告/登记 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in counts:
+            if c["id"].startswith("CC-LM"):
+                lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+        lines.append("")
+        (VIEWS / "lf_other_modalities.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}

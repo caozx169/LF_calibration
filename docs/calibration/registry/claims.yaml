@@ -798,6 +798,157 @@ claims:
     support: [E32]
     boundary: MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。
 
+  - id: LM-01
+    cluster: lf_other_modality
+    statement: 同源首帧从内圈十字扩大至完整中心十字时，12个profile的两处理共同覆盖全部下降
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E31, metric: wide_coverage}
+    support: [E31]
+    boundary: 4个1021 profile不足8共同点，不记作零误差；144个非中心行列页面未验证；不定位具体光学/跟踪原因
+  - id: LM-02
+    cluster: lf_other_modality
+    statement: 角域二阶模型的留目标页收益依set与处理而变，0505与1021棋盘保留反例
+    status: mixed
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E31, metric: angular_set_median}
+    - {evidence: E31, metric: angular_frame}
+    support: [E31]
+    boundary: 轨迹模型混合处理、扫描、PSF与观察器；不检验距离函数D=A/Z+C，也不认证深度
+  - id: LM-03
+    cluster: lf_other_modality
+    statement: 40511无已恢复角域映射仍能检验固定页面的二维K/D与亮度处理对跟踪覆盖的影响
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E31, metric: fixed_page0_kd}
+    - {evidence: E31, metric: 64page_frame}
+    - {evidence: E31, metric: 64page_median}
+    support: [E31]
+    boundary: page0不是确认光轴中心；条件重投影和稳定性不是物理K或深度真值
+  - id: LM-04
+    cluster: lf_other_modality
+    statement: SL-only原生几何可在保留全部组、零可测与副本分母后核验；少数组的1.003比率不外推全部组
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E22, metric: sl_native_group}
+    - {evidence: E22, metric: sl_native_counts}
+    support: [E22]
+    boundary: 名义非独立长度标准，部分观测完全重复；格距不约束轴向深度尺度
+  - id: LM-05
+    cluster: lf_other_modality
+    statement: 0319重新检测的33个有效中心页与参考链检测逐值一致，扩展为37视角锚点
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E22, metric: center_anchor}
+    - {evidence: E22, metric: center_anchor_summary}
+    support: [E22]
+    boundary: 仅证明检测配方复现；其他36页无第三方锚；4/37帧覆盖损失保留
+  - id: LM-06
+    cluster: lf_other_modality
+    statement: E34消除96旧未知根完全未查的空白，但目录路由不是硬件或独立家族身份
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E34, metric: root_route}
+    - {evidence: E34, metric: root_summary}
+    support: [E34]
+    boundary: 每根最多三图；未全盘扫描或验证全部历史帧；原108已分类根未重抽所有代表图
+  - id: LM-07
+    cluster: lf_other_modality
+    statement: 小像素残差与同模型K稳定性不能单独认证内参可辨识性或实际物理精度
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E34, metric: 2d_kd_stability}
+    - {evidence: E34, metric: 2d_protocol_coverage}
+    - {evidence: E35, metric: center_kd}
+    support: [E34, E35]
+    boundary: E0610 245.40%与1018 0.090%都保留；同日不同图域不合并硬件；pose条件重投影
+  - id: LM-08
+    cluster: lf_other_modality
+    statement: E35新增5命名会话79帧K/D验证，同时保留21会话的空初始化、目标未绑定和已有E28状态
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E35, metric: session_coverage}
+    - {evidence: E35, metric: session_counts}
+    support: [E35]
+    boundary: 事件名不决定光学状态；本轮未执行不等于无数据或永久不可做；无新增独立公制参考
+  - id: LM-09
+    cluster: lf_other_modality
+    statement: E35六个历史处理协议各自降低相对该协议参考的平均误差，覆盖全部89协议帧出现次数
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E35, metric: field_protocol}
+    support: [E35]
+    boundary: 只对应44源路径/名册，非89独立场景；corrected弱K约束，冻结存量K为诊断；不跨角域排名
+  - id: LM-10
+    cluster: lf_other_modality
+    statement: 0825旧存量格距表横纵方向均改善，但纵向残差更大
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E35, metric: legacy_spacing}
+    support: [E35]
+    boundary: 记录15mm名义未独立计量；未恢复全角点/多视角D，非新K/D或新field拟合
+  - id: LM-11
+    cluster: lf_other_modality
+    statement: 0317 PSF缓存的位置留出中二维二次R80描述优于常数和BBox径向模型
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E31, metric: psf_position_holdout}
+    - {evidence: E31, metric: psf_sampling}
+    support: [E31]
+    boundary: crop px；group不等于视角或深度；当前采样位置内插，不宣布物理非径向像差或部署标定
+  - id: LM-12
+    cluster: lf_other_modality
+    statement: 两组LF–ToF逐页归一改善部分跟踪覆盖，归一后仍分别有4/20与9/21帧零共同点
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E36, metric: tof_frame}
+    - {evidence: E36, metric: tof_summary}
+    support: [E36]
+    boundary: 深度是已配准保存页输出，非原生XYZ；K/T/同步/角域映射未恢复；不认证精度或像素级配准
+  - id: LM-13
+    cluster: lf_other_modality
+    statement: 0901/0820保存产物按81页9×9布局处理，scan/noscan为保存深度分支
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E22, metric: sampling_census}
+    - {evidence: E22, metric: depth_processing_branch}
+    - {evidence: E22, metric: raw_page_identity}
+    support: [E22]
+    boundary: 布局证据不排除上游13×13选页或小位移扫描；一对raw页不同不推翻处理观测副本
+  - id: LM-14
+    cluster: lf_other_modality
+    statement: LF–ToF两组保存深度各20/20与21/21同stem配对，尺寸一致且没有负数或非有限值
+    status: supported_in_scope
+    scope: {hardware: 逐项数据绑定；unknown不由日期/页数升级, reference: 图像/内部一致性或存量参考}
+    results:
+    - {evidence: E36, metric: tof_array_validity}
+    - {evidence: E36, metric: tof_summary}
+    support: [E36]
+    boundary: 同stem、同尺寸、README声明仅绑定保存数组；不独立核实像素配准、同步或公制深度准确性
+
+  - id: LM-15
+    cluster: lf_other_modality
+    statement: 历史chosen9不是固定角步协议：0505/0702使用±2/±4，1021/1024/1029使用±1/±2，41个paired TIFF有内容绑定
+    status: supported_in_scope
+    results:
+      - {evidence: E31, metric: source_set_coverage}
+      - {evidence: E31, metric: chosen_mapping_extrema}
+    support: [E31]
+    boundary: 页内容匹配不是全部sensor像素逐值相等；同为9页不能共用D单位、coef或网络输入解释；不恢复振镜物理位移
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -861,6 +1012,8 @@ known_issues:
     suggested_fix: 保留418帧规模，加2026-10-12日期补注：姿态绑定412/418，0709与0811各3帧未绑定；其余normD检查覆盖副本保存字段。}
 
 count_checks:
+  - {id: CC-LM-85, claim: LM-15, text: 早期双倍角步chosen页面内容绑定数, rows: {evidence: E31, metric: source_set_coverage}, where: [[chosen_multiplier, "==", 2]], numerator: [], sum_fields: {numerator: matched, denominator: evaluated}, reported: "12/12"}
+  - {id: CC-LM-86, claim: LM-15, text: 后期单倍角步chosen页面内容绑定数, rows: {evidence: E31, metric: source_set_coverage}, where: [[chosen_multiplier, "==", 1]], numerator: [], sum_fields: {numerator: matched, denominator: evaluated}, reported: "29/29"}
   - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}
   - {id: CC-SF-02, claim: SF-02, text: E25主表depth3显著改善批数, rows: {evidence: E25, protocol: depth3, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "13/17"}
   - {id: CC-SF-03, claim: SF-06, text: E28仅迁移field方向均值改善数, rows: {evidence: E28, protocol: field_only_target_ac}, numerator: [[field, "<", raw]], reported: "20/20"}
@@ -1272,3 +1425,456 @@ count_checks:
     numerator:
     - [inverse_fraction, ==, 1]
     reported: 2/2
+
+  - id: CC-LM-10
+    claim: LM-02
+    text: E31 0505 focus1 raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250505', set: focus1, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 0/3
+  - id: CC-LM-11
+    claim: LM-02
+    text: E31 0505 focus1 exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250505', set: focus1, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 0/3
+  - id: CC-LM-12
+    claim: LM-02
+    text: E31 0505 focus2 raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250505', set: focus2, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 0/3
+  - id: CC-LM-13
+    claim: LM-02
+    text: E31 0505 focus2 exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250505', set: focus2, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 1/3
+  - id: CC-LM-14
+    claim: LM-02
+    text: E31 0702 center raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250702', set: center, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-15
+    claim: LM-02
+    text: E31 0702 center exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250702', set: center, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-16
+    claim: LM-02
+    text: E31 0702 random raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250702', set: random, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-17
+    claim: LM-02
+    text: E31 0702 random exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20250702', set: random, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-18
+    claim: LM-02
+    text: E31 1021 center raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: center, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-19
+    claim: LM-02
+    text: E31 1021 center exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: center, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-20
+    claim: LM-02
+    text: E31 1021 checker raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: checkboard, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/8
+  - id: CC-LM-21
+    claim: LM-02
+    text: E31 1021 checker exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: checkboard, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/8
+  - id: CC-LM-22
+    claim: LM-02
+    text: E31 1021 mtf raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: mtf, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-23
+    claim: LM-02
+    text: E31 1021 mtf exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: mtf, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-24
+    claim: LM-02
+    text: E31 1021 random raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: random, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-25
+    claim: LM-02
+    text: E31 1021 random exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: random, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-26
+    claim: LM-02
+    text: E31 1021 real raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: real, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 1/3
+  - id: CC-LM-27
+    claim: LM-02
+    text: E31 1021 real exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251021', set: real, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 0/3
+  - id: CC-LM-28
+    claim: LM-02
+    text: E31 1024 circle raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251024', set: circle, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-29
+    claim: LM-02
+    text: E31 1024 circle exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251024', set: circle, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-30
+    claim: LM-02
+    text: E31 1024 mtf raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251024', set: mtf, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-31
+    claim: LM-02
+    text: E31 1024 mtf exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251024', set: mtf, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-32
+    claim: LM-02
+    text: E31 1029 circle raw二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251029', set: circle, mode: raw}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-33
+    claim: LM-02
+    text: E31 1029 circle exposure_normalized二阶胜帧
+    rows: {evidence: E31, metric: angular_frame, date_key: '20251029', set: circle, mode: exposure_normalized}
+    numerator:
+    - [quadratic, <, linear]
+    reported: 3/3
+  - id: CC-LM-01
+    claim: LM-01
+    text: E31 扩大完整中心十字后共同覆盖下降
+    rows: {evidence: E31, metric: wide_coverage}
+    numerator:
+    - [wide, <, narrow]
+    reported: 12/12
+  - id: CC-LM-02
+    claim: LM-01
+    text: E31 宽角profile可评价（共同点≥8）
+    rows: {evidence: E31, metric: wide_coverage}
+    numerator:
+    - [wide, '>=', 8]
+    reported: 8/12
+  - id: CC-LM-03
+    claim: LM-03
+    text: E31 40511共享灰度全部8页共同点为0
+    rows: {evidence: E31, metric: 64page_frame, mode: raw}
+    numerator:
+    - [points, ==, 0]
+    reported: 14/14
+  - id: CC-LM-04
+    claim: LM-03
+    text: E31 40511归一后全部8页共同点大于0（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E31, metric: 64page_frame, mode: exposure_normalized}
+    numerator:
+    - [points, '>', 0]
+    reported: 14/14
+    derived_by: registry 2026-10-12
+  - id: CC-LM-40
+    claim: LM-06
+    text: E34 旧总账当前存在性
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [exists, ==, true]
+    reported: 204/204
+  - id: CC-LM-41
+    claim: LM-06
+    text: E34 旧未知根当前存在性
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [exists, ==, true]
+    reported: 96/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-42
+    claim: LM-07
+    text: E34 达到K/D拟合条件的协议
+    rows: {evidence: E34, metric: 2d_protocol_coverage}
+    numerator:
+    - [status, ==, complete]
+    reported: 8/19
+  - id: CC-LM-43
+    claim: LM-07
+    text: E34 未达到K/D拟合条件的协议
+    rows: {evidence: E34, metric: 2d_protocol_coverage}
+    numerator:
+    - [status, '!=', complete]
+    reported: 11/19
+  - id: CC-LM-45
+    claim: LM-08
+    text: E35新增整图K/D会话（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E35, metric: session_coverage}
+    numerator:
+    - [new_kd, '>', 0]
+    reported: 5/21
+    derived_by: registry 2026-10-12
+  - id: CC-LM-46
+    claim: LM-09
+    text: E35新增field处理协议平均误差改善（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E35, metric: field_protocol}
+    numerator:
+    - [field, <, raw]
+    reported: 6/6
+    derived_by: registry 2026-10-12
+  - id: CC-LM-47
+    claim: LM-09
+    text: E35新增field协议胜帧数（协议帧出现次数，非独立场景）
+    rows: {evidence: E35, metric: field_protocol}
+    numerator: []
+    reported: 89/89
+    sum_fields: {numerator: wins, denominator: n}
+  - id: CC-LM-50
+    claim: LM-12
+    text: E36 LF_ToF_paired_data_01共享灰度共同点为0
+    rows: {evidence: E36, metric: tof_frame, key: LF_ToF_paired_data_01}
+    numerator:
+    - [raw, ==, 0]
+    reported: 20/20
+  - id: CC-LM-51
+    claim: LM-12
+    text: E36 LF_ToF_paired_data_01归一后仍0共同点
+    rows: {evidence: E36, metric: tof_frame, key: LF_ToF_paired_data_01}
+    numerator:
+    - [normalized, ==, 0]
+    reported: 4/20
+  - id: CC-LM-52
+    claim: LM-12
+    text: E36 LF_ToF_paired_data_02共享灰度共同点为0
+    rows: {evidence: E36, metric: tof_frame, key: LF_ToF_paired_data_02}
+    numerator:
+    - [raw, ==, 0]
+    reported: 21/21
+  - id: CC-LM-53
+    claim: LM-12
+    text: E36 LF_ToF_paired_data_02归一后仍0共同点
+    rows: {evidence: E36, metric: tof_frame, key: LF_ToF_paired_data_02}
+    numerator:
+    - [normalized, ==, 0]
+    reported: 9/21
+  - id: CC-LM-55
+    claim: LM-05
+    text: E22 0319有效检测帧
+    rows: {evidence: E22, metric: center_anchor}
+    numerator:
+    - [valid, ==, true]
+    reported: 33/37
+  - id: CC-LM-56
+    claim: LM-04
+    text: E22 SL-only有可测帧组
+    rows: {evidence: E22, metric: sl_native_group}
+    numerator:
+    - [measured, '>', 0]
+    reported: 31/41
+  - id: CC-LM-57
+    claim: LM-04
+    text: E22 SL-only零可测组
+    rows: {evidence: E22, metric: sl_native_group}
+    numerator:
+    - [measured, ==, 0]
+    reported: 10/41
+  - id: CC-LM-60
+    claim: LM-02
+    text: E31 chosen9页面内容匹配成功
+    rows: {evidence: E31, metric: angular_frame, mode: raw}
+    numerator:
+    - [matched, ==, matched_by_shared_scale_clip]
+    reported: 41/41
+  - id: CC-LM-61
+    claim: LM-02
+    text: E31 0505/0702 chosen9为2倍角步（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E31, metric: angular_frame, mode: raw}
+    numerator:
+    - [multiplier, ==, 2]
+    reported: 12/41
+    derived_by: registry 2026-10-12
+  - id: CC-LM-62
+    claim: LM-02
+    text: E31 1021/1024/1029 chosen9为1倍角步（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E31, metric: angular_frame, mode: raw}
+    numerator:
+    - [multiplier, ==, 1]
+    reported: 29/41
+    derived_by: registry 2026-10-12
+  - id: CC-LM-70
+    claim: LM-06
+    text: E34旧未知根路由：multi_page_image_domain_unmapped
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, multi_page_image_domain_unmapped]
+    reported: 31/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-71
+    claim: LM-06
+    text: E34旧未知根路由：2D_checkerboard_candidate
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, 2D_checkerboard_candidate]
+    reported: 9/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-72
+    claim: LM-06
+    text: E34旧未知根路由：2D_image_domain_board_unconfirmed
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, 2D_image_domain_board_unconfirmed]
+    reported: 15/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-73
+    claim: LM-06
+    text: E34旧未知根路由：small_image_domain_semantics_unbound
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, small_image_domain_semantics_unbound]
+    reported: 6/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-74
+    claim: LM-06
+    text: E34旧未知根路由：raw_or_video_image_domain_unbound
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, raw_or_video_image_domain_unbound]
+    reported: 12/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-75
+    claim: LM-06
+    text: E34旧未知根路由：linked_existing_work_group
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, linked_existing_work_group]
+    reported: 9/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-76
+    claim: LM-06
+    text: E34旧未知根路由：raw_source_in_inventory_pairing_pending
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, raw_source_in_inventory_pairing_pending]
+    reported: 4/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-77
+    claim: LM-06
+    text: E34旧未知根路由：point_cloud_image_candidate
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, point_cloud_image_candidate]
+    reported: 6/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-78
+    claim: LM-06
+    text: E34旧未知根路由：empty_within_bounded_scan
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, empty_within_bounded_scan]
+    reported: 3/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-79
+    claim: LM-06
+    text: E34旧未知根路由：camera_object_annotation_dataset
+    rows: {evidence: E34, metric: root_route}
+    numerator:
+    - [classification, ==, camera_object_annotation_dataset]
+    reported: 1/96
+    where:
+    - [old_unknown, ==, true]
+  - id: CC-LM-80
+    claim: LM-07
+    text: E34成功协议有效文件总数（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E34, metric: 2d_protocol_coverage}
+    numerator: []
+    reported: 120/120
+    where:
+    - [status, ==, complete]
+    sum_fields: {numerator: valid, denominator: valid}
+    derived_by: registry 2026-10-12
+  - id: CC-LM-81
+    claim: LM-08
+    text: E35新增K/D有效帧总数（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E35, metric: center_kd}
+    numerator: []
+    reported: 79/79
+    sum_fields: {numerator: n, denominator: n}
+    derived_by: registry 2026-10-12
+  - id: CC-LM-82
+    claim: LM-13
+    text: E22已普查81页产物总数（登记派生：按报告范围重组分子/分母）
+    rows: {evidence: E22, metric: sampling_census}
+    numerator: []
+    reported: 147/147
+    sum_fields: {numerator: n, denominator: n}
+    derived_by: registry 2026-10-12
+  - id: CC-LM-83
+    claim: LM-11
+    text: E31两PSF缓存合计patch出现次数（非独立采集）
+    rows: {evidence: E31, metric: psf_position_holdout}
+    numerator: []
+    reported: 4862/4862
+    sum_fields: {numerator: n, denominator: n}
+  - id: CC-LM-84
+    claim: LM-14
+    text: E36全部命名配对的保存图/深度尺寸一致
+    rows: {evidence: E36, metric: tof_frame}
+    numerator:
+    - [shape, ==, true]
+    reported: 41/41

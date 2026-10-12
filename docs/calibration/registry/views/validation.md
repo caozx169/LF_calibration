@@ -3,8 +3,8 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：mismatch 1，source_only 760，unverified_report_only 22，verified 850，verified_double_rounding 6
-- 头条计数：CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致
+- V2 数值：mismatch 1，source_only 1193，unverified_report_only 22，verified 1002，verified_double_rounding 6
+- 头条计数：CC-LM-85 一致，CC-LM-86 一致，CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致，CC-LM-10 一致，CC-LM-11 一致，CC-LM-12 一致，CC-LM-13 一致，CC-LM-14 一致，CC-LM-15 一致，CC-LM-16 一致，CC-LM-17 一致，CC-LM-18 一致，CC-LM-19 一致，CC-LM-20 一致，CC-LM-21 一致，CC-LM-22 一致，CC-LM-23 一致，CC-LM-24 一致，CC-LM-25 一致，CC-LM-26 一致，CC-LM-27 一致，CC-LM-28 一致，CC-LM-29 一致，CC-LM-30 一致，CC-LM-31 一致，CC-LM-32 一致，CC-LM-33 一致，CC-LM-01 一致，CC-LM-02 一致，CC-LM-03 一致，CC-LM-04 一致，CC-LM-40 一致，CC-LM-41 一致，CC-LM-42 一致，CC-LM-43 一致，CC-LM-45 一致，CC-LM-46 一致，CC-LM-47 一致，CC-LM-50 一致，CC-LM-51 一致，CC-LM-52 一致，CC-LM-53 一致，CC-LM-55 一致，CC-LM-56 一致，CC-LM-57 一致，CC-LM-60 一致，CC-LM-61 一致，CC-LM-62 一致，CC-LM-70 一致，CC-LM-71 一致，CC-LM-72 一致，CC-LM-73 一致，CC-LM-74 一致，CC-LM-75 一致，CC-LM-76 一致，CC-LM-77 一致，CC-LM-78 一致，CC-LM-79 一致，CC-LM-80 一致，CC-LM-81 一致，CC-LM-82 一致，CC-LM-83 一致，CC-LM-84 一致
 - V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 open，KI-10 open
 
 ## V2 不一致与取数问题
@@ -23,6 +23,8 @@
 
 | ID | 结论 | 报告 | 重算 | 一致 |
 |---|---|---|---|---|
+| CC-LM-85 | LM-15 | 12/12 | 12/12 | 是 |
+| CC-LM-86 | LM-15 | 29/29 | 29/29 | 是 |
 | CC-SF-01 | SF-01 | 15/17 | 15/17 | 是 |
 | CC-SF-02 | SF-02 | 13/17 | 13/17 | 是 |
 | CC-SF-03 | SF-06 | 20/20 | 20/20 | 是 |
@@ -99,6 +101,66 @@
 | CC-CI-35 | CI-07 | 2/2 | 2/2 | 是 |
 | CC-CI-36 | CI-07 | 0/2 | 0/2 | 是 |
 | CC-CI-37 | CI-07 | 2/2 | 2/2 | 是 |
+| CC-LM-10 | LM-02 | 0/3 | 0/3 | 是 |
+| CC-LM-11 | LM-02 | 0/3 | 0/3 | 是 |
+| CC-LM-12 | LM-02 | 0/3 | 0/3 | 是 |
+| CC-LM-13 | LM-02 | 1/3 | 1/3 | 是 |
+| CC-LM-14 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-15 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-16 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-17 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-18 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-19 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-20 | LM-02 | 3/8 | 3/8 | 是 |
+| CC-LM-21 | LM-02 | 3/8 | 3/8 | 是 |
+| CC-LM-22 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-23 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-24 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-25 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-26 | LM-02 | 1/3 | 1/3 | 是 |
+| CC-LM-27 | LM-02 | 0/3 | 0/3 | 是 |
+| CC-LM-28 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-29 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-30 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-31 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-32 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-33 | LM-02 | 3/3 | 3/3 | 是 |
+| CC-LM-01 | LM-01 | 12/12 | 12/12 | 是 |
+| CC-LM-02 | LM-01 | 8/12 | 8/12 | 是 |
+| CC-LM-03 | LM-03 | 14/14 | 14/14 | 是 |
+| CC-LM-04 | LM-03 | 14/14 | 14/14 | 是 |
+| CC-LM-40 | LM-06 | 204/204 | 204/204 | 是 |
+| CC-LM-41 | LM-06 | 96/96 | 96/96 | 是 |
+| CC-LM-42 | LM-07 | 8/19 | 8/19 | 是 |
+| CC-LM-43 | LM-07 | 11/19 | 11/19 | 是 |
+| CC-LM-45 | LM-08 | 5/21 | 5/21 | 是 |
+| CC-LM-46 | LM-09 | 6/6 | 6/6 | 是 |
+| CC-LM-47 | LM-09 | 89/89 | 89/89 | 是 |
+| CC-LM-50 | LM-12 | 20/20 | 20/20 | 是 |
+| CC-LM-51 | LM-12 | 4/20 | 4/20 | 是 |
+| CC-LM-52 | LM-12 | 21/21 | 21/21 | 是 |
+| CC-LM-53 | LM-12 | 9/21 | 9/21 | 是 |
+| CC-LM-55 | LM-05 | 33/37 | 33/37 | 是 |
+| CC-LM-56 | LM-04 | 31/41 | 31/41 | 是 |
+| CC-LM-57 | LM-04 | 10/41 | 10/41 | 是 |
+| CC-LM-60 | LM-02 | 41/41 | 41/41 | 是 |
+| CC-LM-61 | LM-02 | 12/41 | 12/41 | 是 |
+| CC-LM-62 | LM-02 | 29/41 | 29/41 | 是 |
+| CC-LM-70 | LM-06 | 31/96 | 31/96 | 是 |
+| CC-LM-71 | LM-06 | 9/96 | 9/96 | 是 |
+| CC-LM-72 | LM-06 | 15/96 | 15/96 | 是 |
+| CC-LM-73 | LM-06 | 6/96 | 6/96 | 是 |
+| CC-LM-74 | LM-06 | 12/96 | 12/96 | 是 |
+| CC-LM-75 | LM-06 | 9/96 | 9/96 | 是 |
+| CC-LM-76 | LM-06 | 4/96 | 4/96 | 是 |
+| CC-LM-77 | LM-06 | 6/96 | 6/96 | 是 |
+| CC-LM-78 | LM-06 | 3/96 | 3/96 | 是 |
+| CC-LM-79 | LM-06 | 1/96 | 1/96 | 是 |
+| CC-LM-80 | LM-07 | 120/120 | 120/120 | 是 |
+| CC-LM-81 | LM-08 | 79/79 | 79/79 | 是 |
+| CC-LM-82 | LM-13 | 147/147 | 147/147 | 是 |
+| CC-LM-83 | LM-11 | 4862/4862 | 4862/4862 | 是 |
+| CC-LM-84 | LM-14 | 41/41 | 41/41 | 是 |
 
 ## V3 文档问题跟踪
 
@@ -117,6 +179,6 @@
 
 ## V5 范围规则影响
 
-- SR-01：200 个结果行（被 39 条结论引用），结局分布 n/a×137, ns×16, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
+- SR-01：240 个结果行（被 41 条结论引用），结局分布 n/a×177, ns×16, Δ<0×26, Δ≥0×12, ↑×4, −×1, 双改善×1, 取舍×1, 斜率+×2
 - SR-02：78 个结果行（被 16 条结论引用），结局分布 +×10, n/a×51, ns×10, 取舍×4, 斜率+×2, 斜率−×1
-- SR-03：9 个结果行（被 4 条结论引用），结局分布 n/a×7, 取舍×2
+- SR-03：10 个结果行（被 5 条结论引用），结局分布 n/a×8, 取舍×2

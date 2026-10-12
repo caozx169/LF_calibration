@@ -611,3 +611,70 @@ evidence:
       DS-ubuntu-0916]
     summary: 106评价帧9328角点一致；118指定源块全部88角点；24真实MAT坐标自洽；412/418帧有姿态绑定
     limits: 未知次板边界不猜；资产版本非独立采集；坐标自洽非公制真值，副本字段缺失不补造
+
+  - id: E22
+    title: 覆盖扩展：可追溯锚点、SL-only与采样语义
+    date: '2026-10-07'
+    report: docs/calibration/experiments/20261007_coverage_extension_e22.md
+    outputs: [tmp/calibration/20261007_sl_only_native, tmp/calibration/20261007_sampling_semantics, tmp/calibration/20261007_0319_detect_anchor]
+    observer: 保存检测/既有CPU离线代理（逐结果行注明）
+    reference: [内部一致性, 报告指定参考]
+    design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
+    datasets: [DS-20240925, DS-20241120, DS-20250813, DS-20250820, DS-20250901, DS-20251031, DS-20251222, DS-20251223, DS-20260319, DS-20260524, DS-SL-E22-0, DS-SL-E22-1,
+      DS-SL-E22-15, DS-SL-E22-16, DS-SL-E22-17, DS-SL-E22-18, DS-SL-E22-19, DS-SL-E22-2, DS-SL-E22-20, DS-SL-E22-21, DS-SL-E22-22, DS-SL-E22-23, DS-SL-E22-24, DS-SL-E22-25,
+      DS-SL-E22-26, DS-SL-E22-27, DS-SL-E22-28, DS-SL-E22-29, DS-SL-E22-3, DS-SL-E22-30, DS-SL-E22-31, DS-SL-E22-32, DS-SL-E22-33, DS-SL-E22-34, DS-SL-E22-35, DS-SL-E22-36,
+      DS-SL-E22-37, DS-SL-E22-38, DS-SL-E22-39, DS-SL-E22-40, DS-SL-E22-5, DS-SL-E22-6, DS-SL-E22-7]
+    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
+    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+  - id: E31
+    title: LF-only角域代理、固定页面K/D与PSF
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_lf_only_angular_checks_e31.md
+    outputs: [tmp/calibration/20261009_lf_only_angular_checks]
+    observer: 保存检测/既有CPU离线代理（逐结果行注明）
+    reference: [内部一致性, 报告指定参考]
+    design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
+    datasets: [DS-20240511, DS-20250317, DS-20250505, DS-20250702, DS-20251021, DS-20251024, DS-20251029, DS-20260604]
+    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
+    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+  - id: E34
+    title: 未归类根实查与二维K/D支线
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_unclassified_reconciliation_e34.md
+    outputs: [tmp/calibration/20261009_unclassified_reconciliation]
+    observer: 保存检测/既有CPU离线代理（逐结果行注明）
+    reference: [内部一致性, 报告指定参考]
+    design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
+    datasets: [DS-E34-root-ledger, DS-unbound-2d-d-1018-Tor_20231018_19_23_25_1-379x499-tif, DS-unbound-2d-d-1018-Tor_20231018_19_26_07_2-3032x3992-tif, DS-unbound-2d-d-1018-Tor_20231018_19_26_07_2-379x499-tif,
+      DS-unbound-2d-d-1018-Tor_20231018_20_01_00_1-3032x3992-tif, DS-unbound-2d-d-1018-Tor_20231018_20_01_00_1-379x499-tif, DS-unbound-2d-d-20241209-checkboard-2328x3111-tif,
+      DS-unbound-2d-d-20250312-checkboard-776x1037-images, DS-unbound-2d-d-20250320-checkboard_extrin-776x1037-images, DS-unbound-2d-d-20250320-checkboard_intrin-776x1037-images,
+      DS-unbound-2d-d-20250324-checkboard_extrin-776x1037-images, DS-unbound-2d-d-20250417-checkboard-537x717-images, DS-unbound-2d-e-20250610-checkboard-918x1368-avi,
+      DS-unbound-2d-e-20250611-checkboard-1836x2744-avi, DS-unbound-2d-e-20250611-checkboard-1836x2744-tif, DS-unbound-2d-h-20250417-checkboard-7000x9344-bmp]
+    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
+    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+  - id: E35
+    title: 剩余部署命名会话
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_deploy_remaining_sessions_e35.md
+    outputs: [tmp/calibration/20261009_deploy_remaining_sessions]
+    observer: 保存检测/既有CPU离线代理（逐结果行注明）
+    reference: [内部一致性, 报告指定参考]
+    design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
+    datasets: [DS-ubuntu-0703, DS-ubuntu-0704, DS-ubuntu-0709, DS-ubuntu-0811, DS-ubuntu-0916, DS-ubuntu-20260620_handeye_v1, DS-ubuntu-20260625_handeye_v2, DS-ubuntu-calib_checker_20260701_153457,
+      DS-ubuntu-camera_lf_calib_20260704_2030, DS-ubuntu-camera_lf_calib_20260715_225107, DS-ubuntu-camera_lf_calib_20260715_230357, DS-ubuntu-checker_105mm_20260916_190312,
+      DS-ubuntu-checker_105mm_20260916_192028, DS-ubuntu-daheng_holegrid_fix_20260824_205015, DS-ubuntu-flexiv_handeye_recalib_20260812_205600, DS-ubuntu-flexiv_handeye_replay_20260824_210626,
+      DS-ubuntu-flexiv_handeye_sweep_src_20260824, DS-ubuntu-flexiv_lf_checkerboard_corrected_20260824, DS-ubuntu-flexiv_xy_checkerboard_fov_yaw_20260825, DS-ubuntu-flexiv_xyz_checkerboard_scan_20260825_163029,
+      DS-ubuntu-lf_v6_corner_cross5x5_20260709]
+    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
+    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+  - id: E36
+    title: 早期LF–ToF数组与页间覆盖
+    date: '2026-10-09'
+    report: docs/calibration/experiments/20261009_historical_tof_checks_e36.md
+    outputs: [tmp/calibration/20261009_historical_tof_checks]
+    observer: 保存检测/既有CPU离线代理（逐结果行注明）
+    reference: [内部一致性, 报告指定参考]
+    design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
+    datasets: [DS-LF_ToF_paired_data_01, DS-LF_ToF_paired_data_02]
+    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
+    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
