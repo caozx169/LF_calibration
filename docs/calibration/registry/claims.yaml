@@ -20,6 +20,24 @@ scope_rules:
     what_would_test_it: 在另一相机本体（MER3 7×7）上跑同协议空间校正；或给出与收益无关、可在9×9大面阵上同样计算的安装缺陷判据（例如White边缘微像清晰度指标），检查是否只在0319/0524超阈
     effect: 视图中这两批的格子标注SR-01；结论的“支持”计数不含它们，但反例列表保留原数值
 
+  - id: SR-02
+    title: 名义尺度冲突批不进入精度排名与泛化计数
+    applies_to: [DS-20241025, DS-20241126, DS-20250414, DS-legacy_tmp]
+    criterion_as_written: SL长跨距折算格距与历史WorldPoints名义相差>5%（E05 conflict_flag_definition）；legacy_tmp另因与1111同观测、不是独立采集
+    recorded: 2026-09-30
+    timeline:
+      - {date: 2026-09-30, event: 判据只依赖SL原生测量与名义值，与深度误差结果无关；同日随E05定义}
+    confound: 无已知混淆；判据先于且独立于精度结果
+    effect: 视图标注SR-02；计数check的where条件排除conflict批
+
+  - id: SR-03
+    title: 仅固定存量K/D的T诊断批不作完整留出
+    applies_to: [DS-20260604, DS-20241224]
+    criterion_as_written: 完整可配对网格过少（0604为5、1224为7），存量K/D曾见过测试图像（E05）
+    recorded: 2026-09-30
+    confound: 无
+    effect: E05行的kd_mode不是train_radial2；计数check按kd_mode排除
+
 claims:
   # ===================== 空间标定簇 =====================
   - id: SF-01
@@ -259,6 +277,178 @@ claims:
       - {date: 2026-10-12, change: 试点初版以F数匹配推算MLA焦距，状态hypothesis}
       - {date: 2026-10-12, change: 用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope}
 
+  # ===================== 参考链 / K-D / 外参簇（2026-10-12转换） =====================
+  - id: RC-01
+    cluster: reference_chain
+    statement: 很小的重投影误差或很稳定的K都不能认证公制深度一致性
+    status: supported
+    results:
+      - {id: R-E01-radial2}
+      - {evidence: E27, metric: kd_model}
+    support: [{evidence: E01, note: 1222 PnP重投影中位0.0532px，但PnP–SL轴向Z MAE 7.425mm}, {evidence: E05, note: 1025像素中位0.120px而Z差531mm（名义冲突）}, {evidence: E27, note: 0901固定主点fx折间CV 3.58→1.74%，Z差22.30→33.40mm}]
+    boundary: 两参考都不是真值；这条只说明像素/参数稳定性指标不能替代深度验证
+
+  - id: RC-02
+    cluster: reference_chain
+    statement: 外参拟合目标改变的是被优化的量：三维目标通常降低留出PnP–SL深度差、提高像素误差，且主要移动截距而不消除距离斜率
+    status: supported_in_scope
+    scope:
+      hardware: 22个非冲突完整留出批，硬件绑定见reference_chain_by_hardware视图
+    results:
+      - {evidence: E05, metric: t_objective}
+      - {evidence: E03, metric: t_objective}
+    support: [E03, E05, E27]
+    contra: [{evidence: E05, datasets: [DS-20260319, DS-20241202], note: 两项均改善（留出帧，不违反训练目标定义）}]
+    boundary: 三维目标以训练帧PnP为参照，不能称更接近物理真值；1222残差斜率−10.448→−10.430mm/m
+
+  - id: RC-03
+    cluster: reference_chain
+    statement: 历史名义板尺可能错误且不被像素拟合发现：1025/1126/0414名义值与SL长跨距相差>5%，tmp分支与1111同观测而名义40/10mm
+    status: supported
+    results:
+      - {evidence: E05, dataset: DS-20241025}
+      - {evidence: E05, dataset: DS-20241126}
+      - {evidence: E05, dataset: DS-20250414}
+      - {evidence: E05, dataset: DS-legacy_tmp}
+    support: [E05, E06]
+    governed_by: [SR-02]
+    boundary: 冲突是筛查标记，不裁定哪一侧物理正确；未用SL自动改名义；对角留出小MAE也不能认证尺度（E30）
+
+  - id: RC-04
+    cluster: reference_chain
+    statement: 跨多块不同规格/材质的板，SL原生长跨距格距多数略大于历史名义（约+0.1~+0.3%）；同号出现在多块板上，更符合SL侧或其处理链的共同尺度偏差，而非逐板制造误差
+    status: hypothesis
+    derived_by: registry 2026-10-12（E05非冲突24批计数，见count_checks CC-RC-03）
+    results:
+      - {evidence: E05, metric: t_objective}
+      - {id: R-E02-1222-pitch}
+      - {id: R-E16-sl-ratio}
+    support: [{evidence: E02, note: 1222相邻格距中位25.0805mm}, {evidence: E16, note: 1222 69帧格距比中位1.00298}, {evidence: E05, note: 非冲突批SL长跨距多数大于名义}]
+    contra: [{evidence: E05, datasets: [DS-20250820, DS-20241202, DS-20251223], note: SL略小于名义}]
+    boundary: 没有独立长度标准；同一块板可能跨日期复用，“多块板”数目未知；横向格距不约束SL轴向尺度，不能据此解释1222的−10.4mm/m趋势
+    next: E17-a独立长跨距（不确定度<0.1%）是唯一能区分板与SL的已设计实验
+    planned: [E17]
+
+  - id: RC-05
+    cluster: reference_chain
+    statement: 1222的PnP–SL分歧几乎全为整板级成分（共同偏移＋距离趋势），帧内空间结构不主导
+    status: supported_in_scope
+    scope: {hardware: 1222}
+    results: [{evidence: E14}]
+    support: [E14]
+    boundary: 分歧来源（焦距/板尺/SL-z/T）未定位
+
+  - id: RC-06
+    cluster: reference_chain
+    statement: 焦距、名义板尺与SL-z尺度对1222距离趋势一阶等价（每+1%约+9.9/+9.9/−9.8mm/m），现有数据不可辨识
+    status: not_identifiable
+    scope: {hardware: 1222；sl_z为Z-only候选误差模型}
+    results:
+      - {evidence: E16, metric: trend_change_per_plus1pct}
+      - {evidence: E08, metric: kd_stability}
+    support: [E08, E16]
+    stale_mentions: [KI-06]
+    boundary: 重拟T吸收常数项（约17mm/1%）不吸收趋势；不把焦距列为主要嫌疑
+    next: E17-a/E17-b（未执行，不阻塞）
+    planned: [E17]
+
+  - id: RC-07
+    cluster: reference_chain
+    statement: 简单姿态/位置控制不消除1222的整板距离关联
+    status: supported_in_scope
+    scope: {hardware: 1222}
+    results: [{id: R-E16-controls}]
+    support: [E16]
+    boundary: 距离与FOV共变（r=0.60），非线性/交互项在n=43下不可分辨
+
+  - id: RC-08
+    cluster: reference_chain
+    statement: 标定集组成可以把留出斜率移动到观测趋势量级；趋势约10mm/m每1%fx，归零所需fx偏移为bootstrap噪声的1.1–2.4σ
+    status: supported_in_scope
+    scope: {hardware: 1222/0526_2/0319/0901}
+    results: [{evidence: E08}]
+    support: [E08]
+    boundary: 只界定K的贡献；0901内参不可约束
+
+  - id: RC-09
+    cluster: reference_chain
+    statement: 距离趋势的符号与量级跨批分裂；已确认绑定的无镜面6500万9×9三镜头均为小负斜率且误差以共同偏差为主，非冲突批中|斜率|>40mm/m的批全部以帧间方差为主，其中只有1031有确认绑定（镜面＋纸板）
+    status: supported_in_scope
+    derived_by: registry 2026-10-12（按硬件绑定重排E18表，见reference_chain_by_hardware视图与CC-RC-04）
+    results: [{evidence: E18, metric: error_modes}]
+    support: [{evidence: E18, note: 1222 −10.4（共同0.786）、0526_2 −5.3（0.836）、0526 −3.9（0.903）}, E08]
+    observations:
+      - 已绑定批内趋势符号按硬件配置分组：6500万无镜面25/50/105mm均为负（−3.9~−10.4mm/m，共同份额0.79–0.90）；小面阵0319/0524均为正（+10.3/+2.5，共同与帧间约各半）；1031（105mm＋镜面＋纸板）+62.7（帧间0.958）
+      - 非冲突批中|斜率|>40mm/m的5批帧间份额均>0.6（CC-RC-04）；名义尺度冲突/参数分支3批则几乎全为共同偏差（0.993–0.997）
+    contra: [{evidence: E18, datasets: [DS-20250820, DS-20260318, DS-20260418], note: 斜率随K来源移动或翻号（RC-10）}]
+    boundary: 斜率是留出残差的描述，不是标定量；大斜率批多为硬件未绑定，不能断定是光学状态差异还是参考链问题。对照：3个名义尺度冲突/参数分支批的巨大误差几乎全是共同偏差（共同份额0.993–0.997），与纯尺度错误的预期一致（RC-03）
+
+  - id: RC-10
+    cluster: reference_chain
+    statement: 存量K敏感批的距离斜率不是稳定物理量：0820、0318、0418的斜率随K来源移动甚至翻号
+    status: supported
+    results:
+      - {evidence: E18, dataset: DS-20250820}
+      - {evidence: E18, dataset: DS-20260318}
+      - {evidence: E18, dataset: DS-20260418}
+    support: [E18]
+    boundary: 这些批的斜率不作外推
+
+  - id: RC-11
+    cluster: reference_chain
+    statement: 增加切向畸变更常改善像素重投影而非参考深度一致性；更小的参数波动不等于更准
+    status: supported
+    results: [{evidence: E27, metric: kd_model_tangent_vs_anchor}]
+    support: [E27]
+    boundary: 方向计数，批次不全独立，不是显著性计数
+
+  - id: RC-12
+    cluster: reference_chain
+    statement: 旧S2取样失效含实现错误（IRLS重复加权），不能记为硬件证据；早期“格距变化≤0.002mm”只限三组样本
+    status: supported
+    results: [{id: R-E29-counts}]
+    support: [E07, E29]
+    boundary: 修正后0526_2恢复475角点；全历史S1−S0格距变化5–95%约−0.082～+0.109mm
+
+  - id: RC-13
+    cluster: reference_chain
+    statement: 板坐标/视场坐标的残差模板是统计模式，不能直接命名为板形或传感器故障
+    status: supported_in_scope
+    support: [E07, E29]
+    boundary: 1031板模板收益较大（板跟随），0526_2低阶模板轻微恶化，不否定其右缘条带
+
+  - id: RC-14
+    cluster: reference_chain
+    statement: 球面评价须分开固定外参的系统级与仅平移对齐的形状级；形状级口径对浅帽焦距类误差近乎盲
+    status: supported_in_scope
+    scope: {hardware: 合成球（球心1500mm、R60mm）}
+    results: [{id: R-E15-synthetic}]
+    support: [E15]
+    boundary: 真实配对球面数据缺失，不用棋盘误差替代球面CD
+
+  - id: RC-15
+    cluster: reference_chain
+    statement: 匹配距离/倾角窗口下，1222硬板的SL平面RMS低于1031纸板（0.151 vs 0.456mm）
+    status: supported_in_scope
+    scope: {hardware: 1031/1222主棋盘，各17帧}
+    support: [E04]
+    boundary: 探索性分层；不划分制造精度等级
+
+  - id: X-02
+    cluster: cross_hardware
+    statement: 参考K的fx可作为未绑定批次的主镜头类别线索：多数2024–2025未绑定批落在105mm级，0514与0515_1约为35mm级，而同日0515_2与0802为50mm级
+    status: hypothesis
+    observations:
+      - 已绑定批校准尺度：105mm→F_eff 117.8（1222）/126.5（1031镜面）；50mm→55.2（0526_2）、52.3/52.5（小面阵0524/0319）；25mm→25.9（0526）；F_eff为像距，较焦距大1–20%
+      - 未绑定：1025/1111/1125/1126/0813/0820/0901/0903/legacy_tmp在110–128mm（105mm级）；0515_2 52.4、0802 53.6（50mm级）；0514 36.2、0515_1 35.9（约35mm级，登记中无对应镜头）
+      - 0514/0515_1在E25的几何放大Zbar²/|A|约2217/1373mm/(px/step)，远高于105mm级批（约64–75），与短焦独立相符
+      - 1013（主点不在栈域中心±25%）与无栈批（1202/1224/0317/0414/1223/0318/0418）不推断
+    derived_by: registry 2026-10-12（registry_check.py lens_fingerprint，见views/lens_fingerprint.md）
+    results: [{evidence: E18, metric: error_modes}]
+    support: [E18, E08]
+    boundary: F_eff是有效像距而非镜头型号；K域按主点推断；不改datasets.yaml中的镜头绑定
+    next: 请用户确认2025-05-14/15是否用过约35mm镜头；确认后可把0514/0515_1/0515_2的镜头绑定从unknown升为user_confirmed
+
 known_issues:
   - id: KI-01
     title: dataset_inventory.md 无条件写“fieldoffset 不共享”
@@ -289,3 +479,28 @@ known_issues:
     file: scripts/calibration_validation/validate_historical_delivery.py
     present_pattern: "range(1, 47)"
     suggested_fix: 改为从登记读取ID集合
+  - id: KI-06
+    title: 持续结论把E16的扰动符号写成“∓9.9/±9.9/∓9.8”
+    file: docs/calibration/conclusions.md
+    present_pattern: "∓9.9/±9.9/∓9.8"
+    detail: E16报告表与源数据e16_2_variants.csv（重拟T、+1%）为焦距+9.94、板尺+9.90、SL-z−9.83mm/m：焦距与板尺同号（PnP深度同时随两者放大），SL-z反号。conclusions.md:80与README第十四批日志写成焦距与SL-z同号、板尺反号。等价性与不可辨识的结论不受影响
+    suggested_fix: 改为“+9.9/+9.9/−9.8”并注明符号约定；README日志加更正注
+
+  - id: KI-07
+    title: E18误差模式表中0901深度跨度写作1152mm
+    file: docs/calibration/experiments/20261005_cross_family_e18.md
+    present_pattern: "| 20250901 | 条件 | 13×13户外线(与0820同观测族) | 36 | 1152 |"
+    detail: 源per_batch_modes.csv为1151.38mm，四舍五入应为1151；其余25行全部一致。不影响任何结论
+    suggested_fix: 改为1151
+
+count_checks:
+  - {id: CC-SF-01, claim: SF-01, text: E25主表interleaved5显著改善批数, rows: {evidence: E25, protocol: interleaved5, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "15/17"}
+  - {id: CC-SF-02, claim: SF-02, text: E25主表depth3显著改善批数, rows: {evidence: E25, protocol: depth3, observer: LK13, metric: frame_mean_MAE_mm}, numerator: [[p, "<", 0.05], [field, "<", raw]], reported: "13/17"}
+  - {id: CC-SF-03, claim: SF-06, text: E28仅迁移field方向均值改善数, rows: {evidence: E28, protocol: field_only_target_ac}, numerator: [[field, "<", raw]], reported: "20/20"}
+  - {id: CC-SF-04, claim: SF-06, text: E28仅迁移field方向名义p<0.05数, rows: {evidence: E28, protocol: field_only_target_ac}, numerator: [[p, "<", 0.05]], reported: "17/20"}
+  - {id: CC-RC-01, claim: RC-02, text: 非冲突完整留出批中三维目标Z更小且像素更大, rows: {evidence: E05}, where: [[conflict, "==", 0], [kd_mode, "==", train_radial2]], numerator: [[z_3d, "<", z_pix], [rp_3d, ">", rp_pix]], reported: "20/22"}
+  - {id: CC-RC-02, claim: RC-02, text: 非冲突完整留出批中两项均改善, rows: {evidence: E05}, where: [[conflict, "==", 0], [kd_mode, "==", train_radial2]], numerator: [[z_3d, "<", z_pix], [rp_3d, "<", rp_pix]], reported: "2/22"}
+  - {id: CC-RC-03, claim: RC-04, text: 非冲突批SL长跨距格距大于历史名义（登记派生）, rows: {evidence: E05}, where: [[conflict, "==", 0]], numerator: [[sl_pitch, ">", nominal]], reported: "21/24"}
+  - {id: CC-RC-04, claim: RC-09, text: 非冲突批中|斜率|>40mm/m者帧间份额>0.6（登记派生）, rows: {evidence: E18, metric: error_modes}, where: [[stratum, "!=", excluded_nominal_conflict], [stratum, "!=", excluded_param_branch], [slope, "abs>", 40]], numerator: [[interframe, ">", 0.6]], reported: "5/5"}
+  - {id: CC-RC-05, claim: RC-11, text: 加切向项后留出像素均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[pnp_delta, "<", 0]], reported: "13/22"}
+  - {id: CC-RC-06, claim: RC-11, text: 加切向项后参考Z均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[z_delta, "<", 0]], reported: "8/22"}

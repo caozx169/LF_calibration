@@ -207,7 +207,7 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
     issues = {k["id"] for k in claims["known_issues"]}
     cited = set()
     for claim in claims["claims"]:
-        for ref in claim.get("support", []) + claim.get("contra", []):
+        for ref in claim.get("support", []) + claim.get("contra", []) + claim.get("planned", []):
             ev_id = ref if isinstance(ref, str) else ref["evidence"]
             cited.add(ev_id)
             if ev_id not in ev_by_id:
@@ -279,6 +279,16 @@ def check_numbers(results):
                 if field in reported:
                     entry["fields"][field] = {"reported": reported[field], "source": value,
                                               "ok": compare(reported[field], value)}
+        for name, expr in (row.get("derive") or {}).items():
+            try:
+                value = float(eval(expr, {"__builtins__": {}}, dict(entry["source"])))
+            except Exception as exc:  # noqa: BLE001 - report any bad expression as a source problem
+                entry["problems"].append(f"derive {name}: {exc}")
+                continue
+            entry["source"][name] = value
+            if name in reported:
+                entry["fields"][name] = {"reported": reported[name], "source": value,
+                                         "ok": compare(reported[name], value), "derived": expr}
         missing = set(reported) - set(entry["fields"])
         if missing:
             entry["problems"].append(f"reported fields without a source mapping: {sorted(missing)}")
@@ -324,7 +334,15 @@ def row_values(row, v2_by_id):
     return values
 
 
-def outcome(values):
+def outcome(values, metric=None):
+    if metric == "t_objective":
+        if not all(k in values for k in ("z_pix", "z_3d", "rp_pix", "rp_3d")):
+            return "n/a"
+        z_better, px_better = values["z_3d"] < values["z_pix"], values["rp_3d"] < values["rp_pix"]
+        return {(True, False): "取舍", (True, True): "双改善", (False, True): "反向取舍", (False, False): "双变差"}[(z_better, px_better)]
+    if metric == "error_modes":
+        slope = values.get("slope")
+        return "n/a" if slope is None else ("斜率−" if slope < 0 else "斜率+")
     raw, field, p = values.get("raw"), values.get("field"), values.get("p")
     if raw is None or field is None:
         return "n/a"
@@ -365,7 +383,10 @@ def hardware_coverage(claims, results, datasets, v2_by_id):
                     p = paired_p(row, rows_by_id, v2_by_id)
                     if p is not None:
                         values["p"] = p
-                result = outcome(values)
+                result = outcome(values, row.get("metric"))
+                if not row.get("dataset"):
+                    groups["aggregate"][result].append(row["id"])
+                    continue
                 ds = ds_by_id[row["dataset"]]
                 mla, _, grade = binding(ds)
                 rule = rule_members.get(row["dataset"])
@@ -375,6 +396,98 @@ def hardware_coverage(claims, results, datasets, v2_by_id):
         coverage[claim["id"]] = {mla: {k: {"rows": len(v), "datasets": sorted(set(v))} for k, v in res.items()}
                                  for mla, res in groups.items()}
     return coverage, dict(scope_hits)
+
+
+def row_all_values(row, v2_by_id):
+    values = dict(row_values(row, v2_by_id))
+    for key, value in v2_by_id.get(row["id"], {}).get("source", {}).items():
+        values.setdefault(key, value)
+    return values
+
+
+def _operand(token, values):
+    if isinstance(token, str) and token in values:
+        return values[token]
+    if isinstance(token, str):
+        try:
+            return float(token)
+        except ValueError:
+            return token
+    return token
+
+
+def _holds(pred, values):
+    left, op, right = pred
+    if values.get(left) is None:
+        return False
+    a, b = values[left], _operand(right, values)
+    if b is None:
+        return False
+    if op in ("==", "!="):
+        eq = same(a, b) or (str(a).lower() == str(b).lower())
+        return eq if op == "==" else not eq
+    try:
+        a, b = float(a), float(b)
+    except (TypeError, ValueError):
+        return False
+    return {"<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b, "abs>": abs(a) > b, "abs<": abs(a) < b}[op]
+
+
+def check_counts(claims, results, v2_by_id):
+    """Re-derive headline counts such as '20/22' from the registered rows."""
+    out = []
+    for cc in claims.get("count_checks", []):
+        rows = select_rows(results["results"], cc["rows"])
+        pool = [r for r in rows if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc.get("where", []))]
+        hits = [r for r in pool if all(_holds(p, row_all_values(r, v2_by_id)) for p in cc["numerator"])]
+        computed = f"{len(hits)}/{len(pool)}"
+        out.append({"id": cc["id"], "claim": cc["claim"], "text": cc["text"], "reported": cc["reported"],
+                    "computed": computed, "ok": computed == cc["reported"],
+                    "numerator_datasets": sorted(r["dataset"] or r["id"] for r in hits)})
+    return out
+
+
+def lens_fingerprint(hw, datasets, results, v2_by_id):
+    """X-02: effective main-lens image distance from the reference K focal length.
+
+    F_eff = fx / scale × pitch, where scale = K-domain width / MLA lattice width.  The
+    K domain is taken to be the registered stack domain only when the K principal
+    point lies within ±25% of that domain's centre; otherwise the row is left open.
+    """
+    cams = {c["id"]: c for c in hw["cameras"]}
+    mlas = {m["id"]: m for m in hw["mlas"]}
+    lenses = {l["id"]: l for l in hw["lenses"]}
+    ds_by_id = {d["id"]: d for d in datasets}
+    out = []
+    for row in select_rows(results["results"], {"evidence": "E18", "metric": "error_modes"}):
+        src = v2_by_id[row["id"]]["source"]
+        ds = ds_by_id[row["dataset"]]
+        fx, pp = src.get("fx"), src.get("pp")
+        item = {"dataset": row["dataset"], "fx": fx, "domain": None, "scale": None, "F_eff_mm": None,
+                "bound_lens_mm": None, "lens_grade": (ds.get("lens") or {}).get("grade", "unknown"), "note": ""}
+        lens = ds.get("lens") or {}
+        if lens.get("id"):
+            item["bound_lens_mm"] = lenses[lens["id"]]["focal_mm"]
+        elif lens.get("nominal_focal_mm"):
+            item["bound_lens_mm"] = lens["nominal_focal_mm"]
+        mla_id, cam_id = (ds.get("mla") or {}).get("id"), (ds.get("camera") or {}).get("id")
+        shape = (ds.get("stack") or {}).get("shape")
+        if not (mla_id and cam_id and shape and fx and isinstance(pp, str)):
+            item["note"] = "K域或硬件未知"
+            out.append(item)
+            continue
+        ppx, ppy = [float(v) for v in re.findall(NUM, pp)[:2]]
+        height, width = shape
+        if abs(ppx - width / 2) > 0.25 * width or abs(ppy - height / 2) > 0.25 * height:
+            item["note"] = f"主点({ppx:.0f},{ppy:.0f})不在{width}×{height}栈域中心±25%内"
+            out.append(item)
+            continue
+        mla, cam = mlas[mla_id], cams[cam_id]
+        scale = round(width / mla["lattice_wh"][0])
+        pitch_um = mla["pitch_raw_px"] * cam["pixel_um"]
+        item.update(domain=f"{width}×{height}", scale=scale, F_eff_mm=round(fx / scale * pitch_um / 1000.0, 1))
+        out.append(item)
+    return out
 
 
 # ---------------------------------------------------------------- X-01
@@ -471,7 +584,8 @@ def cell(values, with_p=True, digits=2):
     return f"{text} **{mark}**" if mark in "+−" else f"{text} {mark}"
 
 
-def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, scope_hits, nominal):
+def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, scope_hits, nominal,
+                counts=(), fingerprint=()):
     VIEWS.mkdir(parents=True, exist_ok=True)
     v2_by_id = {e["id"]: e for e in v2}
     rows = results["results"]
@@ -569,6 +683,59 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
               "假设与边界见 claims.yaml X-01。该表只检验名义模型的一阶量级，不认证任何硬件参数。", ""]
     (VIEWS / "cross_hardware_nominal.md").write_text("\n".join(lines), encoding="utf-8")
 
+    # --- reference chain by hardware (RC cluster)
+    fp_by_ds = {f["dataset"]: f for f in fingerprint}
+    groups = defaultdict(list)
+    for ds in datasets:
+        if any(r["dataset"] == ds["id"] and r["evidence"] in {"E05", "E18"} for r in rows):
+            groups[binding(ds)[0]].append(ds)
+    lines = ["# 参考链 × 硬件绑定（RC簇）", "", GEN,
+             "E05：同一K/D与配对下像素目标→三维目标的PnP–SL轴向Z MAE与SL→LF重投影中位数；“取舍”＝Z变小而像素变大。",
+             "E18：留出帧整板偏差对SL深度的描述性斜率，括号内为存量K版本；份额为共同均值/帧间方差占总MSE。",
+             "F_eff：X-02由参考K的fx推得的有效主镜头像距（mm），只在K域可由主点确认时给出。`SR-02`名义尺度冲突、`SR-03`仅固定K诊断。", ""]
+    for mla in sorted(groups, key=lambda m: order.index(m) if m in order else 99):
+        lines += [f"## {mla}", "",
+                  "| 批次 | 资格 | 镜头（等级） | F_eff mm | 名义/SL格距 mm | Z MAE 像素→三维 | 重投影 像素→三维 | 目标取舍 | 趋势 mm/m（存量K） | 共同/帧间 |",
+                  "|---|---|---|---:|---|---|---|---|---|---|"]
+        for ds in sorted(groups[mla], key=lambda d: d["id"]):
+            key = ds["id"][3:]
+            e5, e18 = vals(f"R-E05-{key}"), vals(f"R-E18-{key}")
+            e5_all = row_all_values(rows_by_id[f"R-E05-{key}"], v2_by_id) if f"R-E05-{key}" in rows_by_id else {}
+            rule = rule_members.get(ds["id"], "")
+            lens = ds.get("lens") or {}
+            lens_text = lens.get("id") or (f"{lens['nominal_focal_mm']}mm?" if lens.get("nominal_focal_mm") else "?")
+            fp = fp_by_ds.get(ds["id"], {})
+            pitch = f"{fmt(e5.get('nominal'), 0)}/{fmt(e5.get('sl_pitch'), 3)}" if e5 else "—"
+            zcell = f"{fmt(e5.get('z_pix'), 2)}→{fmt(e5.get('z_3d'), 2)}" if e5 else "—"
+            rcell = f"{fmt(e5.get('rp_pix'), 3)}→{fmt(e5.get('rp_3d'), 3)}" if e5 else "—"
+            trade = outcome(e5, "t_objective") if e5 else "—"
+            if e5_all.get("kd_mode") and e5_all["kd_mode"] != "train_radial2":
+                trade += "（固定K）"
+            stored = fmt(e18.get("stored_slope"), 1) or "n/a"
+            slope = f"{fmt(e18.get('slope'), 1)}（{stored}）" if "slope" in e18 else "—"
+            share = f"{fmt(e18.get('common'), 2)}/{fmt(e18.get('interframe'), 2)}" if "common" in e18 else "—"
+            name = ds["id"] + (f" `{rule}`" if rule else "")
+            lines.append(f"| {name} | {ds.get('qualification', '')} | {lens_text}（{lens.get('grade', 'unknown')}） | "
+                         f"{fmt(fp.get('F_eff_mm'), 1)} | {pitch} | {zcell} | {rcell} | {trade} | {slope} | {share} |")
+        lines.append("")
+    if counts:
+        lines += ["## 头条计数复核", "", "| ID | 结论 | 报告 | 由登记重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in counts:
+            lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
+        lines.append("")
+    (VIEWS / "reference_chain_by_hardware.md").write_text("\n".join(lines), encoding="utf-8")
+
+    # --- lens fingerprint (X-02)
+    lines = ["# X-02 由参考K的fx推得的主镜头有效像距", "", GEN,
+             "F_eff = fx ÷ 尺度 × 微透镜节距；尺度 = K域宽 ÷ 微透镜格宽（1或3）。K域只在K主点落在登记栈域中心±25%内时采用；否则留空。",
+             "F_eff是像距（≥焦距，对焦越近越大），不是镜头型号；只作未绑定批次的镜头类别线索。", "",
+             "| 批次 | fx px | K域 | 尺度 | F_eff mm | 已登记镜头 mm（等级） | 备注 |", "|---|---:|---|---:|---:|---|---|"]
+    for f in sorted(fingerprint, key=lambda x: x["dataset"]):
+        lines.append(f"| {f['dataset']} | {fmt(f['fx'], 0)} | {f['domain'] or ''} | {f['scale'] or ''} | {fmt(f['F_eff_mm'], 1)} | "
+                     f"{f['bound_lens_mm'] or '?'}（{f['lens_grade']}） | {f['note']} |")
+    lines.append("")
+    (VIEWS / "lens_fingerprint.md").write_text("\n".join(lines), encoding="utf-8")
+
     # --- claim cards
     ev_by_id = {e["id"]: e for e in evidence}
     lines = ["# 结论卡片", "", GEN]
@@ -607,12 +774,13 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
 
     # --- validation summary
     errors, warnings, metrics = v1
-    counts = defaultdict(int)
+    status_counts = defaultdict(int)
     for entry in v2:
-        counts[entry["status"]] += 1
+        status_counts[entry["status"]] += 1
     lines = ["# 登记校验结果", "", GEN,
              f"- V1 结构：{len(errors)} 错误，{len(warnings)} 提示；docs/calibration 中指向未版本化 tmp/ 的链接 {metrics['markdown_links_into_unversioned_tmp']} 处",
-             "- V2 数值：" + "，".join(f"{k} {v}" for k, v in sorted(counts.items())),
+             "- V2 数值：" + "，".join(f"{k} {v}" for k, v in sorted(status_counts.items())),
+             "- 头条计数：" + "，".join(f"{c['id']} {'一致' if c['ok'] else '不一致'}" for c in counts),
              "- V3 已登记文档问题：" + "，".join(f"{i['id']} {i['state']}" for i in v3), ""]
     if errors:
         lines += ["## V1 错误", ""] + [f"- {e}" for e in errors] + [""]
@@ -626,6 +794,11 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                                for k, f in entry["fields"].items() if not f["ok"])
             detail = "; ".join(filter(None, [detail] + entry["problems"]))
             lines.append(f"| {entry['id']} | {entry['status']} | {detail} |")
+        lines.append("")
+    if counts:
+        lines += ["## 头条计数复核", "", "| ID | 结论 | 报告 | 重算 | 一致 |", "|---|---|---|---|---|"]
+        for c in counts:
+            lines.append(f"| {c['id']} | {c['claim']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
         lines.append("")
     lines += ["## V3 文档问题跟踪", "", "| ID | 状态 | 文件 | 说明 |", "|---|---|---|---|"]
     for item in v3:
@@ -664,22 +837,26 @@ def main():
     v3 = check_known_issues(claims)
     coverage_view, scope_hits = hardware_coverage(claims, results, datasets, v2_by_id)
     nominal = nominal_check(hw, datasets, results, v2_by_id)
-    write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage_view, scope_hits, nominal)
+    counts = check_counts(claims, results, v2_by_id)
+    fingerprint = lens_fingerprint(hw, datasets, results, v2_by_id)
+    write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage_view, scope_hits, nominal,
+                counts, fingerprint)
 
     summary = {"v1": {"errors": v1[0], "warnings": v1[1], "metrics": v1[2]},
                "v2": v2, "v3": v3, "v4": coverage_view, "v5": scope_hits,
-               "x01": {"rows": nominal[0], "scaling": nominal[1]}}
+               "x01": {"rows": nominal[0], "scaling": nominal[1]}, "counts": counts, "x02": fingerprint}
     (VIEWS / "validation.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
-    counts = _count(e["status"] for e in v2)
+    status_counts = _count(e["status"] for e in v2)
     print(f"V1 errors={len(v1[0])} warnings={len(v1[1])} tmp_links={v1[2]['markdown_links_into_unversioned_tmp']}")
-    print("V2 " + " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    print("V2 " + " ".join(f"{k}={v}" for k, v in sorted(status_counts.items())))
     print("V3 " + " ".join(f"{i['id']}={i['state']}" for i in v3))
+    print("counts " + " ".join(f"{c['id']}={c['computed']}{'' if c['ok'] else '(reported ' + c['reported'] + ')'}" for c in counts))
     for entry in v2:
         if entry["status"] in ("mismatch", "source_problem"):
             print(" ", entry["id"], entry["status"], entry["problems"] or
                   {k: (f["reported"], f["source"]) for k, f in entry["fields"].items() if not f["ok"]})
-    failed = bool(v1[0]) or (args.strict and counts.get("mismatch"))
+    failed = bool(v1[0]) or (args.strict and (status_counts.get("mismatch") or not all(c["ok"] for c in counts)))
     return 1 if failed else 0
 
 

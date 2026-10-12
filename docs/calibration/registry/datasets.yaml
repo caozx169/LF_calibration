@@ -346,3 +346,118 @@ datasets:
     optics: {mirror: false, scan: none, focus_state: FS-MER3-B}
     capture: {frames: 8, mask: 卡片由左向右遮挡镜头，逐张位置未标注}
     local_copy: tmp/mer3_7x7_20261012_pupil_mask/source_raw
+
+  # ---------- 参考链簇补登（2026-10-12）：E04/E05/E18/E27 涉及、此前未登记的批次 ----------
+  - id: DS-20241025
+    date: 2024-10-25
+    workgroup: legacy-2024
+    qualification: excluded
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（776×1037）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: legacy_dataset_semantics.md 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 15, grade: conflict, sl_measured_mm: 20.063, entity: 图像可辨“GP290 12*9”，无独立20mm标注}
+    stack: {pages: 81, shape: [776, 1037]}
+    notes: 名义尺度冲突（SR-02）；不进入精度排名
+
+  - id: DS-20241126
+    date: 2024-11-26
+    workgroup: legacy-2024
+    qualification: excluded
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: FP-65MP-9x9（2328×3111）}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: FP-65MP-9x9}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: conflict, sl_measured_mm: 20.051, entity: 图像可辨“GP290 12*9”}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: 名义尺度冲突（SR-02）；E37字符纹理板批次之一
+
+  - id: DS-20241202
+    date: 2024-12-02
+    workgroup: legacy-2024
+    qualification: comparable
+    camera: {id: null, grade: unknown, basis: 审计导出路径只有中心图，无81页栈}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: historical_config}
+    notes: E04中与0319同为“像素与三维两项均改善”的批次
+
+  - id: DS-20241224
+    date: 2024-12-24
+    workgroup: legacy-2024
+    qualification: conditional
+    camera: {id: null, grade: unknown, basis: 无81页栈}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: historical_config}
+    notes: 仅7个完整配对网格，E05只做固定存量K/D的T诊断（SR-03）
+
+  - id: DS-20250317
+    date: 2025-03-17
+    workgroup: psf-0317
+    qualification: comparable
+    camera: {id: null, grade: unknown, basis: 棋盘为1836×2744浮点派生图，不能由派生尺寸指认相机（families.md 表）}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 同上}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: historical_config}
+    notes: 像差/PSF支线；E18深度跨度118mm不足以估趋势
+
+  - id: DS-20250414
+    date: 2025-04-14
+    workgroup: paired-0414-conflict
+    qualification: excluded
+    camera: {id: null, grade: unknown, basis: 无81页栈}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 未登记}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 10, grade: conflict, sl_measured_mm: 10.766}
+    notes: 名义尺度冲突（SR-02）
+
+  - id: DS-20251223
+    date: 2025-12-23
+    workgroup: paired-1223-unbound
+    qualification: comparable
+    camera: {id: null, grade: unknown, basis: 硬件不由相邻日期继承（coverage_matrix）}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 同上}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    notes: E18标签“65MP 9×9 105mm（相邻日，待核）”仅为分组描述
+
+  - id: DS-20260318
+    date: 2026-03-18
+    workgroup: paired-0318-unbound
+    qualification: comparable
+    camera: {id: null, grade: unknown, basis: 不并入0319；不由图像尺寸指认相机}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 同上}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    notes: storedKD敏感：斜率随K来源由−1.8变为−19.2mm/m（E18）
+
+  - id: DS-20260418
+    date: 2026-04-18
+    workgroup: paired-0418-unbound
+    qualification: comparable
+    camera: {id: null, grade: unknown, basis: 不由图像尺寸指认相机}
+    mla: {id: null, grade: unknown, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 同上}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 20, grade: historical_config}
+    notes: storedKD敏感：斜率随K来源由+8.7变为−10.3mm/m（E18）
+
+  - id: DS-legacy_tmp
+    date: 2024-11-11
+    workgroup: legacy-2024
+    qualification: excluded
+    branch_of: DS-20241111
+    camera: {id: CAM-MARS-GMAX3265, grade: fingerprint, basis: 与DS-20241111同观测}
+    mla: {id: MLA-65MP-9x9, grade: fingerprint, basis: 同上}
+    lens: {id: null, grade: unknown, basis: 同上}
+    optics: {mirror: unknown, scan: unknown, focus_state: unknown}
+    board: {nominal_mm: 40, grade: conflict, sl_measured_mm: 10.016}
+    stack: {pages: 81, shape: [2328, 3111]}
+    notes: Dataset/tmp参数分支：20对中心页与SL观测同1111，LF角点差≤0.000244px，但旧WorldPoints用40mm；不是独立采集（SR-02）

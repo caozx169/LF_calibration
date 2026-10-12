@@ -79,8 +79,8 @@ evidence:
     observer: 生产37角点
     reference: [PnP, SL]
     design: 0526_2 interleaved5；输出域与严格同field图像域
-    datasets: [DS-20260526_2]
-    summary: 0526_2输出域19.5–19.9→9.4–9.7mm（25/25）；图像域6.465–7.135mm，比输出域再改善2.6–2.9mm
+    datasets: [DS-20260526_2, DS-20241025, DS-20241013, DS-20250820, DS-20251222, DS-20241125, DS-20250515_2, DS-20260526, DS-20250802, DS-20250515_1, DS-20260318, DS-20251223, DS-20260524, DS-20250514, DS-20260418, DS-20260319, DS-20250903, DS-20250813, DS-20241202, DS-20251031, DS-20241111, DS-20250901, DS-20241126, DS-20250317, DS-20250414]
+    summary: 工作2：26批误差模式总表，距离趋势符号/量级跨批分裂（1222 −10.4 … 0901 +81.0mm/m）；工作3：0526_2输出域19.5–19.9→9.4–9.7mm（25/25），图像域6.465–7.135mm，比输出域再改善2.6–2.9mm
     limits: 未跑V6推理；候选解释（输入域warp同改几何与检测定位）非已识别机制
     revisions:
       - {date: 2026-10-05, change: 初版评估脚本误用帧所属折参考，改为评价折参考链口径复跑}
@@ -286,3 +286,161 @@ evidence:
     datasets: [DS-MER3-20261012-checker]
     summary: 中心±1实测系数约1.0–1.2px·m，条件化名义理论约6.6–7.0px·m（14.9–16.6%）
     limits: 名义模型为近轴标准光场1.0；出瞳与混合核未测
+
+  # ---------- 参考链 / K-D / 外参簇（2026-10-12转换） ----------
+  - id: E01
+    title: 1222 PnP–SL参考链首轮整帧留出
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_reference_checks.md
+    outputs: [docs/calibration/experiments/20260930_reference_checks, tmp/calibration/20260930_reference_checks]
+    observer: 无（参考对参考）
+    reference: [PnP, SL]
+    design: 44帧按源key模5整帧五折；训练折重估K/D（radial2/pinhole）与像素目标T；测试帧独立PnP
+    datasets: [DS-20251222]
+    summary: radial2下PnP–SL轴向Z MAE 7.425mm、偏差−7.420mm，PnP重投影中位0.0532px
+    limits: 同会话整帧留出，非跨会话或独立计量；0.0532px为测试帧自身求位姿的内部残差
+
+  - id: E02
+    title: 1222 SL原生棋盘格距（不经LF外参）
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_reference_checks.md
+    outputs: [docs/calibration/experiments/20260930_reference_checks]
+    observer: SL原生角点（SB优先、MATLAB补检）
+    reference: [SL]
+    design: 70帧（checkerboard 44＋checkerboard2 26）相邻格距与长跨距折算
+    datasets: [DS-20251222]
+    summary: 相邻格距中位25.0805mm（名义25mm），长跨距折算25.0858/25.0601mm
+    limits: 名义25mm不是本轮独立尺量；不能唯一判定SL比例误差
+
+  - id: E03
+    title: 1222外参拟合目标对照（像素 vs 三维刚体）与分区留出
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_extrinsic_objectives.md
+    outputs: [docs/calibration/experiments/20260930_extrinsic_objectives, tmp/calibration/20260930_extrinsic_objectives]
+    observer: 无（参考对参考）
+    reference: [PnP, SL]
+    design: 固定每折K/D与配对，仅换T目标；交错五折及深度/中心x/中心y三组留出
+    datasets: [DS-20251222]
+    summary: 交错留出Z MAE 7.425→2.964mm，像素RMS中位0.277→0.859px；三维目标主要移动截距，残差斜率−10.448→−10.430mm/m
+    limits: 三维目标以训练帧PnP为参照，不是独立真值
+
+  - id: E04
+    title: 全SL棋盘原生尺寸/平面观测
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_all_sl_datasets.md
+    outputs: [docs/calibration/experiments/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
+    observer: SL原生角点
+    reference: [SL]
+    design: 59来源/处理组、1284候选、1096可计算记录；长跨距折算与平面RMS
+    datasets: [DS-20241013, DS-20241111, DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20250802]
+    summary: 至少10/15/20/25/40mm五种名义规格；1031纸板与1222硬板同窗平面RMS中位0.456/0.151mm
+    limits: 1096条含副本与处理版本，非独立拍摄数；平面RMS不等于制造公差
+
+  - id: E05
+    title: 27批外参目标对照与名义尺度冲突
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_all_sl_datasets.md
+    outputs: [docs/calibration/experiments/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
+    observer: 无（参考对参考）
+    reference: [PnP, SL]
+    design: 每批固定K/D与配对比较像素/三维T；25批训练K/T整帧留出，0604/1224仅固定K诊断
+    datasets: [DS-20251031, DS-20251222, DS-20260319, DS-20260524, DS-20260526, DS-20260526_2, DS-20260604, DS-20250802, DS-20250813, DS-20250901, DS-20250903, DS-20250820, DS-20241013, DS-20241025, DS-20241111, DS-20241125, DS-20241126, DS-20241202, DS-20241224, DS-20250317, DS-20250414, DS-20250515_1, DS-20250515_2, DS-20251223, DS-20260318, DS-20260418, DS-20250514, DS-legacy_tmp]
+    summary: 22个非冲突完整留出批中20批三维目标Z更小而像素更大，2批两项均改善（0319、1202）；1025/1126/0414名义与SL格距冲突
+    limits: 1222本轮6.983/2.949与E01/E03的7.425/2.964检测输入版本不同，不能拼成提升表
+
+  - id: E06
+    title: A包资格清单与冲突分层
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_qualification_inventory.md
+    outputs: [docs/calibration/experiments/20260930_qualification_inventory]
+    design: 81项分comparable/conditional/excluded/unknown；17个观测族；4项尺度冲突反事实
+    datasets: [DS-20241025, DS-20241126, DS-20250414, DS-legacy_tmp]
+    summary: 81项分层17/31/12/21；尺度冲突反事实与实测症状差0.3–13%
+    limits: 反事实一致只说明纯尺度假设能解释症状，不确认实物尺寸
+
+  - id: E07
+    title: B包SL取样敏感性与板/视场残差归因
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_sl_sampling_residuals.md
+    outputs: [tmp/calibration/20260930_sl_sampling_residuals]
+    observer: SL原生角点
+    reference: [SL]
+    design: 固定二维角点比较S0/S1/S2取样；有符号板面残差分别投到板坐标与SL像素坐标
+    datasets: [DS-20251031, DS-20251222, DS-20260526_2]
+    summary: 三组汇总格距对取样不敏感（Δ≤0.002mm）、平面RMS敏感；1031残差板跟随（r=0.88），0526_2含右缘传感器成分
+    limits: ≤0.002mm只限三组样本（E29修订）；板跟随不区分板形与反射
+    revisions:
+      - {date: 2026-09-30, change: 第八批修正传感器单元聚合为等权均值，板侧结果不变}
+      - {date: 2026-10-09, change: E29修正S2重复加权实现错误，全历史格距变化−0.082～+0.109mm}
+
+  - id: E08
+    title: C包K/D稳定性与距离趋势灵敏度
+    date: 2026-09-30
+    report: docs/calibration/experiments/20260930_kd_stability.md
+    outputs: [tmp/calibration/20260930_kd_stability]
+    observer: 无
+    reference: [PnP, SL]
+    design: 帧bootstrap（B=100）、深度/倾角/FOV分组重标；受控焦距扰动；严格分折深度组K评价
+    datasets: [DS-20251222, DS-20260526_2, DS-20260319, DS-20250901]
+    summary: 基线斜率−10.40/−5.32/+10.28/+84.22mm/m；趋势≈10mm/m每1%fx；标定集组成可移动留出斜率达观测量级；0901内参不可约束
+    limits: 只界定K的贡献；fx/板尺/SL-Z一阶等价，不能单独归因
+    revisions:
+      - {date: 2026-09-30, change: 补严格分折深度组K评价，旧全帧分组降为描述性诊断}
+
+  - id: E15
+    title: 球面评价器与合成扰动灵敏度
+    date: 2026-10-04
+    report: docs/calibration/experiments/20261004_sphere_evaluator.md
+    outputs: [tmp/calibration/20261004_sphere_evaluator]
+    design: 合成球（球心1500mm、R60mm、σz=1mm）；固定外参系统级与仅平移刚体对齐形状级两口径
+    datasets: []
+    summary: T平移±1mm→球心误差±1mm；T旋转0.1°→球心误差2.63mm；形状级口径对浅帽焦距类误差近乎盲
+    limits: 合成验证，非真实球面精度；1222真实球数据缺失
+    revisions:
+      - {date: 2026-10-05, change: 原CD_sys更名球心误差；新增真双向Chamfer；核心函数不重采样}
+
+  - id: E16
+    title: 1222整板距离趋势归因（姿态控制、参数扰动、SL原生格距）
+    date: 2026-10-05
+    report: docs/calibration/experiments/20261005_distance_trend_attribution.md
+    outputs: [tmp/calibration/20261005_distance_trend_attribution]
+    reference: [PnP, SL]
+    design: E16-1联合OLS控制tilt/cx/cy/rfov；E16-2焦距/板尺/SL-z±1%固定T与重拟T；E16-3 SL原生格距比
+    datasets: [DS-20251222]
+    summary: 控制后斜率−10.33/−9.89mm/m不变；焦距/板尺/SL-z每+1%使趋势变化+9.9/+9.9/−9.8mm/m（E16报告表）；SL格距比中位1.00298
+    limits: 三者混淆是结论本身；横向最优+0.3~0.5%板尺为条件性提示
+    revisions:
+      - {date: 2026-10-05, change: 当日收口修订：撤回“SL轴向最多贡献1.8mm/m”外推}
+
+  - id: E17
+    title: 独立长跨距与轴向位移补测（未来可选，未执行）
+    date: 2026-10-05
+    status: future_optional_not_executed
+    report: docs/calibration/next_experiments.md
+    outputs: []
+    datasets: []
+    summary: E17-a独立长跨距（不确定度<0.1%）；E17-b独立核验轴向位移的增量深度比较
+    limits: 当前不执行、不阻塞
+
+  - id: E27
+    title: 28项历史K/D模型与参考链
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_historical_intrinsic_models_e27.md
+    outputs: [tmp/calibration/20261009_historical_intrinsic_models]
+    reference: [PnP, SL]
+    design: 每批radial2_anchor/pinhole/radial2_tangent/radial2_center_pp四模型，整帧留出重标K/D与T
+    datasets: [DS-20241013, DS-20241111, DS-20241125, DS-20241202, DS-20250317, DS-20250514, DS-20250515_1, DS-20250515_2, DS-20250802, DS-20250813, DS-20250820, DS-20250901, DS-20250903, DS-20251031, DS-20251222, DS-20251223, DS-20260318, DS-20260319, DS-20260418, DS-20260524, DS-20260526, DS-20260526_2]
+    summary: 加切向项13/22批像素均值改善、8/22批参考Z均值改善；0901固定主点fx CV 3.58→1.74%而Z 22.30→33.40mm
+    limits: 方向计数，不是独立成功率；不判定哪套K物理正确
+
+  - id: E29
+    title: 全历史原生SL与S2实现修正
+    date: 2026-10-09
+    report: docs/calibration/experiments/20261009_sl_native_residual_all_history_e29.md
+    outputs: [tmp/calibration/20261009_sl_native_residual_all_history]
+    observer: SL原生角点
+    reference: [SL]
+    design: 59来源/处理组全历史；S0/S1/S2取样；整观测分折的板/传感器低阶模板
+    datasets: [DS-20251031, DS-20251222, DS-20260526_2]
+    summary: 1284候选/1096可计算记录/866原生观测簇；修正IRLS重复加权后0526_2恢复475角点；S0/S1逐值保持
+    limits: 41个模板集合仍可能部分重叠；平面残差不约束绝对Z

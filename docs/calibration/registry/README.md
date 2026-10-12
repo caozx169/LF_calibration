@@ -1,8 +1,8 @@
 # 标定知识登记（试点）
 
-返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**试点阶段：只覆盖空间标定结论簇（SF）与MER3 7×7新硬件线（MR），并做了一项跨硬件派生检查（X-01）。** 其余结论仍以原文件为准，转换前不删改原文。
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC），以及跨硬件派生检查X-01（名义模型）与X-02（镜头指纹）。** 其余结论仍以原文件为准，转换前不删改原文。
 
-试点结果与发现见 [pilot_report_20261012.md](pilot_report_20261012.md)。
+转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)。
 
 ## 四层登记
 
@@ -14,7 +14,7 @@
 | [results.yaml](results.yaml) | 结果行：报告写出的数值＋指向实验输出的取数规则 | 某实验在某批上的一组数 |
 | [claims.yaml](claims.yaml) | 原子结论、范围规则（SR）、已登记文档问题（KI） | 一个可检验陈述 |
 
-生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
+生成视图（勿手改）：[views/claims.md](views/claims.md) 结论卡片、[views/cross_hardware_spatial_field.md](views/cross_hardware_spatial_field.md) 空间标定×硬件、[views/transfer_matrix.md](views/transfer_matrix.md) 跨会话迁移、[views/cross_hardware_nominal.md](views/cross_hardware_nominal.md) 名义模型核对、[views/reference_chain_by_hardware.md](views/reference_chain_by_hardware.md) 参考链×硬件、[views/lens_fingerprint.md](views/lens_fingerprint.md) 镜头指纹、[views/validation.md](views/validation.md) 校验结果（另有 validation.json）。
 
 ## 词表
 
@@ -44,6 +44,8 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 - **V3 文档问题**：claims.yaml 的 known_issues 用固定文本判断是否仍存在，修好后自动变为 resolved。
 - **V4 硬件覆盖**：每条结论的结果行按 MLA 分组统计结局。
 - **V5 范围规则**：列出受 SR 规则约束的结果行及其结局。
+- **头条计数**：claims.yaml 的 count_checks 用结果行重算“20/22”之类的计数（where 过滤池、numerator 判定命中），与报告写法比较。
+- **派生字段**：结果行可用 derive 由源字段计算（如 E16 的趋势变化量 = 扰动后斜率 − 基线斜率），再与报告值比较。
 
 脚本只写 views/，不改原始数据、生产资产或任何报告。`--strict` 时 V2 mismatch 也返回非零。它校验登记一致性与转录，不认证物理精度。
 

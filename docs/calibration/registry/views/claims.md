@@ -47,7 +47,7 @@
 
 **图像域field相对输出域field的额外收益依家族与场景而异**
 
-- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 4行/1批, ↓ 4行/1批
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 4行/1批, ↓ 4行/1批, 斜率+ 8行/8批, 斜率− 10行/10批；unknown: n/a 2行/2批, 斜率+ 3行/3批, 斜率− 1行/1批；MLA-20MP-9x9: 斜率+ 2行/2批
 - 支持：[E12](../../experiments/20261004_image_domain_field.md)：1222模型棋盘：图像域5.77 vs 输出域6.81mm；[E18](../../experiments/20261005_cross_family_e18.md)：0526_2角点：6.5–7.1 vs 9.4–9.7mm
 - 反例/限制：[E13](../../experiments/20261004_pointboard_independent.md)：1222 pointboard图像域≈输出域（帧级未检出差异）
 - 边界：输出域免重推理、成本低；图像域收益大但需重推理与重检测；不替换生产包
@@ -172,3 +172,143 @@
 - 下一步：25mm镜头（0526的25mm F2.8与MER3的25mm F1.4）型号可用于查实际焦距与瞳孔放大率，检验短焦端偏差与MER3缺口中有多少来自主镜头
 - 修订 2026-10-12：试点初版以F数匹配推算MLA焦距，状态hypothesis
 - 修订 2026-10-12：用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope
+
+## RC-01 · supported
+
+**很小的重投影误差或很稳定的K都不能认证公制深度一致性**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/2批
+- 支持：[E01](../../experiments/20260930_reference_checks.md)：1222 PnP重投影中位0.0532px，但PnP–SL轴向Z MAE 7.425mm；[E05](../../experiments/20260930_all_sl_datasets.md)：1025像素中位0.120px而Z差531mm（名义冲突）；[E27](../../experiments/20261009_historical_intrinsic_models_e27.md)：0901固定主点fx折间CV 3.58→1.74%，Z差22.30→33.40mm
+- 边界：两参考都不是真值；这条只说明像素/参数稳定性指标不能替代深度验证
+
+## RC-02 · supported_in_scope
+
+**外参拟合目标改变的是被优化的量：三维目标通常降低留出PnP–SL深度差、提高像素误差，且主要移动截距而不消除距离斜率**
+
+- 范围：hardware=22个非冲突完整留出批，硬件绑定见reference_chain_by_hardware视图
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 取舍 23行/19批；MLA-20MP-9x9: 双改善 1行/1批, 取舍 1行/1批；unknown: 双改善 1行/1批, 取舍 6行/6批
+- 支持：[E03](../../experiments/20260930_extrinsic_objectives.md)；[E05](../../experiments/20260930_all_sl_datasets.md)；[E27](../../experiments/20261009_historical_intrinsic_models_e27.md)
+- 反例/限制：[E05](../../experiments/20260930_all_sl_datasets.md)：两项均改善（留出帧，不违反训练目标定义）
+- 边界：三维目标以训练帧PnP为参照，不能称更接近物理真值；1222残差斜率−10.448→−10.430mm/m
+
+## RC-03 · supported
+
+**历史名义板尺可能错误且不被像素拟合发现：1025/1126/0414名义值与SL长跨距相差>5%，tmp分支与1111同观测而名义40/10mm**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 取舍 3行/3批；unknown: 取舍 1行/1批
+- 支持：[E05](../../experiments/20260930_all_sl_datasets.md)；[E06](../../experiments/20260930_qualification_inventory.md)
+- 边界：冲突是筛查标记，不裁定哪一侧物理正确；未用SL自动改名义；对角留出小MAE也不能认证尺度（E30）
+- 受范围规则约束：SR-02
+
+## RC-04 · hypothesis
+
+**跨多块不同规格/材质的板，SL原生长跨距格距多数略大于历史名义（约+0.1~+0.3%）；同号出现在多块板上，更符合SL侧或其处理链的共同尺度偏差，而非逐板制造误差**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 2行/1批, 取舍 19行/19批；MLA-20MP-9x9: 双改善 1行/1批, 取舍 1行/1批；unknown: 双改善 1行/1批, 取舍 6行/6批
+- 支持：[E02](../../experiments/20260930_reference_checks.md)：1222相邻格距中位25.0805mm；[E16](../../experiments/20261005_distance_trend_attribution.md)：1222 69帧格距比中位1.00298；[E05](../../experiments/20260930_all_sl_datasets.md)：非冲突批SL长跨距多数大于名义
+- 反例/限制：[E05](../../experiments/20260930_all_sl_datasets.md)：SL略小于名义
+- 边界：没有独立长度标准；同一块板可能跨日期复用，“多块板”数目未知；横向格距不约束SL轴向尺度，不能据此解释1222的−10.4mm/m趋势
+- 下一步：E17-a独立长跨距（不确定度<0.1%）是唯一能区分板与SL的已设计实验
+
+## RC-05 · supported_in_scope
+
+**1222的PnP–SL分歧几乎全为整板级成分（共同偏移＋距离趋势），帧内空间结构不主导**
+
+- 范围：hardware=1222
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 1行/1批
+- 支持：[E14](../../experiments/20261004_reference_divergence_modes.md)
+- 边界：分歧来源（焦距/板尺/SL-z/T）未定位
+
+## RC-06 · not_identifiable
+
+**焦距、名义板尺与SL-z尺度对1222距离趋势一阶等价（每+1%约+9.9/+9.9/−9.8mm/m），现有数据不可辨识**
+
+- 范围：hardware=1222；sl_z为Z-only候选误差模型
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 6行/3批；MLA-20MP-9x9: n/a 1行/1批
+- 支持：[E08](../../experiments/20260930_kd_stability.md)；[E16](../../experiments/20261005_distance_trend_attribution.md)
+- 边界：重拟T吸收常数项（约17mm/1%）不吸收趋势；不把焦距列为主要嫌疑
+- 下一步：E17-a/E17-b（未执行，不阻塞）
+
+## RC-07 · supported_in_scope
+
+**简单姿态/位置控制不消除1222的整板距离关联**
+
+- 范围：hardware=1222
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 1行/1批
+- 支持：[E16](../../experiments/20261005_distance_trend_attribution.md)
+- 边界：距离与FOV共变（r=0.60），非线性/交互项在n=43下不可分辨
+
+## RC-08 · supported_in_scope
+
+**标定集组成可以把留出斜率移动到观测趋势量级；趋势约10mm/m每1%fx，归零所需fx偏移为bootstrap噪声的1.1–2.4σ**
+
+- 范围：hardware=1222/0526_2/0319/0901
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 3行/3批；MLA-20MP-9x9: n/a 1行/1批
+- 支持：[E08](../../experiments/20260930_kd_stability.md)
+- 边界：只界定K的贡献；0901内参不可约束
+
+## RC-09 · supported_in_scope
+
+**距离趋势的符号与量级跨批分裂；已确认绑定的无镜面6500万9×9三镜头均为小负斜率且误差以共同偏差为主，非冲突批中|斜率|>40mm/m的批全部以帧间方差为主，其中只有1031有确认绑定（镜面＋纸板）**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 斜率+ 8行/8批, 斜率− 10行/10批；unknown: n/a 2行/2批, 斜率+ 3行/3批, 斜率− 1行/1批；MLA-20MP-9x9: 斜率+ 2行/2批
+- 支持：[E18](../../experiments/20261005_cross_family_e18.md)：1222 −10.4（共同0.786）、0526_2 −5.3（0.836）、0526 −3.9（0.903）；[E08](../../experiments/20260930_kd_stability.md)
+- 反例/限制：[E18](../../experiments/20261005_cross_family_e18.md)：斜率随K来源移动或翻号（RC-10）
+- 边界：斜率是留出残差的描述，不是标定量；大斜率批多为硬件未绑定，不能断定是光学状态差异还是参考链问题。对照：3个名义尺度冲突/参数分支批的巨大误差几乎全是共同偏差（共同份额0.993–0.997），与纯尺度错误的预期一致（RC-03）
+
+## RC-10 · supported
+
+**存量K敏感批的距离斜率不是稳定物理量：0820、0318、0418的斜率随K来源移动甚至翻号**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 斜率− 1行/1批；unknown: 斜率+ 1行/1批, 斜率− 1行/1批
+- 支持：[E18](../../experiments/20261005_cross_family_e18.md)
+- 边界：这些批的斜率不作外推
+
+## RC-11 · supported
+
+**增加切向畸变更常改善像素重投影而非参考深度一致性；更小的参数波动不等于更准**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: n/a 18行/18批；unknown: n/a 6行/6批；MLA-20MP-9x9: n/a 2行/2批
+- 支持：[E27](../../experiments/20261009_historical_intrinsic_models_e27.md)
+- 边界：方向计数，批次不全独立，不是显著性计数
+
+## RC-12 · supported
+
+**旧S2取样失效含实现错误（IRLS重复加权），不能记为硬件证据；早期“格距变化≤0.002mm”只限三组样本**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：aggregate: n/a 1行/1批
+- 支持：[E07](../../experiments/20260930_sl_sampling_residuals.md)；[E29](../../experiments/20261009_sl_native_residual_all_history_e29.md)
+- 边界：修正后0526_2恢复475角点；全历史S1−S0格距变化5–95%约−0.082～+0.109mm
+
+## RC-13 · supported_in_scope
+
+**板坐标/视场坐标的残差模板是统计模式，不能直接命名为板形或传感器故障**
+
+- 支持：[E07](../../experiments/20260930_sl_sampling_residuals.md)；[E29](../../experiments/20261009_sl_native_residual_all_history_e29.md)
+- 边界：1031板模板收益较大（板跟随），0526_2低阶模板轻微恶化，不否定其右缘条带
+
+## RC-14 · supported_in_scope
+
+**球面评价须分开固定外参的系统级与仅平移对齐的形状级；形状级口径对浅帽焦距类误差近乎盲**
+
+- 范围：hardware=合成球（球心1500mm、R60mm）
+- 硬件覆盖（按MLA，结局 行数/批数）：aggregate: n/a 1行/1批
+- 支持：[E15](../../experiments/20261004_sphere_evaluator.md)
+- 边界：真实配对球面数据缺失，不用棋盘误差替代球面CD
+
+## RC-15 · supported_in_scope
+
+**匹配距离/倾角窗口下，1222硬板的SL平面RMS低于1031纸板（0.151 vs 0.456mm）**
+
+- 范围：hardware=1031/1222主棋盘，各17帧
+- 支持：[E04](../../experiments/20260930_all_sl_datasets.md)
+- 边界：探索性分层；不划分制造精度等级
+
+## X-02 · hypothesis
+
+**参考K的fx可作为未绑定批次的主镜头类别线索：多数2024–2025未绑定批落在105mm级，0514与0515_1约为35mm级，而同日0515_2与0802为50mm级**
+
+- 硬件覆盖（按MLA，结局 行数/批数）：MLA-65MP-9x9: 斜率+ 8行/8批, 斜率− 10行/10批；unknown: n/a 2行/2批, 斜率+ 3行/3批, 斜率− 1行/1批；MLA-20MP-9x9: 斜率+ 2行/2批
+- 支持：[E18](../../experiments/20261005_cross_family_e18.md)；[E08](../../experiments/20260930_kd_stability.md)
+- 边界：F_eff是有效像距而非镜头型号；K域按主点推断；不改datasets.yaml中的镜头绑定
+- 下一步：请用户确认2025-05-14/15是否用过约35mm镜头；确认后可把0514/0515_1/0515_2的镜头绑定从unknown升为user_confirmed
