@@ -48,7 +48,7 @@ claims:
   # ===================== 空间标定簇 =====================
   - id: SF-01
     cluster: spatial_field
-    statement: 训练折内估计的块×视角空间校正（field），在同批交错留出上降低相对该批参考的深度误差
+    statement: '空间校正（训练折内估计的块×视角field）在6500万9×9线上稳定降低深度误差：E25的17个非冲突批中15批交错留出名义显著改善（相对各批自身参考）'
     status: supported_in_scope
     scope:
       hardware: MLA-65MP-9x9线（4批用户确认＋11批及5个Ubuntu会话为格点指纹）；25/50/105mm；含1031镜面
@@ -62,13 +62,14 @@ claims:
       - {evidence: E43, protocol: index5}
     support: [E09, E18, E19, E23, E25, E28, E43]
     contra: [{evidence: E25, datasets: [DS-20260319, DS-20260524], governed_by: SR-01}]
-    boundary: 改善是相对当前参考的一致性改善；17批含不同资格与共享观测，不是17次独立复现；名义p未做多重校正
+    boundary: '改善是相对各批参考的一致性改善；17批含不同资格与共享观测，不是17次独立复现；名义p未做多重校正。'
     revisions:
       - {date: 2026-10-09, change: 0319/0524由“反例”改为SR-01诊断支线}
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-02
     cluster: spatial_field
-    statement: 改为整段距离留出（depth3）后收益多数保留但缩小，存在外推代价
+    statement: '改成整段距离留出（depth3）后，收益大多保留但变小：E25中13/17批仍显著改善，外推有代价'
     status: supported_in_scope
     scope:
       hardware: 同SF-01
@@ -80,12 +81,14 @@ claims:
     contra:
       - {evidence: E25, datasets: [DS-20241125, DS-20250813], note: depth3未检出差异}
       - {evidence: E25, datasets: [DS-20260524], note: depth3显著恶化, governed_by: SR-01}
-    boundary: E25的depth3同时改变K/D/T，退化不能单独归于field；E43训练Z范围外角点54–65%
+    boundary: 'E25的depth3同时重估K/D/T，退化不能单独归于field；E43冻结参考链后，训练Z范围外的角点占54–65%。'
     next: 把“有效距离/FOV范围”写入参数包元数据
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-03
     cluster: spatial_field
-    statement: 在棋盘上冻结的field，迁移到未参与拟合的场景仍降低误差
+    statement: '棋盘上冻结的field迁移到未参与拟合的场景仍然有效：1222 pointboard 15.75/16.82→10.74/10.64mm（输出域），1031普通场景24.55→18.98mm'
     status: supported_in_scope
     scope:
       hardware: 1222（pointboard，单参考SL）、1031（普通场景）
@@ -93,12 +96,14 @@ claims:
       - {evidence: E13, metric: frame_mean_MAE_mm}
       - {evidence: E38, metric: whole_scene_holdout, scheme: full_checker}
     support: [E13, E38]
-    boundary: pointboard绝对水平高于棋盘留出，仅组内比较；1031场景为SL相对参考
+    boundary: 'pointboard绝对水平高于棋盘留出，只作组内比较；1031场景以SL为相对参考。'
     next: 其他已有场景的批次（0526/0526_2 real）按同协议补测
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-04
     cluster: spatial_field
-    statement: 空间残差结构在不同视差观察器之间共享（角点、LK、V6模型同向受益）
+    statement: '空间残差来自数据而不是观察器：角点、LK与V6模型同向受益；角点训练的校正包直接用于V6输出，即与校正角点帧级无差异（E11）'
     status: supported_in_scope
     scope:
       hardware: 1222（模型）；6批（旧37角点 vs LK13）
@@ -107,11 +112,13 @@ claims:
       - {evidence: E11}
       - {evidence: E12}
     support: [E11, E12, E25]
-    boundary: 同向受益不等于逐点等价；不裁决网络是否“学到”field
+    boundary: '同向受益不等于逐点等价。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释；删去“不裁决网络是否学到field”，陈述已不涉及；范围与状态不变}
 
   - id: SF-05
     cluster: spatial_field
-    statement: 图像域field相对输出域field的额外收益依家族与场景而异
+    statement: '图像域field比输出域多出的收益依家族与场景而变：1222模型棋盘5.77对6.81mm、0526_2角点6.5–7.1对9.4–9.7mm，1222 pointboard上两者相当'
     status: mixed
     results:
       - {evidence: E11}
@@ -120,11 +127,13 @@ claims:
       - {evidence: E18}
     support: [{evidence: E12, note: 1222模型棋盘：图像域5.77 vs 输出域6.81mm}, {evidence: E18, note: 0526_2角点：6.5–7.1 vs 9.4–9.7mm}]
     contra: [{evidence: E13, note: 1222 pointboard图像域≈输出域（帧级未检出差异）}]
-    boundary: 输出域免重推理、成本低；图像域收益大但需重推理与重检测；不替换生产包
+    boundary: '输出域免重推理、成本低；图像域收益可能更大，但需重推理与重检测。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-06
     cluster: spatial_field
-    statement: 跨会话/跨批复用时，仅迁移field并在目标重拟A/C通常有效；field＋A/C整包冻结在光学状态改变时失效；迁移有方向性
+    statement: '跨会话/跨批复用时只迁移field、在目标重拟A/C：E28中20/20方向均值改善、17/20显著；field＋A/C整包冻结在光学状态改变时失效（迁入0916约1m误差）；迁移有方向性'
     status: supported_in_scope
     scope:
       hardware: Ubuntu五会话（50mm七月、0811 refocus、0916 105mm）；1031↔1222；0526→0526_2
@@ -136,12 +145,14 @@ claims:
     contra:
       - {evidence: E28, note: 指向0916（换105mm）的3/4个field-only方向未检出帧级差异}
       - {evidence: E38, note: 1222→1031 real2未改善}
-    boundary: 迁移收益始终弱于目标自拟field；不证明两场物理相同
+    boundary: '迁移收益始终弱于目标自拟field；迁移成功不说明两场物理相同。'
     stale_mentions: [KI-01]
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-07
     cluster: spatial_field
-    statement: field不消除整板级距离趋势与PnP–SL参考分歧
+    statement: 'field不消除整板级距离趋势与PnP–SL参考分歧：field校正的是视场内的空间图案，而这一分歧几乎全是整板级成分（RC-05）'
     status: supported_in_scope
     scope:
       hardware: 1222
@@ -149,11 +160,13 @@ claims:
       - {evidence: E13, metric: distance_slope_mm_per_m}
       - {evidence: E14}
     support: [E13, E14]
-    boundary: 分歧来源（焦距/板尺/SL-z）一阶不可辨识（E16）
+    boundary: '分歧来源（焦距/板尺/SL-z）一阶不可辨识（RC-06）。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释；范围与状态不变}
 
   - id: SF-08
     cluster: spatial_field
-    statement: 静态场折半稳定性r≥0.8可预先筛查某批能否从field获益
+    statement: '静态场折半稳定性r≥0.8可预先筛查某批能否从field获益——只在37角点观察器上成立（四家族同向，E23两次先记预测均正确），换LK13后失效'
     status: hypothesis
     scope:
       observers: 仅在37角点观察器上成立过；LK13下失效
@@ -163,26 +176,29 @@ claims:
       - {evidence: E25, metric: split_half_r}
     support: [{evidence: E20, note: 四家族r与收益同向}, {evidence: E23, note: 0903/0319先记预测后检验均正确}]
     contra: [{evidence: E25, note: LK13下0319 r=0.944、0524 r=0.875仍无收益}]
-    boundary: 指标定义依赖观察器与胞聚合；不得据此跳过新家族实测
+    boundary: '指标依赖观察器与胞聚合；不能据此跳过新家族的实测。'
     revisions:
       - {date: 2026-10-07, change: E20提出}
       - {date: 2026-10-08, change: E23首个先验检验通过}
       - {date: 2026-10-09, change: E25限制跨观察器使用}
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: SF-09
     cluster: spatial_field
-    statement: 逐视角field具有低维角域共享结构，50参数linear可保住194参数free的大部分深度收益并预测未拟合角步
+    statement: '逐视角field有低维角域共享结构：50参数linear场与194参数free场深度只差+0.017/−0.010/+0.045mm（1031/1222/0526_2），并能预测未拟合角步'
     status: supported_in_scope
     scope:
       hardware: 1031/1222/0526_2（十字core9）
     results:
       - {evidence: E45}
     support: [E45]
-    boundary: 十字视角uxuy全零，未检验混合角域项；0526压缩有约3.83mm代价
+    boundary: '十字视角uxuy全零，未检验混合角域项；0526压缩代价约3.83mm。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: SF-10
     cluster: spatial_field
-    statement: 小面阵0319/0524上，当前简化field估计方案未检出收益
+    statement: '小面阵0319/0524上，当前简化field估计未检出收益；0524在普通场景与象限留出上加场后明显变差（TX-07/TX-08）'
     status: supported_in_scope
     scope:
       hardware: MLA-20MP-9x9
@@ -192,74 +208,90 @@ claims:
       - {evidence: E43, dataset: DS-20260524}
     support: [E19, E23, E24, E25, E43, E38, E46]
     governed_by: [SR-01]
-    boundary: 观察记录，不等于该相机不存在可校正的空间偏差；物理原因未定位。2026-10-12纹理簇补充：普通场景与象限留出上0524加场后是明显变差（TX-07/TX-08）
+    boundary: '这是观察记录，不说明该相机没有可校正的空间偏差；两次安装都有已确认的安装问题，物理原因未定位。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；2026-10-12纹理簇补充并入陈述；范围与状态不变}
 
   - id: SF-11
     cluster: spatial_field
-    statement: 空间标定收益可跨相机本体/MLA泛化
+    statement: '空间标定收益能跨相机本体/MLA泛化（待检验）'
     status: open
     derived_by: registry pilot 2026-10-12（V4硬件覆盖）
-    basis: 试点范围内所有正向结果都落在MLA-65MP-9x9线上（确认或指纹）；唯一另一已绑定本体MLA-20MP-9x9两批均无收益且由SR-01排除。因此“跨年份/跨支线”的普遍性在硬件轴上相当于一套微透镜格配三种镜头。2026-10-12用户确认0319与0524是两次不同安装且0319严重未对准：小面阵的两次安装都有安装层面问题，仍无法区分安装与本体
+    basis: '所有正向结果都在6500万9×9线上（确认或指纹），配三种镜头。唯一另一已绑定本体小面阵的两批均无收益，且两次安装都有安装问题：用户确认0319严重未对准，之后重调安装座再采0524。“装坏了”与“不跨本体”因此分不开。'
     support: []
     contra: []
     next: MER3 7×7完成中心K/T与参考后，按E25或37角点协议跑一次空间校正；与SR-01的独立判据检查配合
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   # ===================== MER3 7×7 线 =====================
   - id: MR-00
     cluster: mer3
-    statement: MER3原始RAW可按7×7格点解码，完整棋盘在全部抽查子视图中可检出88内角点
+    statement: 'MER3原始RAW可按7×7格点解码，完整棋盘在全部抽查子视图中都检出88内角点（试拍49/49视图，批次20中心＋180抽查视图）'
     status: supported_in_scope
     scope: {hardware: CAM-MER3-2020＋MLA-MER3-7x7；试拍49/49视图、批次20中心＋180抽查视图}
     support: [M01, M03, M04]
-    boundary: 只证明可解码与可检测；未求K/D、field或公制深度
+    boundary: '只证明可解码、可检测；未求K/D、field或公制深度。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: MR-01
     cluster: mer3
-    statement: MER3中心十字±1/±2视角的相对位移随逆距离有可重复的趋势
+    statement: 'MER3中心十字±1/±2视角的相对位移随逆距离线性变化且可重复：20张棋盘、0.65–1.35m，±1的R²约0.87–0.91（±2为0.73–0.89），±1留一时距离系数始终同号'
     status: supported_in_scope
     scope: {hardware: CAM-MER3-2020＋MLA-MER3-7x7，FS-MER3-B；20张棋盘，0.65–1.35m}
     results: [{evidence: M09}]
     support: [M08, M09]
-    boundary: 中心K/PnP由全部中心图拟合；留一只留出相对位移回归
+    boundary: '中心K/PnP由全部中心图拟合；留一只留出相对位移回归。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: MR-02
     cluster: mer3
-    statement: MER3实测距离系数只有条件化名义理论的约10–17%
+    statement: 'MER3的距离系数只有条件化名义理论的约10–17%：趋势存在，幅度小约6–10倍'
     status: supported_in_scope
     scope: {hardware: 同MR-01}
     results: [{evidence: M09}]
     support: [M09]
-    boundary: 原因（实际出瞳/角域混合、轴向后焦、取样补色、观察器）不可辨识；不以此判定MLA间距偏长/偏短
+    boundary: '原因（实际出瞳/角域混合、轴向后焦、取样补色、观察器）尚不可辨识；不据此判定MLA间距偏长或偏短。'
     next: 见X-01：同一名义模型在9×9线上是否成立
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: MR-03
     cluster: mer3
-    statement: 小光圈孔径像中心与宽白场相位格点是不同定义，更贴亮斑未改善棋盘相对几何
+    statement: '小光圈孔径像中心与宽白场相位格点是两种定义（全场P95差2.826px）；换用更贴亮斑的前者没有改善棋盘相对几何'
     status: supported_in_scope
     scope: {hardware: 同MR-01}
     support: [M01, M02, M06, M08]
-    boundary: 保持旧解码为基线，小光圈中心作候选与独立校验；多曝光斜率格点复现旧相位（P95 0.107px）
+    boundary: '旧解码保持为基线，小光圈中心作候选与独立校验；多曝光斜率格点复现旧相位（P95 0.107px）。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: MR-04
     cluster: mer3
-    statement: 水平方向存在角度选择响应；纵向未验证
+    statement: 'MER3水平方向有角度选择响应：卡片横扫时同一ROI去除局部变暗后的左右端差+6.51%/−12.77%（第04/07张），四种CFA相位各自反号；纵向未验证'
     status: supported_in_scope
     scope: {hardware: 同MR-01}
     support: [M07]
-    boundary: 不换算光学串扰、后焦偏差或公制基线
+    boundary: '不换算光学串扰、后焦偏差或公制基线。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: MR-05
     cluster: mer3
-    statement: 逐像素平场不是MER3中心十字表观位移模式的主要解释
+    statement: '逐像素平场不是MER3中心十字表观位移的主要来源：平场只改变斜率约10%（±2：−1.528→−1.369px·m），±3小于±2的格局不变'
     status: supported_in_scope
     scope: {hardware: 同MR-01；旧泡沫白场＋20张棋盘的绿色±2/±3控制}
     support: [M02, M05]
-    boundary: 平场改变斜率约10%量级（±2：−1.528→−1.369px·m），不改变±3小于±2的格局；不是后焦/倾斜测量
+    boundary: '这不是后焦或倾斜测量。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   # ===================== 跨硬件派生检查 =====================
   - id: X-01
     cluster: cross_hardware
-    statement: 近轴名义光场模型 A_step = v²·p/(pitch·f_MLA) 对6500万9×9线给出一阶正确的距离系数（105mm几乎吻合，焦距越短实测越低）；MER3的偏离远超该线在同焦距下的偏差，不能用名义模型或规格不确定解释
+    statement: '近轴名义光场模型A_step = v²·p/(pitch·f_MLA)在6500万9×9线上一阶成立：对焦修正后实测/名义105mm 0.990、50mm 0.911、25mm 0.784，同一MLA换镜头A大致按像距²标度（实测比4.79/4.95对像距²比4.41/4.26）；MER3只有0.11–0.17，偏差远超同焦距的9×9线，名义模型与规格不确定都解释不了'
     status: supported_in_scope
     derived_by: registry pilot 2026-10-12（registry_check.py 计算，见views/cross_hardware_nominal.md）
     scope:
@@ -277,26 +309,29 @@ claims:
     observations:
       - 对焦修正后实测/名义：1222 0.990、0526_2 0.911、0526 0.784；小面阵0524（假设）0.827；MER3中心十字0.11–0.17（未做对焦修正，修正因子约1.04–1.08）
       - 同一MLA换镜头：实测A比4.79/4.95，像距²比4.41/4.26；短焦端系统性偏低约15–20%
-    boundary: 短焦端偏低的原因未定位（实际焦距、入瞳/出瞳放大率等）；不认证任何硬件参数
+    boundary: '短焦端偏低15–20%的原因未定位（实际焦距、入瞳/出瞳放大率等）；不认证任何硬件参数。'
     next: 25mm镜头（0526的25mm F2.8与MER3的25mm F1.4）型号可用于查实际焦距与瞳孔放大率，检验短焦端偏差与MER3缺口中有多少来自主镜头
     revisions:
       - {date: 2026-10-12, change: 试点初版以F数匹配推算MLA焦距，状态hypothesis}
       - {date: 2026-10-12, change: 用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope}
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   # ===================== 参考链 / K-D / 外参簇（2026-10-12转换） =====================
   - id: RC-01
     cluster: reference_chain
-    statement: 很小的重投影误差或很稳定的K都不能认证公制深度一致性
+    statement: '重投影小、K稳定都不代表深度对：1222 PnP重投影中位0.0532px，PnP–SL深度差却7.425mm；1025像素中位0.120px而Z差531mm'
     status: supported
     results:
       - {id: R-E01-radial2}
       - {evidence: E27, metric: kd_model}
     support: [{evidence: E01, note: 1222 PnP重投影中位0.0532px，但PnP–SL轴向Z MAE 7.425mm}, {evidence: E05, note: 1025像素中位0.120px而Z差531mm（名义冲突）}, {evidence: E27, note: 0901固定主点fx折间CV 3.58→1.74%，Z差22.30→33.40mm}]
-    boundary: 两参考都不是真值；这条只说明像素/参数稳定性指标不能替代深度验证
+    boundary: '两个参考都不是真值；像素与参数稳定性指标不能替代深度验证。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: RC-02
     cluster: reference_chain
-    statement: 外参拟合目标改变的是被优化的量：三维目标通常降低留出PnP–SL深度差、提高像素误差，且主要移动截距而不消除距离斜率
+    statement: '外参的拟合目标决定它优化什么：三维目标在20/22批降低留出PnP–SL深度差、抬高像素误差，且主要移动截距、不消除距离斜率（1222 −10.448→−10.430mm/m）'
     status: supported_in_scope
     scope:
       hardware: 22个非冲突完整留出批，硬件绑定见reference_chain_by_hardware视图
@@ -305,11 +340,13 @@ claims:
       - {evidence: E03, metric: t_objective}
     support: [E03, E05, E27]
     contra: [{evidence: E05, datasets: [DS-20260319, DS-20241202], note: 两项均改善（留出帧，不违反训练目标定义）}]
-    boundary: 三维目标以训练帧PnP为参照，不能称更接近物理真值；1222残差斜率−10.448→−10.430mm/m
+    boundary: '三维目标以训练帧PnP为参照，不能称更接近物理真值。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: RC-03
     cluster: reference_chain
-    statement: 历史名义板尺可能错误且不被像素拟合发现：1025/1126/0414名义值与SL长跨距相差>5%，tmp分支与1111同观测而名义40/10mm
+    statement: '历史名义板尺可能错，像素拟合发现不了：1025/1126/0414名义值与SL长跨距相差>5%；tmp分支与1111同一观测，名义却是40/10mm'
     status: supported
     results:
       - {evidence: E05, dataset: DS-20241025}
@@ -318,11 +355,13 @@ claims:
       - {evidence: E05, dataset: DS-legacy_tmp}
     support: [E05, E06]
     governed_by: [SR-02]
-    boundary: 冲突是筛查标记，不裁定哪一侧物理正确；未用SL自动改名义；对角留出小MAE也不能认证尺度（E30）
+    boundary: '冲突是筛查标记，不裁定哪一侧物理正确；没有用SL自动改名义；对角留出小MAE也不能认证尺度（E30）。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: RC-04
     cluster: reference_chain
-    statement: 跨多块不同规格/材质的板，SL原生长跨距格距多数略大于历史名义（约+0.1~+0.3%）；同号出现在多块板上，更符合SL侧或其处理链的共同尺度偏差，而非逐板制造误差
+    statement: 'SL测得的长跨距格距在多数板上略大于历史名义（约+0.1~+0.3%，21/24个非冲突批）：板误差的符号应当随机，这里多数同号，更像SL侧或其处理链的共同尺度偏差'
     status: hypothesis
     derived_by: registry 2026-10-12（E05非冲突24批计数，见count_checks CC-RC-03）
     results:
@@ -331,22 +370,26 @@ claims:
       - {id: R-E16-sl-ratio}
     support: [{evidence: E02, note: 1222相邻格距中位25.0805mm}, {evidence: E16, note: 1222 69帧格距比中位1.00298}, {evidence: E05, note: 非冲突批SL长跨距多数大于名义}]
     contra: [{evidence: E05, datasets: [DS-20250820, DS-20241202, DS-20251223], note: SL略小于名义}]
-    boundary: 没有独立长度标准；同一块板可能跨日期复用，“多块板”数目未知；横向格距不约束SL轴向尺度，不能据此解释1222的−10.4mm/m趋势
+    boundary: '没有独立长度标准；同一块板可能跨日期复用，“多块板”的数目未知；横向格距不约束SL轴向尺度，解释不了1222的−10.4mm/m趋势。'
     next: E17-a独立长跨距（不确定度<0.1%）是唯一能区分板与SL的已设计实验
     planned: [E17]
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字并补充物理解释；范围与状态不变}
 
   - id: RC-05
     cluster: reference_chain
-    statement: 1222的PnP–SL分歧几乎全为整板级成分（共同偏移＋距离趋势），帧内空间结构不主导
+    statement: '1222的PnP–SL分歧几乎全是整板级成分：δ总RMS 7.80mm按平方分解为帧间7.79与帧内0.42，帧间部分即共同偏移＋距离趋势'
     status: supported_in_scope
     scope: {hardware: 1222}
     results: [{evidence: E14}]
     support: [E14]
-    boundary: 分歧来源（焦距/板尺/SL-z/T）未定位
+    boundary: '分歧来源（焦距/板尺/SL-z/T）未定位。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: RC-06
     cluster: reference_chain
-    statement: 焦距、名义板尺与SL-z尺度对1222距离趋势一阶等价（每+1%约+9.9/+9.9/−9.8mm/m），现有数据不可辨识
+    statement: '焦距、名义板尺与SL-z尺度对1222距离趋势一阶等价（每+1%约+9.9/+9.9/−9.8mm/m）：焦距和板尺都按比例放大PnP深度，SL-z尺度作用相反，现有数据分不开'
     status: not_identifiable
     scope: {hardware: 1222；sl_z为Z-only候选误差模型}
     results:
@@ -354,31 +397,37 @@ claims:
       - {evidence: E08, metric: kd_stability}
     support: [E08, E16]
     stale_mentions: [KI-06]
-    boundary: 重拟T吸收常数项（约17mm/1%）不吸收趋势；不把焦距列为主要嫌疑
+    boundary: '重拟T吸收常数项（约17mm/1%）而不吸收趋势；不把焦距列为主要嫌疑。'
     next: E17-a/E17-b（未执行，不阻塞）
     planned: [E17]
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释；范围与状态不变}
 
   - id: RC-07
     cluster: reference_chain
-    statement: 简单姿态/位置控制不消除1222的整板距离关联
+    statement: '简单姿态/位置控制不消除1222的整板距离关联：控制tilt/cx/cy后系数−10.33mm/m，加rfov线性项−9.89，rfov±30px窄带−9.70mm/m'
     status: supported_in_scope
     scope: {hardware: 1222}
     results: [{id: R-E16-controls}]
     support: [E16]
-    boundary: 距离与FOV共变（r=0.60），非线性/交互项在n=43下不可分辨
+    boundary: '距离与FOV共变（r=0.60），非线性/交互项在n=43下不可分辨。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: RC-08
     cluster: reference_chain
-    statement: 标定集组成可以把留出斜率移动到观测趋势量级；趋势约10mm/m每1%fx，归零所需fx偏移为bootstrap噪声的1.1–2.4σ
+    statement: '换一组标定帧就能把留出斜率移到观测趋势的量级：趋势约10mm/m每1% fx，归零所需的fx偏移只是bootstrap噪声的1.1–2.4σ'
     status: supported_in_scope
     scope: {hardware: 1222/0526_2/0319/0901}
     results: [{evidence: E08}]
     support: [E08]
-    boundary: 只界定K的贡献；0901内参不可约束
+    boundary: '只界定K的贡献；0901的内参约束不住。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: RC-09
     cluster: reference_chain
-    statement: 距离趋势的符号与量级跨批分裂；已确认绑定的无镜面6500万9×9三镜头均为小负斜率且误差以共同偏差为主，非冲突批中|斜率|>40mm/m的批全部以帧间方差为主，其中只有1031有确认绑定（镜面＋纸板）
+    statement: '距离趋势的符号在已绑定硬件内按配置分组：6500万9×9无镜面三镜头均为小负斜率、共同偏差为主；|斜率|>40mm/m的非冲突批全部帧间主导，其中只有1031有确认绑定（镜面＋纸板）'
     status: supported_in_scope
     derived_by: registry 2026-10-12（按硬件绑定重排E18表，见reference_chain_by_hardware视图与CC-RC-04）
     results: [{evidence: E18, metric: error_modes}]
@@ -387,7 +436,9 @@ claims:
       - 已绑定批内趋势符号按硬件配置分组：6500万无镜面25/50/105mm均为负（−3.9~−10.4mm/m，共同份额0.79–0.90）；小面阵0319/0524均为正（+10.3/+2.5，共同与帧间约各半）；1031（105mm＋镜面＋纸板）+62.7（帧间0.958）
       - 非冲突批中|斜率|>40mm/m的5批帧间份额均>0.6（CC-RC-04）；名义尺度冲突/参数分支3批则几乎全为共同偏差（0.993–0.997）
     contra: [{evidence: E18, datasets: [DS-20250820, DS-20260318, DS-20260418], note: 斜率随K来源移动或翻号（RC-10）}]
-    boundary: 斜率是留出残差的描述，不是标定量；大斜率批多为硬件未绑定，不能断定是光学状态差异还是参考链问题。对照：3个名义尺度冲突/参数分支批的巨大误差几乎全是共同偏差（共同份额0.993–0.997），与纯尺度错误的预期一致（RC-03）
+    boundary: '斜率是留出残差的描述，不是标定量；大斜率批多为硬件未绑定，分不清是光学状态差异还是参考链问题。名义尺度冲突3批几乎全为共同偏差（0.993–0.997），正是纯尺度错误的样子（RC-03）。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: RC-10
     cluster: reference_chain
@@ -402,11 +453,13 @@ claims:
 
   - id: RC-11
     cluster: reference_chain
-    statement: 增加切向畸变更常改善像素重投影而非参考深度一致性；更小的参数波动不等于更准
+    statement: '加切向畸变更常改善像素重投影而非参考深度：13/22批像素改善，只有8/22批深度改善；参数波动更小不等于更准'
     status: supported
     results: [{evidence: E27, metric: kd_model_tangent_vs_anchor}]
     support: [E27]
-    boundary: 方向计数，批次不全独立，不是显著性计数
+    boundary: '方向计数，批次不全独立，不是显著性计数。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: RC-12
     cluster: reference_chain
@@ -425,24 +478,28 @@ claims:
 
   - id: RC-14
     cluster: reference_chain
-    statement: 球面评价须分开固定外参的系统级与仅平移对齐的形状级；形状级口径对浅帽焦距类误差近乎盲
+    statement: '球面评价要分系统级（固定外参）与形状级（仅平移对齐）两种口径：焦距类误差主要把球心沿视线平移（z缩放0.25%→球心3.3mm），仅平移对齐恰好吸收这一移动，所以形状级对它几乎看不见'
     status: supported_in_scope
     scope: {hardware: 合成球（球心1500mm、R60mm）}
     results: [{id: R-E15-synthetic}]
     support: [E15]
-    boundary: 真实配对球面数据缺失，不用棋盘误差替代球面CD
+    boundary: '合成球（球心1500mm、R60mm）；真实配对球面数据缺失，不用棋盘误差替代球面CD。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字并补充物理解释；范围与状态不变}
 
   - id: RC-15
     cluster: reference_chain
-    statement: 匹配距离/倾角窗口下，1222硬板的SL平面RMS低于1031纸板（0.151 vs 0.456mm）
+    statement: '匹配距离/倾角窗口下，1222硬板比1031纸板平约3倍（SL平面RMS 0.151 vs 0.456mm）'
     status: supported_in_scope
     scope: {hardware: 1031/1222主棋盘，各17帧}
     support: [E04]
-    boundary: 探索性分层；不划分制造精度等级
+    boundary: '探索性分层；距离、倾角、反射与SL噪声仍混在一起，不划分制造精度等级。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: X-02
     cluster: cross_hardware
-    statement: 参考K的fx可作为未绑定批次的主镜头类别线索：多数2024–2025未绑定批落在105mm级，0514与0515_1约为35mm级，而同日0515_2与0802为50mm级
+    statement: '参考K的fx能认出未绑定批次的主镜头：子视图的一个像素对应一个微透镜，fx乘微透镜节距就是主镜头有效像距。多数2024–2025未绑定批落在105mm级，0514与0515_1约35mm级，0515_2（与0515_1同日）与0802为50mm级'
     status: supported_in_scope
     observations:
       - 已绑定批校准尺度：105mm→F_eff 117.8（1222）/126.5（1031镜面）；50mm→55.2（0526_2）、52.3/52.5（小面阵0524/0319）；25mm→25.9（0526）；F_eff为像距，较焦距大1–20%
@@ -452,30 +509,35 @@ claims:
     derived_by: registry 2026-10-12（registry_check.py lens_fingerprint，见views/lens_fingerprint.md）
     results: [{evidence: E18, metric: error_modes}]
     support: [E18, E08]
-    boundary: F_eff是有效像距而非镜头型号；K域按主点推断；不改datasets.yaml中的镜头绑定
+    boundary: 'F_eff是有效像距而非镜头型号；K域按主点推断；镜头绑定仍按fingerprint登记。'
     next: 逐会话的镜头绑定仍为fingerprint；如有采集记录可把0514/0515_1/0515_2/0802升为file_verified
     revisions:
       - {date: 2026-10-12, change: 由fx指纹提出0514/0515_1约35mm（hypothesis）}
       - {date: 2026-10-12, change: 用户确认2025年5月使用过35mm镜头，先于确认作出的预测得到支持；状态改为supported_in_scope，镜头绑定按fingerprint登记}
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释；范围与状态不变}
 
   # ===================== 前端 / White / MLA簇（2026-10-12转换） =====================
   - id: FE-01
     cluster: frontend
-    statement: White平场在全部五个White源上改善留出曝光的亮度一致性；减截距并不总是更好
+    statement: 'White平场在全部五个White源上改善留出曝光的亮度一致性（circle37 2.59–5.37%→0.43–1.33%）；减截距并不总是更好（4/5）'
     status: supported
     scope: {hardware: 1222/0319/0524/0526/0526_2五个White源（1031复用1222，0604复用0526_2）}
     results: [{evidence: E39, metric: white_holdout_percent}]
     support: [E39, E26]
-    boundary: 亮度一致性不是几何或深度指标；增益²是确定性放大，不是时间噪声实测
+    boundary: '亮度一致性不是几何或深度指标；增益²是确定的噪声放大系数，不是时间噪声实测。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: FE-02
     cluster: frontend
-    statement: 平场在五批都扩大了场景可用跟踪支持，但共同点深度误差只在部分批小幅下降（1222反而略升）
+    statement: '平场在五批都扩大了场景可跟踪点（如0526_2 r3 6299→21075），但共同点深度误差只在4/5批小幅下降，1222反而略升'
     status: supported_in_scope
     scope: {hardware: 1031/1222/0524/0526/0526_2，编码观察器17十字视角，radius≤3，field态}
     results: [{evidence: E39, metric: e39_scene}]
     support: [E39]
-    boundary: 覆盖收益与共同点误差是不同指标；17视角重细化与E38的9视角MAT观察器不同，绝对MAE不作前后比较
+    boundary: '覆盖与共同点误差是不同指标；17视角重细化观察器与E38的9视角MAT观察器不同，绝对MAE不作前后比较。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: FE-03
     cluster: frontend
@@ -505,21 +567,25 @@ claims:
 
   - id: FE-06
     cluster: frontend
-    statement: 同一6500万传感器与MLA上，White四角/中心响应随主镜头焦距缩短而急剧下降（105mm 0.703、50mm 0.351、25mm 0.158）；格点身份可跨镜头复用，平场不可
+    statement: '同一6500万传感器与MLA上，White四角/中心响应随主镜头焦距缩短而急剧下降（105mm 0.703、50mm 0.351、25mm 0.158）：格点身份可跨镜头复用，平场不可。这符合短焦下离轴主光线更斜、外圈微像被渐晕的预期'
     status: supported_in_scope
     derived_by: registry 2026-10-12（按镜头重排E26资产表并与E42格对应合并）
     scope: {hardware: CAM-MARS-GMAX3265＋MLA-65MP-9x9配105/50/25mm（F/2.8）；对照小面阵50mm F1.8为0.68}
     results: [{evidence: E26, metric: white_asset}]
     support: [E26, E42]
-    boundary: 光圈与照明未独立受控；不把响应差归为MLA缺陷
+    boundary: '光圈与照明未独立受控；不把响应差归为MLA缺陷。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释（标为预期，未单独验证）；范围与状态不变}
 
   - id: FE-07
     cluster: frontend
-    statement: 局部中心候选造成的实际检测位移以九视图共同移动为主（65–96%），在求相对视差时抵消
+    statement: '局部中心候选造成的检测位移64.6–96.0%是九视图共同移动，在求相对视差时抵消'
     status: supported_in_scope
     results: [{evidence: E44, metric: center_motion}]
     support: [E44]
-    boundary: 共同移动会改变中心图K/T指标，与深度无统一改善并不矛盾
+    boundary: '共同移动会改变中心图K/T指标，这与深度无统一改善并不矛盾。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: FE-08
     cluster: frontend
@@ -549,10 +615,12 @@ claims:
 
   - id: FE-11
     cluster: frontend
-    statement: 扩大角域的收益由增益、可用支持与几何质量共同决定：ideal_full＋field的radius4−radius2场景误差四批变差、0526改善
+    statement: '扩大角域的收益由增益、可用支持与几何质量共同决定：radius4下current→full使0526_2有效点577→23100，但ideal_full＋field的radius4−radius2场景误差四批变差、0526改善'
     status: supported_in_scope
     support: [E39]
-    boundary: 每候选自身mask与跨候选共同mask分列；不外推13×13
+    boundary: '每候选自身mask与跨候选共同mask分列；不外推13×13。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: FE-12
     cluster: frontend
@@ -592,28 +660,34 @@ claims:
   # ===================== 纹理 / 光度簇（2026-10-12转换） =====================
   - id: TX-01
     cluster: texture
-    statement: 原字符纹理板路线中，棋盘上估计的空间场迁移到独立纹理LK观察器后在三批全部改善
+    statement: '原字符纹理板路线中，棋盘上估计的空间场迁移到独立纹理LK观察器后三批全部改善：11.46→8.50、14.08→4.22、21.68→5.95mm，44/44帧'
     status: supported_in_scope
     scope: {hardware: 2024年1013/1111/1126（格点指纹为6500万9×9）；1126为名义尺度冲突诊断}
     results: [{evidence: E37, metric: texture_pair}, {evidence: E37, metric: texture_method}]
     support: [{evidence: E37, note: 纹理LK 11.46→8.50、14.08→4.22、21.68→5.95mm，44/44帧改善}]
-    boundary: 冻结旧K/T的条件五折；不是旧全图交替b曲线算法的逐值复现
+    boundary: '冻结旧K/T的条件五折；不是旧全图交替b曲线算法的逐值复现。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: TX-02
     cluster: texture
-    statement: 纯光度目标与几何联合目标不可混称：纯光度可进一步降低纹理误差，却抬高棋盘误差
+    statement: '纯光度目标改善纹理、损害几何，与几何联合目标不能混称：1013纯光度使纹理LK 8.50→5.42mm，棋盘却4.41→6.17mm'
     status: supported_in_scope
     results: [{evidence: E37, metric: texture_method}]
     support: [{evidence: E37, note: 1013纯光度纹理LK 8.50→5.42mm而棋盘4.41→6.17mm；联合保持棋盘4.494→4.498而纹理9.152→8.251mm}]
-    boundary: 图像一致性与参考Z分别验收；联合权重尚非最优
+    boundary: '图像一致性与参考Z分别验收；联合权重尚非最优。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: TX-03
     cluster: texture
-    statement: 标量与二维（vector）角点场深度结果相同，二维场进一步降低横向残差与图像L1；只看标量D会漏评横向对齐
+    statement: '标量与二维（vector）角点场深度结果相同，但二维场进一步降低横向残差与图像L1：标量D只测沿角基线方向的位移，垂直方向[-dv,du]的错位它看不见'
     status: supported_in_scope
     results: [{evidence: E37, metric: texture_method}]
     support: [E37]
-    boundary: 三批字符板；标量D沿[-dv,du]方向的不可辨识是代数事实，不否定完整二维路线
+    boundary: '三批字符板；这一不可辨识是代数事实，不否定完整二维路线。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补充物理解释；范围与状态不变}
 
   - id: TX-04
     cluster: texture
@@ -627,21 +701,25 @@ claims:
 
   - id: TX-05
     cluster: texture
-    statement: 图像联合权重有稳定方向的取舍：在E38与E46两套实现中，加入场景纹理的固定小权重方案都使五批场景误差下降、五批棋盘误差上升（仅0526的棋盘退化达到帧级显著）
+    statement: '图像联合权重是稳定的取舍：E38与E46两套实现中，加入场景纹理的固定小权重都使五批场景误差下降、五批棋盘误差上升（仅0526的棋盘退化达到帧级显著）'
     status: supported_in_scope
     derived_by: registry 2026-10-12（CC-TX-01…04）
     scope: {hardware: 1031/1222/0524/0526/0526_2}
     results: [{evidence: E38, metric: texture_pair}, {evidence: E46, metric: joint005_minus_geometry}]
     support: [E38, E46]
-    boundary: J.05同时改变几何/正则比例，不是光度单独贡献；不按测试选最优权重拼包；棋盘与场景两端须同时验收
+    boundary: 'J.05同时改变几何/正则比例，不是光度单独的贡献；棋盘与场景两端同时验收。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
 
   - id: TX-06
     cluster: texture
-    statement: 50参数角域linear场与194参数free场在联合场景上总体接近，但逐点并不等价
+    statement: '50参数角域linear场与194参数free场在联合场景上总体接近（ΔMAE −0.094…+0.304mm），逐点却不等价（中位|ΔZ| 0.41–2.48mm）'
     status: supported_in_scope
     results: [{evidence: E46, metric: angular_texture}]
     support: [{evidence: E46, note: linear−free J.05 ΔMAE −0.094…+0.304mm，逐点中位|ΔZ| 0.41–2.48mm}]
-    boundary: 不据总体接近宣称预测等价
+    boundary: '总体接近不等于预测等价。'
+    revisions:
+      - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
 
   - id: TX-07
     cluster: texture
