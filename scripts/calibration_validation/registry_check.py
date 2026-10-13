@@ -228,10 +228,18 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
             if Path(matrix_reports[ev["id"]]).name != Path(ev["report"]).name:
                 errors.append(f"{ev['id']} report differs from coverage matrix: {matrix_reports[ev['id']]}")
 
+    for ev in evidence:
+        for table in ev.get("generated_tables", []):
+            if not (REPO / table["generator"]).is_file():
+                errors.append(f"{ev['id']} generated table {table['path']}: generator missing {table['generator']}")
+
     checks = results["checks"]
+    generated = generated_tables(evidence)
     for row in results["results"]:
         if row["evidence"] not in ev_by_id:
             errors.append(f"{row['id']} -> unknown evidence {row['evidence']}")
+        if row.get("report_table") and row["report_table"] not in generated.get(row["evidence"], set()):
+            warnings.append(f"{row['id']}.report_table is not a generated_tables entry of {row['evidence']}")
         for slot in ("dataset", "source_dataset"):
             if row.get(slot) and row[slot] not in ds_by_id:
                 errors.append(f"{row['id']}.{slot} -> unknown dataset {row[slot]}")
@@ -264,6 +272,9 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
     for ev_id in ev_by_id:
         if ev_id not in cited:
             warnings.append(f"evidence {ev_id} is not cited by any claim")
+    for cc in claims.get("count_checks", []):
+        if "登记派生" in cc.get("text", "") and not cc.get("derived_by"):
+            warnings.append(f"{cc['id']} text says 登记派生 but has no derived_by")
 
     tmp_links = 0
     for md in (REPO / "docs/calibration").rglob("*.md"):
@@ -283,10 +294,16 @@ def select_rows(rows, selector):
     return [r for r in rows if all(same(r.get(k), v) for k, v in selector.items())]
 
 
+def generated_tables(evidence):
+    """Machine-written tables an experiment links as its readable table, per evidence ID."""
+    return {ev["id"]: {t["path"] for t in ev.get("generated_tables", [])} for ev in evidence}
+
+
 # ---------------------------------------------------------------- V2
 
-def check_numbers(results):
+def check_numbers(results, evidence):
     checks = results["checks"]
+    generated = generated_tables(evidence)
     report = []
     for row in results["results"]:
         names = as_list(row.get("check"))
@@ -335,6 +352,9 @@ def check_numbers(results):
             entry["status"] = "mismatch"
         elif any(f["ok"] == "rounding" for f in entry["fields"].values()):
             entry["status"] = "verified_double_rounding"
+        elif entry["fields"] and row.get("report_table") in generated.get(row["evidence"], set()):
+            # values copied from a generated table: confirms the generator, not a human transcription
+            entry["status"] = "verified_generated_table"
         elif entry["fields"]:
             entry["status"] = "verified"
         else:
@@ -1096,7 +1116,7 @@ def main():
     coverage = json.loads((REPO / "docs/calibration/coverage_matrix.json").read_text(encoding="utf-8"))
 
     v1 = check_structure(hw, datasets, evidence, results, claims, coverage)
-    v2 = check_numbers(results)
+    v2 = check_numbers(results, evidence)
     v2_by_id = {e["id"]: e for e in v2}
     v3 = check_known_issues(claims)
     coverage_view, scope_hits = hardware_coverage(claims, results, datasets, v2_by_id)

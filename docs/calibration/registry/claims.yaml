@@ -742,7 +742,11 @@ claims:
     results:
     - {evidence: E32, metric: forward_curve_D_px_per_step, primary: true}
     support: [E32]
+    observations:
+      - （registry 2026-10-13派生）同一主支二次曲线前向D名义显著变差：交错3/17、距离8/17（CC-CI-38/39）。按每协议17批Bonferroni（0.05/17≈0.0029，复核时看到结果后补做的敏感性说明，不作新判定规则）：交错改善0/17、变差0/17，距离变差2/17（0820、1222；CC-CI-44…46）
     boundary: D误差为输出子视图px/角向步，非公制深度精度；名义p未经多重校正；简单式未由此获得物理证明。
+    revisions:
+      - {date: 2026-10-13, change: 复核补登显著变差与Bonferroni敏感性计数（registry派生，E32报告未写），陈述不变}
   - id: CI-02
     cluster: curve_asset_identity
     statement: 前向D误差、反向Z误差与合法逆解覆盖必须并报：0515_1交错D均值下降但二次合法逆解仅18.75%；0319距离D略差而逆Z均值下降
@@ -790,13 +794,15 @@ claims:
     boundary: 418为副本总帧数；实际姿态绑定412/418，0709与0811各缺3帧。共同坐标平移在view−center中抵消，normD零差不能检出0/1像素基。未保留fieldoffset/a/b/c的副本不作该字段检验。
   - id: CI-07
     cluster: curve_asset_identity
-    statement: E32 LK13–PnP主支按MLA绑定分组后，6500万9×9线15批在交错与距离两协议均0批前向D显著改善；唯一交错显著改善批0524在小面阵9×9线
+    statement: E32 LK13–PnP主支按MLA绑定分组后，6500万9×9线15批两协议均0批前向D名义显著改善，名义显著变差为交错3/15、距离8/15；小面阵两批中仅0524交错名义显著改善（p≈0.0082），未达每协议17批的Bonferroni阈值。分组结果不支持“曲线升级收益集中于小面阵”的读法
     status: supported_in_scope
-    derived_by: registry 2026-10-12（CC-CI-26…29）
+    derived_by: registry 2026-10-12（CC-CI-26…29）；2026-10-13复核补CC-CI-40…46
     results:
     - {evidence: E32, metric: forward_curve_D_px_per_step, primary: true}
     support: [E32]
-    boundary: MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。
+    boundary: MLA分组沿用逐批不同证据等级，不升级fingerprint为身份。仅在已观察历史批内的分组现象；两小面阵安装均有问题，不证明本体或安装原因，也不等同空间场收益；MER3未进入本比较。17批×2协议共34个名义检验中1个改善，与无效应时约1.7个的随机期望相当；两协议共用同批数据，检验不独立。Bonferroni阈值0.05/17≈0.0029是2026-10-13复核看到结果后补做的敏感性说明，不作新的判定规则。
+    revisions:
+      - {date: 2026-10-13, change: 复核：原陈述“6500万9×9线15批在交错与距离两协议均0批前向D显著改善；唯一交错显著改善批0524在小面阵9×9线”只列显著改善，易读成小面阵特异收益；补登显著变差（CC-CI-40…43）与Bonferroni敏感性（CC-CI-44…46），改写陈述与边界}
 
   - id: LM-01
     cluster: lf_other_modality
@@ -1031,28 +1037,28 @@ count_checks:
   - {id: CC-SF-04, claim: SF-06, text: E28仅迁移field方向名义p<0.05数, rows: {evidence: E28, protocol: field_only_target_ac}, numerator: [[p, "<", 0.05]], reported: "17/20"}
   - {id: CC-RC-01, claim: RC-02, text: 非冲突完整留出批中三维目标Z更小且像素更大, rows: {evidence: E05}, where: [[conflict, "==", 0], [kd_mode, "==", train_radial2]], numerator: [[z_3d, "<", z_pix], [rp_3d, ">", rp_pix]], reported: "20/22"}
   - {id: CC-RC-02, claim: RC-02, text: 非冲突完整留出批中两项均改善, rows: {evidence: E05}, where: [[conflict, "==", 0], [kd_mode, "==", train_radial2]], numerator: [[z_3d, "<", z_pix], [rp_3d, "<", rp_pix]], reported: "2/22"}
-  - {id: CC-RC-03, claim: RC-04, text: 非冲突批SL长跨距格距大于历史名义（登记派生）, rows: {evidence: E05}, where: [[conflict, "==", 0]], numerator: [[sl_pitch, ">", nominal]], reported: "21/24"}
-  - {id: CC-RC-04, claim: RC-09, text: 非冲突批中|斜率|>40mm/m者帧间份额>0.6（登记派生）, rows: {evidence: E18, metric: error_modes}, where: [[stratum, "!=", excluded_nominal_conflict], [stratum, "!=", excluded_param_branch], [slope, "abs>", 40]], numerator: [[interframe, ">", 0.6]], reported: "5/5"}
+  - {id: CC-RC-03, claim: RC-04, text: 非冲突批SL长跨距格距大于历史名义（登记派生）, rows: {evidence: E05}, where: [[conflict, "==", 0]], numerator: [[sl_pitch, ">", nominal]], reported: "21/24", derived_by: registry 2026-10-12}
+  - {id: CC-RC-04, claim: RC-09, text: 非冲突批中|斜率|>40mm/m者帧间份额>0.6（登记派生）, rows: {evidence: E18, metric: error_modes}, where: [[stratum, "!=", excluded_nominal_conflict], [stratum, "!=", excluded_param_branch], [slope, "abs>", 40]], numerator: [[interframe, ">", 0.6]], reported: "5/5", derived_by: registry 2026-10-12}
   - {id: CC-RC-05, claim: RC-11, text: 加切向项后留出像素均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[pnp_delta, "<", 0]], reported: "13/22"}
   - {id: CC-RC-06, claim: RC-11, text: 加切向项后参考Z均值改善批数, rows: {evidence: E27, metric: kd_model_tangent_vs_anchor}, where: [[conflict, "==", "False"]], numerator: [[z_delta, "<", 0]], reported: "8/22"}
   - {id: CC-FE-01, claim: FE-01, text: White全逆响应留出误差低于不补偿的源数, rows: {evidence: E39, metric: white_holdout_percent}, numerator: [[full, "<", none]], reported: "5/5"}
   - {id: CC-FE-02, claim: FE-01, text: 减截距＋全逆优于全逆的源数, rows: {evidence: E39, metric: white_holdout_percent}, numerator: [[bias_full, "<", full]], reported: "4/5"}
   - {id: CC-FE-03, claim: FE-02, text: 现役平场使场景自身有效点增加的批数, rows: {evidence: E39, metric: e39_scene}, numerator: [[pts_current, ">", pts_none]], reported: "5/5"}
   - {id: CC-FE-04, claim: FE-02, text: 现役平场使共同点场景MAE下降的批数, rows: {evidence: E39, metric: e39_scene}, numerator: [[mae_current, "<", mae_none]], reported: "4/5"}
-  - {id: CC-FE-05, claim: FE-03, text: 棋盘field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15"}
-  - {id: CC-FE-06, claim: FE-03, text: 未拟合场景field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15"}
-  - {id: CC-FE-07, claim: FE-14, text: 1031棋盘field态候选不优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field, dataset: DS-20251031}, numerator: [[delta, ">=", 0]], reported: "14/15"}
-  - {id: CC-FE-08, claim: FE-14, text: 1031场景field态候选优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field, dataset: DS-20251031}, numerator: [[delta, "<", 0]], reported: "10/15"}
+  - {id: CC-FE-05, claim: FE-03, text: 棋盘field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15", derived_by: registry 2026-10-12}
+  - {id: CC-FE-06, claim: FE-03, text: 未拟合场景field态五批全部优于现役的候选数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field}, group_by: [evidence, variant], numerator: [[delta, "<", 0]], reported: "0/15", derived_by: registry 2026-10-12}
+  - {id: CC-FE-07, claim: FE-14, text: 1031棋盘field态候选不优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: checker, state: field, dataset: DS-20251031}, numerator: [[delta, ">=", 0]], reported: "14/15", derived_by: registry 2026-10-12}
+  - {id: CC-FE-08, claim: FE-14, text: 1031场景field态候选优于现役的行数（登记派生）, rows: {metric: candidate_vs_ideal, set_type: real, state: field, dataset: DS-20251031}, numerator: [[delta, "<", 0]], reported: "10/15", derived_by: registry 2026-10-12}
   - {id: CC-TX-01, claim: TX-05, text: E38联合λ=0.05场景误差低于角点XY的批数, rows: {evidence: E38, metric: texture_pair}, numerator: [[dscene, "<", 0]], reported: "5/5"}
-  - {id: CC-TX-02, claim: TX-05, text: E38联合λ=0.05棋盘误差高于角点XY的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dchecker, ">", 0]], reported: "5/5"}
+  - {id: CC-TX-02, claim: TX-05, text: E38联合λ=0.05棋盘误差高于角点XY的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dchecker, ">", 0]], reported: "5/5", derived_by: registry 2026-10-12}
   - {id: CC-TX-03, claim: TX-05, text: E46 free J.05相对G场景帧级显著改善的批数, rows: {evidence: E46, metric: joint005_minus_geometry, set_type: real}, numerator: [[mean_delta, "<", 0], [p, "<", 0.05]], reported: "5/5"}
   - {id: CC-TX-04, claim: TX-05, text: E46 free J.05相对G棋盘帧级显著退化的批数, rows: {evidence: E46, metric: joint005_minus_geometry, set_type: checker}, numerator: [[mean_delta, ">", 0], [p, "<", 0.05]], reported: "1/5"}
   - {id: CC-TX-05, claim: TX-07, text: 0524以外四批poly2象限均值改善数, rows: {evidence: E46, metric: quadrant_holdout}, where: [[key, "!=", "20260524"]], numerator: [[field, "<", raw]], reported: "12/12"}
-  - {id: CC-TX-06, claim: TX-07, text: 0524 poly2象限改善数（登记派生）, rows: {evidence: E46, metric: quadrant_holdout, dataset: DS-20260524}, numerator: [[field, "<", raw]], reported: "0/4"}
-  - {id: CC-TX-07, claim: TX-08, text: E38普通场景加入角点场后改善的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dfield_scene, "<", 0]], reported: "4/5"}
-  - {id: CC-TX-08, claim: TX-08, text: E46普通场景free G相对curve改善的批数（登记派生）, rows: {evidence: E46, metric: texture_pair}, numerator: [[dfield, "<", 0]], reported: "4/5"}
+  - {id: CC-TX-06, claim: TX-07, text: 0524 poly2象限改善数（登记派生）, rows: {evidence: E46, metric: quadrant_holdout, dataset: DS-20260524}, numerator: [[field, "<", raw]], reported: "0/4", derived_by: registry 2026-10-12}
+  - {id: CC-TX-07, claim: TX-08, text: E38普通场景加入角点场后改善的批数（登记派生）, rows: {evidence: E38, metric: texture_pair}, numerator: [[dfield_scene, "<", 0]], reported: "4/5", derived_by: registry 2026-10-12}
+  - {id: CC-TX-08, claim: TX-08, text: E46普通场景free G相对curve改善的批数（登记派生）, rows: {evidence: E46, metric: texture_pair}, numerator: [[dfield, "<", 0]], reported: "4/5", derived_by: registry 2026-10-12}
   - {id: CC-TX-09, claim: TX-01, text: E37棋盘空间场改善独立纹理LK的批数, rows: {evidence: E37, metric: texture_pair}, numerator: [[dlk, "<", 0]], reported: "3/3"}
-  - {id: CC-SR-01, claim: X-04, text: White局部中心全格位移p99超过1px的源数（登记派生）, rows: {evidence: E44, metric: white_local_displacement}, numerator: [[p99, ">", 1.0]], reported: "1/5"}
+  - {id: CC-SR-01, claim: X-04, text: White局部中心全格位移p99超过1px的源数（登记派生）, rows: {evidence: E44, metric: white_local_displacement}, numerator: [[p99, ">", 1.0]], reported: "1/5", derived_by: registry 2026-10-12}
 
   - id: CC-MO-01
     claim: MO-05
@@ -1346,6 +1352,7 @@ count_checks:
     - [export_b_error, <=, 1.0e-10]
     - [export_c_error, <=, 1.0e-10]
     reported: 14/14
+    derived_by: registry 2026-10-12
     where:
     - [coef_sibling_available, ==, true]
   - id: CC-CI-26
@@ -1356,6 +1363,7 @@ count_checks:
     - [quadratic, <, raw]
     - [p, <, 0.05]
     reported: 0/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-27
     claim: CI-07
     text: E32按MLA绑定分组前向D显著改善（登记派生）
@@ -1364,6 +1372,7 @@ count_checks:
     - [quadratic, <, raw]
     - [p, <, 0.05]
     reported: 0/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-28
     claim: CI-07
     text: E32按MLA绑定分组前向D显著改善（登记派生）
@@ -1372,6 +1381,7 @@ count_checks:
     - [quadratic, <, raw]
     - [p, <, 0.05]
     reported: 1/2
+    derived_by: registry 2026-10-12
   - id: CC-CI-29
     claim: CI-07
     text: E32按MLA绑定分组前向D显著改善（登记派生）
@@ -1380,6 +1390,7 @@ count_checks:
     - [quadratic, <, raw]
     - [p, <, 0.05]
     reported: 0/2
+    derived_by: registry 2026-10-12
   - id: CC-CI-30
     claim: CI-07
     text: E32按MLA绑定前向D均值下降（登记派生）
@@ -1387,6 +1398,7 @@ count_checks:
     numerator:
     - [quadratic, <, raw]
     reported: 5/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-31
     claim: CI-07
     text: E32按MLA绑定二次逆解全覆盖（登记派生）
@@ -1394,6 +1406,7 @@ count_checks:
     numerator:
     - [inverse_fraction, ==, 1]
     reported: 12/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-32
     claim: CI-07
     text: E32按MLA绑定前向D均值下降（登记派生）
@@ -1401,6 +1414,7 @@ count_checks:
     numerator:
     - [quadratic, <, raw]
     reported: 4/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-33
     claim: CI-07
     text: E32按MLA绑定二次逆解全覆盖（登记派生）
@@ -1408,6 +1422,7 @@ count_checks:
     numerator:
     - [inverse_fraction, ==, 1]
     reported: 10/15
+    derived_by: registry 2026-10-12
   - id: CC-CI-34
     claim: CI-07
     text: E32按MLA绑定前向D均值下降（登记派生）
@@ -1415,6 +1430,7 @@ count_checks:
     numerator:
     - [quadratic, <, raw]
     reported: 2/2
+    derived_by: registry 2026-10-12
   - id: CC-CI-35
     claim: CI-07
     text: E32按MLA绑定二次逆解全覆盖（登记派生）
@@ -1422,6 +1438,7 @@ count_checks:
     numerator:
     - [inverse_fraction, ==, 1]
     reported: 2/2
+    derived_by: registry 2026-10-12
   - id: CC-CI-36
     claim: CI-07
     text: E32按MLA绑定前向D均值下降（登记派生）
@@ -1429,6 +1446,7 @@ count_checks:
     numerator:
     - [quadratic, <, raw]
     reported: 0/2
+    derived_by: registry 2026-10-12
   - id: CC-CI-37
     claim: CI-07
     text: E32按MLA绑定二次逆解全覆盖（登记派生）
@@ -1436,6 +1454,90 @@ count_checks:
     numerator:
     - [inverse_fraction, ==, 1]
     reported: 2/2
+    derived_by: registry 2026-10-12
+
+  # 2026-10-13复核：E32显著变差与Bonferroni敏感性（E32报告未写，registry派生；Bonferroni为看到结果后补做）
+  - id: CC-CI-38
+    claim: CI-01
+    text: E32交错前向D名义帧级显著变差批数（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 3/17
+    derived_by: registry 2026-10-13
+  - id: CC-CI-39
+    claim: CI-01
+    text: E32距离前向D名义帧级显著变差批数（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: depth3}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 8/17
+    derived_by: registry 2026-10-13
+  - id: CC-CI-40
+    claim: CI-07
+    text: E32按MLA绑定交错前向D名义显著变差（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 3/15
+    derived_by: registry 2026-10-13
+  - id: CC-CI-41
+    claim: CI-07
+    text: E32按MLA绑定距离前向D名义显著变差（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-65MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 8/15
+    derived_by: registry 2026-10-13
+  - id: CC-CI-42
+    claim: CI-07
+    text: E32按MLA绑定交错前向D名义显著变差（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: interleaved5}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 0/2
+    derived_by: registry 2026-10-13
+  - id: CC-CI-43
+    claim: CI-07
+    text: E32按MLA绑定距离前向D名义显著变差（登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, mla_group: MLA-20MP-9x9, protocol: depth3}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.05]
+    reported: 0/2
+    derived_by: registry 2026-10-13
+  - id: CC-CI-44
+    claim: CI-01
+    text: E32交错前向D改善且p<0.05/17（Bonferroni敏感性，看到结果后补做；登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [quadratic, <, raw]
+    - [p, <, 0.0029411764705882353]
+    reported: 0/17
+    derived_by: registry 2026-10-13
+  - id: CC-CI-45
+    claim: CI-01
+    text: E32交错前向D变差且p<0.05/17（Bonferroni敏感性，看到结果后补做；登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: interleaved5}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.0029411764705882353]
+    reported: 0/17
+    derived_by: registry 2026-10-13
+  - id: CC-CI-46
+    claim: CI-01
+    text: E32距离前向D变差且p<0.05/17（Bonferroni敏感性，看到结果后补做；登记派生）
+    rows: {evidence: E32, metric: forward_curve_D_px_per_step, primary: true, protocol: depth3}
+    numerator:
+    - [quadratic, '>', raw]
+    - [p, <, 0.0029411764705882353]
+    reported: 2/17
+    derived_by: registry 2026-10-13
 
   - id: CC-LM-10
     claim: LM-02

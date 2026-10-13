@@ -579,6 +579,8 @@ evidence:
     date: '2026-10-09'
     report: docs/calibration/experiments/20261009_history_model_batch_e30.md
     outputs: [tmp/calibration/20261009_history_model_batch]
+    generated_tables:
+      - {path: tmp/calibration/20261009_history_model_batch/tables.md, generator: scripts/calibration_validation/history_model_synthesis.py, note: summary_tables()由同一批输出自动写出；报告正文链接其为完整表。取自该表的数值核对的是生成器一致性，不是人工转录}
     observer: [V6模型, LK9]
     reference: [PnP, SL]
     design: interleaved5/depth3；train-only K/D/T/A/C/field；固定原loader与共同9页p99.9；同点政策/LK9配对

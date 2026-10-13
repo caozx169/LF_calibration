@@ -39,8 +39,8 @@
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/registry_check.py
 ```
 
-- **V1 结构**：ID唯一；硬件/批次/证据/规则引用可解析；报告存在；E编号的报告路径与 coverage_matrix.json 一致；workgroup 存在于覆盖矩阵；统计 docs/calibration 指向未版本化 tmp/ 的链接数。
-- **V2 数值**：按 results.yaml 的取数规则重读实验输出，把报告数值按其书写精度比较（`11.73` 容差0.005；`6.1e-5` 容差0.05e-5；`0.27–0.35` 为区间）。状态：verified / verified_double_rounding（只在先取多一位再取整时一致，误差≤末位0.55单位，单列不算错误）/ mismatch / source_problem / source_only（只从源导入）/ unverified_report_only（尚无机器可读源）。
+- **V1 结构**：ID唯一；硬件/批次/证据/规则引用可解析；报告存在；E编号的报告路径与 coverage_matrix.json 一致；workgroup 存在于覆盖矩阵；统计 docs/calibration 指向未版本化 tmp/ 的链接数。另查：evidence 的 `generated_tables` 生成脚本存在；结果行的 `report_table` 已在其实验的 `generated_tables` 中声明；头条计数文字写“登记派生”时必须带 `derived_by`。
+- **V2 数值**：按 results.yaml 的取数规则重读实验输出，把报告数值按其书写精度比较（`11.73` 容差0.005；`6.1e-5` 容差0.05e-5；`0.27–0.35` 为区间）。状态：verified（与报告正文人工书写值一致）/ verified_generated_table（至少一个reported取自脚本自动写出的表，如E30的tables.md；一致只说明生成器与源一致，不是人工转录核对，2026-10-13起单列）/ verified_double_rounding（只在先取多一位再取整时一致，误差≤末位0.55单位，单列不算错误）/ mismatch / source_problem / source_only（只从源导入）/ unverified_report_only（尚无机器可读源）。
 - **V3 文档问题**：claims.yaml 的 known_issues 用固定文本判断是否仍存在，修好后自动变为 resolved。
 - **V4 硬件覆盖**：每条结论的结果行按 MLA 分组统计结局。
 - **V5 范围规则**：列出受 SR 规则约束的结果行及其结局。

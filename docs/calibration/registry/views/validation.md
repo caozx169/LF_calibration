@@ -3,8 +3,8 @@
 > 由 `scripts/calibration_validation/registry_check.py` 生成，勿手改；修改请编辑上级目录的 YAML 后重跑。
 
 - V1 结构：0 错误，0 提示；docs/calibration 中指向未版本化 tmp/ 的链接 199 处
-- V2 数值：source_only 1193，unverified_report_only 22，verified 1003，verified_double_rounding 6
-- 头条计数：CC-LM-85 一致，CC-LM-86 一致，CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致，CC-LM-10 一致，CC-LM-11 一致，CC-LM-12 一致，CC-LM-13 一致，CC-LM-14 一致，CC-LM-15 一致，CC-LM-16 一致，CC-LM-17 一致，CC-LM-18 一致，CC-LM-19 一致，CC-LM-20 一致，CC-LM-21 一致，CC-LM-22 一致，CC-LM-23 一致，CC-LM-24 一致，CC-LM-25 一致，CC-LM-26 一致，CC-LM-27 一致，CC-LM-28 一致，CC-LM-29 一致，CC-LM-30 一致，CC-LM-31 一致，CC-LM-32 一致，CC-LM-33 一致，CC-LM-01 一致，CC-LM-02 一致，CC-LM-03 一致，CC-LM-04 一致，CC-LM-40 一致，CC-LM-41 一致，CC-LM-42 一致，CC-LM-43 一致，CC-LM-45 一致，CC-LM-46 一致，CC-LM-47 一致，CC-LM-50 一致，CC-LM-51 一致，CC-LM-52 一致，CC-LM-53 一致，CC-LM-55 一致，CC-LM-56 一致，CC-LM-57 一致，CC-LM-60 一致，CC-LM-61 一致，CC-LM-62 一致，CC-LM-70 一致，CC-LM-71 一致，CC-LM-72 一致，CC-LM-73 一致，CC-LM-74 一致，CC-LM-75 一致，CC-LM-76 一致，CC-LM-77 一致，CC-LM-78 一致，CC-LM-79 一致，CC-LM-80 一致，CC-LM-81 一致，CC-LM-82 一致，CC-LM-83 一致，CC-LM-84 一致
+- V2 数值：source_only 1193，unverified_report_only 22，verified 861，verified_double_rounding 6，verified_generated_table 142
+- 头条计数：CC-LM-85 一致，CC-LM-86 一致，CC-SF-01 一致，CC-SF-02 一致，CC-SF-03 一致，CC-SF-04 一致，CC-RC-01 一致，CC-RC-02 一致，CC-RC-03 一致，CC-RC-04 一致，CC-RC-05 一致，CC-RC-06 一致，CC-FE-01 一致，CC-FE-02 一致，CC-FE-03 一致，CC-FE-04 一致，CC-FE-05 一致，CC-FE-06 一致，CC-FE-07 一致，CC-FE-08 一致，CC-TX-01 一致，CC-TX-02 一致，CC-TX-03 一致，CC-TX-04 一致，CC-TX-05 一致，CC-TX-06 一致，CC-TX-07 一致，CC-TX-08 一致，CC-TX-09 一致，CC-SR-01 一致，CC-MO-01 一致，CC-MO-02 一致，CC-MO-03 一致，CC-MO-04 一致，CC-MO-05 一致，CC-MO-06 一致，CC-MO-07 一致，CC-MO-08 一致，CC-MO-09 一致，CC-MO-10 一致，CC-MO-11 一致，CC-CI-01 一致，CC-CI-02 一致，CC-CI-03 一致，CC-CI-04 一致，CC-CI-05 一致，CC-CI-06 一致，CC-CI-07 一致，CC-CI-08 一致，CC-CI-09 一致，CC-CI-10 一致，CC-CI-11 一致，CC-CI-12 一致，CC-CI-13 一致，CC-CI-14 一致，CC-CI-15 一致，CC-CI-16 一致，CC-CI-17 一致，CC-CI-18 一致，CC-CI-19 一致，CC-CI-20 一致，CC-CI-21 一致，CC-CI-22 一致，CC-CI-23 一致，CC-CI-24 一致，CC-CI-25 一致，CC-CI-26 一致，CC-CI-27 一致，CC-CI-28 一致，CC-CI-29 一致，CC-CI-30 一致，CC-CI-31 一致，CC-CI-32 一致，CC-CI-33 一致，CC-CI-34 一致，CC-CI-35 一致，CC-CI-36 一致，CC-CI-37 一致，CC-CI-38 一致，CC-CI-39 一致，CC-CI-40 一致，CC-CI-41 一致，CC-CI-42 一致，CC-CI-43 一致，CC-CI-44 一致，CC-CI-45 一致，CC-CI-46 一致，CC-LM-10 一致，CC-LM-11 一致，CC-LM-12 一致，CC-LM-13 一致，CC-LM-14 一致，CC-LM-15 一致，CC-LM-16 一致，CC-LM-17 一致，CC-LM-18 一致，CC-LM-19 一致，CC-LM-20 一致，CC-LM-21 一致，CC-LM-22 一致，CC-LM-23 一致，CC-LM-24 一致，CC-LM-25 一致，CC-LM-26 一致，CC-LM-27 一致，CC-LM-28 一致，CC-LM-29 一致，CC-LM-30 一致，CC-LM-31 一致，CC-LM-32 一致，CC-LM-33 一致，CC-LM-01 一致，CC-LM-02 一致，CC-LM-03 一致，CC-LM-04 一致，CC-LM-40 一致，CC-LM-41 一致，CC-LM-42 一致，CC-LM-43 一致，CC-LM-45 一致，CC-LM-46 一致，CC-LM-47 一致，CC-LM-50 一致，CC-LM-51 一致，CC-LM-52 一致，CC-LM-53 一致，CC-LM-55 一致，CC-LM-56 一致，CC-LM-57 一致，CC-LM-60 一致，CC-LM-61 一致，CC-LM-62 一致，CC-LM-70 一致，CC-LM-71 一致，CC-LM-72 一致，CC-LM-73 一致，CC-LM-74 一致，CC-LM-75 一致，CC-LM-76 一致，CC-LM-77 一致，CC-LM-78 一致，CC-LM-79 一致，CC-LM-80 一致，CC-LM-81 一致，CC-LM-82 一致，CC-LM-83 一致，CC-LM-84 一致
 - V3 已登记文档问题：KI-01 resolved，KI-02 resolved，KI-03 resolved，KI-04 resolved，KI-05 resolved，KI-06 resolved，KI-07 resolved，KI-08 resolved，KI-09 resolved，KI-10 resolved
 
 ## V2 不一致与取数问题
@@ -100,6 +100,15 @@
 | CC-CI-35 | CI-07 | 2/2 | 2/2 | 是 |
 | CC-CI-36 | CI-07 | 0/2 | 0/2 | 是 |
 | CC-CI-37 | CI-07 | 2/2 | 2/2 | 是 |
+| CC-CI-38 | CI-01 | 3/17 | 3/17 | 是 |
+| CC-CI-39 | CI-01 | 8/17 | 8/17 | 是 |
+| CC-CI-40 | CI-07 | 3/15 | 3/15 | 是 |
+| CC-CI-41 | CI-07 | 8/15 | 8/15 | 是 |
+| CC-CI-42 | CI-07 | 0/2 | 0/2 | 是 |
+| CC-CI-43 | CI-07 | 0/2 | 0/2 | 是 |
+| CC-CI-44 | CI-01 | 0/17 | 0/17 | 是 |
+| CC-CI-45 | CI-01 | 0/17 | 0/17 | 是 |
+| CC-CI-46 | CI-01 | 2/17 | 2/17 | 是 |
 | CC-LM-10 | LM-02 | 0/3 | 0/3 | 是 |
 | CC-LM-11 | LM-02 | 0/3 | 0/3 | 是 |
 | CC-LM-12 | LM-02 | 0/3 | 0/3 | 是 |
