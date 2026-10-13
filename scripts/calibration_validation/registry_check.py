@@ -1132,6 +1132,20 @@ def main():
     v2 = check_numbers(results, evidence)
     v2_by_id = {e["id"]: e for e in v2}
     v3 = check_known_issues(claims)
+
+    # tmp/ is not versioned: on a fresh clone the experiment outputs are absent. Structure, evidence
+    # hashes and doc issues still run; number checks, derived checks and views need the sources, so
+    # they are skipped and the committed views are left as they are.
+    missing = sorted({p.split("source missing: ", 1)[1] for e in v2 for p in e["problems"] if "source missing: " in p})
+    if missing:
+        print(f"V1 errors={len(v1[0])} warnings={len(v1[1])} tmp_links={v1[2]['markdown_links_into_unversioned_tmp']} evidence_files={v1[2]['evidence_files']}")
+        for error in v1[0]:
+            print(" ", error)
+        print(f"V2 skipped: {len(missing)} source files are absent (tmp/ is not versioned), e.g. {missing[0]}")
+        print("V3 " + " ".join(f"{i['id']}={i['state']}" for i in v3))
+        print("counts, derived checks and views skipped; committed views left unchanged")
+        return 1 if (v1[0] or args.strict) else 0
+
     coverage_view, scope_hits = hardware_coverage(claims, results, datasets, v2_by_id)
     nominal = nominal_check(hw, datasets, results, v2_by_id)
     counts = check_counts(claims, results, v2_by_id)
