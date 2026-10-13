@@ -41,7 +41,7 @@
 
 “为空”的三个根为长哈希命名根、字面名称 `2…`、`scene 10`，本次它们确实存在，不需要猜测改名或删除旧总账行。旧 JSON 中损坏的中文未尝试恢复，新的说明按实际路径、文件 schema 与数值重写。
 
-![逐根覆盖与二维稳定性](../../../tmp/calibration/20261009_unclassified_reconciliation/root_coverage_kd.png)
+![逐根覆盖与二维稳定性](../evidence/20261009_unclassified_reconciliation/root_coverage_kd.png)
 
 ## 2. 与既有实验的绑定不是日期推断
 
@@ -74,7 +74,7 @@
 
 这些视觉判断只落在指定图/页，不把一张目标的类型推广到整个根。记录在 `visual_target_examples.json` 与每根 ledger 的 representative_evidence 中。
 
-![代表图](../../../tmp/calibration/20261009_unclassified_reconciliation/representative_contact_sheet.png)
+![代表图](../evidence/20261009_unclassified_reconciliation/representative_contact_sheet.png)
 
 ## 4. 新二维 K/D 实验
 
@@ -167,19 +167,19 @@ LOO 离散是当前算法/图集下的数值敏感性，包含非凸优化、模
 - 未建立共用物理光学状态的两个目录不能仅凭图像尺寸/日期共享 K；0320 intrin/extrin 的差异应作为需要来源核验的现象，而不是宣布两者应当同 K。
 - 原 108 个已有分类根只补当前存在性与精确来源关系，本批没有重新抽全部代表图；已有 E05–E33 科学结论按各自覆盖范围保留。
 
-主 agent 另行只读补了新顶层归档的中央目录/schema 证据，见 [archive_headers.md](../../../tmp/calibration/20261009_historical_synthesis/archive_headers.md)：25 个 ZIP 可列头、1 个 `20251222.7z` 列头失败。少量成员同值只支持那些成员，不能说整个归档等于现有目录；归档不被计作新的独立数据集。该补证未由本脚本扫描、解压或修复。
+主 agent 另行只读补了新顶层归档的中央目录/schema 证据，见 [archive_headers.md](../evidence/20261009_historical_synthesis/archive_headers.md)：25 个 ZIP 可列头、1 个 `20251222.7z` 列头失败。少量成员同值只支持那些成员，不能说整个归档等于现有目录；归档不被计作新的独立数据集。该补证未由本脚本扫描、解压或修复。
 
 可继续的离线路由是：先把已有明确角域 schema 的棋盘候选接入相应观察器协议；没有角域 schema 的继续作为独立二维图域；十字/USAF/PSF/white 分支用它们实际支持的定位、分辨率、光度/前端一致性问题。不存在必须先拍新数据才能做下一步的门槛。
 
 ## 6. 交付与复现
 
 - 脚本：[historical_unclassified_reconciliation.py](../../../scripts/calibration_validation/historical_unclassified_reconciliation.py)。
-- 总账更新：[root_reconciliation_updates.json](../../../tmp/calibration/20261009_unclassified_reconciliation/root_reconciliation_updates.json)，**list[dict] 共 204 行**，字段至少 `root/classification/representative_evidence/remaining_gap/suggested_family_ids`；同时保留 previous/current category、was_unclassified、exists、source_relations、工作组建议、旧文件数未重扫标记。
+- 总账更新：[root_reconciliation_updates.json](../evidence/20261009_unclassified_reconciliation/root_reconciliation_updates.json)，**list[dict] 共 204 行**，字段至少 `root/classification/representative_evidence/remaining_gap/suggested_family_ids`；同时保留 previous/current category、was_unclassified、exists、source_relations、工作组建议、旧文件数未重扫标记。
 - `input_root_reconciliation_snapshot.json` 保存本轮开始时 204/96 的实际范围；主 agent 随后合并分类时，重跑不会把旧未知队列悄悄变成零。
-- 新顶层另表：[new_top_level_entries.json](../../../tmp/calibration/20261009_unclassified_reconciliation/new_top_level_entries.json)，46 行，其中 16 目录。`top_level_refresh.json` 保存实际一级目录条目。
+- 新顶层另表：[new_top_level_entries.json](../evidence/20261009_unclassified_reconciliation/new_top_level_entries.json)，46 行，其中 16 目录。`top_level_refresh.json` 保存实际一级目录条目。
 - 每根 `roots/*.json`、`representatives/*.png`，新二维 `kd_2d/*/{observations.npz,summary.json}`、`2d_kd_summary.{json,csv}`、不足例及全部检测失败信息。
 - 扩展目录/分域结果在 `kd_2d_extended/`，裁切棋盘补充观察器在 `kd_2d_partial/`；`2d_kd_directory_coverage.json` 与 `initial_four_unchanged_anchor.json` 给出新增范围和原表不变锚点。`2d_kd_summary.json` 汇总 19 个协议，只有 8 个达到 K/D 拟合条件。
-- [summary.json](../../../tmp/calibration/20261009_unclassified_reconciliation/summary.json)、[validation.json](../../../tmp/calibration/20261009_unclassified_reconciliation/validation.json)。204 根唯一、所有必需合并字段、每根≤3图、固定目录/页、LOO n−1 且留出文件不在训练名单、最少8帧、unit-grid 无公制深度等检查通过。
+- [summary.json](../evidence/20261009_unclassified_reconciliation/summary.json)、[validation.json](../evidence/20261009_unclassified_reconciliation/validation.json)。204 根唯一、所有必需合并字段、每根≤3图、固定目录/页、LOO n−1 且留出文件不在训练名单、最少8帧、unit-grid 无公制深度等检查通过。
 
 ```powershell
 & C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase probe --workers 2

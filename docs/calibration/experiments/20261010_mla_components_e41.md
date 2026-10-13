@@ -4,11 +4,11 @@
 
 **明确收益是同目标Python标定求解加速：25个真实问题的速度比中位3.95倍，正深度逆解mask完全一致，最大帧MAE差0.0000127mm。网格精度方面，六种组合在五批389 RAW上只有小幅、方向不统一的变化；没有得到可统一替换现役网格的方案。** 频谱初值几乎选到同一批NCC峰，多曝光增加了曝光互补与质量诊断，但没有消除共同定位偏差。
 
-入口：[完整数值表](../../../tmp/calibration/20261010_mla_components_e41/synthesis/tables.md)、[机器汇总](../../../tmp/calibration/20261010_mla_components_e41/synthesis/summary.json)、[独立复核](../../../tmp/calibration/20261010_mla_components_e41/validation/final_validation.json)。与[E40整套新定位器](20261010_mla_refinement_e40.md)分开：本轮保留现役NCC＋circle11，检验频谱、曝光/质量和求解组件能否实际复用。
+入口：[完整数值表](../evidence/20261010_mla_components_e41/synthesis/tables.md)、[机器汇总](../evidence/20261010_mla_components_e41/synthesis/summary.json)、[独立复核](../evidence/20261010_mla_components_e41/validation/final_validation.json)。与[E40整套新定位器](20261010_mla_refinement_e40.md)分开：本轮保留现役NCC＋circle11，检验频谱、曝光/质量和求解组件能否实际复用。
 
 ## 1. 固定实验与实际范围
 
-候选由White生成，在场景评分前固定；不依据测试帧选最优网格、权重或混合方案。[协议](../../../tmp/calibration/20261010_mla_components_e41/protocol.md)与[候选入口](../../../tmp/calibration/20261010_mla_components_e41/candidate_manifest.json)保留实际路径。
+候选由White生成，在场景评分前固定；不依据测试帧选最优网格、权重或混合方案。[协议](../evidence/20261010_mla_components_e41/protocol.md)与[候选入口](../evidence/20261010_mla_components_e41/candidate_manifest.json)保留实际路径。
 
 | 场景批次 | 棋盘RAW | real/mixed RAW | 六候选共同棋盘角点 | 原生SL配对K/T帧 |
 |---|---:|---:|---:|---:|
@@ -63,17 +63,17 @@
 - **多曝光**：1031场景额外−0.016mm，50/66帧改善，名义p≈9×10⁻⁶；1222/0526_2却增加0.102/0.106mm。显著的小差异仍然小，不能用p值把它包装成明显工程收益。
 - **多曝光＋频谱**：1222棋盘额外−0.025mm、场景却+0.095mm；0526场景额外−0.029mm，12帧未检出差异。组合没有解决跨批/目标取舍。
 
-名义p为探索性、未做多重比较修正；逐帧效应量、胜负/平局及四种指标完整保存在[组件相对重标对照](../../../tmp/calibration/20261010_mla_components_e41/synthesis/components_vs_recalibration.csv)。没有按测试结果选每批最佳分支。只拟合曲线的四状态全表见入口数值表，深度、正向二维残差、横向残差与逐视角MAD分别报告。
+名义p为探索性、未做多重比较修正；逐帧效应量、胜负/平局及四种指标完整保存在[组件相对重标对照](../evidence/20261010_mla_components_e41/synthesis/components_vs_recalibration.csv)。没有按测试结果选每批最佳分支。只拟合曲线的四状态全表见入口数值表，深度、正向二维残差、横向残差与逐视角MAD分别报告。
 
-![组件相对匹配重标的真实几何](../../../tmp/calibration/20261010_mla_components_e41/synthesis/component_geometry.png)
+![组件相对匹配重标的真实几何](../evidence/20261010_mla_components_e41/synthesis/component_geometry.png)
 
 纵轴放大了约百分之零点几的变化，以显示方向；不是大幅精度提升。各批mm均值不跨相机汇总排名。
 
 ## 3. White侧增益与边界
 
-[频谱轨原始报告](../../../tmp/calibration/20261010_mla_components_e41/spectral/findings.md)验证了15张冻结格、1336次原circle重放和格身份。更换初值没有改变共同NCC峰；固定频谱basis才真正改变格距/方向。因此，“初值更好”在这些已有稳定格资产上未转化成定位增益。仍可用频谱检查初始周期/转角与全局格一致性，不认证它更接近物理射线中心。
+[频谱轨原始报告](../evidence/20261010_mla_components_e41/spectral/findings.md)验证了15张冻结格、1336次原circle重放和格身份。更换初值没有改变共同NCC峰；固定频谱basis才真正改变格距/方向。因此，“初值更好”在这些已有稳定格资产上未转化成定位增益。仍可用频谱检查初始周期/转角与全局格一致性，不认证它更接近物理射线中心。
 
-[多曝光轨完整报告](../../../tmp/calibration/20261010_mla_components_e41/exposure/v2_nms9/exposure_report.md)使用三个既有曝光，选择规则在场景前固定，中央中位接近45/110/185DN。至少两个曝光合格的格数依次为4941/4941/4867/4795/4941；失检不删除分母。权重为median(NCC)²/[1+(radialMAD/0.05rawpx)²]，不是已标定噪声方差。曝光LOO只在训练两曝光重新算聚合/权重与全局拟合；既有身份及固定频谱basis条件保留，不能称整条前端完全无泄漏。
+[多曝光轨完整报告](../evidence/20261010_mla_components_e41/exposure/v2_nms9/exposure_report.md)使用三个既有曝光，选择规则在场景前固定，中央中位接近45/110/185DN。至少两个曝光合格的格数依次为4941/4941/4867/4795/4941；失检不删除分母。权重为median(NCC)²/[1+(radialMAD/0.05rawpx)²]，不是已标定噪声方差。曝光LOO只在训练两曝光重新算聚合/权重与全局拟合；既有身份及固定频谱basis条件保留，不能称整条前端完全无泄漏。
 
 两点新认识：
 
@@ -98,7 +98,7 @@
 
 ## 5. 可以直接复用的计算收益
 
-[求解轨详细报告](../../../tmp/calibration/20261010_mla_components_e41/solver/README.md)复用E40真实core9共同训练mask，五批五折25问题，与E41新六候选训练mask分开，不能合并分母。每后端每问题独立warmup，随后各三次交错计时，数值库CPU一线程；计入完整fit_corner_calibration的两列曲线/194列联合求解、设计/gauge/秩诊断，排除I/O。机器同时有其他离线工作，不冒称独占硬件。
+[求解轨详细报告](../evidence/20261010_mla_components_e41/solver/README.md)复用E40真实core9共同训练mask，五批五折25问题，与E41新六候选训练mask分开，不能合并分母。每后端每问题独立warmup，随后各三次交错计时，数值库CPU一线程；计入完整fit_corner_calibration的两列曲线/194列联合求解、设计/gauge/秩诊断，排除I/O。机器同时有其他离线工作，不冒称独占硬件。
 
 | 批次 | 原LSMR中位秒 | 小Gram中位秒 | 逐问题速度比中位 |
 |---|---:|---:|---:|

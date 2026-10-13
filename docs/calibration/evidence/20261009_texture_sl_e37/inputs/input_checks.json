@@ -1,0 +1,418 @@
+{
+  "texture_frames": 44,
+  "corner_frames": 57,
+  "corner_points": 14481,
+  "synthetic_anchor": {
+    "xy_base_and_disparity_sign_max_abs_error_px": 0.0,
+    "asset_version_sign_errors_px": {
+      "-1": 0.0,
+      "1": 0.0
+    },
+    "known_subpixel_target_sampling_max_abs_error": 0.0,
+    "formula": "side_xy0=refpoints_xy1+asset_version_sign*archived_disparitys-1; sample side at center+observed_delta"
+  },
+  "datasets": [
+    {
+      "dataset": "20241013",
+      "texture_frames": 14,
+      "corner_frames": 15,
+      "corner_points": 3705,
+      "source_frame_identity_status": "source_file_verified_by_unique_camera_observation_coordinate_match",
+      "actual_archived_disparity_semantics": "side_minus_center",
+      "sign_image_anchor": {
+        "status": "executed",
+        "n_patches": 1068,
+        "source_files_checked": [
+          {
+            "mat_frame_axis_zero": 0,
+            "frame_key": "checkboard/1",
+            "source_file": "D:\\BBNC\\Dataset\\20241013\\lf\\calibration\\checkboard\\chosenviews\\1.tif",
+            "center_page_zero": 6,
+            "selected_page_count": 13,
+            "shape_hw": [
+              776,
+              1037
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 7,
+            "frame_key": "checkboard/2",
+            "source_file": "D:\\BBNC\\Dataset\\20241013\\lf\\calibration\\checkboard\\chosenviews\\2.tif",
+            "center_page_zero": 6,
+            "selected_page_count": 13,
+            "shape_hw": [
+              776,
+              1037
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 14,
+            "frame_key": "checkboard/9",
+            "source_file": "D:\\BBNC\\Dataset\\20241013\\lf\\calibration\\checkboard\\chosenviews\\9.tif",
+            "center_page_zero": 6,
+            "selected_page_count": 13,
+            "shape_hw": [
+              776,
+              1037
+            ]
+          }
+        ],
+        "ref_minus_disparity_ncc_median": 0.3270099469223501,
+        "ref_plus_disparity_ncc_median": 0.9982680027438345,
+        "ncc_difference_median": -0.6702427217317779,
+        "minus_wins_gt_0p01": 0,
+        "plus_wins_gt_0p01": 1068,
+        "ties_within_0p01": 0,
+        "boundary": "Two literal coordinate hypotheses measured on actual selected checker pages, before any depth/field fitting; current producer source is not assumed valid for all asset versions"
+      },
+      "shape_hw": [
+        776,
+        1037
+      ],
+      "uv_offsets_vu": [
+        [
+          -3,
+          0
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -3
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "chosen_raw_pages_zero": [
+        13,
+        22,
+        31,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        49,
+        58,
+        67
+      ],
+      "mapping_representatives": 3,
+      "all_texture_frames_min_raw_page_correlation": 0.9963500841556286,
+      "raw_SL_swap_projection_support_min": 0.9968129183044725,
+      "raw_SL_swap_projection_z_median_error_min_max_mm": [
+        3.582105500754551e-05,
+        7.150574310799129e-05
+      ],
+      "raw_SL_swap_projection_z_match_lt0p01_fraction_min": 0.9975989023553624,
+      "wrong_XY_projection_z_median_error_min_max_mm": [
+        3.0031593482603967,
+        58.643287693789034
+      ],
+      "packet_center_observed_max_abs_px": 0.0,
+      "packet_roundtrip_px": 0.0,
+      "disparity_roundtrip_px": 0.0,
+      "pair_initial_curve_vs_measured": {
+        "as_written_disparity_mae_px": 0.037994701679720244,
+        "sign_reversed_disparity_mae_px": 1.3095266029694665
+      },
+      "scale_status": "archived_nominal_not_independently_certified"
+    },
+    {
+      "dataset": "20241111",
+      "texture_frames": 15,
+      "corner_frames": 20,
+      "corner_points": 8840,
+      "source_frame_identity_status": "source_file_verified_by_unique_camera_observation_coordinate_match",
+      "actual_archived_disparity_semantics": "center_minus_side",
+      "sign_image_anchor": {
+        "status": "executed",
+        "n_patches": 747,
+        "source_files_checked": [
+          {
+            "mat_frame_axis_zero": 0,
+            "frame_key": "checkboard/1",
+            "source_file": "D:\\BBNC\\Dataset\\20241111\\lf\\calibration\\checkboard\\chosenviews\\1.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 10,
+            "frame_key": "checkboard/19",
+            "source_file": "D:\\BBNC\\Dataset\\20241111\\lf\\calibration\\checkboard\\chosenviews\\19.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 19,
+            "frame_key": "checkboard/9",
+            "source_file": "D:\\BBNC\\Dataset\\20241111\\lf\\calibration\\checkboard\\chosenviews\\9.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          }
+        ],
+        "ref_minus_disparity_ncc_median": 0.9990864771288234,
+        "ref_plus_disparity_ncc_median": 0.3088932867059852,
+        "ncc_difference_median": 0.6904526596827367,
+        "minus_wins_gt_0p01": 746,
+        "plus_wins_gt_0p01": 0,
+        "ties_within_0p01": 1,
+        "boundary": "Two literal coordinate hypotheses measured on actual selected checker pages, before any depth/field fitting; current producer source is not assumed valid for all asset versions"
+      },
+      "shape_hw": [
+        2328,
+        3111
+      ],
+      "uv_offsets_vu": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "chosen_raw_pages_zero": [
+        22,
+        31,
+        38,
+        39,
+        40,
+        41,
+        42,
+        49,
+        58
+      ],
+      "mapping_representatives": 3,
+      "all_texture_frames_min_raw_page_correlation": 0.999999999999882,
+      "raw_SL_swap_projection_support_min": 0.9973926995587645,
+      "raw_SL_swap_projection_z_median_error_min_max_mm": [
+        4.5459357920663024e-05,
+        7.197694822025369e-05
+      ],
+      "raw_SL_swap_projection_z_match_lt0p01_fraction_min": 0.9993023719354196,
+      "wrong_XY_projection_z_median_error_min_max_mm": [
+        4.497854958035305,
+        51.50306023481062
+      ],
+      "packet_center_observed_max_abs_px": 0.0,
+      "packet_roundtrip_px": 0.0,
+      "disparity_roundtrip_px": 0.0,
+      "pair_initial_curve_vs_measured": {
+        "as_written_disparity_mae_px": 0.1489140172236171,
+        "sign_reversed_disparity_mae_px": 3.6975334986881294
+      },
+      "scale_status": "archived_nominal_not_independently_certified"
+    },
+    {
+      "dataset": "20241126",
+      "texture_frames": 15,
+      "corner_frames": 22,
+      "corner_points": 1936,
+      "source_frame_identity_status": "source_file_verified_by_unique_camera_observation_coordinate_match",
+      "actual_archived_disparity_semantics": "center_minus_side",
+      "sign_image_anchor": {
+        "status": "executed",
+        "n_patches": 840,
+        "source_files_checked": [
+          {
+            "mat_frame_axis_zero": 0,
+            "frame_key": "checkboard/1",
+            "source_file": "D:\\BBNC\\Dataset\\20241126\\lf\\calibration\\checkboard\\chosenviews\\1.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 11,
+            "frame_key": "checkboard/2",
+            "source_file": "D:\\BBNC\\Dataset\\20241126\\lf\\calibration\\checkboard\\chosenviews\\2.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          },
+          {
+            "mat_frame_axis_zero": 21,
+            "frame_key": "checkboard/9",
+            "source_file": "D:\\BBNC\\Dataset\\20241126\\lf\\calibration\\checkboard\\chosenviews\\9.tif",
+            "center_page_zero": 4,
+            "selected_page_count": 9,
+            "shape_hw": [
+              2328,
+              3111
+            ]
+          }
+        ],
+        "ref_minus_disparity_ncc_median": 0.9984887658923502,
+        "ref_plus_disparity_ncc_median": 0.15383725014902877,
+        "ncc_difference_median": 0.8448344210987734,
+        "minus_wins_gt_0p01": 840,
+        "plus_wins_gt_0p01": 0,
+        "ties_within_0p01": 0,
+        "boundary": "Two literal coordinate hypotheses measured on actual selected checker pages, before any depth/field fitting; current producer source is not assumed valid for all asset versions"
+      },
+      "shape_hw": [
+        2328,
+        3111
+      ],
+      "uv_offsets_vu": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "chosen_raw_pages_zero": [
+        22,
+        31,
+        38,
+        39,
+        40,
+        41,
+        42,
+        49,
+        58
+      ],
+      "mapping_representatives": 3,
+      "all_texture_frames_min_raw_page_correlation": 0.9756639518798395,
+      "raw_SL_swap_projection_support_min": 0.9984675020283061,
+      "raw_SL_swap_projection_z_median_error_min_max_mm": [
+        3.701350033225026e-05,
+        7.286562936315022e-05
+      ],
+      "raw_SL_swap_projection_z_match_lt0p01_fraction_min": 1.0,
+      "wrong_XY_projection_z_median_error_min_max_mm": [
+        6.698940889595633,
+        46.997092890593194
+      ],
+      "packet_center_observed_max_abs_px": 0.0,
+      "packet_roundtrip_px": 0.0,
+      "disparity_roundtrip_px": 0.0,
+      "pair_initial_curve_vs_measured": {
+        "as_written_disparity_mae_px": 0.18559698175949305,
+        "sign_reversed_disparity_mae_px": 4.363083688247
+      },
+      "scale_status": "nominal40mm_vs_SL_about20p051mm_archived_conflict_not_adjudicated"
+    }
+  ],
+  "source_contract": "Frozen archived geometry; projection LF_XY1=[P_y/Z,P_x/Z]; only derived packet sign normalized, original assets unchanged"
+}

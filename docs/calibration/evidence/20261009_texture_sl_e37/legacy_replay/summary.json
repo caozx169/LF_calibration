@@ -1,0 +1,221 @@
+{
+  "scope": "Historical saved all-frame field replay and SL-guided photometric diagnostics; no independent holdout.",
+  "frames": 44,
+  "by_dataset": {
+    "20241013": 14,
+    "20241111": 15,
+    "20241126": 15
+  },
+  "saved_warp_frames": 30,
+  "native_SL_XYZ_available_frames": 44,
+  "center_page_unchanged_all_saved_warps": true,
+  "photometric_records": 2700,
+  "photometric_frames": 30,
+  "fill_is_independent_measurement": false,
+  "giant_interp_loaded_in_full": false,
+  "source_production_remote_writes": false,
+  "photometric_L1_definition": "single center pixel supported by raw projected SL Z",
+  "coverage_summary": [
+    {
+      "dataset": "20241013",
+      "files": 14,
+      "image_shape_hw": [
+        776,
+        1037
+      ],
+      "per_frame_raw_projected_Z_median_range_mm": [
+        1789.753662109375,
+        2185.2685546875
+      ],
+      "raw_projected_depth_valid_fraction": {
+        "n": 14,
+        "min": 0.6667478551332651,
+        "p05": 0.6730312832417064,
+        "median": 0.7208684597719432,
+        "p95": 0.7465480817982085,
+        "max": 0.7469778007535616,
+        "mean": 0.7152516321722199
+      },
+      "fill_depth_valid_fraction": {
+        "n": 14,
+        "min": 0.8962461104096869,
+        "p05": 0.8989560861525614,
+        "median": 0.9671186710276471,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.9625143618373494
+      },
+      "filled_only_pixel_fraction_median": 0.24863491534859677,
+      "native_SL_valid_saved_pixel_count": {
+        "n": 14,
+        "min": 881732.0,
+        "p05": 896294.6,
+        "median": 1005379.0,
+        "p95": 1134189.3,
+        "max": 1166168.0,
+        "mean": 1010724.6428571428
+      },
+      "raw_supported_fixed_grid_centers": {
+        "n": 14,
+        "min": 2028.0,
+        "p05": 2106.0,
+        "median": 2247.5,
+        "p95": 2310.1,
+        "max": 2314.0,
+        "mean": 2235.8571428571427
+      },
+      "raw_supported_FOV_4x3_occupied_cells": {
+        "n": 14,
+        "min": 12.0,
+        "p05": 12.0,
+        "median": 12.0,
+        "p95": 12.0,
+        "max": 12.0,
+        "mean": 12.0
+      },
+      "raw_supported_inner_FOV_center_fraction_median": 0.21253517506230524,
+      "textured_raw_support_center_fraction_median": 0.990816872207287,
+      "normalized_patch_std_frame_median_range": [
+        0.1249757781624794,
+        0.2431267946958542
+      ],
+      "saved_warp_frames": 0,
+      "boundary": "Source files and sampled spatial cells, not independent hardware states/native measurements after filling."
+    },
+    {
+      "dataset": "20241111",
+      "files": 15,
+      "image_shape_hw": [
+        2328,
+        3111
+      ],
+      "per_frame_raw_projected_Z_median_range_mm": [
+        1871.67578125,
+        2358.92529296875
+      ],
+      "raw_projected_depth_valid_fraction": {
+        "n": 15,
+        "min": 0.08371897854967575,
+        "p05": 0.08485155765872346,
+        "median": 0.08809459505733452,
+        "p95": 0.09300664916972366,
+        "max": 0.09474321247850162,
+        "mean": 0.08837554213092293
+      },
+      "fill_depth_valid_fraction": {
+        "n": 15,
+        "min": 0.9407321432319196,
+        "p05": 0.9429799039214581,
+        "median": 0.9632310137733195,
+        "p95": 0.9789829984723313,
+        "max": 0.9805285755787302,
+        "mean": 0.9618313964084872
+      },
+      "filled_only_pixel_fraction_median": 0.8752889922799157,
+      "native_SL_valid_saved_pixel_count": {
+        "n": 15,
+        "min": 1048009.0,
+        "p05": 1071163.6,
+        "median": 1241911.0,
+        "p95": 1597518.7999999998,
+        "max": 1675321.0,
+        "mean": 1285692.7333333334
+      },
+      "raw_supported_fixed_grid_centers": {
+        "n": 15,
+        "min": 235.0,
+        "p05": 246.2,
+        "median": 271.0,
+        "p95": 286.59999999999997,
+        "max": 295.0,
+        "mean": 268.73333333333335
+      },
+      "raw_supported_FOV_4x3_occupied_cells": {
+        "n": 15,
+        "min": 12.0,
+        "p05": 12.0,
+        "median": 12.0,
+        "p95": 12.0,
+        "max": 12.0,
+        "mean": 12.0
+      },
+      "raw_supported_inner_FOV_center_fraction_median": 0.1992619926199262,
+      "textured_raw_support_center_fraction_median": 0.7063829787234043,
+      "normalized_patch_std_frame_median_range": [
+        0.0159301795065403,
+        0.05859573557972908
+      ],
+      "saved_warp_frames": 15,
+      "boundary": "Source files and sampled spatial cells, not independent hardware states/native measurements after filling."
+    },
+    {
+      "dataset": "20241126",
+      "files": 15,
+      "image_shape_hw": [
+        2328,
+        3111
+      ],
+      "per_frame_raw_projected_Z_median_range_mm": [
+        1841.9168701171875,
+        2324.89404296875
+      ],
+      "raw_projected_depth_valid_fraction": {
+        "n": 15,
+        "min": 0.0979273744312665,
+        "p05": 0.0981440703147351,
+        "median": 0.10143311451108526,
+        "p95": 0.10496764335839683,
+        "max": 0.1064933099598918,
+        "mean": 0.10152495321077373
+      },
+      "fill_depth_valid_fraction": {
+        "n": 15,
+        "min": 1.0,
+        "p05": 1.0,
+        "median": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 1.0
+      },
+      "filled_only_pixel_fraction_median": 0.8985668854889147,
+      "native_SL_valid_saved_pixel_count": {
+        "n": 15,
+        "min": 1794387.0,
+        "p05": 1854444.2,
+        "median": 2054058.0,
+        "p95": 2342194.2,
+        "max": 2373319.0,
+        "mean": 2064750.0
+      },
+      "raw_supported_fixed_grid_centers": {
+        "n": 15,
+        "min": 276.0,
+        "p05": 285.8,
+        "median": 312.0,
+        "p95": 333.5,
+        "max": 337.0,
+        "mean": 312.0
+      },
+      "raw_supported_FOV_4x3_occupied_cells": {
+        "n": 15,
+        "min": 12.0,
+        "p05": 12.0,
+        "median": 12.0,
+        "p95": 12.0,
+        "max": 12.0,
+        "mean": 12.0
+      },
+      "raw_supported_inner_FOV_center_fraction_median": 0.19865319865319866,
+      "textured_raw_support_center_fraction_median": 0.6572327044025157,
+      "normalized_patch_std_frame_median_range": [
+        0.01099305972456932,
+        0.02475707232952118
+      ],
+      "saved_warp_frames": 15,
+      "boundary": "Source files and sampled spatial cells, not independent hardware states/native measurements after filling."
+    }
+  ],
+  "validation_status": "passed",
+  "shared_manifest_source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261009_texture_sl_e37\\inputs\\manifest.json",
+  "fixed_guide_policy_boundary": "main observed=side-minus-center; legacy replay D=center-minus-side. Initial A/C negation only belongs to this replay convention."
+}

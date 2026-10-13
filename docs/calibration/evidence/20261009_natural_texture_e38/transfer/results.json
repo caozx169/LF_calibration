@@ -1,0 +1,353 @@
+{
+  "protocol": [
+    {
+      "source": "20251031",
+      "target": "20251222",
+      "flip_w": true,
+      "flip_h": false,
+      "optical_condition": "Same user-bound hardware, mirror/scan condition differs",
+      "source_field": "mean of five source checker-only joint folds; no source natural images used",
+      "target_curve": "all source-bound target checker corners only; natural never fitted",
+      "fits": {
+        "raw": {
+          "A": -16619.003650668594,
+          "C": 8.380580120784334
+        },
+        "target_checker_field": {
+          "A": -16621.239529297298,
+          "C": 8.383489229219068
+        },
+        "source_checker_field": {
+          "A": -16607.97753632791,
+          "C": 8.381920294826646
+        }
+      }
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "flip_w": true,
+      "flip_h": false,
+      "optical_condition": "Same user-bound hardware, mirror/scan condition differs",
+      "source_field": "mean of five source checker-only joint folds; no source natural images used",
+      "target_curve": "all source-bound target checker corners only; natural never fitted",
+      "fits": {
+        "raw": {
+          "A": -17117.400341262226,
+          "C": 8.663516766549565
+        },
+        "target_checker_field": {
+          "A": -16922.22561146646,
+          "C": 8.573274441017952
+        },
+        "source_checker_field": {
+          "A": -16910.59760251384,
+          "C": 8.5647734042819
+        }
+      }
+    },
+    {
+      "source": "20260526",
+      "target": "20260526_2",
+      "flip_w": false,
+      "flip_h": false,
+      "optical_condition": "Same user-bound camera/MLA,25mm versus50mm lens",
+      "source_field": "mean of five source checker-only joint folds; no source natural images used",
+      "target_curve": "all source-bound target checker corners only; natural never fitted",
+      "fits": {
+        "raw": {
+          "A": -3555.3303074440087,
+          "C": 3.7953523739310047
+        },
+        "target_checker_field": {
+          "A": -3524.2118114807513,
+          "C": 3.770864676957088
+        },
+        "source_checker_field": {
+          "A": -3522.332015163656,
+          "C": 3.758778016414241
+        }
+      }
+    },
+    {
+      "source": "20260526_2",
+      "target": "20260526",
+      "flip_w": false,
+      "flip_h": false,
+      "optical_condition": "Same user-bound camera/MLA,25mm versus50mm lens",
+      "source_field": "mean of five source checker-only joint folds; no source natural images used",
+      "target_curve": "all source-bound target checker corners only; natural never fitted",
+      "fits": {
+        "raw": {
+          "A": -744.4778566501216,
+          "C": 0.6630425756546505
+        },
+        "target_checker_field": {
+          "A": -728.4480700139798,
+          "C": 0.6358848920977319
+        },
+        "source_checker_field": {
+          "A": -732.2768060387909,
+          "C": 0.6603881170811123
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "source": "20251031",
+      "target": "20251222",
+      "group": "real1",
+      "method": "raw",
+      "n": 107,
+      "mae_mm": 54.97686389494846,
+      "mean_minus_raw": 0.0,
+      "wins_vs_raw": 0,
+      "p_vs_raw": 1.0,
+      "mean_minus_own": 4.026695589691235,
+      "wins_vs_own": 21,
+      "p_vs_own": 4.2468149767602245e-11,
+      "detected_points": 70040,
+      "common_points": 57764,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251031",
+      "target": "20251222",
+      "group": "real1",
+      "method": "target_checker_field",
+      "n": 107,
+      "mae_mm": 50.95016830525722,
+      "mean_minus_raw": -4.026695589691235,
+      "wins_vs_raw": 86,
+      "p_vs_raw": 4.2468149767602245e-11,
+      "mean_minus_own": 0.0,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.0,
+      "detected_points": 70040,
+      "common_points": 57764,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251031",
+      "target": "20251222",
+      "group": "real1",
+      "method": "source_checker_field",
+      "n": 107,
+      "mae_mm": 47.839726510255986,
+      "mean_minus_raw": -7.13713738469248,
+      "wins_vs_raw": 100,
+      "p_vs_raw": 2.4018773979176993e-18,
+      "mean_minus_own": -3.1104417950012464,
+      "wins_vs_own": 78,
+      "p_vs_own": 2.1617825594489504e-11,
+      "detected_points": 70040,
+      "common_points": 57764,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real1",
+      "method": "raw",
+      "n": 32,
+      "mae_mm": 24.65607196136846,
+      "mean_minus_raw": 0.0,
+      "wins_vs_raw": 0,
+      "p_vs_raw": 1.0,
+      "mean_minus_own": 6.692233871384147,
+      "wins_vs_own": 1,
+      "p_vs_own": 9.313225746154785e-10,
+      "detected_points": 22628,
+      "common_points": 21928,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real1",
+      "method": "target_checker_field",
+      "n": 32,
+      "mae_mm": 17.963838089984314,
+      "mean_minus_raw": -6.692233871384147,
+      "wins_vs_raw": 31,
+      "p_vs_raw": 9.313225746154785e-10,
+      "mean_minus_own": 0.0,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.0,
+      "detected_points": 22628,
+      "common_points": 21928,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real1",
+      "method": "source_checker_field",
+      "n": 32,
+      "mae_mm": 19.436021632155224,
+      "mean_minus_raw": -5.220050329213234,
+      "wins_vs_raw": 22,
+      "p_vs_raw": 0.00033454643562436104,
+      "mean_minus_own": 1.4721835421709133,
+      "wins_vs_own": 8,
+      "p_vs_own": 0.00043344777077436447,
+      "detected_points": 22628,
+      "common_points": 21928,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real2",
+      "method": "raw",
+      "n": 34,
+      "mae_mm": 24.450179762031027,
+      "mean_minus_raw": 0.0,
+      "wins_vs_raw": 0,
+      "p_vs_raw": 1.0,
+      "mean_minus_own": 4.203955539399974,
+      "wins_vs_own": 10,
+      "p_vs_own": 0.008589048986323178,
+      "detected_points": 29596,
+      "common_points": 29025,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real2",
+      "method": "target_checker_field",
+      "n": 34,
+      "mae_mm": 20.24622422263105,
+      "mean_minus_raw": -4.203955539399974,
+      "wins_vs_raw": 24,
+      "p_vs_raw": 0.008589048986323178,
+      "mean_minus_own": 0.0,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.0,
+      "detected_points": 29596,
+      "common_points": 29025,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20251222",
+      "target": "20251031",
+      "group": "real2",
+      "method": "source_checker_field",
+      "n": 34,
+      "mae_mm": 24.562175665608244,
+      "mean_minus_raw": 0.1119959035772192,
+      "wins_vs_raw": 15,
+      "p_vs_raw": 0.6484179915860295,
+      "mean_minus_own": 4.315951442977193,
+      "wins_vs_own": 4,
+      "p_vs_own": 1.0523945093154907e-07,
+      "detected_points": 29596,
+      "common_points": 29025,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526",
+      "target": "20260526_2",
+      "group": "real1",
+      "method": "raw",
+      "n": 30,
+      "mae_mm": 47.85430247433009,
+      "mean_minus_raw": 0.0,
+      "wins_vs_raw": 0,
+      "p_vs_raw": 1.0,
+      "mean_minus_own": 23.636650174936182,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.862645149230957e-09,
+      "detected_points": 28681,
+      "common_points": 28302,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526",
+      "target": "20260526_2",
+      "group": "real1",
+      "method": "target_checker_field",
+      "n": 30,
+      "mae_mm": 24.217652299393894,
+      "mean_minus_raw": -23.636650174936182,
+      "wins_vs_raw": 30,
+      "p_vs_raw": 1.862645149230957e-09,
+      "mean_minus_own": 0.0,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.0,
+      "detected_points": 28681,
+      "common_points": 28302,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526",
+      "target": "20260526_2",
+      "group": "real1",
+      "method": "source_checker_field",
+      "n": 30,
+      "mae_mm": 35.62307945003402,
+      "mean_minus_raw": -12.23122302429606,
+      "wins_vs_raw": 29,
+      "p_vs_raw": 3.725290298461914e-09,
+      "mean_minus_own": 11.405427150640127,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.862645149230957e-09,
+      "detected_points": 28681,
+      "common_points": 28302,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526_2",
+      "target": "20260526",
+      "group": "real1",
+      "method": "raw",
+      "n": 12,
+      "mae_mm": 106.97940522339735,
+      "mean_minus_raw": 0.0,
+      "wins_vs_raw": 0,
+      "p_vs_raw": 1.0,
+      "mean_minus_own": 23.440169252647078,
+      "wins_vs_own": 1,
+      "p_vs_own": 0.00927734375,
+      "detected_points": 2838,
+      "common_points": 2797,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526_2",
+      "target": "20260526",
+      "group": "real1",
+      "method": "target_checker_field",
+      "n": 12,
+      "mae_mm": 83.53923597075028,
+      "mean_minus_raw": -23.440169252647078,
+      "wins_vs_raw": 11,
+      "p_vs_raw": 0.00927734375,
+      "mean_minus_own": 0.0,
+      "wins_vs_own": 0,
+      "p_vs_own": 1.0,
+      "detected_points": 2838,
+      "common_points": 2797,
+      "invalid_inverse": 0
+    },
+    {
+      "source": "20260526_2",
+      "target": "20260526",
+      "group": "real1",
+      "method": "source_checker_field",
+      "n": 12,
+      "mae_mm": 83.46467093307807,
+      "mean_minus_raw": -23.514734290319282,
+      "wins_vs_raw": 11,
+      "p_vs_raw": 0.0009765625,
+      "mean_minus_own": -0.07456503767220586,
+      "wins_vs_own": 3,
+      "p_vs_own": 0.33935546875,
+      "detected_points": 2838,
+      "common_points": 2797,
+      "invalid_inverse": 0
+    }
+  ]
+}

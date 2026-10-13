@@ -54,6 +54,6 @@
 
 输出目录：`tmp/mer3_7x7_20261012_pupil_mask/analysis/`；含 `mask_sweep_inspection.json`、宏观拼图、含中央RAW局部的完整拼图、固定右中ROI角域对比。
 
-![卡片横向扫动，01到08](../../../tmp/mer3_7x7_20261012_pupil_mask/analysis/card_motion_overview.png)
+![卡片横向扫动，01到08](../evidence/mer3_7x7_20261012_pupil_mask/analysis/card_motion_overview.png)
 
-![固定区域微像响应](../../../tmp/mer3_7x7_20261012_pupil_mask/analysis/horizontal_selectivity_same_region.png)
+![固定区域微像响应](../evidence/mer3_7x7_20261012_pupil_mask/analysis/horizontal_selectivity_same_region.png)

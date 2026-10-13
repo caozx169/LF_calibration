@@ -32,7 +32,7 @@ White先验为同一源、同一合格格集合、XY分量均值的无量纲`rho
 
 0524全幅最大位移为约9px微透镜周期的40.8%；五折模板最大漂移0.307px，其余源≤0.0145px。它是该旧小面阵异常角区的图像中心候选，不是已证实的MLA物理形变；没有截幅或删除这些困难区域。不能把所有模板统称为接近identity。
 
-详见[White逐源报告](../../../tmp/calibration/20261010_mla_local_joint_e44/white/report.md)和[候选注册](../../../tmp/calibration/20261010_mla_local_joint_e44/candidate_manifest.json)。
+详见[White逐源报告](../evidence/20261010_mla_local_joint_e44/white/report.md)和[候选注册](../evidence/20261010_mla_local_joint_e44/candidate_manifest.json)。
 
 ## 实际RAW、固定幅度与联合选择
 
@@ -65,7 +65,7 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 
 棋盘field半幅−现役为+0.0207/+0.0090/−0.0535/+0.1245/−0.0096mm，全幅为+0.0233/+0.0202/−0.0674/+0.1713/+0.0363mm。0524半幅名义帧级p=0.012、0526_2全幅退化p=0.036，均是未校正多重比较的微小效应，不包装为工程升级。其他对应p约0.07–0.86，也不等同于证明等价。结果支持本次候选未有统一增益，不宣称所有局部中心模型无用。
 
-![固定三幅度](../../../tmp/calibration/20261010_mla_local_joint_e44/synthesis/fixed_alpha_depth.png)
+![固定三幅度](../evidence/20261010_mla_local_joint_e44/synthesis/fixed_alpha_depth.png)
 
 各面板纵轴独立，0524等小差异被放大显示；幅度改变造成的轻微增减与curve→field的收益不能混读。
 
@@ -83,7 +83,7 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 
 142帧能标K，其中130有独立原生SL对应，12帧来源缺口保留；200套训练折模型、1040点包复算差0且无训练/测试交叠。存量MAT观察器另外保留，不用它冒充同观察器的ideal基线。1222、0524的Z一致性改善并未同步改善SL重投影；不能只挑Z指标认证新中心。
 
-![各前端K/T](../../../tmp/calibration/20261010_mla_local_joint_e44/synthesis/fixed_alpha_KT.png)
+![各前端K/T](../evidence/20261010_mla_local_joint_e44/synthesis/fixed_alpha_KT.png)
 
 ### 看实际坐标变化：多数是视图共同移动
 
@@ -129,9 +129,9 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 | 0526 | 35.595 / 35.807 / 35.766 | 37.894 / 38.074 / 38.143 | 35.877 / 36.055 / 36.105 |
 | 0526_2 | 6.006 / 6.026 / 6.042 | 12.061 / 12.038 / 12.048 | 6.524 / 6.582 / 6.583 |
 
-固定全幅、半幅和纯几何选择都没有跨批统一收益；空间field对四个已确认收益批次的作用保留。0524的微小改善仍局限旧小面阵异常配置，不能据此宣称安装问题已修复。帧级配对效应、未校正p、own/pairwise及curve态见[联合汇总](../../../tmp/calibration/20261010_mla_local_joint_e44/joint/summary.json)。
+固定全幅、半幅和纯几何选择都没有跨批统一收益；空间field对四个已确认收益批次的作用保留。0524的微小改善仍局限旧小面阵异常配置，不能据此宣称安装问题已修复。帧级配对效应、未校正p、own/pairwise及curve态见[联合汇总](../evidence/20261010_mla_local_joint_e44/joint/summary.json)。
 
-![训练侧选择](../../../tmp/calibration/20261010_mla_local_joint_e44/joint/selected_alpha_by_fold.png)
+![训练侧选择](../evidence/20261010_mla_local_joint_e44/joint/selected_alpha_by_fold.png)
 
 联合分支3143个保存点包、75432行独立复算差0；无拟合失败、训练/测试源交叠、遗漏或重复主评价帧。index5与独立标准实现450参数数组、1704棋盘指标行逐值一致，共同训练mask和覆盖差0。这里75432是方法/状态/支持/折的行数，仍只有142棋盘源帧和247场景源帧，不增加独立采集量。
 
@@ -159,7 +159,7 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 
 55折、三个预定阈值的联合设计均秩193，加入归一化J列均增秩1。列归一化消去了J的原生微小幅度；编码/定位差也会增秩，所以不宣称光学中心物理可辨识。非线性量与响应同量级亦不能反过来把全部J命名为噪声。
 
-各批、折、区域支持与幅度见[自由度诊断](../../../tmp/calibration/20261010_mla_local_joint_e44/identifiability/report.md)。55包、220模型/响应预测、6248帧指标、5720区域指标、660秩记录重算通过；最大直接预测差2.78e−17px、指标差7.11e−15，身份/参考/支持/源交叠错误0。最高区域比8.56仅1角点/16分量、信号0.000473px，不凭小分母大比值判机制。
+各批、折、区域支持与幅度见[自由度诊断](../evidence/20261010_mla_local_joint_e44/identifiability/report.md)。55包、220模型/响应预测、6248帧指标、5720区域指标、660秩记录重算通过；最大直接预测差2.78e−17px、指标差7.11e−15，身份/参考/支持/源交叠错误0。最高区域比8.56仅1角点/16分量、信号0.000473px，不凭小分母大比值判机制。
 
 ## 可以带走的认识与仍需继续的方向
 
@@ -199,6 +199,6 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 
 ## 完成与复核
 
-全量独立[观察/几何/K/T复核](../../../tmp/calibration/20261010_mla_local_joint_e44/validation/final_validation.json)通过：389包、7780几何行、320配对条目及200 K/T/1040原生SL点包；身份/Z/特征、baseline encoded/public DN、几何/D/逆Z/MAE/汇总、mask/count与配对统计重算最大差0，训练/测试交叠0。全部photo行数及patch-count已核，但未独立逐值重算所有photo值；光度附件不承担本轮主结论。
+全量独立[观察/几何/K/T复核](../evidence/20261010_mla_local_joint_e44/validation/final_validation.json)通过：389包、7780几何行、320配对条目及200 K/T/1040原生SL点包；身份/Z/特征、baseline encoded/public DN、几何/D/逆Z/MAE/汇总、mask/count与配对统计重算最大差0，训练/测试交叠0。全部photo行数及patch-count已核，但未独立逐值重算所有photo值；光度附件不承担本轮主结论。
 
-联合profile与自由度诊断复核分别见其目录；总部[交付一致性复核](../../../tmp/calibration/20261010_mla_local_joint_e44/synthesis/delivery_validation.json)包含E01—E44注册及当前文档链接。原始/生产资产、权重、相机、机械臂及远端未操作；未提交Git。新增脚本与产物都留在研究大本营，MER3新硬件支线不在本次实验范围内。
+联合profile与自由度诊断复核分别见其目录；总部[交付一致性复核](../evidence/20261010_mla_local_joint_e44/synthesis/delivery_validation.json)包含E01—E44注册及当前文档链接。原始/生产资产、权重、相机、机械臂及远端未操作；未提交Git。新增脚本与产物都留在研究大本营，MER3新硬件支线不在本次实验范围内。

@@ -1,0 +1,103 @@
+{
+  "experiment": "E38",
+  "date": "2026-10-09",
+  "reviewer": "failure_observers independent observer review",
+  "operation": "Read saved source manifests, tracker predictions, parameter archives and fit rosters; recompute summary quantities and independently solve the same target-checker curve objective. No image/field/model training, raw/production writes or remote operation.",
+  "status": "passed",
+  "source_paths": {
+    "manifest": "D:/BBNC/LF_calibration_v2/tmp/calibration/20261009_natural_texture_e38/inputs/manifest.json",
+    "tracker_csv": "D:/BBNC/LF_calibration_v2/tmp/calibration/20261009_natural_texture_e38/tracker/interleaved5_per_frame.csv",
+    "tracker_summary": "D:/BBNC/LF_calibration_v2/tmp/calibration/20261009_natural_texture_e38/tracker/interleaved5_summary.json",
+    "prediction_packets": "D:/BBNC/LF_calibration_v2/tmp/calibration/20261009_natural_texture_e38/tracker/interleaved5/<dataset>/<group>/<stem>_evaluation.npz",
+    "transfer_results": "D:/BBNC/LF_calibration_v2/tmp/calibration/20261009_natural_texture_e38/transfer/results.json",
+    "transfer_implementation": "D:/BBNC/LF_calibration_v2/scripts/calibration_validation/natural_texture_transfer.py",
+    "coordinate_implementation": "D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py"
+  },
+  "main_prediction_recalculation": {
+    "source_files": 247,
+    "methods_per_file": 10,
+    "file_method_rows": 2470,
+    "metric": "Each saved predicted depth minus the saved reference Z on the saved cross-method common mask, mean absolute error; then independently compare CSV",
+    "max_CSV_MAE_difference_mm": 0.0,
+    "max_CSV_common_point_count_difference": 0,
+    "total_detected_centers": 162686,
+    "total_all8_track_centers": 148389,
+    "total_common_centers_each_method": 148389,
+    "sum_invalid_inverse_over_all_file_method_rows": 0,
+    "missing_evaluation_files": [],
+    "fold_count": 25,
+    "fit_info_vs_archive_AC_max_abs": 0.0,
+    "fit_info_vs_archive_AC_checked_folds": 25,
+    "fold_source": "Named test_image_keys in each fit_info.json, not a separately reconstructed ordering",
+    "source_fit_archive_fingerprints": "Preserved in tracker/interleaved5_summary.json fold_ledger; file identity and A/C equality are checked before the fingerprint",
+    "boundary": "Recalculation confirms stored output/report consistency, not independent metric ground truth. File/point counts do not certify independent physical poses. K/T and SL reference conditions remain frozen."
+  },
+  "coordinate_reflection": {
+    "UV_vu_order": [[-2,0],[-1,0],[0,-2],[0,-1],[0,1],[0,2],[1,0],[2,0]],
+    "horizontal_reflection_manual_source_indices": [0,1,5,4,3,2,6,7],
+    "operations": ["UV-U source-view permutation", "control-grid X-axis reversal", "dx vector-component sign reversal"],
+    "actual_transfer_fields_vs_independent_manual_reflection_max_abs_px": 0.0,
+    "synthetic_reflection_roundtrip_field_max_abs_px": 0.0,
+    "synthetic_reflection_sample_covariance_max_abs_px": 4.440892098500626e-16,
+    "1031_1222_config_flipW": [false,true],
+    "preprocessor_verified": "flip_w changes du_eff=-du and spatial columns; flip_h analogously changes dv_eff and rows",
+    "boundary": "Coordinate conversion alone does not remove mirror/scan/lens/focus optical-state differences. A/C are invariant to this coordinate operation alone; target curve is nonetheless refitted on target checker data in the candidate transfer protocol."
+  },
+  "target_curve_refit": {
+    "target_sources": [
+      {"source": "20251031", "target": "20251222", "checker_source_files": 43, "valid_training_pairs_each_method": 30272},
+      {"source": "20251222", "target": "20251031", "checker_source_files": 24, "valid_training_pairs_each_method": 16896},
+      {"source": "20260526", "target": "20260526_2", "checker_source_files": 32, "valid_training_pairs_each_method": 22336},
+      {"source": "20260526_2", "target": "20260526", "checker_source_files": 16, "valid_training_pairs_each_method": 11264}
+    ],
+    "all_target_packet_frame_keys_have_checkerboard_prefix": true,
+    "natural_target_images_used_in_refit": 0,
+    "fixed_field_changed_training_boundary_eligibility_pairs": 0,
+    "methods": ["raw", "target_checker_field", "source_checker_field"],
+    "independent_solver": "scipy.optimize.least_squares, componentwise soft_l1, f_scale=.3, two parameters [A/1000,C], OLS initialization, analytic design.copy() Jacobian, ftol/xtol/gtol=1e-13",
+    "independent_curve_solves": 12,
+    "independent_solver_success_count": 12,
+    "maximum_training_D_prediction_difference_px": 2.4300771456116553e-9,
+    "maximum_A_difference_mm_px_per_step": 3.945405779859357e-6,
+    "maximum_C_difference_px_per_step": 1.941589999887583e-9,
+    "per_solve": [
+      {"source":"20251031","target":"20251222","method":"raw","max_training_D_prediction_difference_px":2.4300771456116553e-9,"delta_A":-3.945405779859357e-6,"delta_C":1.941589999887583e-9},
+      {"source":"20251031","target":"20251222","method":"target_checker_field","max_training_D_prediction_difference_px":9.261144215964706e-10,"delta_A":-1.5134169473185466e-6,"delta_C":7.477929386823234e-10},
+      {"source":"20251031","target":"20251222","method":"source_checker_field","max_training_D_prediction_difference_px":3.896101948831926e-10,"delta_A":-6.299565313838684e-7,"delta_C":3.092086586775622e-10},
+      {"source":"20251222","target":"20251031","method":"raw","max_training_D_prediction_difference_px":3.067119326458864e-10,"delta_A":6.603535496196855e-7,"delta_C":-2.226538953209456e-10},
+      {"source":"20251222","target":"20251031","method":"target_checker_field","max_training_D_prediction_difference_px":5.659384454628231e-10,"delta_A":1.9835511011478957e-6,"delta_C":-8.464784428952044e-10},
+      {"source":"20251222","target":"20251031","method":"source_checker_field","max_training_D_prediction_difference_px":6.049266755556649e-11,"delta_A":2.2967938662077358e-7,"delta_C":-1.0053469168269658e-10},
+      {"source":"20260526","target":"20260526_2","method":"raw","max_training_D_prediction_difference_px":3.3980405611902573e-10,"delta_A":-3.1470559491708627e-7,"delta_C":2.806963550483488e-10},
+      {"source":"20260526","target":"20260526_2","method":"target_checker_field","max_training_D_prediction_difference_px":1.4797898595349046e-11,"delta_A":-1.9312995647169373e-8,"delta_C":2.0253576593631806e-11},
+      {"source":"20260526","target":"20260526_2","method":"source_checker_field","max_training_D_prediction_difference_px":8.271761927473743e-10,"delta_A":-6.643707806119892e-7,"delta_C":5.37664135435989e-10},
+      {"source":"20260526_2","target":"20260526","method":"raw","max_training_D_prediction_difference_px":2.6760989299987993e-10,"delta_A":1.198380283895517e-7,"delta_C":-2.1300161634485448e-10},
+      {"source":"20260526_2","target":"20260526","method":"target_checker_field","max_training_D_prediction_difference_px":1.4594700034615893e-10,"delta_A":-1.167136387536516e-7,"delta_C":1.5010537257609258e-10},
+      {"source":"20260526_2","target":"20260526","method":"source_checker_field","max_training_D_prediction_difference_px":3.8433356814068595e-10,"delta_A":3.1060298777418893e-7,"delta_C":-3.9743319746321504e-10}
+    ],
+    "boundary": "Independent numerical minimization verifies the same conditional checker objective. It is not a third independent length/depth reference or proof of absolute curve accuracy."
+  },
+  "source_field_provenance": {
+    "actual_field": "Arithmetic mean of the five primary interleaved5 checker_joint__field arrays for the source dataset",
+    "source_natural_images_used_in_checker_joint": 0,
+    "target_own_field": "Same five-fold checker_joint mean from the target dataset, followed by target-checker-only A/C refit",
+    "not_the_all_checker_attachment_field": true,
+    "attachment_scope": "all_checker/full_checker uses all221 checker images for photo, including79 images without bound MAT rows; these are not substituted for the source field in transfer/results.json",
+    "candidate_scope": "Four directed transfers:1031->1222,1222->1031,0526->0526_2,0526_2->0526. Source field frozen; target checker A/C refitted; all target real/mixed images evaluated without fitting.",
+    "boundary": "Ensembling parameter fields is a specific research candidate, not a claim of one fully retrained production calibration package or same optical state across dates."
+  },
+  "empty_result_guard": {
+    "implementation": "evaluate_scheme raises ValueError when rows is empty, before CSV/JSON writers",
+    "negative_case_fit_root": "__missing_E38_fit_root__",
+    "observed_command_exit_code": 1,
+    "observed_exception": "No natural evaluation rows; verify fit_info.json paths and named test-image identities. No result files written.",
+    "valid_result_statistics_changed": false
+  },
+  "report_boundaries_reviewed": [
+    "247 input files are real/mixed sources, not all pure natural scenes; representative0526 contains pointboard/optical table,0526_2 includes material texture/pointboard.",
+    "0526 independent-LK support occupies only6/12 coarse normalized-FOV cells; its MAE is not a whole-image/FOV precision certification.",
+    "1031 has4 and1222 has17 files with fewer100 all8 track centers; preserved without depth-error selection.",
+    "0524 refreshed49 checker sidecars have framewise old/new absolute-Z-median difference median.293701171875mm, range.2923583984375-.29541015625mm;32 real sidecars have corresponding median differences all0.",
+    "Training nuisance/optimization uses training images; heldout image scoring separately eliminates affine luminance with frozen geometry. Test nuisance fitting is not a geometry refit.",
+    "Curve/field solver and candidate weights are compared conditionally on frozen historical K/T/SL; no causal confirmation of MLA tilt, no general spatial-calibration failure claim, no production replacement from test-best selection."
+  ]
+}

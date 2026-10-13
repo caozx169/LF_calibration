@@ -1,0 +1,165 @@
+{
+  "schema": "E40_lattice_candidates_v1",
+  "experiment": "E44",
+  "coordinate_order": "YX",
+  "coordinate_base": 0,
+  "datasets": [
+    {
+      "dataset": "20251031",
+      "white_source": "20251222",
+      "baseline": "ideal_current",
+      "white_metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "alpha": 0.0,
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "local_half_current",
+          "alpha": 0.5,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\local_half_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json"
+        },
+        {
+          "name": "local_full_current",
+          "alpha": 1.0,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\local_full_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json"
+        }
+      ]
+    },
+    {
+      "dataset": "20251222",
+      "white_source": "20251222",
+      "baseline": "ideal_current",
+      "white_metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "alpha": 0.0,
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "local_half_current",
+          "alpha": 0.5,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\local_half_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json"
+        },
+        {
+          "name": "local_full_current",
+          "alpha": 1.0,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\local_full_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20251222\\metadata.json"
+        }
+      ]
+    },
+    {
+      "dataset": "20260524",
+      "white_source": "20260524",
+      "baseline": "ideal_current",
+      "white_metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260524\\metadata.json",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "alpha": 0.0,
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "local_half_current",
+          "alpha": 0.5,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260524\\local_half_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260524\\metadata.json"
+        },
+        {
+          "name": "local_full_current",
+          "alpha": 1.0,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260524\\local_full_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260524\\metadata.json"
+        }
+      ]
+    },
+    {
+      "dataset": "20260526",
+      "white_source": "20260526",
+      "baseline": "ideal_current",
+      "white_metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526\\metadata.json",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "alpha": 0.0,
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "local_half_current",
+          "alpha": 0.5,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526\\local_half_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526\\metadata.json"
+        },
+        {
+          "name": "local_full_current",
+          "alpha": 1.0,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526\\local_full_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526\\metadata.json"
+        }
+      ]
+    },
+    {
+      "dataset": "20260526_2",
+      "white_source": "20260526_2",
+      "baseline": "ideal_current",
+      "white_metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526_2\\metadata.json",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "alpha": 0.0,
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "local_half_current",
+          "alpha": 0.5,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526_2\\local_half_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526_2\\metadata.json"
+        },
+        {
+          "name": "local_full_current",
+          "alpha": 1.0,
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526_2\\local_full_current.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_local_joint_e44\\white\\20260526_2\\metadata.json"
+        }
+      ]
+    }
+  ],
+  "scene_scores_used": false,
+  "scope": "Fixed White-only endpoint5x7 bilinear displacement; alpha0/.5/1; same389 RAW/core9"
+}

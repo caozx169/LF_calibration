@@ -1,0 +1,7580 @@
+[
+  {
+    "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251031.py",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251031.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        54,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        54,
+        1
+      ],
+      "impts2d_valid": [
+        3907,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3907,
+        1
+      ],
+      "valid_files_path": [
+        46,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3907
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3907
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -16520.503350101917,
+      "max": -16520.503350101917,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 8.402295873737325,
+      "max": 8.40229587373816,
+      "unique_finite": 12
+    },
+    "n_valid_files": 46,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 16520.503350101917,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -8.402295873737943,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 6.181721801112872e-13
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3907,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 140652,
+    "norm_D_recompute_vu_maxdiff": 8.881784197001252e-16,
+    "norm_D_recompute_uv_n": 140652,
+    "norm_D_recompute_uv_maxdiff": 4.878021240234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\field_calib_assets\\field_calibration_photometric.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251031.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        54,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        54,
+        1
+      ],
+      "impts2d_valid": [
+        3907,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3907,
+        1
+      ],
+      "valid_files_path": [
+        46,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3907
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3907
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -16520.503350101917,
+      "max": -16520.503350101917,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 8.402295873737325,
+      "max": 8.40229587373816,
+      "unique_finite": 12
+    },
+    "n_valid_files": 46,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 16520.503350101917,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -8.402295873737943,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 6.181721801112872e-13
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3907,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 140652,
+    "norm_D_recompute_vu_maxdiff": 8.881784197001252e-16,
+    "norm_D_recompute_uv_n": 140652,
+    "norm_D_recompute_uv_maxdiff": 4.878021240234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20251222\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251222.py",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251222.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        70,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        70,
+        1
+      ],
+      "impts2d_valid": [
+        5092,
+        2,
+        37
+      ],
+      "depths_valid": [
+        5092,
+        1
+      ],
+      "valid_files_path": [
+        61,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        5092
+      ],
+      "norm_disparitys_valid": [
+        37,
+        5092
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -16516.42667218405,
+      "max": -16516.42667218405,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 8.300164241996395,
+      "max": 8.300164241998383,
+      "unique_finite": 12
+    },
+    "n_valid_files": 61,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20251222\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 16516.42667218405,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -8.300164241996741,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.6413537196058314e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 5092,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 183312,
+    "norm_D_recompute_vu_maxdiff": 1.7763568394002505e-15,
+    "norm_D_recompute_uv_n": 183312,
+    "norm_D_recompute_uv_maxdiff": 11.314002990722654,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20251222\\field_calib_assets\\field_calibration_photometric.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20251222.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        70,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        70,
+        1
+      ],
+      "impts2d_valid": [
+        5092,
+        2,
+        37
+      ],
+      "depths_valid": [
+        5092,
+        1
+      ],
+      "valid_files_path": [
+        61,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        5092
+      ],
+      "norm_disparitys_valid": [
+        37,
+        5092
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -16516.42667218405,
+      "max": -16516.42667218405,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 8.300164241996395,
+      "max": 8.300164241998383,
+      "unique_finite": 12
+    },
+    "n_valid_files": 61,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20251222\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 16516.42667218405,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -8.300164241996741,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.6413537196058314e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 5092,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 183312,
+    "norm_D_recompute_vu_maxdiff": 1.7763568394002505e-15,
+    "norm_D_recompute_uv_n": 183312,
+    "norm_D_recompute_uv_maxdiff": 11.314002990722654,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260319\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260319.py"
+    ],
+    "exists": false,
+    "status": "configured_or_inventoried_missing"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260524.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "n_valid_files": 42,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260524.py",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260524.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        3,
+        2
+      ],
+      "b": [
+        3,
+        2
+      ],
+      "c": [
+        3,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": -6572.5794161841495,
+      "max": -6572.5794161841495,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 4.628842321871954,
+      "max": 4.628842321873768,
+      "unique_finite": 6
+    },
+    "n_valid_files": 42,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 6572.5794161841495,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -4.628842321872385,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.382893799473095e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\field_calibration_before_robust.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260524.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "n_valid_files": 42,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\field_calibration_photometric.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260524.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        3,
+        2
+      ],
+      "b": [
+        3,
+        2
+      ],
+      "c": [
+        3,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": -6572.5794161841495,
+      "max": -6572.5794161841495,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 4.628842321871954,
+      "max": 4.628842321873768,
+      "unique_finite": 6
+    },
+    "n_valid_files": 42,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260524\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 6572.5794161841495,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -4.628842321872385,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.382893799473095e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "n_valid_files": 16,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\backup_before_fullblock_fix_20260602_212605\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -724.6082643043407,
+      "max": -724.6082643043407,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -0.0,
+      "max": -0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.6464895611443358,
+      "max": 0.6464895611472415,
+      "unique_finite": 6
+    },
+    "n_valid_files": 16,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\backup_before_fullblock_fix_20260602_212605\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 724.6082643043407,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -0.6464895611453707,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.8708368187958513e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526.py",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        1,
+        1,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        1,
+        1
+      ],
+      "b": [
+        1,
+        1
+      ],
+      "c": [
+        1,
+        1
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": -711.9915731775895,
+      "max": -711.9915731775895,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": 0.646973589570969,
+      "max": 0.646973589570969,
+      "unique_finite": 1
+    },
+    "n_valid_files": 16,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 711.9915731775895,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -0.646973589570969,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      1,
+      1,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\field_calibration_photometric.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        1,
+        1,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        1,
+        1
+      ],
+      "b": [
+        1,
+        1
+      ],
+      "c": [
+        1,
+        1
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": -711.9915731775895,
+      "max": -711.9915731775895,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        1,
+        1
+      ],
+      "finite": 1,
+      "min": 0.646973589570969,
+      "max": 0.646973589570969,
+      "unique_finite": 1
+    },
+    "n_valid_files": 16,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260526\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 711.9915731775895,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -0.646973589570969,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      1,
+      1,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\backup_before_fixed_mad_20260602_201645\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526_2.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        32,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        32,
+        1
+      ],
+      "impts2d_valid": [
+        2816,
+        2,
+        37
+      ],
+      "depths_valid": [
+        2816,
+        1
+      ],
+      "valid_files_path": [
+        32,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        2816
+      ],
+      "norm_disparitys_valid": [
+        37,
+        2816
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "n_valid_files": 32,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 2816,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 101376,
+    "norm_D_recompute_vu_maxdiff": 4.440892098500626e-16,
+    "norm_D_recompute_uv_n": 101376,
+    "norm_D_recompute_uv_maxdiff": 2.931915283203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526_2.py",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526_2.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        32,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        32,
+        1
+      ],
+      "impts2d_valid": [
+        2816,
+        2,
+        37
+      ],
+      "depths_valid": [
+        2816,
+        1
+      ],
+      "valid_files_path": [
+        32,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        2816
+      ],
+      "norm_disparitys_valid": [
+        37,
+        2816
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -3490.4458460562732,
+      "max": -3490.4458460562732,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 3.69573964720387,
+      "max": 3.695739647205877,
+      "unique_finite": 12
+    },
+    "n_valid_files": 32,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 3490.4458460562732,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -3.6957396472044786,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.3984369218178472e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 2816,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 101376,
+    "norm_D_recompute_vu_maxdiff": 4.440892098500626e-16,
+    "norm_D_recompute_uv_n": 101376,
+    "norm_D_recompute_uv_maxdiff": 2.931915283203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\field_calibration_photometric.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json",
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260526_2.py"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        32,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        32,
+        1
+      ],
+      "impts2d_valid": [
+        2816,
+        2,
+        37
+      ],
+      "depths_valid": [
+        2816,
+        1
+      ],
+      "valid_files_path": [
+        32,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        2816
+      ],
+      "norm_disparitys_valid": [
+        37,
+        2816
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -3490.4458460562732,
+      "max": -3490.4458460562732,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 3.69573964720387,
+      "max": 3.695739647205877,
+      "unique_finite": 12
+    },
+    "n_valid_files": 32,
+    "sibling_coef_path": "D:\\BBNC\\Dataset\\20260526_2\\field_calib_assets\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 3490.4458460562732,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -3.6957396472044786,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.3984369218178472e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 2816,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 101376,
+    "norm_D_recompute_vu_maxdiff": 4.440892098500626e-16,
+    "norm_D_recompute_uv_n": 101376,
+    "norm_D_recompute_uv_maxdiff": 2.931915283203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\Dataset\\20260604\\field_calib_assets\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\configs\\dataset_20260604.py"
+    ],
+    "exists": false,
+    "status": "configured_or_inventoried_missing"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\debug\\photometric_warp_probe\\field_calibration_photometric_probe.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        70,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        70,
+        1
+      ],
+      "impts2d_valid": [
+        5092,
+        2,
+        37
+      ],
+      "depths_valid": [
+        5092,
+        1
+      ],
+      "valid_files_path": [
+        61,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        5092
+      ],
+      "norm_disparitys_valid": [
+        37,
+        5092
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "n_valid_files": 61,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 5092,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 183312,
+    "norm_D_recompute_vu_maxdiff": 1.7763568394002505e-15,
+    "norm_D_recompute_uv_n": 183312,
+    "norm_D_recompute_uv_maxdiff": 11.314002990722654,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260524\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        3,
+        2
+      ],
+      "b": [
+        3,
+        2
+      ],
+      "c": [
+        3,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": -6572.5794161841495,
+      "max": -6572.5794161841495,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 4.628842321871954,
+      "max": 4.628842321873768,
+      "unique_finite": 6
+    },
+    "n_valid_files": 42,
+    "sibling_coef_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260524\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 6572.5794161841495,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -4.628842321872385,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.382893799473095e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260526\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -724.6082643043407,
+      "max": -724.6082643043407,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -0.0,
+      "max": -0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.6464895611443358,
+      "max": 0.6464895611472415,
+      "unique_finite": 6
+    },
+    "n_valid_files": 16,
+    "sibling_coef_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260526\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 724.6082643043407,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -0.6464895611453707,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.8708368187958513e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260526_2\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        32,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        32,
+        1
+      ],
+      "impts2d_valid": [
+        2816,
+        2,
+        37
+      ],
+      "depths_valid": [
+        2816,
+        1
+      ],
+      "valid_files_path": [
+        32,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        2816
+      ],
+      "norm_disparitys_valid": [
+        37,
+        2816
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -3490.4458460562732,
+      "max": -3490.4458460562732,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 3.69573964720387,
+      "max": 3.695739647205877,
+      "unique_finite": 12
+    },
+    "n_valid_files": 32,
+    "sibling_coef_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\field_calib_rerun_fixed_mad\\20260526_2\\coef.mat",
+    "coef_export_sign_checks": {
+      "a": {
+        "exported_value": 3490.4458460562732,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "b": {
+        "exported_value": 0.0,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 0.0
+      },
+      "c": {
+        "exported_value": -3.6957396472044786,
+        "min_abs_export_rule_diff": 0.0,
+        "max_abs_export_rule_diff": 1.3984369218178472e-12
+      }
+    },
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 2816,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 101376,
+    "norm_D_recompute_vu_maxdiff": 4.440892098500626e-16,
+    "norm_D_recompute_uv_n": 101376,
+    "norm_D_recompute_uv_maxdiff": 2.931915283203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\photometric_candidates_fixed_field_heldout\\20260524_field_calibration_photometric_heldout.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        49,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        49,
+        1
+      ],
+      "impts2d_valid": [
+        3354,
+        2,
+        37
+      ],
+      "depths_valid": [
+        3354,
+        1
+      ],
+      "valid_files_path": [
+        42,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        3354
+      ],
+      "norm_disparitys_valid": [
+        37,
+        3354
+      ],
+      "fieldoffset": [
+        3,
+        2,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        3,
+        2
+      ],
+      "b": [
+        3,
+        2
+      ],
+      "c": [
+        3,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      400,
+      608
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": -6572.5794161841495,
+      "max": -6572.5794161841495,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        3,
+        2
+      ],
+      "finite": 6,
+      "min": 4.628842321871954,
+      "max": 4.628842321873768,
+      "unique_finite": 6
+    },
+    "n_valid_files": 42,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      3,
+      2,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3354,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 120744,
+    "norm_D_recompute_vu_maxdiff": 6.661338147750939e-16,
+    "norm_D_recompute_uv_n": 120744,
+    "norm_D_recompute_uv_maxdiff": 4.0762786865234375,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\photometric_candidates_fixed_field_heldout\\20260526_2_field_calibration_photometric_heldout.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        32,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        32,
+        1
+      ],
+      "impts2d_valid": [
+        2816,
+        2,
+        37
+      ],
+      "depths_valid": [
+        2816,
+        1
+      ],
+      "valid_files_path": [
+        32,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        2816
+      ],
+      "norm_disparitys_valid": [
+        37,
+        2816
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -3490.4458460562732,
+      "max": -3490.4458460562732,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 3.69573964720387,
+      "max": 3.695739647205877,
+      "unique_finite": 12
+    },
+    "n_valid_files": 32,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 2816,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 101376,
+    "norm_D_recompute_vu_maxdiff": 4.440892098500626e-16,
+    "norm_D_recompute_uv_n": 101376,
+    "norm_D_recompute_uv_maxdiff": 2.931915283203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\photometric_candidates_fixed_field_heldout\\20260526_field_calibration_photometric_heldout.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "files_path": [
+        16,
+        1
+      ],
+      "uv_offsets": [
+        37,
+        2
+      ],
+      "uvs": [
+        37,
+        2
+      ],
+      "viewidxs": [
+        37,
+        1
+      ],
+      "valid_files": [
+        16,
+        1
+      ],
+      "impts2d_valid": [
+        1408,
+        2,
+        37
+      ],
+      "depths_valid": [
+        1408,
+        1
+      ],
+      "valid_files_path": [
+        16,
+        1
+      ],
+      "norm_disparitys": [
+        37,
+        1408
+      ],
+      "norm_disparitys_valid": [
+        37,
+        1408
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        37,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ],
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -724.6082643043407,
+      "max": -724.6082643043407,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -0.0,
+      "max": -0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.6464895611443358,
+      "max": 0.6464895611472415,
+      "unique_finite": 6
+    },
+    "n_valid_files": 16,
+    "n_views": 37,
+    "center_local_indices_0based": [
+      18
+    ],
+    "uv_offsets": [
+      [
+        -3.0,
+        -1.0
+      ],
+      [
+        -3.0,
+        0.0
+      ],
+      [
+        -3.0,
+        1.0
+      ],
+      [
+        -2.0,
+        -2.0
+      ],
+      [
+        -2.0,
+        -1.0
+      ],
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -2.0,
+        1.0
+      ],
+      [
+        -2.0,
+        2.0
+      ],
+      [
+        -1.0,
+        -3.0
+      ],
+      [
+        -1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        -1.0,
+        2.0
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        0.0,
+        -3.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        0.0,
+        3.0
+      ],
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        -2.0
+      ],
+      [
+        2.0,
+        -1.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        3.0,
+        -1.0
+      ],
+      [
+        3.0,
+        0.0
+      ],
+      [
+        3.0,
+        1.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      37,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1408,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 50688,
+    "norm_D_recompute_vu_maxdiff": 1.6653345369377348e-16,
+    "norm_D_recompute_uv_n": 50688,
+    "norm_D_recompute_uv_maxdiff": 1.412384033203125,
+    "norm_D_center_saved_absmax": 0.0,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-audit\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-audit\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-contract-review\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-contract-review\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-current-review\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-current-review\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-final-review\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-final-review\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-freshness-review\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-freshness-review\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-precommit\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-precommit\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-review-final\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-review-final\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-review2\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest-review2\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest2\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest2\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest3\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest3\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest4\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest4\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_contract_20260604_1526\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_contract_20260604_1526\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_review_20260604_01\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_review_20260604_01\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_review_20260604_02\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_review_20260604_02\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_tmp\\pytest-of-Admin\\pytest-0\\test_load_field_calibration_re0\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\BBNC\\LF_calibration_v2\\tmp\\pytest_tmp\\pytest-of-Admin\\pytest-0\\test_load_field_calibration_re1\\field_calibration.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "excluded_synthetic_test_fixture"
+  },
+  {
+    "path": "D:\\LFdisp_0916_staging\\field_calibration_pnp_105mm_20260916.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        9,
+        2
+      ],
+      "norm_disparitys": [
+        9,
+        1496,
+        1
+      ],
+      "norm_disparitys_valid": [
+        9,
+        1496,
+        1
+      ],
+      "depths_valid": [
+        1496,
+        1
+      ],
+      "impts2d_valid": [
+        1496,
+        2,
+        9
+      ],
+      "files_path": [
+        21,
+        1
+      ],
+      "valid_files": [
+        21,
+        1
+      ],
+      "valid_files_path": [
+        17,
+        1
+      ],
+      "uvs": [
+        9,
+        2
+      ],
+      "viewidxs": [
+        9,
+        1
+      ],
+      "uv_offsets": [
+        9,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -15271.993434748898,
+      "max": -15271.993434748898,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 7.935117204627705,
+      "max": 7.935117204627709,
+      "unique_finite": 4
+    },
+    "n_valid_files": 17,
+    "n_views": 9,
+    "center_local_indices_0based": [
+      4
+    ],
+    "uv_offsets": [
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      9,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 1496,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 11968,
+    "norm_D_recompute_vu_maxdiff": 0.0,
+    "norm_D_recompute_uv_n": 11968,
+    "norm_D_recompute_uv_maxdiff": 2.09234619140625,
+    "norm_D_center_saved_absmax": null,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  },
+  {
+    "path": "D:\\LFdisp_0916_staging\\kimi_analysis\\field_calibration_pnp_0807.mat",
+    "discovered_by": [
+      "D:\\BBNC\\LF_calibration_v2\\docs\\calibration_audit_20260925\\inventory\\assets.json"
+    ],
+    "exists": true,
+    "status": "inspected",
+    "fields": {
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ],
+      "c": [
+        4,
+        3
+      ],
+      "fieldoffset": [
+        4,
+        3,
+        9,
+        2
+      ],
+      "norm_disparitys": [
+        9,
+        3080,
+        1
+      ],
+      "norm_disparitys_valid": [
+        9,
+        3080,
+        1
+      ],
+      "depths_valid": [
+        3080,
+        1
+      ],
+      "impts2d_valid": [
+        3080,
+        2,
+        9
+      ],
+      "files_path": [
+        56,
+        1
+      ],
+      "valid_files": [
+        56,
+        1
+      ],
+      "valid_files_path": [
+        35,
+        1
+      ],
+      "uvs": [
+        9,
+        2
+      ],
+      "viewidxs": [
+        9,
+        1
+      ],
+      "uv_offsets": [
+        9,
+        2
+      ],
+      "uv_index_base": [
+        1,
+        1
+      ],
+      "uv_order": [
+        1
+      ],
+      "offset_component_order": [
+        1
+      ],
+      "block_axis_order": [
+        1
+      ],
+      "image_size": [
+        1,
+        2
+      ]
+    },
+    "uv_order": "vu",
+    "offset_component_order": "xy",
+    "block_axis_order": "xy",
+    "uv_index_base": 1,
+    "image_size_hw": [
+      768,
+      1024
+    ],
+    "pixel_coordinate_base": "not_declared_by_uv_index_base",
+    "a": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": -16872.581618093915,
+      "max": -16872.581618093915,
+      "unique_finite": 1
+    },
+    "b": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 0.0,
+      "max": 0.0,
+      "unique_finite": 1
+    },
+    "c": {
+      "shape": [
+        4,
+        3
+      ],
+      "finite": 12,
+      "min": 12.448169593242747,
+      "max": 12.448169593242751,
+      "unique_finite": 3
+    },
+    "n_valid_files": 35,
+    "n_views": 9,
+    "center_local_indices_0based": [
+      4
+    ],
+    "uv_offsets": [
+      [
+        -2.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        -2.0
+      ],
+      [
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0
+      ]
+    ],
+    "coordinate_status": "unique_center",
+    "center_uvs": [
+      5.0,
+      5.0
+    ],
+    "uv_offsets_vs_uvs_center_maxdiff": 0.0,
+    "center_page_saved_index": 41,
+    "page_layout_exact_candidates": [
+      {
+        "grid": 9,
+        "order": "row_major_vu",
+        "index_base": 1
+      }
+    ],
+    "fieldoffset_shape": [
+      4,
+      3,
+      9,
+      2
+    ],
+    "fieldoffset_center_absmax_px": 0.0,
+    "fieldoffset_nonfinite_count": 0,
+    "n_observer_rows": 3080,
+    "source_row_boundaries": "not_recoverable_from_total_rows_divided_by_files",
+    "norm_D_recompute_vu_n": 23216,
+    "norm_D_recompute_vu_maxdiff": 0.0,
+    "norm_D_recompute_uv_n": 23216,
+    "norm_D_recompute_uv_maxdiff": 3.016632080078125,
+    "norm_D_center_saved_absmax": null,
+    "norm_D_center_valid_count": 0,
+    "curve_model": "D=a/(Z+b)+c; a has depth_mm*pixel/view-step, b depth_mm, c pixel/view-step IF input Z is mm"
+  }
+]

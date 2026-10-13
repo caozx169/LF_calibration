@@ -50,9 +50,9 @@
 | 早期LF–ToF与归档 | E36实算20+21对同stem数据：均64页361×481、声明配准第29页；深度有效比例帧中位94.76%/60.77%；另26归档只读列头，25成功 | 保存depth不是原生ToF XYZ，K/T与角向mapping未恢复；同stem/尺寸不证明配准；20251222.7z截断不影响已解码数据 |
 | 球面评价方法 | 既有E15已检查球心、半径/径向残差、双向欧氏Chamfer及采样收敛；相同点云Chamfer为0，系统坐标与仅平移对齐分列 | 这是合成与评价器验证，不是真实球面精度；当前未恢复可用的LF–SL配对球面，不用棋盘误差替代球面CD |
 
-完整逐批表：[historical_measurement_table.csv](../../tmp/calibration/20261009_historical_synthesis/historical_measurement_table.csv)。它把参考链差异、K模型、LK与V6的交错/距离留出、V6两种强度政策放在不同列，缺输入的列保持空白，不生成跨家族单一总分。
+完整逐批表：[historical_measurement_table.csv](evidence/20261009_historical_synthesis/historical_measurement_table.csv)。它把参考链差异、K模型、LK与V6的交错/距离留出、V6两种强度政策放在不同列，缺输入的列保持空白，不生成跨家族单一总分。
 
-![历史field校正及留出范围](../../tmp/calibration/20261009_historical_synthesis/historical_field_scope.png)
+![历史field校正及留出范围](evidence/20261009_historical_synthesis/historical_field_scope.png)
 
 图左/中是同一新LK13观察器对PnP参照的输出域校正，负值为帧均MAE降低。灰色/ns表示帧级配对检验未检出差异，名义p未做跨批多重校正。0514的距离留出大幅相对改善仍含近逆映射极点的巨大有限预测，不能称精度已解决。图右是Ubuntu保存有效名册上的条件性留出，不能和左图直接排名。
 
@@ -147,7 +147,7 @@ flowchart LR
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_synthesis.py
 ```
 
-交付一致性由[检查脚本](../../scripts/calibration_validation/validate_historical_delivery.py)复核，结果见[final_validation.json](../../tmp/calibration/20261009_historical_synthesis/final_validation.json)：工作组/根目录/实验ID去重、11类检查完整、报告链接存在、四种模型分支与逐批汇总逐值一致、未评分帧计入分母。它不代替各实验的科学锚点，也不认证物理精度。
+交付一致性由[检查脚本](../../scripts/calibration_validation/validate_historical_delivery.py)复核，结果见[final_validation.json](evidence/20261009_historical_synthesis/final_validation.json)：工作组/根目录/实验ID去重、11类检查完整、报告链接存在、四种模型分支与逐批汇总逐值一致、未评分帧计入分母。它不代替各实验的科学锚点，也不认证物理精度。
 
 | 实验 | 主要证据 |
 |---|---|

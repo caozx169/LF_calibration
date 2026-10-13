@@ -2,7 +2,7 @@
 
 2026-10-09。仅只读SSH核查coverage_matrix已经登记的21个命名session；没有遍历617个无关session，没有采集、运动、推理、写远端或替换生产参数。5个E28会话只刷新raw文件数；其余16个会话核查162个结果文件，取得小型本地副本，在soap环境用CPU重算。
 
-脚本：[deploy_remaining_sessions.py](../../../scripts/calibration_validation/deploy_remaining_sessions.py)。产物：[20261009_deploy_remaining_sessions](../../../tmp/calibration/20261009_deploy_remaining_sessions/)。权威范围入口：[21会话状态表](../../../tmp/calibration/20261009_deploy_remaining_sessions/session_status.csv)、[summary.json](../../../tmp/calibration/20261009_deploy_remaining_sessions/summary.json)、[field源子集逐路径映射](../../../tmp/calibration/20261009_deploy_remaining_sessions/field_source_subset.csv)。
+脚本：[deploy_remaining_sessions.py](../../../scripts/calibration_validation/deploy_remaining_sessions.py)。产物：`tmp/calibration/20261009_deploy_remaining_sessions/`。权威范围入口：[21会话状态表](../evidence/20261009_deploy_remaining_sessions/session_status.csv)、[summary.json](../evidence/20261009_deploy_remaining_sessions/summary.json)、[field源子集逐路径映射](../evidence/20261009_deploy_remaining_sessions/field_source_subset.csv)。
 
 ## 主要结论与支持范围
 
@@ -58,7 +58,7 @@ raw列为当前PNG图像数，不把JSON位姿记录当图像。K/D列是本轮�
 
 corrected的fx折中位分别2745/3051px，与重投影都很小并存；两模型也给出明显不同的主点。不能据此宣布实体相机焦距发生变化，或宣布某个主点偏心必然错误。保存replay K下，这12帧板法线最大夹角只有0.166°，而其余四组为49–60°：这是当前采样几何对K约束不足的具体反例。法线范围仅为存量K下的输入几何诊断，不是独立姿态真值。
 
-![中心留出与可约束性](../../../tmp/calibration/20261009_deploy_remaining_sessions/center_identifiability.png)
+![中心留出与可约束性](../evidence/20261009_deploy_remaining_sessions/center_identifiability.png)
 
 ## 几何视差：新增协议分报
 
@@ -79,15 +79,15 @@ corrected的fx折中位分别2745/3051px，与重投影都很小并存；两模�
 
 所有行自身有限预测数均等于共同角点数，无逆解删点制造收益；37视角每角点36个非中心D全有限，cross9每角点8个全有限。原E28的五会话迁移表未扩写，避免混入不同角域/来源的协议。
 
-六行共89次协议帧出现，只对应0620 21条、replay 11条、corrected 12条，共44条source paths/roster记录；[raw_source_identity.csv](../../../tmp/calibration/20261009_deploy_remaining_sessions/raw_source_identity.csv)逐条给出SHA256，44个hash不同。metadata的保存时刻与相机帧记录也支持replay/corrected是不同capture记录。这个核验仅排除字节副本，不能把相同靶标/光学状态的重复拍摄算独立计量实验。
+六行共89次协议帧出现，只对应0620 21条、replay 11条、corrected 12条，共44条source paths/roster记录；[raw_source_identity.csv](../evidence/20261009_deploy_remaining_sessions/raw_source_identity.csv)逐条给出SHA256，44个hash不同。metadata的保存时刻与相机帧记录也支持replay/corrected是不同capture记录。这个核验仅排除字节副本，不能把相同靶标/光学状态的重复拍摄算独立计量实验。
 
-![新增field协议](../../../tmp/calibration/20261009_deploy_remaining_sessions/field_protocols.png)
+![新增field协议](../evidence/20261009_deploy_remaining_sessions/field_protocols.png)
 
 ## 0625的目标类型与0825旧格距表
 
 0625现存24张1024×768中心图，原检测JSON的samples为空。本轮采用保存的生产检测器配方按metadata的11×8棋盘重新检测，0/24；首/中/末代表图显示圆点阵，维度与ID未绑定，前景纸张还存在裁切/反光。对首张若干常见圆点阵维度的快速探测也未绑定完整格点；不是完整圆点模型搜索，因此不据此断言该批永远不能标K。当前可以确认的是“名义棋盘协议不匹配”，而不是“光场前端或内参失败”。
 
-![0625已有中心图](../../../tmp/calibration/20261009_deploy_remaining_sessions/0625_target_contact.png)
+![0625已有中心图](../evidence/20261009_deploy_remaining_sessions/0625_target_contact.png)
 
 0825的完整raw仍在，但已有结果仅保存标量格距/覆盖，未保存可直接重标K的全角点或raw多视角D。因此只重聚合共同可接受帧；没有运行旧模型或重新提取深度。下表量为**每帧格距中位数相对记录15mm的绝对差，再按帧取均值**，不是全部相邻边逐条MAE，更不是结构光真值误差。
 
@@ -120,4 +120,4 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_valida
 
 只读刷新入口分别为`discover`、`fetch`、`fetch-followup`、`fetch-source`、`identity`。`detect`使用已取回的center PNG重检测，结果缓存只写本轮tmp。源文件副本以SHA256核验；E28旧报告/模型/共享索引未修改。
 
-验证包含21会话覆盖与远端路径范围、全部本地副本hash、50个K/D模型整图train/test分离、30个field折模型分离及完整预测覆盖、normD/CSV符号与角点身份、44路径/89协议帧分母、冻结K诊断标记和报告链接。明细见[validation.json](../../../tmp/calibration/20261009_deploy_remaining_sessions/validation.json)。
+验证包含21会话覆盖与远端路径范围、全部本地副本hash、50个K/D模型整图train/test分离、30个field折模型分离及完整预测覆盖、normD/CSV符号与角点身份、44路径/89协议帧分母、冻结K诊断标记和报告链接。明细见[validation.json](../evidence/20261009_deploy_remaining_sessions/validation.json)。

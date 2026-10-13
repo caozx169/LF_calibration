@@ -13,7 +13,7 @@
 3. **高折半相关只能辅助核验参数估计，r=0.8不能跨观察器直接复用。** LK13下0319 r=0.944、0524 r=0.875，仍未检出该简化方案收益；二者低分位约0.780/0.277，不能只看中位数。改用平均视差空间场或去掉每视角全局剖面后，r与方案收益不一致的记录保持。这个结果限制相关性筛查指标，不是空间标定原理或一般效用的反例。
 4. **增加 1/Z² 不是统一补救。** interleaved5 主表中只有 0319 在 PnP 对角格检出小幅改善（61.53→60.10 mm，名义 p=0.0092）；depth3 上该改善扩大为 67.14→59.23 mm，但多数其他批次变差、不可区分或逆解失败。0514/0515_1 的二次曲线训练单调性/实根覆盖大量失败，不能比较剩余点条件均值后宣布胜出。本轮支持保留 A/Z+C 为默认低自由度候选，同时按批次检查曲线与外推稳定性；不证明光学规律必然严格为该式。
 
-![统一新观察器的留出结果与稳定性](../../../tmp/calibration/20261009_historical_corner_expansion/historical_corner_expansion.png)
+![统一新观察器的留出结果与稳定性](../evidence/20261009_historical_corner_expansion/historical_corner_expansion.png)
 
 ## 观察器、参考和泄漏边界
 
@@ -31,7 +31,7 @@
 
 ## 主表：17 个非名义冲突批次
 
-以下为 LK13，帧均留出 MAE(mm)；`raw→field` 是 train PnP/eval PnP。双参考四格以及 LK9 全表见 [family_comparison.csv](../../../tmp/calibration/20261009_historical_corner_expansion/family_comparison.csv)。每行均使用该批自己的系数，没有跨批共享 A/C/field。
+以下为 LK13，帧均留出 MAE(mm)；`raw→field` 是 train PnP/eval PnP。双参考四格以及 LK9 全表见 [family_comparison.csv](../evidence/20261009_historical_corner_expansion/family_comparison.csv)。每行均使用该批自己的系数，没有跨批共享 A/C/field。
 
 | 批次 | 评分帧 | interleaved5 raw→field | field 胜场 | 名义 p | depth3 raw→field | depth3 胜场 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -70,13 +70,13 @@ depth3 的 1125 p=0.0676、0813 p=0.252、0319 p=0.952；0524 p=0.00138 且为�
 | 0319 | 33 | 56.21 / 56.26 | 54.29 / 55.48 |
 | 0903 | 29 | 13.31 / 6.94 | 13.34 / 6.97 |
 
-完整数值见 [production37_comparison.csv](../../../tmp/calibration/20261009_historical_corner_expansion/production37_comparison.csv)。新 LK 可利用1222的00028部分角点和0319的早期4帧，所以完整主表是44/37帧，与此处43/33帧有意区分。
+完整数值见 [production37_comparison.csv](../evidence/20261009_historical_corner_expansion/production37_comparison.csv)。新 LK 可利用1222的00028部分角点和0319的早期4帧，所以完整主表是44/37帧，与此处43/33帧有意区分。
 
 LK9 与 LK13 的 field 阳性/阴性分组一致，MAE 不能因此视为逐点等价。0319 raw 49.50 vs61.53 mm、0526 raw 46.76 vs41.31 mm 说明角域范围有实际影响。应同时注明角域集合、观察器和视差聚合方法。
 
 ## 稳定性判据的适用范围与覆盖
 
-[stability_followup.csv](../../../tmp/calibration/20261009_historical_corner_expansion/stability_followup.csv) 复用冻结的折内 raw 拟合，无重跟踪或重拟合。折半在帧级进行；每个半集的胞至少来自2个不同帧，等帧中位数聚合。
+[stability_followup.csv](../evidence/20261009_historical_corner_expansion/stability_followup.csv) 复用冻结的折内 raw 拟合，无重跟踪或重拟合。折半在帧级进行；每个半集的胞至少来自2个不同帧，等帧中位数聚合。
 
 - 0319 的完整 cell×view 相关 r=0.944，q05=0.780；去掉每视角全局剖面后 r=0.943；实际平均视差空间场 r=0.950，q05=0.731。field 仍未检出总体收益，且尾部退化明显。
 - 0524 对应 r=0.875，q05=0.277；去全局剖面 r=0.861；平均视差空间场 r=0.868，q05=0.261。高相关中位数并未消除跨帧子集的不确定性。
@@ -87,7 +87,7 @@ LK9 与 LK13 的 field 阳性/阴性分组一致，MAE 不能因此视为逐点�
 
 ## 曲线、几何放大与覆盖损失
 
-[curve_identifiability.csv](../../../tmp/calibration/20261009_historical_corner_expansion/curve_identifiability.csv) 保存所有训练折 q/导数/单调性；完整逐帧逆解损失见各批 `per_frame.csv`。
+[curve_identifiability.csv](../evidence/20261009_historical_corner_expansion/curve_identifiability.csv) 保存所有训练折 q/导数/单调性；完整逐帧逆解损失见各批 `per_frame.csv`。
 
 - 1222 raw 增加二次项：interleaved5 12.538→12.573 mm，p=0.253；depth3 13.269→18.534 mm，p=0.00048，变差。
 - 0319：interleaved5 61.529→60.098 mm，p=0.00917；depth3 67.141→59.233 mm，p≈1.0e−10。这是新LK观察器/当前参考下的候选非线性迹象，不能直接断言光学关系存在某个已识别二次项；它仍没有达到其他主线的深度误差水平。
@@ -95,11 +95,11 @@ LK9 与 LK13 的 field 阳性/阴性分组一致，MAE 不能因此视为逐点�
 - 0514/0515_1：interleaved5 二次模型分别仅4/10与2/10帧还有可评分逆解，分别552/715个逆解无效。用这些剩余帧的425/155 mm条件均值与raw全帧均值比较会造成选择偏差，故不认定二次模型获胜。
 - 0526 interleaved5 二次模型也损失12个角点；depth3 在0802/0820等增加逆解损失。所有这些损失保留，图中只绘制与raw有效数量相同的二次候选点。
 
-[geometry_conditioning.csv](../../../tmp/calibration/20261009_historical_corner_expansion/geometry_conditioning.csv) 用各折实际 raw A 和逐帧平均Z计算近似 `Zbar²/|A|`，不是独立噪声预算。中位数约：0514 2217、0526 1558、0515_1 1373、0802 1077 mm/(px/step)，0903/0820约75、0813约64。大MAE不能脱离逆几何放大率解释，也不能把“校正绝对减少更多mm”直接当作光学问题更严重的证据。
+[geometry_conditioning.csv](../evidence/20261009_historical_corner_expansion/geometry_conditioning.csv) 用各折实际 raw A 和逐帧平均Z计算近似 `Zbar²/|A|`，不是独立噪声预算。中位数约：0514 2217、0526 1558、0515_1 1373、0802 1077 mm/(px/step)，0903/0820约75、0813约64。大MAE不能脱离逆几何放大率解释，也不能把“校正绝对减少更多mm”直接当作光学问题更严重的证据。
 
 ## 资产覆盖与明确缺口
 
-逐帧 [inventory.json](../../../tmp/calibration/20261009_historical_corner_expansion/inventory.json) / [inventory.csv](../../../tmp/calibration/20261009_historical_corner_expansion/inventory.csv) 记录 sourceFile、raw81SourceFile、实存页数/尺寸/类型/mtime/大小、seed数、名册；批次级 [coverage.csv](../../../tmp/calibration/20261009_historical_corner_expansion/coverage.csv) 记录执行状态和原因。
+逐帧 [inventory.json](../evidence/20261009_historical_corner_expansion/inventory.json) / [inventory.csv](../evidence/20261009_historical_corner_expansion/inventory.csv) 记录 sourceFile、raw81SourceFile、实存页数/尺寸/类型/mtime/大小、seed数、名册；批次级 [coverage.csv](../evidence/20261009_historical_corner_expansion/coverage.csv) 记录执行状态和原因。
 
 - 名册范围：28个导出批次、580个LF姿态；460条姿态记录定位到81页栈，已全部完成新观察器跟踪，0运行失败。帧级平均跟踪成功率99.823%，最低89.476%；阈值后每个角点仍按75%角域覆盖规则判断。可接受轨迹无一超过其中心局部最近角点间距的一半；这是周期误跟风险检查，**不能证明不存在一致的周期误配**。
 - 20批有 train-KD名册：446个有源栈记录，其中12个LF姿态没有可评分SL配对（0526的5个、0526_2的7个）；434帧正式进入评分。其名册总计443帧，另外9个legacy名册帧无81页源栈。
@@ -110,9 +110,9 @@ LK9 与 LK13 的 field 阳性/阴性分组一致，MAE 不能因此视为逐点�
 
 ## 验证锚点、产物和复跑
 
-[verification_anchors.json](../../../tmp/calibration/20261009_historical_corner_expansion/verification_anchors.json) / [reference_sanity_anchors.csv](../../../tmp/calibration/20261009_historical_corner_expansion/reference_sanity_anchors.csv)：20批重建的 PnP–SL参考差异与既有全SL外表逐值一致，最大差0.0 mm；种子中心与各帧参考XY身份最大差0.0 px。raw81/chosen中心图像相关最小0.95895，通过固定0.95门控；相关不能替代几何/硬件身份认证。
+[verification_anchors.json](../evidence/20261009_historical_corner_expansion/verification_anchors.json) / [reference_sanity_anchors.csv](../evidence/20261009_historical_corner_expansion/reference_sanity_anchors.csv)：20批重建的 PnP–SL参考差异与既有全SL外表逐值一致，最大差0.0 mm；种子中心与各帧参考XY身份最大差0.0 px。raw81/chosen中心图像相关最小0.95895，通过固定0.95门控；相关不能替代几何/硬件身份认证。
 
-[verification_synthetic.json](../../../tmp/calibration/20261009_historical_corner_expansion/verification_synthetic.json)：已知1.7px/step角域位移的D公式最大差2.9e−15；线性/二次曲线精确数据逆解误差分别3.7e−12/1.2e−11mm。真实warp路径的已知±0.4px/step合成棋盘跟踪全覆盖、0反号；其中位估计±0.41099、p95误差0.02751px/step，说明该LK观察器不是无偏或理想精度真值。稳定性补算的完整r与原E25逐批/双参考最大差0.0。
+[verification_synthetic.json](../evidence/20261009_historical_corner_expansion/verification_synthetic.json)：已知1.7px/step角域位移的D公式最大差2.9e−15；线性/二次曲线精确数据逆解误差分别3.7e−12/1.2e−11mm。真实warp路径的已知±0.4px/step合成棋盘跟踪全覆盖、0反号；其中位估计±0.41099、p95误差0.02751px/step，说明该LK观察器不是无偏或理想精度真值。稳定性补算的完整r与原E25逐批/双参考最大差0.0。
 
 新脚本：
 

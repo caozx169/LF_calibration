@@ -1,0 +1,333 @@
+{
+  "protocol": "Known parent pupil center, pixel-area integrated12x12, blur.22px, nine neighboring9px-pitch cells; fixed seed offset(.2,-.16); five integer window placements; no scene data.",
+  "scenarios": [
+    {
+      "scenario": "disk",
+      "requested": 405,
+      "old_valid": 405,
+      "edge_valid": 405,
+      "common": 405,
+      "old_common_error": {
+        "n": 405,
+        "mean": 0.5247609464341466,
+        "median": 0.45219441128336757,
+        "p95": 1.151706413451881,
+        "rms": 0.6142883233173639,
+        "max": 1.2832169045510926
+      },
+      "edge_common_error": {
+        "n": 405,
+        "mean": 0.02276568615217501,
+        "median": 0.023095464560730077,
+        "p95": 0.031982946530715595,
+        "rms": 0.023744667298846785,
+        "max": 0.032305345915571944
+      },
+      "nominal_window_common": 81,
+      "old_nominal_window_error": {
+        "n": 81,
+        "mean": 0.17189132111372415,
+        "median": 0.18639461184880535,
+        "p95": 0.32284303387567376,
+        "rms": 0.19686266790741389,
+        "max": 0.33330439841911286
+      },
+      "edge_nominal_window_error": {
+        "n": 81,
+        "mean": 0.02276566733455628,
+        "median": 0.023095464560730077,
+        "p95": 0.031982699413925744,
+        "rms": 0.023744647944774128,
+        "max": 0.03230486069455918
+      },
+      "old_window_translation_change": {
+        "n": 405,
+        "mean": 0.4746854163488458,
+        "median": 0.47080207033332017,
+        "p95": 0.9002164165694846,
+        "rms": 0.5519831206407607,
+        "max": 1.002858782936916
+      },
+      "edge_window_translation_change": {
+        "n": 405,
+        "mean": 4.120451853061499e-07,
+        "median": 4.0370146058181735e-07,
+        "p95": 9.530559666524829e-07,
+        "rms": 5.250563460471306e-07,
+        "max": 1.0735042977857431e-06
+      },
+      "edge_signed_bias_xy": [
+        3.312304330580112e-06,
+        -2.4260102090295977e-06
+      ],
+      "aperture_centroid_error": {
+        "n": 405,
+        "mean": 0.002491400037230959,
+        "median": 0.002552204176335948,
+        "p95": 0.004132017774663475,
+        "rms": 0.0026553631514003523,
+        "max": 0.004132017774667022
+      },
+      "intensity_centroid_error": {
+        "n": 405,
+        "mean": 0.002491400037230959,
+        "median": 0.002552204176335948,
+        "p95": 0.004132017774663475,
+        "rms": 0.0026553631514003523,
+        "max": 0.004132017774667022
+      }
+    },
+    {
+      "scenario": "gradient",
+      "requested": 405,
+      "old_valid": 405,
+      "edge_valid": 405,
+      "common": 405,
+      "old_common_error": {
+        "n": 405,
+        "mean": 0.5747729235909343,
+        "median": 0.5159398470447297,
+        "p95": 1.1296887765183987,
+        "rms": 0.6479980725993233,
+        "max": 1.2711517592203039
+      },
+      "edge_common_error": {
+        "n": 405,
+        "mean": 0.14040462196855616,
+        "median": 0.14020670929948617,
+        "p95": 0.16352420859403252,
+        "rms": 0.1411857062651913,
+        "max": 0.16560524385841185
+      },
+      "nominal_window_common": 81,
+      "old_nominal_window_error": {
+        "n": 81,
+        "mean": 0.3090578889478164,
+        "median": 0.3266901469539326,
+        "p95": 0.47409219734621666,
+        "rms": 0.32694540190389754,
+        "max": 0.5258485122189387
+      },
+      "edge_nominal_window_error": {
+        "n": 81,
+        "mean": 0.14040819376759292,
+        "median": 0.14021019963627118,
+        "p95": 0.16352509572880053,
+        "rms": 0.14118910776976304,
+        "max": 0.16560524385841185
+      },
+      "old_window_translation_change": {
+        "n": 405,
+        "mean": 0.47044032291840254,
+        "median": 0.4735891566495643,
+        "p95": 0.8862248565366105,
+        "rms": 0.5508831714157324,
+        "max": 0.964832182730758
+      },
+      "edge_window_translation_change": {
+        "n": 405,
+        "mean": 8.995356364899856e-06,
+        "median": 7.736262962820967e-06,
+        "p95": 2.4807350467930073e-05,
+        "rms": 1.1894787969641721e-05,
+        "max": 2.8810984796275706e-05
+      },
+      "edge_signed_bias_xy": [
+        0.12152618665684076,
+        -0.06819611262825845
+      ],
+      "aperture_centroid_error": {
+        "n": 405,
+        "mean": 0.002491400037230959,
+        "median": 0.002552204176335948,
+        "p95": 0.004132017774663475,
+        "rms": 0.0026553631514003523,
+        "max": 0.004132017774667022
+      },
+      "intensity_centroid_error": {
+        "n": 405,
+        "mean": 0.41357410250625126,
+        "median": 0.4139288528338275,
+        "p95": 0.4164022229446484,
+        "rms": 0.41357788412399776,
+        "max": 0.4169408632616907
+      }
+    },
+    {
+      "scenario": "cat_eye",
+      "requested": 405,
+      "old_valid": 405,
+      "edge_valid": 405,
+      "common": 405,
+      "old_common_error": {
+        "n": 405,
+        "mean": 0.8382703069624152,
+        "median": 0.8612124522859749,
+        "p95": 1.3120662397511835,
+        "rms": 0.884199996572019,
+        "max": 1.5273447465242247
+      },
+      "edge_common_error": {
+        "n": 405,
+        "mean": 0.31276431257161463,
+        "median": 0.31108187217189126,
+        "p95": 0.35200312803724293,
+        "rms": 0.3138309154961209,
+        "max": 0.3566931130545214
+      },
+      "nominal_window_common": 81,
+      "old_nominal_window_error": {
+        "n": 81,
+        "mean": 0.7960928703878486,
+        "median": 0.8154779906219567,
+        "p95": 0.8745473238599003,
+        "rms": 0.7998595645568636,
+        "max": 0.8894903352721081
+      },
+      "edge_nominal_window_error": {
+        "n": 81,
+        "mean": 0.31276133274725126,
+        "median": 0.31108187217189126,
+        "p95": 0.3518794805817025,
+        "rms": 0.31382718427618256,
+        "max": 0.3566677990431441
+      },
+      "old_window_translation_change": {
+        "n": 405,
+        "mean": 0.4819576489616608,
+        "median": 0.4562380345906201,
+        "p95": 1.3970622817512575,
+        "rms": 0.6482155728285495,
+        "max": 1.569506666409113
+      },
+      "edge_window_translation_change": {
+        "n": 405,
+        "mean": 2.22950220012416e-05,
+        "median": 1.530490244047885e-05,
+        "p95": 6.676411827370283e-05,
+        "rms": 3.729674038603761e-05,
+        "max": 0.00017294707236627433
+      },
+      "edge_signed_bias_xy": [
+        0.30861891416487963,
+        -0.04953610747608356
+      ],
+      "aperture_centroid_error": {
+        "n": 405,
+        "mean": 0.7656539899239994,
+        "median": 0.7651541026504245,
+        "p95": 0.7695820495824629,
+        "rms": 0.7656590633306065,
+        "max": 0.770604440121778
+      },
+      "intensity_centroid_error": {
+        "n": 405,
+        "mean": 0.9630971471295922,
+        "median": 0.9625201185210993,
+        "p95": 0.9672313415063146,
+        "rms": 0.9631008207737959,
+        "max": 0.968432772319924
+      }
+    }
+  ],
+  "exposure_check": [
+    {
+      "scenario": "disk",
+      "exposure": 0.3,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.312868907053992,
+      "edge_error_px": 0.03456363208483606
+    },
+    {
+      "scenario": "disk",
+      "exposure": 0.6,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.31286890728169214,
+      "edge_error_px": 0.034563630618313086
+    },
+    {
+      "scenario": "disk",
+      "exposure": 1.0,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.31286893068432803,
+      "edge_error_px": 0.0345636106413845
+    },
+    {
+      "scenario": "disk",
+      "exposure": 1.8,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.312868933652321,
+      "edge_error_px": 0.034563623570796356
+    },
+    {
+      "scenario": "gradient",
+      "exposure": 0.3,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.4173020700352902,
+      "edge_error_px": 0.15844799140841098
+    },
+    {
+      "scenario": "gradient",
+      "exposure": 0.6,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.41730208100225785,
+      "edge_error_px": 0.1584479900050661
+    },
+    {
+      "scenario": "gradient",
+      "exposure": 1.0,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.4173021229608991,
+      "edge_error_px": 0.15844799070552212
+    },
+    {
+      "scenario": "gradient",
+      "exposure": 1.8,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.4173020921732264,
+      "edge_error_px": 0.1584479861832177
+    },
+    {
+      "scenario": "cat_eye",
+      "exposure": 0.3,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.8217634523942059,
+      "edge_error_px": 0.3158693413550043
+    },
+    {
+      "scenario": "cat_eye",
+      "exposure": 0.6,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.8217634635967838,
+      "edge_error_px": 0.3158693201823479
+    },
+    {
+      "scenario": "cat_eye",
+      "exposure": 1.0,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.821763464810742,
+      "edge_error_px": 0.3158693708793034
+    },
+    {
+      "scenario": "cat_eye",
+      "exposure": 1.8,
+      "old_valid": true,
+      "edge_valid": true,
+      "old_error_px": 0.8217634715649663,
+      "edge_error_px": 0.3158693647972805
+    }
+  ],
+  "edge_radius_anchor_from_separate_phase0_disk": 3.7290840715714593,
+  "boundary": "Synthetic aperture model only. Partial-circle physical center may remain ambiguous in real aberrated/cat-eye pupils. Parent aperture center differs from clipped area/intensity centroid."
+}

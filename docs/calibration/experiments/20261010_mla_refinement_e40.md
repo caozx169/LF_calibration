@@ -25,7 +25,7 @@
 
 0319只验证White/中心，不冒称它已接入本轮RAW几何链。0526场景包含点板/平台，0526_2为石纹/混合目标，247图不泛称纯自然场景。
 
-[协议](../../../tmp/calibration/20261010_mla_refinement_e40/protocol.md)在场景评分前记录。候选参数仅由White与合成决定，正式数组随后冻结；不按场景成绩调参，也不把每批测试最优网格拼成生产包。
+[协议](../evidence/20261010_mla_refinement_e40/protocol.md)在场景评分前记录。候选参数仅由White与合成决定，正式数组随后冻结；不按场景成绩调参，也不把每批测试最优网格拼成生产包。
 
 五候选同时参与：
 
@@ -63,7 +63,7 @@
 | 圆盘内亮度梯度 | 0.327 | 0.141 |
 | 猫眼裁切 | 0.800 | 0.314 |
 
-猫眼仍有约(+0.309,−0.050)px系统偏差。合成模型不包含相机全部像差，不能据此认证真实射线中心。全405案例及失检名册见[合成结果](../../../tmp/calibration/20261010_mla_refinement_e40/local/v2/synthetic/synthetic_summary.json)。
+猫眼仍有约(+0.309,−0.050)px系统偏差。合成模型不包含相机全部像差，不能据此认证真实射线中心。全405案例及失检名册见[合成结果](../evidence/20261010_mla_refinement_e40/local/v2/synthetic/synthetic_summary.json)。
 
 真实White固定165格/源、裁窗起点±1px的反事实中，旧代理定位变化P95为0.875–0.934px，新法为约2–5×10⁻⁵px；少量分支切换的最大变化≤0.029px。**窗口依赖确实被大幅消除。**
 
@@ -77,13 +77,13 @@
 | 0526 | 0.016 | 0.294 |
 | 0526_2 | 0.011 | 0.232 |
 
-这是跨曝光图像下的定位重复性，不是同曝光时间噪声，也不是真中心误差。新法受边缘、资格/拟合分支影响的机制尚未分离；不能宣称它普遍更稳定。[局部完整报告与资格](../../../tmp/calibration/20261010_mla_refinement_e40/local/v2/local_refinement_report.md)保留该负结果。
+这是跨曝光图像下的定位重复性，不是同曝光时间噪声，也不是真中心误差。新法受边缘、资格/拟合分支影响的机制尚未分离；不能宣称它普遍更稳定。[局部完整报告与资格](../evidence/20261010_mla_refinement_e40/local/v2/local_refinement_report.md)保留该负结果。
 
 ## 3. 全局频谱网格
 
 矩形阵列实现受[Schambach与PuenteLeón的MLA格估计工作](https://publikationen.bibliothek.kit.edu/1000121019/107227415)启发，使用3072px中央ROI、gamma0.35、1–4谐波峰和768px中央相位原点；不是原论文六角阵列算法的复现。相位依附明确整数格元，避免半周期身份滑移。
 
-五源相对saved ideal全格位移中位0.037–0.133 RAW px，最大0.091–0.362px。独立未饱和曝光重新估计时，全格差异≤0.045px；不同空间ROI估计再外推全格最大差0.28–0.48px，仍有场依赖。近整数9.0104/9.0107px周期的合成，外推全格最大误差0.036px；加入软孔径和场变内部亮度后可达0.21–0.44px。因此不能把周期稳定或中央亮峰当作射线原点真值。[全局报告](../../../tmp/calibration/20261010_mla_refinement_e40/grid/findings.md)保留区域与合成边界。
+五源相对saved ideal全格位移中位0.037–0.133 RAW px，最大0.091–0.362px。独立未饱和曝光重新估计时，全格差异≤0.045px；不同空间ROI估计再外推全格最大差0.28–0.48px，仍有场依赖。近整数9.0104/9.0107px周期的合成，外推全格最大误差0.036px；加入软孔径和场变内部亮度后可达0.21–0.44px。因此不能把周期稳定或中央亮峰当作射线原点真值。[全局报告](../evidence/20261010_mla_refinement_e40/grid/findings.md)保留区域与合成边界。
 
 ## 4. RAW几何比较
 
@@ -147,7 +147,7 @@
 | 0526 | 2838 | 2745 | 2797 | 2793 | 2784 | 2799 |
 | 0526_2 | 28681 | 26557 | 28302 | 27224 | 26772 | 28299 |
 
-所有候选curve/field在自身有效观测域均无负/非有限深度逆解，不能隐藏逆解失败。中心运输/侧视角跟踪失败和clipping完整保留在[coverage CSV](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/coverage.csv)及逐帧附件。0526_2局部三次/受约束分别比现役少1078/1530个有效点，不能只给共同点MAE不报损失。
+所有候选curve/field在自身有效观测域均无负/非有限深度逆解，不能隐藏逆解失败。中心运输/侧视角跟踪失败和clipping完整保留在[coverage CSV](../evidence/20261010_mla_refinement_e40/synthesis/coverage.csv)及逐帧附件。0526_2局部三次/受约束分别比现役少1078/1530个有效点，不能只给共同点MAE不报损失。
 
 ## 6. 每前端重标K/T后的参考链检查
 
@@ -165,11 +165,11 @@
 
 局部受约束在1031/1222改善1.61/1.96mm，胜场20/24与29/43，帧级名义p=0.000205/0.00290。但PnP reproj RMS分别0.2331→0.2390、0.2405→0.2802px；1222 SL→LF reproj仅均值0.4844→0.4627px，帧级p=0.844，不能称统一改善。0524 Z变差，0526基本不变，0526_2的较小下降未获明确帧级支持。
 
-这些是条件参考链一致性，不是已认证的绝对物理深度误差。K/T参数可以吸收采样坐标变化，单独Z下降不能反推出中心是真光轴。[完整K/T表](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/kt_all_supports.csv)与[帧级配对](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/kt_paired.csv)列出三指标及所有支持。
+这些是条件参考链一致性，不是已认证的绝对物理深度误差。K/T参数可以吸收采样坐标变化，单独Z下降不能反推出中心是真光轴。[完整K/T表](../evidence/20261010_mla_refinement_e40/synthesis/kt_all_supports.csv)与[帧级配对](../evidence/20261010_mla_refinement_e40/synthesis/kt_paired.csv)列出三指标及所有支持。
 
-![RAW几何取舍](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/geometry_tradeoffs.png)
+![RAW几何取舍](../evidence/20261010_mla_refinement_e40/synthesis/geometry_tradeoffs.png)
 
-![K/T重标取舍](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/intrinsic_tradeoffs.png)
+![K/T重标取舍](../evidence/20261010_mla_refinement_e40/synthesis/intrinsic_tradeoffs.png)
 
 ## 7. 验证、修复与复现
 
@@ -179,7 +179,7 @@
 - 真实较大特征帧触发OpenCV remap目的长度32767限制，改为每30000查询分块。40000查询与逐点调用max差0；已完成包保留，失败帧同候选续跑。没有改变插值、图像或坐标。
 - v1局部圆弧资格不足在White阶段暴露；37张未评分提取隔离为`eval/v1_arc_pilot/`。频谱早期相位格元原点/小ROI混叠实现问题在White阶段纠正；正式只用冻结v2局部与v3频谱。负结果没有用于调整候选后再重测同一测试集。
 
-独立校验入口：[validation_v2_final.json](../../../tmp/calibration/20261010_mla_refinement_e40/eval/validation_v2_final.json)；汇总复算：[synthesis/validation.json](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/validation.json)；[K/T复算](../../../tmp/calibration/20261010_mla_refinement_e40/eval/intrinsic/validation.json)。
+独立校验入口：[validation_v2_final.json](../evidence/20261010_mla_refinement_e40/eval/validation_v2_final.json)；汇总复算：[synthesis/validation.json](../evidence/20261010_mla_refinement_e40/synthesis/validation.json)；[K/T复算](../evidence/20261010_mla_refinement_e40/eval/intrinsic/validation.json)。
 
 ```powershell
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_register_e40.py --extra-index tmp/calibration/20261010_mla_refinement_e40/local/candidate_index.json tmp/calibration/20261010_mla_refinement_e40/grid/candidate_index.json
@@ -189,7 +189,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_valida
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_synthesis_e40.py
 ```
 
-[主提取/评价实现](../../../scripts/calibration_validation/mla_refine_eval_e40.py)、[局部实现](../../../scripts/calibration_validation/mla_local_refine_e40.py)、[频谱实现](../../../scripts/calibration_validation/mla_grid_refine_e40.py)、[汇总表](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/tables.md)、[所有支持与几何指标](../../../tmp/calibration/20261010_mla_refinement_e40/synthesis/geometry_all_supports.csv)均保存。Python用soap环境，避免base SciPy历史LAPACK崩溃。
+[主提取/评价实现](../../../scripts/calibration_validation/mla_refine_eval_e40.py)、[局部实现](../../../scripts/calibration_validation/mla_local_refine_e40.py)、[频谱实现](../../../scripts/calibration_validation/mla_grid_refine_e40.py)、[汇总表](../evidence/20261010_mla_refinement_e40/synthesis/tables.md)、[所有支持与几何指标](../evidence/20261010_mla_refinement_e40/synthesis/geometry_all_supports.csv)均保存。Python用soap环境，避免base SciPy历史LAPACK崩溃。
 
 ## 8. 可用于下一轮离线研究的结论
 
@@ -222,7 +222,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_valida
 
 因此，**E40的窗口改善需要结合边缘选择/拟合域一起理解，不是“halo是独立已证实的生产修复”**。扩大滤波范围让旧选点域内的梯度改变，代数圆拟合仍受邻近微像、裁窗取点范围和强边缘影响；这些具体成分没有逐项独立归因。没有为这一失败组件继续生成全网格或重跑389 RAW，更没有改生产模块。
 
-[补测实现](../../../scripts/calibration_validation/mla_component_ablation_e40.py)、[完整数据](../../../tmp/calibration/20261010_mla_refinement_e40/components/halo_only_summary.json)、[数值验证](../../../tmp/calibration/20261010_mla_refinement_e40/components/halo_only_validation.json)已保存。保留的代数拟合与生产函数、旧合成baseline与E40原产物差均为0；halo与完整图像滤波定位最大差3.75×10⁻⁸px，符合代码中显式记录的float32卷积数值容差1×10⁻⁶px（不同图宽的卷积舍入差），不假称bit-identical。
+[补测实现](../../../scripts/calibration_validation/mla_component_ablation_e40.py)、[完整数据](../evidence/20261010_mla_refinement_e40/components/halo_only_summary.json)、[数值验证](../evidence/20261010_mla_refinement_e40/components/halo_only_validation.json)已保存。保留的代数拟合与生产函数、旧合成baseline与E40原产物差均为0；halo与完整图像滤波定位最大差3.75×10⁻⁸px，符合代码中显式记录的float32卷积数值容差1×10⁻⁶px（不同图宽的卷积舍入差），不假称bit-identical。
 
 ### 9.2 可复用组件与真实接入状态
 
@@ -235,6 +235,6 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_valida
 | 完整新局部网格 | 389 RAW、K/T、覆盖及重复性已测；无统一几何赢家 | 继续保留实验候选；不替换生产网格 |
 | 全逆平场、减bias或扩大角域 | E39留出亮度、场景支持及几何已有对照；scope/floor/cap各不相同 | 平场本身已在现役；本轮不支持不分批次/角域直接把现役floor0.8换成完整逆响应或自动减bias |
 
-求解加速数字来自[五批回归产物](../../../tmp/calibration/20261010_flatfield_lattice_e39/synthesis/solver_all_families_anchor.json)，没有新重复计时或泛化成端到端加速。生产MATLAB当前目标含Huber、GA/非线性曲线，与实验Python目标不同，已按真实代码核对。
+求解加速数字来自[五批回归产物](../evidence/20261010_flatfield_lattice_e39/synthesis/solver_all_families_anchor.json)，没有新重复计时或泛化成端到端加速。生产MATLAB当前目标含Huber、GA/非线性曲线，与实验Python目标不同，已按真实代码核对。
 
 “值得并入”在此表示有清楚用途的接入候选。**本节没有修改production算法、配置、标定NPY或MAT，也没有完成频谱辅助初始化/加速MATLAB求解的集成。** 最近可以复用的是周期独立估计与逐格诊断；直接改变中心位置的候选尚需继续解耦验证。

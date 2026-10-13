@@ -79,7 +79,7 @@ index5共同正逆解支持，单位mm；各批分别24/43/27/16/32个唯一棋�
 
 1031、1222、0526_2两个方向均有明确配对收益，linear胜帧分别23/24与23/24、41/43与43/43、32/32与32/32，未校正探索性帧级p≤2.39×10⁻⁷。0526只有均值下降（9/16与10/16胜，p≈0.495/0.159），0524为11/27与16/27胜（p≈0.732/0.220），不据此确认收益。前三批是角域结构有预测力的直接验证，强于只看训练场能否被低阶式拟合。仍只验证十字一步/两步，不能外推整个9×9、13×13或不同光学状态。
 
-![几何与角步迁移](../../../tmp/calibration/20261011_angular_field_e45/geometry/geometry_and_ring_summary.png)
+![几何与角步迁移](../evidence/20261011_angular_field_e45/geometry/geometry_and_ring_summary.png)
 
 ## 5. 保存场的模式：线性为主，但额外结构不只是漂移
 
@@ -99,7 +99,7 @@ index5共同正逆解支持，单位mm；各批分别24/43/27/16/32个唯一棋�
 
 五批同119归一查询重算后的L/Q/R分别为1031 **61.4/37.7/1.0%**、1222 **79.3/20.2/0.5%**、0524 **67.0/22.6/10.4%**、0526 **72.5/9.6/18.0%**、0526_2 **94.8/4.1/1.1%**。支持范围明显改变部分份额，不按这些比例给镜头或相机排名；归一FOV相同也不是跨机物理射线匹配。
 
-![角域模式](../../../tmp/calibration/20261011_angular_field_e45/modes/angular_mode_energy.png)
+![角域模式](../evidence/20261011_angular_field_e45/modes/angular_mode_energy.png)
 
 生产保存offset另作轴/UV/实际half-pixel采样绑定的函数旁表。它使用warp输出坐标及空间a/c，与本轮observed-side残差、全局A/C、端点插值不同，不混作同一预测模型或泛化证据。尤其0526生产场只有1×1块，不能与本轮3×4称同复杂度。
 
@@ -117,13 +117,13 @@ index5共同正逆解支持，单位mm；各批分别24/43/27/16/32个唯一棋�
 
 1222/0524在这一冻结图域和LK观察器上没有场景平均收益，压缩也没有解决。它限制本候选的跨场景结论，不直接定位硬件、SL或空间标定原理；后续纹理联合需独立验证。
 
-棋盘请求12496点，baseline评价合格12463点；1222损失9个检测点、0526_2损失24个无效参考Z点。E43共同训练资格另有原继承差别，未由测试表现放宽。各模型/角圈无新增正逆解失败，但正预测不截断：棋盘最大约2757.59mm、场景最大约12368.97mm（0526 real1/00002、一步训练→两步测试的curve，fold1），全部进入统计。完整own/common、原生/每角步和源帧折叠结果见[几何轨报告](../../../tmp/calibration/20261011_angular_field_e45/geometry/report.md)。
+棋盘请求12496点，baseline评价合格12463点；1222损失9个检测点、0526_2损失24个无效参考Z点。E43共同训练资格另有原继承差别，未由测试表现放宽。各模型/角圈无新增正逆解失败，但正预测不截断：棋盘最大约2757.59mm、场景最大约12368.97mm（0526 real1/00002、一步训练→两步测试的curve，fold1），全部进入统计。完整own/common、原生/每角步和源帧折叠结果见[几何轨报告](../evidence/20261011_angular_field_e45/geometry/report.md)。
 
 ## 7. 结论、核验与下一步
 
 可以复用的候选是**角域受约束的二维field表示和求解组件**，不是新的MLA物理中心结论。它在多个光学状态上明显减参、保留深度与角步迁移收益；具体是否用linear、quadratic或free，仍应同时看二维对齐、深度、覆盖和训练支持，不能按测试最优为每批拼包。
 
-E43原index5 curve/free参数、mask、284条棋盘指标回归逐值一致。独立重算 **5014逐点包、34604帧×模型×支持记录**，指标最大差0，mask/逆解数量错误0，源帧泄漏0，无拟合失败或漏测主棋盘帧。已知线性/二次场、视角留出、训练外数据修改隔离、C/field gauge及与原free私有单位基等价锚点通过；模式分解/gauge实际误差≤3.56×10⁻¹⁵。完整数据见[geometry summary](../../../tmp/calibration/20261011_angular_field_e45/geometry/summary.json)、[geometry validation](../../../tmp/calibration/20261011_angular_field_e45/geometry/validation.json)、[模式诊断](../../../tmp/calibration/20261011_angular_field_e45/modes/report.md)。
+E43原index5 curve/free参数、mask、284条棋盘指标回归逐值一致。独立重算 **5014逐点包、34604帧×模型×支持记录**，指标最大差0，mask/逆解数量错误0，源帧泄漏0，无拟合失败或漏测主棋盘帧。已知线性/二次场、视角留出、训练外数据修改隔离、C/field gauge及与原free私有单位基等价锚点通过；模式分解/gauge实际误差≤3.56×10⁻¹⁵。完整数据见[geometry summary](../evidence/20261011_angular_field_e45/geometry/summary.json)、[geometry validation](../evidence/20261011_angular_field_e45/geometry/validation.json)、[模式诊断](../evidence/20261011_angular_field_e45/modes/report.md)。
 
 源码：[angular_field_e45.py](../../../scripts/calibration_validation/angular_field_e45.py)、[angular_mode_probe_e45.py](../../../scripts/calibration_validation/angular_mode_probe_e45.py)。
 

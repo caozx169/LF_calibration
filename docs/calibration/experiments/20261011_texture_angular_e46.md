@@ -16,7 +16,7 @@
 
 G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把几何权重降到0.05，field正则系数保持1e−4，等效正则/几何比例也改变。因此J.05−G是固定联合方案的效果，不能把全部收益单独归因于纹理项；严格分离权重和正则贡献需另设控制，本轮未执行。原参数曲线条件化还随激活的训练目标计算，有限迭代路径也非逐步相同。
 
-源码：[texture_angular_e46.py](../../../scripts/calibration_validation/texture_angular_e46.py)；[CPU正式实验声明](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/protocol.json)。
+源码：[texture_angular_e46.py](../../../scripts/calibration_validation/texture_angular_e46.py)；[CPU正式实验声明](../evidence/20261011_texture_angular_e46/texture_cpu/protocol.json)。
 
 ### 1.1 普通/混合场景留出
 
@@ -66,9 +66,9 @@ G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把
 | 0526 | 8.545 | +0.204 | 2.476 |
 | 0526_2 | 1.455 | +0.140 | 0.485 |
 
-1222的linear联合有小但一致的场景代价，37/107胜、p≈1.50e−6；0526场景均值代价0.204mm、p=0.677，仍有2.476mm同点预测差，棋盘代价则0.983mm、p=0.029。不能用“不显著”认证两个表示等效。0524棋盘联合−几何的帧中位−0.118mm、q95为+26.718mm，解释了胜帧过半但均值退化；0526_2棋盘均差仅+0.035mm，同点预测差中位仍1.158mm，不能说校正没有改变预测。详见[独立统计与逐点效应量](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/statistics/report.md)。
+1222的linear联合有小但一致的场景代价，37/107胜、p≈1.50e−6；0526场景均值代价0.204mm、p=0.677，仍有2.476mm同点预测差，棋盘代价则0.983mm、p=0.029。不能用“不显著”认证两个表示等效。0524棋盘联合−几何的帧中位−0.118mm、q95为+26.718mm，解释了胜帧过半但均值退化；0526_2棋盘均差仅+0.035mm，同点预测差中位仍1.158mm，不能说校正没有改变预测。详见[独立统计与逐点效应量](../evidence/20261011_texture_angular_e46/texture_cpu/statistics/report.md)。
 
-![九分支纹理联合](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/texture_angular_summary.png)
+![九分支纹理联合](../evidence/20261011_texture_angular_e46/texture_cpu/texture_angular_summary.png)
 
 ### 1.3 覆盖、尾部与硬件对应
 
@@ -80,7 +80,7 @@ G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把
 | 0526 | 1408→1408 | 2838→2797 | 16＋12 |
 | 0526_2 | 2816→2792 | 28681→28302 | 32＋30 |
 
-本轨389源帧均有得分，九分支均无新增正逆解失败、own/common支持相同；资格损失在求解前定义，未因测试误差更改。正Z不截断：全体最大约17161.97mm，来自0526 real1/00002的curve；0526_2 linear角点控制也有5912.09mm。尾点仍进入均值与误差表，零失败不能代替尾部验收。光度查询覆盖另报，不用LK有效点覆盖冒充。完整九分支、forward/每角步/横向/视差MAD和覆盖见[汇总](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/summary.json)。
+本轨389源帧均有得分，九分支均无新增正逆解失败、own/common支持相同；资格损失在求解前定义，未因测试误差更改。正Z不截断：全体最大约17161.97mm，来自0526 real1/00002的curve；0526_2 linear角点控制也有5912.09mm。尾点仍进入均值与误差表，零失败不能代替尾部验收。光度查询覆盖另报，不用LK有效点覆盖冒充。完整九分支、forward/每角步/横向/视差MAD和覆盖见[汇总](../evidence/20261011_texture_angular_e46/texture_cpu/summary.json)。
 
 1031/1222为用户确认的同一早期相机/MLA/主镜头，但镜前反射镜、扫描/处理域和板子不同；0524为旧小面阵安装/成像异常支线，不能写成0526同相机重装前后；0526/0526_2为同一65MP相机/MLA的25/50mm镜头支线。更换镜头、对焦、图域及观察器均不能由批次标签自动等同。具体绑定见[家族表](../families.md)。
 
@@ -88,7 +88,7 @@ G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把
 
 正式25分折统一用CPU和同目标批量几何后端，保留全部原FP32图像平面、同采样与预算。图像用文件映射存放，训练按源帧查询原`grid_sample`，避免全图复制；不改变像素、图像域或光度公式。原逐帧/批量几何在三类合成/真实训练输入上核对目标与field/A/C梯度，CPU最大目标差3.73×10⁻⁹、field梯度差5.22×10⁻⁸；CUDA断言核对通过但中断前没有保存逐项差值，不作逐位一致声明。真实25训练帧CPU几何前后向局部计时19.14→3.08ms（6.21倍），非完整求解器速度比。
 
-早期并行CUDA尝试显存超额，随后两次非法访问；只完成一个GPU分折，保留在`texture/`作为运行诊断，**不并入正式表、不据未完成候选排名**。正式CPU计算统一重新执行，见[运行调整记录](../../../tmp/calibration/20261011_texture_angular_e46/texture/run_resource_adjustment.json)、[同目标后端对照](../../../tmp/calibration/20261011_texture_angular_e46/texture/geometry_backend_probe/report.md)。未重启系统/共享服务或操作其他任务进程。
+早期并行CUDA尝试显存超额，随后两次非法访问；只完成一个GPU分折，保留在`texture/`作为运行诊断，**不并入正式表、不据未完成候选排名**。正式CPU计算统一重新执行，见[运行调整记录](../evidence/20261011_texture_angular_e46/texture/run_resource_adjustment.json)、[同目标后端对照](../evidence/20261011_texture_angular_e46/texture/geometry_backend_probe/report.md)。未重启系统/共享服务或操作其他任务进程。
 
 ## 2. 真正二维象限：整帧与空间同时隔离
 
@@ -136,19 +136,19 @@ G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把
 
 二维forward按全部有效输入单列：1222/TR native分量RMS **0.1368→0.0532px**，0524/BR **0.1043→0.1299px**。深度、二维、每角步、覆盖和支持不同对象不互相替代。
 
-![真正区域留出](../../../tmp/calibration/20261011_texture_angular_e46/spatial/quadrant_summary.png)
+![真正区域留出](../evidence/20261011_texture_angular_e46/spatial/quadrant_summary.png)
 
 ## 5. 复现、验证与工程边界
 
-空间轨16个执行组全部完成、无拟合失败；从源坐标独立重建严格mask和身份，1278帧×模型×支持记录的Z MAE/bias、forward、D及预测Z复算最大差0；源帧/空间泄漏0、跨象限测试物理点重复0。已知poly2位移/坐标/逆解与Cgauge锚点通过，native差≤1.11×10⁻¹³px、逆Z差≤7.64×10⁻¹¹mm。见[独立验证](../../../tmp/calibration/20261011_texture_angular_e46/spatial/validation.json)、[区域轨详细报告](../../../tmp/calibration/20261011_texture_angular_e46/spatial/report.md)。
+空间轨16个执行组全部完成、无拟合失败；从源坐标独立重建严格mask和身份，1278帧×模型×支持记录的Z MAE/bias、forward、D及预测Z复算最大差0；源帧/空间泄漏0、跨象限测试物理点重复0。已知poly2位移/坐标/逆解与Cgauge锚点通过，native差≤1.11×10⁻¹³px、逆Z差≤7.64×10⁻¹¹mm。见[独立验证](../evidence/20261011_texture_angular_e46/spatial/validation.json)、[区域轨详细报告](../evidence/20261011_texture_angular_e46/spatial/report.md)。
 
-纹理轨从保存逐点包重算7002条own/common MAE/bias和mask，指标最大差0、数量错误0、train/test源帧交叉0。另一不导入Torch/runner的统计脚本独立重算几何/光度各320条配对，均值/中位/p逐值差0，n/wins/ties错误0；389源帧身份、分折和共同mask逐点复核差0。见[保存指标核验](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/validation.json)、[独立统计](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/statistics/summary.json)。
+纹理轨从保存逐点包重算7002条own/common MAE/bias和mask，指标最大差0、数量错误0、train/test源帧交叉0。另一不导入Torch/runner的统计脚本独立重算几何/光度各320条配对，均值/中位/p逐值差0，n/wins/ties错误0；389源帧身份、分折和共同mask逐点复核差0。见[保存指标核验](../evidence/20261011_texture_angular_e46/texture_cpu/validation.json)、[独立统计](../evidence/20261011_texture_angular_e46/texture_cpu/statistics/summary.json)。
 
-独立来源/公式轨核完389逐点包、25分折225参数包、7002几何行、3501光度采样计数与3501覆盖行、100角域linear场；原源XY/Z/physicalID、D/Z和合格指标最大差0，训练交叉/支持/mask错误0，linear子空间误差≤4.44×10⁻¹⁶px。按实际set与折预先选首个测试源帧，共55帧×9方法495光度值抽查，affine-L1最大差1.20×10⁻⁸、NCC1.74×10⁻⁷、查询覆盖差0，见[独立来源/公式核验](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/independent_validation.json)。photo采样坐标未单独序列化，当前是固定源顺序/seed38/96点重播、计数和抽样score一致的证据，不宣称直接认证旧内存的全部坐标或重新计算完整训练目标。
+独立来源/公式轨核完389逐点包、25分折225参数包、7002几何行、3501光度采样计数与3501覆盖行、100角域linear场；原源XY/Z/physicalID、D/Z和合格指标最大差0，训练交叉/支持/mask错误0，linear子空间误差≤4.44×10⁻¹⁶px。按实际set与折预先选首个测试源帧，共55帧×9方法495光度值抽查，affine-L1最大差1.20×10⁻⁸、NCC1.74×10⁻⁷、查询覆盖差0，见[独立来源/公式核验](../evidence/20261011_texture_angular_e46/texture_cpu/independent_validation.json)。photo采样坐标未单独序列化，当前是固定源顺序/seed38/96点重播、计数和抽样score一致的证据，不宣称直接认证旧内存的全部坐标或重新计算完整训练目标。
 
-复核初版将LK的float32端点先升float64再减，与原先源dtype减法有≤0.5 ULP差，1031/1222最大D差1.91×10⁻⁶/3.81×10⁻⁶px，仅发生于既有不合格点，合格D/Z差0。验证器改为独立复现原源dtype语义后全源D/Z逐值一致，未放宽阈值、未改父结果；[初版记录](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/independent_validation_initial_float64_failed.json)与[精度诊断](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/independent_precision_diagnostic.json)保留。
+复核初版将LK的float32端点先升float64再减，与原先源dtype减法有≤0.5 ULP差，1031/1222最大D差1.91×10⁻⁶/3.81×10⁻⁶px，仅发生于既有不合格点，合格D/Z差0。验证器改为独立复现原源dtype语义后全源D/Z逐值一致，未放宽阈值、未改父结果；[初版记录](../evidence/20261011_texture_angular_e46/texture_cpu/independent_validation_initial_float64_failed.json)与[精度诊断](../evidence/20261011_texture_angular_e46/texture_cpu/independent_precision_diagnostic.json)保留。
 
-原逐帧、批量、批量＋索引图像三条路径的合成训练外修改隔离差0、线性角域子空间误差0，见[selfcheck](../../../tmp/calibration/20261011_texture_angular_e46/texture_cpu/selfcheck.json)。六步优化中索引图像与原查询结果A/C/field逐值一致；几何批量与逐帧因FP32归约次序有微小差别（field最大7.24×10⁻⁶px），不承诺相同优化轨迹。这些不替代实际源帧结果核验。
+原逐帧、批量、批量＋索引图像三条路径的合成训练外修改隔离差0、线性角域子空间误差0，见[selfcheck](../evidence/20261011_texture_angular_e46/texture_cpu/selfcheck.json)。六步优化中索引图像与原查询结果A/C/field逐值一致；几何批量与逐帧因FP32归约次序有微小差别（field最大7.24×10⁻⁶px），不承诺相同优化轨迹。这些不替代实际源帧结果核验。
 
 ```powershell
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/spatial_quadrant_e46.py --phase validate

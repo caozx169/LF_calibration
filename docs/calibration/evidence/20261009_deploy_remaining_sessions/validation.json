@@ -1,0 +1,58 @@
+{
+  "all_passed": true,
+  "checks": {
+    "all_named_sessions": {
+      "passed": true
+    },
+    "remote_scope": {
+      "passed": true
+    },
+    "source_copy_hashes": {
+      "passed": true,
+      "copied_files": 176,
+      "mismatches": []
+    },
+    "center_train_test_folds": {
+      "passed": true,
+      "numeric_sessions": [
+        "20260620_handeye_v1",
+        "calib_checker_20260701_153457",
+        "flexiv_handeye_recalib_20260812_205600",
+        "flexiv_handeye_replay_20260824_210626",
+        "flexiv_lf_checkerboard_corrected_20260824"
+      ],
+      "frames": 79,
+      "models": 50
+    },
+    "0625_nominal_target_failure": {
+      "passed": true
+    },
+    "field_folds_and_full_coverage": {
+      "passed": true,
+      "protocols": 6
+    },
+    "disparity_and_corner_identity": {
+      "passed": true,
+      "disparity_max_diff": 4.440892098500626e-16,
+      "coordinate_max_diff_px": 0.00579833984375,
+      "stored_plane_id_max_diff_mm": 0.03741880762004257
+    },
+    "source_path_denominators": {
+      "passed": true,
+      "source_paths": 44,
+      "unique_raw_byte_hashes": 44,
+      "protocol_frame_occurrences": 89
+    },
+    "frozen_K_diagnostic_label": {
+      "passed": true,
+      "source_data_dirs": [
+        "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626"
+      ],
+      "source_sample_count": 11
+    },
+    "report_links": {
+      "passed": true,
+      "missing": []
+    }
+  }
+}

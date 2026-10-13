@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "dataset": "20251031",
+      "train_corners": 1667,
+      "original_seconds": 1.1388416290283203,
+      "fast_seconds": 0.2972230911254883,
+      "compared_common_positive_depth_corners": 2105,
+      "nonpositive_or_nonfinite_depth_corners": 0,
+      "max_all_checker_native_forward_difference_px": 2.3721101349849505e-07,
+      "A_difference": 1.32844434119761e-07,
+      "C_difference": -6.679634623196762e-11
+    },
+    {
+      "dataset": "20251222",
+      "train_corners": 2964,
+      "original_seconds": 1.5540549755096436,
+      "fast_seconds": 0.42740654945373535,
+      "compared_common_positive_depth_corners": 3735,
+      "nonpositive_or_nonfinite_depth_corners": 0,
+      "max_all_checker_native_forward_difference_px": 1.4968976660978406e-07,
+      "A_difference": -4.5443448470905423e-07,
+      "C_difference": 2.340314608773042e-10
+    },
+    {
+      "dataset": "20260524",
+      "train_corners": 1846,
+      "original_seconds": 1.090865135192871,
+      "fast_seconds": 0.31496715545654297,
+      "compared_common_positive_depth_corners": 2374,
+      "nonpositive_or_nonfinite_depth_corners": 0,
+      "max_all_checker_native_forward_difference_px": 4.761410110631914e-07,
+      "A_difference": 2.075812517432496e-07,
+      "C_difference": -1.5281287346624595e-10
+    },
+    {
+      "dataset": "20260526",
+      "train_corners": 1056,
+      "original_seconds": 4.2932446002960205,
+      "fast_seconds": 0.21798157691955566,
+      "compared_common_positive_depth_corners": 1408,
+      "nonpositive_or_nonfinite_depth_corners": 0,
+      "max_all_checker_native_forward_difference_px": 1.4059237936514535e-05,
+      "A_difference": -1.2579673011714476e-05,
+      "C_difference": 1.4245257862199878e-08
+    },
+    {
+      "dataset": "20260526_2",
+      "train_corners": 2180,
+      "original_seconds": 1.6533172130584717,
+      "fast_seconds": 0.345775842666626,
+      "compared_common_positive_depth_corners": 2788,
+      "nonpositive_or_nonfinite_depth_corners": 24,
+      "max_all_checker_native_forward_difference_px": 2.6173490129399735e-07,
+      "A_difference": -2.2186532078194432e-07,
+      "C_difference": 2.2676793776099657e-10
+    }
+  ],
+  "passed": true,
+  "boundary": "Numerical algorithm regression, not physical accuracy. Not bit-identical; old0526 full-summary comparison maxMAE difference0.001292mm."
+}

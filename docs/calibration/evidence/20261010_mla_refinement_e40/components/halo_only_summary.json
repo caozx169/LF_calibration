@@ -1,0 +1,952 @@
+{
+  "protocol": "only move Gaussian3x3(.8)+Sobel out of11x11 crop into21x21 halo; same11x11 edge mask/threshold0.2/weighted algebraic circle, same fixedideal seeds; no radial arcs, symmetry fallback or grid fit",
+  "methods": [
+    "production_circle_proxy",
+    "halo_only_same_algebraic_circle"
+  ],
+  "synthetic": [
+    {
+      "scenario": "disk",
+      "requested": 405,
+      "valid_by_method": [
+        405,
+        405
+      ],
+      "common": 405,
+      "old_error": {
+        "n": 405,
+        "median": 0.45219441128336757,
+        "rms": 0.6142883233173639,
+        "p95": 1.151706413451881,
+        "maximum": 1.2832169045510926
+      },
+      "halo_only_error": {
+        "n": 405,
+        "median": 0.9704390442390505,
+        "rms": 1.0066299379535828,
+        "p95": 1.446032813585319,
+        "maximum": 1.652168850100681
+      },
+      "old_nominal": {
+        "n": 81,
+        "median": 0.18639461184880535,
+        "rms": 0.19686266790741389,
+        "p95": 0.32284303387567376,
+        "maximum": 0.33330439841911286
+      },
+      "halo_only_nominal": {
+        "n": 81,
+        "median": 0.5405940879187838,
+        "rms": 0.5579388202542818,
+        "p95": 0.8161208075179636,
+        "maximum": 0.9507132459362706
+      },
+      "old_window_change": {
+        "n": 324,
+        "median": 0.5349624801558168,
+        "rms": 0.6171358900926042,
+        "p95": 0.9097227854413767,
+        "maximum": 1.002858782936916
+      },
+      "halo_only_window_change": {
+        "n": 324,
+        "median": 0.9786987893754533,
+        "rms": 0.9889045637072096,
+        "p95": 1.17946392165055,
+        "maximum": 1.1891956269937418
+      }
+    },
+    {
+      "scenario": "gradient",
+      "requested": 405,
+      "valid_by_method": [
+        405,
+        405
+      ],
+      "common": 405,
+      "old_error": {
+        "n": 405,
+        "median": 0.5159398470447297,
+        "rms": 0.6479980725993233,
+        "p95": 1.1296887765183987,
+        "maximum": 1.2711517592203039
+      },
+      "halo_only_error": {
+        "n": 405,
+        "median": 1.0026161781756258,
+        "rms": 1.0374513350098178,
+        "p95": 1.51820495415853,
+        "maximum": 1.7229583395669776
+      },
+      "old_nominal": {
+        "n": 81,
+        "median": 0.3266901469539326,
+        "rms": 0.32694540190389754,
+        "p95": 0.47409219734621666,
+        "maximum": 0.5258485122189387
+      },
+      "halo_only_nominal": {
+        "n": 81,
+        "median": 0.49672250498372295,
+        "rms": 0.5350504713749668,
+        "p95": 0.7897041059015045,
+        "maximum": 0.940201976833346
+      },
+      "old_window_change": {
+        "n": 324,
+        "median": 0.5606017706048217,
+        "rms": 0.6159061094731234,
+        "p95": 0.9168814125959286,
+        "maximum": 0.964832182730758
+      },
+      "halo_only_window_change": {
+        "n": 324,
+        "median": 1.0239425661179746,
+        "rms": 1.0346349587798787,
+        "p95": 1.2290338345620129,
+        "maximum": 1.2782514178060083
+      }
+    },
+    {
+      "scenario": "cat_eye",
+      "requested": 405,
+      "valid_by_method": [
+        405,
+        405
+      ],
+      "common": 405,
+      "old_error": {
+        "n": 405,
+        "median": 0.8612124522859749,
+        "rms": 0.884199996572019,
+        "p95": 1.3120662397511835,
+        "maximum": 1.5273447465242247
+      },
+      "halo_only_error": {
+        "n": 405,
+        "median": 0.9405360294261849,
+        "rms": 1.0207245613135192,
+        "p95": 1.6181204599123256,
+        "maximum": 1.9045778805569518
+      },
+      "old_nominal": {
+        "n": 81,
+        "median": 0.8154779906219567,
+        "rms": 0.7998595645568636,
+        "p95": 0.8745473238599003,
+        "maximum": 0.8894903352721081
+      },
+      "halo_only_nominal": {
+        "n": 81,
+        "median": 0.4198249126963923,
+        "rms": 0.43522461985155286,
+        "p95": 0.6515146238824195,
+        "maximum": 0.752261772765485
+      },
+      "old_window_change": {
+        "n": 324,
+        "median": 0.577423097544034,
+        "rms": 0.7247270424593011,
+        "p95": 1.4115961976355968,
+        "maximum": 1.569506666409113
+      },
+      "halo_only_window_change": {
+        "n": 324,
+        "median": 0.9865105673807439,
+        "rms": 1.034367847443465,
+        "p95": 1.2967028873295552,
+        "maximum": 1.3644747534903432
+      }
+    }
+  ],
+  "white": [
+    {
+      "dataset": "20251222",
+      "requested_cells": 165,
+      "shifts": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "common_window_cells": 165,
+      "window_valid_counts": [
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      ],
+      "window_change": {
+        "old": {
+          "n": 660,
+          "median": 0.7020899768334341,
+          "rms": 0.7134013059618303,
+          "p95": 0.8749218448535538,
+          "maximum": 0.9646318787436398
+        },
+        "halo_only": {
+          "n": 660,
+          "median": 0.9460585856624193,
+          "rms": 0.9579386655054605,
+          "p95": 1.0992345737178144,
+          "maximum": 1.1958265853714767
+        }
+      },
+      "exposures": [
+        {
+          "path": "E:\\rawdata\\20251222\\white\\02.tif",
+          "label": 2.0,
+          "selection_center_median_dn": 42.04402478225529,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20251222\\white\\05.tif",
+          "label": 5.0,
+          "selection_center_median_dn": 105.59404099732637,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20251222\\white\\09.tif",
+          "label": 9.0,
+          "selection_center_median_dn": 189.18496176600456,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        }
+      ],
+      "common_all_exposure_cells": 165,
+      "exposure_valid_counts": [
+        [
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165
+        ]
+      ],
+      "exposure_pairs": [
+        {
+          "labels": [
+            2.0,
+            5.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.002853681629844711,
+            "rms": 0.008068630443427594,
+            "p95": 0.020356563064341842,
+            "maximum": 0.03839224199631443
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.002430102308766932,
+            "rms": 0.004709212175064319,
+            "p95": 0.007516177501215808,
+            "maximum": 0.028225667805684695
+          }
+        },
+        {
+          "labels": [
+            2.0,
+            9.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.0033423983475772785,
+            "rms": 0.00929955902563075,
+            "p95": 0.024795431252062263,
+            "maximum": 0.036292679193543946
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.00266166100979811,
+            "rms": 0.006864776723660622,
+            "p95": 0.010128157501941501,
+            "maximum": 0.03551918317824811
+          }
+        },
+        {
+          "labels": [
+            5.0,
+            9.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.002392577716921098,
+            "rms": 0.006276471250022084,
+            "p95": 0.013445366246465116,
+            "maximum": 0.02955324193645469
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.001964603535741851,
+            "rms": 0.005901158713355503,
+            "p95": 0.00807518258289598,
+            "maximum": 0.03473538283857289
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "20260319",
+      "requested_cells": 165,
+      "shifts": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "common_window_cells": 165,
+      "window_valid_counts": [
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      ],
+      "window_change": {
+        "old": {
+          "n": 660,
+          "median": 0.7090968255557782,
+          "rms": 0.7224838952049683,
+          "p95": 0.9343644770070708,
+          "maximum": 1.1033783398869923
+        },
+        "halo_only": {
+          "n": 660,
+          "median": 0.9936307134571695,
+          "rms": 1.010005013975656,
+          "p95": 1.188163520888827,
+          "maximum": 1.3714884364262439
+        }
+      },
+      "exposures": [
+        {
+          "path": "E:\\rawdata\\20260319\\white\\01.tif",
+          "label": 1.0,
+          "selection_center_median_dn": 39.546590860933065,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260319\\white\\03.tif",
+          "label": 3.0,
+          "selection_center_median_dn": 120.41499146074057,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260319\\white\\05.tif",
+          "label": 5.0,
+          "selection_center_median_dn": 201.02337250113487,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        }
+      ],
+      "common_all_exposure_cells": 135,
+      "exposure_valid_counts": [
+        [
+          165,
+          165,
+          135
+        ],
+        [
+          165,
+          165,
+          135
+        ]
+      ],
+      "exposure_pairs": [
+        {
+          "labels": [
+            1.0,
+            3.0
+          ],
+          "common_points": 135,
+          "old": {
+            "n": 135,
+            "median": 0.007986536835222706,
+            "rms": 0.01972470854853238,
+            "p95": 0.03984539469912094,
+            "maximum": 0.06729379445688397
+          },
+          "halo_only": {
+            "n": 135,
+            "median": 0.004277534683747709,
+            "rms": 0.013885596262405991,
+            "p95": 0.03556644730584634,
+            "maximum": 0.05035536787260416
+          }
+        },
+        {
+          "labels": [
+            1.0,
+            5.0
+          ],
+          "common_points": 135,
+          "old": {
+            "n": 135,
+            "median": 0.008644644733032511,
+            "rms": 0.01933727968102488,
+            "p95": 0.03889343875898565,
+            "maximum": 0.06636680210279174
+          },
+          "halo_only": {
+            "n": 135,
+            "median": 0.004011508044002661,
+            "rms": 0.014439212479712655,
+            "p95": 0.0387419953546993,
+            "maximum": 0.05155335689434493
+          }
+        },
+        {
+          "labels": [
+            3.0,
+            5.0
+          ],
+          "common_points": 135,
+          "old": {
+            "n": 135,
+            "median": 0.0035989698030554776,
+            "rms": 0.010173183157609032,
+            "p95": 0.02807235275784485,
+            "maximum": 0.03617440035563808
+          },
+          "halo_only": {
+            "n": 135,
+            "median": 0.002506509056810141,
+            "rms": 0.009704551048725729,
+            "p95": 0.02545133277666455,
+            "maximum": 0.04292106369366398
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "20260524",
+      "requested_cells": 165,
+      "shifts": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "common_window_cells": 165,
+      "window_valid_counts": [
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      ],
+      "window_change": {
+        "old": {
+          "n": 660,
+          "median": 0.7361399459122797,
+          "rms": 0.7500754894484216,
+          "p95": 0.9145165238742182,
+          "maximum": 1.1834497316150765
+        },
+        "halo_only": {
+          "n": 660,
+          "median": 0.9405815696388821,
+          "rms": 0.9673047829133053,
+          "p95": 1.1269601590095597,
+          "maximum": 1.7130481297966098
+        }
+      },
+      "exposures": [
+        {
+          "path": "E:\\rawdata\\20260524\\white\\sum\\012.tif",
+          "label": 12.0,
+          "selection_center_median_dn": 41.87871064245701,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260524\\white\\sum\\032.tif",
+          "label": 32.0,
+          "selection_center_median_dn": 112.52397435903549,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260524\\white\\sum\\052.tif",
+          "label": 52.0,
+          "selection_center_median_dn": 182.55073126405478,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        }
+      ],
+      "common_all_exposure_cells": 165,
+      "exposure_valid_counts": [
+        [
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165
+        ]
+      ],
+      "exposure_pairs": [
+        {
+          "labels": [
+            12.0,
+            32.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.015271347778246075,
+            "rms": 0.05476721289609799,
+            "p95": 0.10005118162900781,
+            "maximum": 0.4260202570066397
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.010552911818671152,
+            "rms": 0.03847045313719559,
+            "p95": 0.05761486195335397,
+            "maximum": 0.26239998733955294
+          }
+        },
+        {
+          "labels": [
+            12.0,
+            52.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.016047192673249187,
+            "rms": 0.05361322569325546,
+            "p95": 0.06993591952815587,
+            "maximum": 0.5434195536293519
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.010371546874578988,
+            "rms": 0.045370271574263064,
+            "p95": 0.04562210050273639,
+            "maximum": 0.4093085320259092
+          }
+        },
+        {
+          "labels": [
+            32.0,
+            52.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.00617915965369486,
+            "rms": 0.02722510528419979,
+            "p95": 0.050109726415220525,
+            "maximum": 0.1909772373085125
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.004767757679044174,
+            "rms": 0.019914199604410838,
+            "p95": 0.03825521808359208,
+            "maximum": 0.15577953869392544
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "20260526",
+      "requested_cells": 165,
+      "shifts": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "common_window_cells": 165,
+      "window_valid_counts": [
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      ],
+      "window_change": {
+        "old": {
+          "n": 660,
+          "median": 0.7266415944521512,
+          "rms": 0.7312329589182045,
+          "p95": 0.9268517361622267,
+          "maximum": 1.1846872810163207
+        },
+        "halo_only": {
+          "n": 660,
+          "median": 0.9478212751678207,
+          "rms": 0.9656166863644292,
+          "p95": 1.154296154574696,
+          "maximum": 1.3613930840357604
+        }
+      },
+      "exposures": [
+        {
+          "path": "E:\\rawdata\\20260526\\white\\sum\\036.tif",
+          "label": 36.0,
+          "selection_center_median_dn": 43.989208618178964,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260526\\white\\sum\\090.tif",
+          "label": 90.0,
+          "selection_center_median_dn": 110.21679627150297,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260526\\white\\sum\\140.tif",
+          "label": 140.0,
+          "selection_center_median_dn": 170.27285766601562,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        }
+      ],
+      "common_all_exposure_cells": 128,
+      "exposure_valid_counts": [
+        [
+          165,
+          162,
+          128
+        ],
+        [
+          165,
+          162,
+          128
+        ]
+      ],
+      "exposure_pairs": [
+        {
+          "labels": [
+            36.0,
+            90.0
+          ],
+          "common_points": 128,
+          "old": {
+            "n": 128,
+            "median": 0.007306678761975377,
+            "rms": 0.019330860023859413,
+            "p95": 0.038717169872286857,
+            "maximum": 0.07005334006298061
+          },
+          "halo_only": {
+            "n": 128,
+            "median": 0.004800079975325363,
+            "rms": 0.0087724977962562,
+            "p95": 0.015040162111879512,
+            "maximum": 0.04584178235398754
+          }
+        },
+        {
+          "labels": [
+            36.0,
+            140.0
+          ],
+          "common_points": 128,
+          "old": {
+            "n": 128,
+            "median": 0.008847268715889589,
+            "rms": 0.019351481235298274,
+            "p95": 0.03756715134539921,
+            "maximum": 0.07114532578258576
+          },
+          "halo_only": {
+            "n": 128,
+            "median": 0.004674836980329623,
+            "rms": 0.011341900084962593,
+            "p95": 0.02000936506484285,
+            "maximum": 0.05105336063039577
+          }
+        },
+        {
+          "labels": [
+            90.0,
+            140.0
+          ],
+          "common_points": 128,
+          "old": {
+            "n": 128,
+            "median": 0.004693141704666356,
+            "rms": 0.013946761785227739,
+            "p95": 0.03204301099219531,
+            "maximum": 0.04324606167936257
+          },
+          "halo_only": {
+            "n": 128,
+            "median": 0.0027663112517329557,
+            "rms": 0.008760738385470593,
+            "p95": 0.02086570454169426,
+            "maximum": 0.04939369289875922
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "20260526_2",
+      "requested_cells": 165,
+      "shifts": [
+        [
+          0,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "common_window_cells": 165,
+      "window_valid_counts": [
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      ],
+      "window_change": {
+        "old": {
+          "n": 660,
+          "median": 0.7188529965850434,
+          "rms": 0.7227971192308602,
+          "p95": 0.9101011291454105,
+          "maximum": 1.1052960442232305
+        },
+        "halo_only": {
+          "n": 660,
+          "median": 0.9583113654140873,
+          "rms": 0.9749209080213078,
+          "p95": 1.1580458051485092,
+          "maximum": 1.328435237567922
+        }
+      },
+      "exposures": [
+        {
+          "path": "E:\\rawdata\\20260526_2\\white\\sum\\030.tif",
+          "label": 30.0,
+          "selection_center_median_dn": 59.39955992996693,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260526_2\\white\\sum\\060.tif",
+          "label": 60.0,
+          "selection_center_median_dn": 118.45917837321758,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        },
+        {
+          "path": "E:\\rawdata\\20260526_2\\white\\sum\\090.tif",
+          "label": 90.0,
+          "selection_center_median_dn": 177.04545897245407,
+          "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+        }
+      ],
+      "common_all_exposure_cells": 165,
+      "exposure_valid_counts": [
+        [
+          165,
+          165,
+          165
+        ],
+        [
+          165,
+          165,
+          165
+        ]
+      ],
+      "exposure_pairs": [
+        {
+          "labels": [
+            30.0,
+            60.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.005177607861687264,
+            "rms": 0.013072982637420696,
+            "p95": 0.029971595119483326,
+            "maximum": 0.0458433657672299
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.003915994496472903,
+            "rms": 0.009052893607792383,
+            "p95": 0.017673181133872937,
+            "maximum": 0.0511373822193027
+          }
+        },
+        {
+          "labels": [
+            30.0,
+            90.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.004635861040522497,
+            "rms": 0.011020655159551201,
+            "p95": 0.02718630073730579,
+            "maximum": 0.041368490015068614
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.0035949444347080283,
+            "rms": 0.00975685620197076,
+            "p95": 0.020594481165357174,
+            "maximum": 0.05515318046054318
+          }
+        },
+        {
+          "labels": [
+            60.0,
+            90.0
+          ],
+          "common_points": 165,
+          "old": {
+            "n": 165,
+            "median": 0.0035678769282263025,
+            "rms": 0.010373362568069113,
+            "p95": 0.02841515168960223,
+            "maximum": 0.04108649624318677
+          },
+          "halo_only": {
+            "n": 165,
+            "median": 0.002921090562177595,
+            "rms": 0.006797685962101203,
+            "p95": 0.008676909098633351,
+            "maximum": 0.04573167161910735
+          }
+        }
+      ]
+    }
+  ],
+  "production_assets_modified": false,
+  "scene_depth_not_evaluated": true,
+  "boundary": "image proxy component probe, not productionNCC/global lattice or ray-center certification; all method/exposure/window qualification failures retained"
+}

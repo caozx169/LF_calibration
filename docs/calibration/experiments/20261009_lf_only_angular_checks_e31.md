@@ -2,7 +2,7 @@
 
 日期：2026-10-09。全部为已有 TIFF/MAT 的 CPU 离线计算，没有使用 SL、LiDAR 深度或模型输出，没有新增采集、写原始/生产参数或执行硬件动作。
 
-脚本：[lf_only_angular_checks.py](../../../scripts/calibration_validation/lf_only_angular_checks.py)。产物：[20261009_lf_only_angular_checks](../../../tmp/calibration/20261009_lf_only_angular_checks/)。
+脚本：[lf_only_angular_checks.py](../../../scripts/calibration_validation/lf_only_angular_checks.py)。产物：`tmp/calibration/20261009_lf_only_angular_checks/`。
 
 ## 结论与支持范围
 
@@ -56,7 +56,7 @@
 
 这表支持按数据/角域范围检查建模自由度，而非统一增加二阶项。它仍混合真实射线几何、扫描/重采样、PSF与LK观察器性质；**二阶更好不等于找到了物理像差，也不证伪A/Z+C**。单一角域对称轴不能约束完整二维角域的交叉项。
 
-![内圈代理与覆盖](../../../tmp/calibration/20261009_lf_only_angular_checks/angular_checks.png)
+![内圈代理与覆盖](../evidence/20261009_lf_only_angular_checks/angular_checks.png)
 
 ## 全中心十字：冻结同一feature与灰度标尺
 
@@ -74,7 +74,7 @@
 
 宽角几何只对共同点≥8的8个profile给数值，另外4个1021 profile记为覆盖不足，**不是零误差或零曲率**。可评价的1021棋盘上二阶留出均值0.453px反而大于线性0.391px；0702则二阶仍改善。不同角域范围会改变收益，不能从小角域或单一场景推出统一角域模型。
 
-![宽角与内圈同seed覆盖](../../../tmp/calibration/20261009_lf_only_angular_checks/wide_angular_profile.png)
+![宽角与内圈同seed覆盖](../evidence/20261009_lf_only_angular_checks/wide_angular_profile.png)
 
 本轮没有找到能与这些完整169/64页输入、会话和单位一起绑定的可直接复用field包；不把后期9×9 field硬套到13×13，也不借文件尺寸宣称已完成图像域field对照。
 
@@ -99,7 +99,7 @@
 
 仅模型选择就令fx相差−0.646%、cx相差约−169px。它说明折内稳定性和较低像素残差不能单独认证物理K准确，**不说明主点偏心是错误**。这两套K只属于已命名的saved page0及其扫描/裁剪成像域，不能挂到未确认的中心视角或生产相机。
 
-产物：[legacy_virtual_camera_kd_summary.json](../../../tmp/calibration/20261009_lf_only_angular_checks/legacy_virtual_camera_kd_summary.json)、[逐帧表](../../../tmp/calibration/20261009_lf_only_angular_checks/legacy_virtual_camera_kd_per_frame.csv)。
+产物：[legacy_virtual_camera_kd_summary.json](../evidence/20261009_lf_only_angular_checks/legacy_virtual_camera_kd_summary.json)、[逐帧表](../evidence/20261009_lf_only_angular_checks/legacy_virtual_camera_kd_per_frame.csv)。
 
 ## 0317与0604：PSF能量、形状与采样
 
@@ -121,7 +121,7 @@
 
 0604全部23个PSF栈的已定义中心页40均找到紧凑亮点候选，共31个。半峰值面积中位2像素，**23/31（74.2%）只有1–2像素**；R50/R80中位0.761/1.164输出像素。亮点含反射/噪声候选，输出已为uint8，不能把这些形状值当精确连续PSF或物理衍射极限。少数高灰值还可能受保存量化/截断影响，不能由255单独判定sensor饱和。
 
-![PSF组、空间分布与欠采样](../../../tmp/calibration/20261009_lf_only_angular_checks/psf_sampling.png)
+![PSF组、空间分布与欠采样](../evidence/20261009_lf_only_angular_checks/psf_sampling.png)
 
 ## 可复用结论与下一步离线入口
 
@@ -141,6 +141,6 @@ C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_onl
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_only_angular_checks.py --validate-only
 ```
 
-逐帧缓存只存在本轮独占tmp目录；重新聚合不重复读全部大图。主表[summary.json](../../../tmp/calibration/20261009_lf_only_angular_checks/summary.json)、[source_inventory.csv](../../../tmp/calibration/20261009_lf_only_angular_checks/source_inventory.csv)、[frame_metrics.csv](../../../tmp/calibration/20261009_lf_only_angular_checks/frame_metrics.csv)；宽角[wide_summary.json](../../../tmp/calibration/20261009_lf_only_angular_checks/wide_summary.json)；PSF[psf_summary.json](../../../tmp/calibration/20261009_lf_only_angular_checks/psf_summary.json)与逐sample/position表均可复算。
+逐帧缓存只存在本轮独占tmp目录；重新聚合不重复读全部大图。主表[summary.json](../evidence/20261009_lf_only_angular_checks/summary.json)、[source_inventory.csv](../evidence/20261009_lf_only_angular_checks/source_inventory.csv)、[frame_metrics.csv](../evidence/20261009_lf_only_angular_checks/frame_metrics.csv)；宽角[wide_summary.json](../evidence/20261009_lf_only_angular_checks/wide_summary.json)；PSF[psf_summary.json](../evidence/20261009_lf_only_angular_checks/psf_summary.json)与逐sample/position表均可复算。
 
-验证包括41个chosen页面内容锚点、宽角同seed/共同集子集锚点、已知线性/二次轨迹的留视角合成基准、K/D训练/测试名册分离、PSF样本数与有限值，以及报告链接，明细见[validation.json](../../../tmp/calibration/20261009_lf_only_angular_checks/validation.json)。所有结果仍是明确范围内的图像/内部一致性证据，未宣称所有历史家族均已达到独立公制标定精度。
+验证包括41个chosen页面内容锚点、宽角同seed/共同集子集锚点、已知线性/二次轨迹的留视角合成基准、K/D训练/测试名册分离、PSF样本数与有限值，以及报告链接，明细见[validation.json](../evidence/20261009_lf_only_angular_checks/validation.json)。所有结果仍是明确范围内的图像/内部一致性证据，未宣称所有历史家族均已达到独立公制标定精度。

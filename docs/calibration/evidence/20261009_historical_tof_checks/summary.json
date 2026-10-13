@@ -1,0 +1,86 @@
+{
+  "protocol": "Named existing files only; metadata declares page29 one-based, mm, zero invalid; not independently verified pixel registration or ToF axial metric truth.",
+  "datasets": [
+    {
+      "dataset": "LF_ToF_paired_data_01",
+      "named_pairs": 20,
+      "measured": 20,
+      "valid_depth_fraction_p05_median_p95": [
+        0.9040246831105557,
+        0.9475786248639434,
+        0.9785125632771062
+      ],
+      "frame_depth_median_p05_median_p95_mm": [
+        661.6125,
+        1079.25,
+        1584.2500000000002
+      ],
+      "all_shapes_match": true,
+      "pages": [
+        64
+      ],
+      "all_center_values_fit_uint8": true,
+      "raw_common_pages_track_count_p05_median_p95": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalized_common_pages_track_count_p05_median_p95": [
+        0.0,
+        31.0,
+        173.05
+      ]
+    },
+    {
+      "dataset": "LF_ToF_paired_data_02",
+      "named_pairs": 21,
+      "measured": 21,
+      "valid_depth_fraction_p05_median_p95": [
+        0.5901486400101359,
+        0.6076502669300453,
+        0.6235912025385709
+      ],
+      "frame_depth_median_p05_median_p95_mm": [
+        751.75,
+        763.25,
+        784.25
+      ],
+      "all_shapes_match": true,
+      "pages": [
+        64
+      ],
+      "all_center_values_fit_uint8": true,
+      "raw_common_pages_track_count_p05_median_p95": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normalized_common_pages_track_count_p05_median_p95": [
+        0.0,
+        1.0,
+        8.0
+      ]
+    }
+  ],
+  "rows": 41,
+  "tracking_pages_zero_based": [
+    0,
+    9,
+    18,
+    27,
+    28,
+    36,
+    45,
+    54,
+    63
+  ],
+  "tracking_reference_page_zero_based": 28,
+  "tracking_protocol": "Same GFTT seeds, raw-shared scale versus page-wise affine normalization; fixed 1 native px forward/backward threshold. No angular coordinates or disparity inferred.",
+  "no_fit_no_model_no_production_change": true,
+  "limits": [
+    "The depth MATs are already LF-page-registered outputs, not original ToF sensor XYZ.",
+    "No K/T, time synchronization or angular grid generation was recovered.",
+    "Declared center page29 is a saved-view identity, not an independently established optical axis.",
+    "Different days and scenes are not merged into a precision grade."
+  ]
+}

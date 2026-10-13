@@ -1,6 +1,6 @@
 # E32：前向视差误差、逆深度误差与逆解覆盖分开评价
 
-2026-10-09。复用E25已保存的轨迹、训练折曲线与对应外折参考，**不增加拟合、不读新图、不运行模型**。脚本：[historical_forward_curve_check.py](../../../scripts/calibration_validation/historical_forward_curve_check.py)；产物：[汇总](../../../tmp/calibration/20261009_historical_forward_curve_check/summary.json)、[主表](../../../tmp/calibration/20261009_historical_forward_curve_check/primary.csv)、[逐帧](../../../tmp/calibration/20261009_historical_forward_curve_check/per_frame.csv)。
+2026-10-09。复用E25已保存的轨迹、训练折曲线与对应外折参考，**不增加拟合、不读新图、不运行模型**。脚本：[historical_forward_curve_check.py](../../../scripts/calibration_validation/historical_forward_curve_check.py)；产物：[汇总](../evidence/20261009_historical_forward_curve_check/summary.json)、[主表](../evidence/20261009_historical_forward_curve_check/primary.csv)、[逐帧](../evidence/20261009_historical_forward_curve_check/per_frame.csv)。
 
 ## 新结论
 
@@ -32,6 +32,6 @@
 
 因此曲线评价至少并列：前向D留出误差、反向Z完整域/共同域误差、合法逆解覆盖、极端帧及训练/测试区间。未见更复杂模型稳定胜出，支持保留低自由度默认候选；不支持“更复杂必然无用”或“简单模型已物理证实”。观察器偏差、参考尺度与空间/距离耦合仍可能进入曲线。
 
-![前向误差与逆解覆盖](../../../tmp/calibration/20261009_historical_forward_curve_check/forward_inverse.png)
+![前向误差与逆解覆盖](../evidence/20261009_historical_forward_curve_check/forward_inverse.png)
 
 复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_forward_curve_check.py`。没有将测试Z用于选根、选择曲线或裁掉大但有限的预测。

@@ -1,6 +1,6 @@
 # E36：两组早期LF–ToF数据的来源、有效深度与页间检查
 
-2026-10-09。全程本地离线，只读已有文件；没有模型推理、深度曲线拟合、新采集或生产参数改动。脚本：[historical_tof_checks.py](../../../scripts/calibration_validation/historical_tof_checks.py)。产物：[summary.json](../../../tmp/calibration/20261009_historical_tof_checks/summary.json)、[逐帧表](../../../tmp/calibration/20261009_historical_tof_checks/per_frame.csv)。
+2026-10-09。全程本地离线，只读已有文件；没有模型推理、深度曲线拟合、新采集或生产参数改动。脚本：[historical_tof_checks.py](../../../scripts/calibration_validation/historical_tof_checks.py)。产物：[summary.json](../evidence/20261009_historical_tof_checks/summary.json)、[逐帧表](../evidence/20261009_historical_tof_checks/per_frame.csv)。
 
 **缺SL不等于无可检验内容，但这两组深度不是原生ToF XYZ。** 原README明确说明，保存的是已对应LF第29页（一基）的361×481深度，单位mm、0表示无信息。它给出了可用的数据约定，没有给出原始ToF内参、配准T、同步或角域生成过程。因此本轮验证数据结构、覆盖与页间可跟踪性，不把README中的“绝对深度”措辞升级为独立计量认证。
 
@@ -15,7 +15,7 @@
 
 **同尺寸、同stem和README约定不等于已经独立核实像素级配准正确。** 图中的两例来自每组编号1，图像与深度在物体轮廓上定性对应，但未据此给出配准误差或声称所有帧同时曝光。
 
-![声明配准页、深度及有效区域](../../../tmp/calibration/20261009_historical_tof_checks/tof_declared_pairs.png)
+![声明配准页、深度及有效区域](../evidence/20261009_historical_tof_checks/tof_declared_pairs.png)
 
 ## 页间一致性：固定页面，不猜角坐标
 
@@ -32,7 +32,7 @@
 
 ## 来源与归档关系
 
-两组各自的zip中，README和两份小ToF MAT与现有目录逐字节同值；这是三个明确成员的绑定证据，不是全归档相等证明。全新顶层归档补查见[archive_headers.md](../../../tmp/calibration/20261009_historical_synthesis/archive_headers.md)：26个zip/7z只读头检查，25个zip可列成员；`E:/rawdata/20251222.7z`由7-Zip报告`Unexpected end of archive`，当前不能完整列出。没有解压、修复或覆盖它，已解码的1222数据不因此作废。
+两组各自的zip中，README和两份小ToF MAT与现有目录逐字节同值；这是三个明确成员的绑定证据，不是全归档相等证明。全新顶层归档补查见[archive_headers.md](../evidence/20261009_historical_synthesis/archive_headers.md)：26个zip/7z只读头检查，25个zip可列成员；`E:/rawdata/20251222.7z`由7-Zip报告`Unexpected end of archive`，当前不能完整列出。没有解压、修复或覆盖它，已解码的1222数据不因此作废。
 
 ## 当前可以和不能做的事
 

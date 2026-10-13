@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -278,10 +279,22 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
 
     tmp_links = 0
     for md in (REPO / "docs/calibration").rglob("*.md"):
-        if "registry" in md.parts:
+        if "registry" in md.parts or "evidence" in md.parts:
             continue
         tmp_links += len(re.findall(r"\]\((?:\.\./)+tmp/", md.read_text(encoding="utf-8")))
-    return errors, warnings, {"markdown_links_into_unversioned_tmp": tmp_links}
+
+    # versioned evidence copies must stay byte-identical to what the manifest recorded
+    manifest = REPO / "docs/calibration/evidence/MANIFEST.json"
+    evidence_files = 0
+    if manifest.is_file():
+        for item in json.loads(manifest.read_text(encoding="utf-8")):
+            path = manifest.parent / item["path"]
+            evidence_files += 1
+            if not path.is_file():
+                errors.append(f"evidence copy missing: {item['path']}")
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
+                errors.append(f"evidence copy changed since copied: {item['path']}")
+    return errors, warnings, {"markdown_links_into_unversioned_tmp": tmp_links, "evidence_files": evidence_files}
 
 
 def as_list(value):
@@ -1059,7 +1072,7 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
     for entry in v2:
         status_counts[entry["status"]] += 1
     lines = ["# 登记校验结果", "", GEN,
-             f"- V1 结构：{len(errors)} 错误，{len(warnings)} 提示；docs/calibration 中指向未版本化 tmp/ 的链接 {metrics['markdown_links_into_unversioned_tmp']} 处",
+             f"- V1 结构：{len(errors)} 错误，{len(warnings)} 提示；docs/calibration 中指向未版本化 tmp/ 的链接 {metrics['markdown_links_into_unversioned_tmp']} 处；版本化证据副本 {metrics['evidence_files']} 个（逐个核对sha256）",
              "- V2 数值：" + "，".join(f"{k} {v}" for k, v in sorted(status_counts.items())),
              "- 头条计数：" + "，".join(f"{c['id']} {'一致' if c['ok'] else '不一致'}" for c in counts),
              "- V3 已登记文档问题：" + "，".join(f"{i['id']} {i['state']}" for i in v3), ""]
@@ -1132,7 +1145,7 @@ def main():
     (VIEWS / "validation.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
     status_counts = _count(e["status"] for e in v2)
-    print(f"V1 errors={len(v1[0])} warnings={len(v1[1])} tmp_links={v1[2]['markdown_links_into_unversioned_tmp']}")
+    print(f"V1 errors={len(v1[0])} warnings={len(v1[1])} tmp_links={v1[2]['markdown_links_into_unversioned_tmp']} evidence_files={v1[2]['evidence_files']}")
     print("V2 " + " ".join(f"{k}={v}" for k, v in sorted(status_counts.items())))
     print("V3 " + " ".join(f"{i['id']}={i['state']}" for i in v3))
     print("counts " + " ".join(f"{c['id']}={c['computed']}{'' if c['ok'] else '(reported ' + c['reported'] + ')'}" for c in counts))

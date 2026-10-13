@@ -91,7 +91,7 @@
 
 半强度四格22/33帧胜，帧级p=0.083–0.097；帧平衡19/33帧胜，p=0.416–0.469。帧平衡的差值中位可达−18.9mm但均值≈0，又一次说明仅报中位改善会遗漏尾部损失。保留原始与校正两分支；本轮未得到能稳定替代原方案的0319修正。
 
-![0319尾部与候选](../../../tmp/calibration/20261009_observer_failure_followup/0319_tail_panels.png)
+![0319尾部与候选](../evidence/20261009_observer_failure_followup/0319_tail_panels.png)
 
 ## 2. 0524：第三观察器与共同口径
 
@@ -134,7 +134,7 @@ A逐帧12/12都劣于B和C，四个交叉格帧级Wilcoxon均`p=0.000488`。B−
 
 本表C=22.7mm不能直接拿去与E19全27帧/36视角的约21mm比较方法收益：样本、视角、拟合聚合口径均已改变。本实验的有效比较是同表A/B/C之间。
 
-![0524三观察器](../../../tmp/calibration/20261009_observer_failure_followup/0524_three_observers.png)
+![0524三观察器](../evidence/20261009_observer_failure_followup/0524_three_observers.png)
 
 ## 3. 产物、复跑和边界
 

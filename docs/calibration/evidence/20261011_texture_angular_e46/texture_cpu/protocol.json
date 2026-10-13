@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-11",
+  "source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261009_natural_texture_e38",
+  "planned_datasets": [
+    "20251031",
+    "20251222",
+    "20260524",
+    "20260526",
+    "20260526_2"
+  ],
+  "device": "cpu",
+  "geometry_backend": "batched",
+  "image_storage": "file-backed original float32 image planes; training indexed by source frame without full-image copies",
+  "methods": [
+    "curve_only",
+    "free_corner",
+    "linear_corner",
+    "free_geometry",
+    "free_joint5",
+    "free_joint005",
+    "linear_geometry",
+    "linear_joint5",
+    "linear_joint005"
+  ],
+  "iterations": 180,
+  "points_per_cell": 96,
+  "seed": 38,
+  "models": {
+    "free_geometry": [
+      "free_corner",
+      5.0,
+      0.0
+    ],
+    "free_joint5": [
+      "free_corner",
+      5.0,
+      1.0
+    ],
+    "free_joint005": [
+      "free_corner",
+      0.05,
+      1.0
+    ],
+    "linear_geometry": [
+      "linear_corner",
+      5.0,
+      0.0
+    ],
+    "linear_joint5": [
+      "linear_corner",
+      5.0,
+      1.0
+    ],
+    "linear_joint005": [
+      "linear_corner",
+      0.05,
+      1.0
+    ]
+  },
+  "source_domain": "E38 MAT nativeXY0 corners; original independent8side LK; actual prefield selected images; not E45 encoded observations",
+  "split": "Original E38 source-key checkerindex5 and within-real-groupindex5; every testsource once; common all8 positive trainingpoints",
+  "field": "Original nativeXY3x4 bilinear field; free8-view or Fv=B(x)*uvXY linear coupling; no center-motion parameter",
+  "targets": "Same per-frame along/transverse Charbonnier plus group-balanced affine photometric loss and canonical increment regularizer",
+  "reference": "Existing archived K/T and SL-derived referenceZ stay fixed; no physical-depth certification",
+  "scope": "All RAW/production/device/remote read-only; no model inference; current White unchanged; no weight selection using tests"
+}

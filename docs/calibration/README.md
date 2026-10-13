@@ -138,7 +138,7 @@
 | 生产算法与配置 | 现有`algorithms/`、`pipelines/`、`configs/`；研究检查不悄悄覆盖生产资产 |
 | 可复用审计/检查工具 | 现有`scripts/`；本次已有audit/check/preview脚本 |
 | 每次实验的命令、输入、指标、结果解释 | 后续写`docs/calibration/experiments/YYYYMMDD_主题.md`，由本页链接；文件按完成的工作创建 |
-| 大型中间产物 | 采用独立`tmp/calibration/YYYYMMDD_主题/`或计算机器上的对应输出目录，报告写真实绝对路径；需要长期复用的小证据随报告保存 |
+| 大型中间产物 | 采用独立`tmp/calibration/YYYYMMDD_主题/`或计算机器上的对应输出目录，报告写真实绝对路径；报告引用的小表、summary和图复制到[evidence/](evidence/README.md)（与tmp同相对路径，哈希登记），链接指向副本 |
 | 历史盘点与证据 | 继续保留`docs/calibration_audit_20260925/`，不搬动已引用的数GB/TB原始数据 |
 
 日常继续工作应打开本仓库项目；AISecretary不是这项实验的代码或数据主目录。此入口及小报告可随仓库版本管理，原始大数据不因建立大本营而复制进Git。

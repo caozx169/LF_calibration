@@ -1,0 +1,4224 @@
+{
+  "date": "2026-10-09",
+  "frames": [
+    {
+      "dataset": "20250505",
+      "set": "focus1",
+      "source": "D:\\BBNC\\Dataset\\20250505\\raw\\lf\\focus1\\01.tif",
+      "key": "20250505__focus1__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          -0.12874422162771226,
+          269.1644958496104
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 206,
+      "modes": {
+        "raw": {
+          "valid_observations": 6889,
+          "possible_observations": 7200,
+          "all_view_features": 227,
+          "valid_features_per_local_page": [
+            258,
+            281,
+            290,
+            292,
+            293,
+            295,
+            300,
+            295,
+            295,
+            293,
+            289,
+            281,
+            271,
+            264,
+            284,
+            289,
+            292,
+            293,
+            295,
+            294,
+            295,
+            295,
+            293,
+            289,
+            273
+          ],
+          "forward_backward_native_px": {
+            "n": 6889,
+            "p05": 0.0004158046212978662,
+            "median": 0.0075250607915222645,
+            "p95": 0.23398755192756635
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6816,
+            "p05": 0.0004145209095440805,
+            "median": 0.007313329493626952,
+            "p95": 0.21843085810542107
+          },
+          "common_forward_backward_native_px": {
+            "n": 4944,
+            "p05": 0.0003629933635238558,
+            "median": 0.005371685838326812,
+            "p95": 0.1485746882855892
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 4944,
+            "p05": 0.0007496565580368043,
+            "median": 0.015646062791347504,
+            "p95": 0.0980016842484474
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 5150,
+              "p05": 0.037614302716367315,
+              "median": 0.19140556039731632,
+              "p95": 0.9795757213820667
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 5150,
+              "p05": 0.02433831303802316,
+              "median": 0.13188545154552328,
+              "p95": 0.8560956877373564
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 4944,
+              "p05": 0.04193562214349603,
+              "median": 0.21999270724161388,
+              "p95": 1.2243730708251415
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 4944,
+              "p05": 0.03034890644723661,
+              "median": 0.17039900809798303,
+              "p95": 1.2010037219488787
+            },
+            "linear_fit_rms_native_px": 0.5544409987713916,
+            "quadratic_fit_rms_native_px": 0.46161163664323,
+            "linear_leave_view_out_mean_native_px": 0.3831302283742363,
+            "quadratic_leave_view_out_mean_native_px": 0.3547304222738422,
+            "quadratic_leave_view_out_better_fraction": 0.6043689320388349,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.12771007612474544,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.11824347409128073
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 6930,
+          "possible_observations": 7200,
+          "all_view_features": 234,
+          "valid_features_per_local_page": [
+            257,
+            280,
+            289,
+            293,
+            293,
+            295,
+            300,
+            295,
+            295,
+            293,
+            287,
+            280,
+            284,
+            291,
+            287,
+            284,
+            290,
+            292,
+            295,
+            294,
+            295,
+            295,
+            292,
+            289,
+            285
+          ],
+          "forward_backward_native_px": {
+            "n": 6930,
+            "p05": 0.00043444594484753907,
+            "median": 0.006638908758759499,
+            "p95": 0.2057153001427649
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6816,
+            "p05": 0.00043444594484753907,
+            "median": 0.00638976413756609,
+            "p95": 0.17744045704603195
+          },
+          "common_forward_backward_native_px": {
+            "n": 4944,
+            "p05": 0.0003821111749857664,
+            "median": 0.004993766313418746,
+            "p95": 0.0997166804969309
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 4944,
+            "p05": 0.0008141743019223214,
+            "median": 0.01578010618686676,
+            "p95": 0.0919273257255554
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 5150,
+              "p05": 0.04002815026658828,
+              "median": 0.17073723012255637,
+              "p95": 0.9130527113721901
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 5150,
+              "p05": 0.022701999036323896,
+              "median": 0.13065453890037992,
+              "p95": 0.8395465889204125
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 4944,
+              "p05": 0.044127670503199996,
+              "median": 0.19541553368610576,
+              "p95": 1.129756440534723
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 4944,
+              "p05": 0.028790927705214568,
+              "median": 0.17328140914229645,
+              "p95": 1.1938971808798717
+            },
+            "linear_fit_rms_native_px": 0.4998798937050457,
+            "quadratic_fit_rms_native_px": 0.41804388711764295,
+            "linear_leave_view_out_mean_native_px": 0.35241692091670984,
+            "quadratic_leave_view_out_mean_native_px": 0.3423783156303648,
+            "quadratic_leave_view_out_better_fraction": 0.5841423948220065,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.11747230697223661,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.1141261052101216
+          }
+        }
+      },
+      "seconds": 2.484000000054948,
+      "same_seed_narrow_common": 290,
+      "same_seed_wide_common": 206,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          412.6009216308594,
+          1.9554545879364014
+        ],
+        [
+          2147.089111328125,
+          1607.3836669921875
+        ]
+      ]
+    },
+    {
+      "dataset": "20250505",
+      "set": "focus2",
+      "source": "D:\\BBNC\\Dataset\\20250505\\raw\\lf\\focus2\\01.tif",
+      "key": "20250505__focus2__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          -0.10887748450040817,
+          218.66079864502416
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 182,
+      "modes": {
+        "raw": {
+          "valid_observations": 6748,
+          "possible_observations": 7200,
+          "all_view_features": 215,
+          "valid_features_per_local_page": [
+            263,
+            273,
+            280,
+            283,
+            284,
+            291,
+            300,
+            297,
+            291,
+            289,
+            285,
+            269,
+            260,
+            248,
+            264,
+            276,
+            294,
+            294,
+            298,
+            297,
+            296,
+            294,
+            289,
+            273,
+            260
+          ],
+          "forward_backward_native_px": {
+            "n": 6748,
+            "p05": 0.0005081628652988002,
+            "median": 0.007255604257807136,
+            "p95": 0.21728150397539128
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6559,
+            "p05": 0.0004993663227651271,
+            "median": 0.007134184241294861,
+            "p95": 0.19700366556644378
+          },
+          "common_forward_backward_native_px": {
+            "n": 4368,
+            "p05": 0.0004525606986135245,
+            "median": 0.006245966535061598,
+            "p95": 0.13163509890437122
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 4368,
+            "p05": 0.001271437108516693,
+            "median": 0.019196152687072754,
+            "p95": 0.12069085165858259
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 4550,
+              "p05": 0.055754665520969755,
+              "median": 0.22332403647679644,
+              "p95": 1.0173827447896988
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 4550,
+              "p05": 0.02841903184158243,
+              "median": 0.18379554319241015,
+              "p95": 0.8559791413069077
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 4368,
+              "p05": 0.06429258152744538,
+              "median": 0.2601621350618879,
+              "p95": 1.2263282819744978
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 4368,
+              "p05": 0.03829902027377796,
+              "median": 0.23054528482051512,
+              "p95": 1.253479928920603
+            },
+            "linear_fit_rms_native_px": 0.570780876498429,
+            "quadratic_fit_rms_native_px": 0.47658603390522664,
+            "linear_leave_view_out_mean_native_px": 0.4153352613013113,
+            "quadratic_leave_view_out_mean_native_px": 0.4135205228231452,
+            "quadratic_leave_view_out_better_fraction": 0.5627289377289377,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.1384450871004371,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.13784017427438175
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 6657,
+          "possible_observations": 7200,
+          "all_view_features": 200,
+          "valid_features_per_local_page": [
+            226,
+            256,
+            279,
+            282,
+            290,
+            295,
+            300,
+            297,
+            288,
+            284,
+            260,
+            253,
+            246,
+            267,
+            280,
+            278,
+            286,
+            295,
+            298,
+            297,
+            295,
+            292,
+            283,
+            271,
+            259
+          ],
+          "forward_backward_native_px": {
+            "n": 6657,
+            "p05": 0.0005475680809468031,
+            "median": 0.007419256959110498,
+            "p95": 0.21603717207908624
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6559,
+            "p05": 0.0005370816797949374,
+            "median": 0.007389196660369635,
+            "p95": 0.21013879925012585
+          },
+          "common_forward_backward_native_px": {
+            "n": 4368,
+            "p05": 0.0004811211838386953,
+            "median": 0.0065485769882798195,
+            "p95": 0.13787739053368542
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 4368,
+            "p05": 0.0014502882957458498,
+            "median": 0.020465679466724396,
+            "p95": 0.12160269320011136
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 4550,
+              "p05": 0.053312569750695114,
+              "median": 0.21797955380809728,
+              "p95": 0.983844515897301
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 4550,
+              "p05": 0.029115572270287007,
+              "median": 0.17404976904176112,
+              "p95": 0.8121820469533264
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 4368,
+              "p05": 0.06109896503041275,
+              "median": 0.2502930782618351,
+              "p95": 1.2041570768223226
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 4368,
+              "p05": 0.038721667645394024,
+              "median": 0.21879739810475252,
+              "p95": 1.2363085028145302
+            },
+            "linear_fit_rms_native_px": 0.5082331248156958,
+            "quadratic_fit_rms_native_px": 0.40877492187510434,
+            "linear_leave_view_out_mean_native_px": 0.4016694446057123,
+            "quadratic_leave_view_out_mean_native_px": 0.3907524638586938,
+            "quadratic_leave_view_out_better_fraction": 0.5698260073260073,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.13388981486857077,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.13025082128623125
+          }
+        }
+      },
+      "seconds": 2.4530000000959262,
+      "same_seed_narrow_common": 283,
+      "same_seed_wide_common": 182,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          434.1109313964844,
+          1.9554545879364014
+        ],
+        [
+          2143.17822265625,
+          1605.42822265625
+        ]
+      ]
+    },
+    {
+      "dataset": "20250702",
+      "set": "center",
+      "source": "D:\\BBNC\\Dataset\\20250702\\raw\\lf\\center\\01.tif",
+      "key": "20250702__center__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          1.9906193709373474,
+          255.0
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 278,
+      "common_all_views_both_modes": 210,
+      "modes": {
+        "raw": {
+          "valid_observations": 6457,
+          "possible_observations": 6672,
+          "all_view_features": 215,
+          "valid_features_per_local_page": [
+            261,
+            271,
+            278,
+            278,
+            278,
+            278,
+            278,
+            278,
+            277,
+            277,
+            276,
+            267,
+            257,
+            234,
+            237,
+            257,
+            272,
+            277,
+            278,
+            278,
+            278,
+            278,
+            278,
+            268,
+            246
+          ],
+          "forward_backward_native_px": {
+            "n": 6457,
+            "p05": 0.00037742251879535615,
+            "median": 0.012172241695225239,
+            "p95": 0.2660044729709625
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6444,
+            "p05": 0.00037742251879535615,
+            "median": 0.012061660178005695,
+            "p95": 0.2613894149661057
+          },
+          "common_forward_backward_native_px": {
+            "n": 5040,
+            "p05": 0.00036907405592501163,
+            "median": 0.011537111829966307,
+            "p95": 0.2227569527924062
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 5040,
+            "p05": 0.0008729569613933563,
+            "median": 0.018627449870109558,
+            "p95": 0.12802313193678858
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 5250,
+              "p05": 0.05195922885870238,
+              "median": 0.21104432741579393,
+              "p95": 0.8878832683181359
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 5250,
+              "p05": 0.019430182538896414,
+              "median": 0.11101667585922734,
+              "p95": 0.39540958320253244
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 5040,
+              "p05": 0.05811078794018198,
+              "median": 0.23813239886992082,
+              "p95": 1.0749793174066467
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 5040,
+              "p05": 0.025411943320584923,
+              "median": 0.13943320447725227,
+              "p95": 0.705067232018555
+            },
+            "linear_fit_rms_native_px": 0.4399030028175738,
+            "quadratic_fit_rms_native_px": 0.19455370279818562,
+            "linear_leave_view_out_mean_native_px": 0.35438892522707277,
+            "quadratic_leave_view_out_mean_native_px": 0.21249432757782458,
+            "quadratic_leave_view_out_better_fraction": 0.7160714285714286,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.11812964174235759,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.07083144252594152
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 6453,
+          "possible_observations": 6672,
+          "all_view_features": 211,
+          "valid_features_per_local_page": [
+            261,
+            270,
+            278,
+            278,
+            278,
+            278,
+            278,
+            278,
+            277,
+            278,
+            276,
+            267,
+            252,
+            233,
+            236,
+            259,
+            272,
+            277,
+            278,
+            278,
+            278,
+            278,
+            278,
+            268,
+            247
+          ],
+          "forward_backward_native_px": {
+            "n": 6453,
+            "p05": 0.00037742251879535615,
+            "median": 0.012489349581301212,
+            "p95": 0.27103664875030514
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6444,
+            "p05": 0.00037742251879535615,
+            "median": 0.012442425359040499,
+            "p95": 0.2708753928542137
+          },
+          "common_forward_backward_native_px": {
+            "n": 5040,
+            "p05": 0.00037742251879535615,
+            "median": 0.011893616523593664,
+            "p95": 0.23241131529212036
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 5040,
+            "p05": 0.000857844203710556,
+            "median": 0.01936274766921997,
+            "p95": 0.1297962792217732
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 5250,
+              "p05": 0.052769465564330945,
+              "median": 0.21788483059631597,
+              "p95": 0.9086466189816682
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 5250,
+              "p05": 0.019326966257512086,
+              "median": 0.11143770491885377,
+              "p95": 0.39779508903868716
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 5040,
+              "p05": 0.05859296354620284,
+              "median": 0.24433660513231803,
+              "p95": 1.1029184579268716
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 5040,
+              "p05": 0.024982405483572515,
+              "median": 0.13943443991884524,
+              "p95": 0.7061314195589331
+            },
+            "linear_fit_rms_native_px": 0.45086507948658106,
+            "quadratic_fit_rms_native_px": 0.1940280738206664,
+            "linear_leave_view_out_mean_native_px": 0.3636143229395064,
+            "quadratic_leave_view_out_mean_native_px": 0.21220730622899137,
+            "quadratic_leave_view_out_better_fraction": 0.7257936507936508,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.1212047743131688,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.07073576874299713
+          }
+        }
+      },
+      "seconds": 2.452999999979511,
+      "same_seed_narrow_common": 276,
+      "same_seed_wide_common": 210,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          5.866364002227783,
+          277.674560546875
+        ],
+        [
+          1928.0782470703125,
+          1253.4464111328125
+        ]
+      ]
+    },
+    {
+      "dataset": "20250702",
+      "set": "random",
+      "source": "D:\\BBNC\\Dataset\\20250702\\raw\\lf\\random\\01.tif",
+      "key": "20250702__random__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          1.9971494317054748,
+          255.0
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 297,
+      "common_all_views_both_modes": 243,
+      "modes": {
+        "raw": {
+          "valid_observations": 6964,
+          "possible_observations": 7128,
+          "all_view_features": 246,
+          "valid_features_per_local_page": [
+            285,
+            292,
+            296,
+            297,
+            297,
+            297,
+            297,
+            297,
+            296,
+            297,
+            295,
+            289,
+            277,
+            262,
+            266,
+            281,
+            293,
+            297,
+            297,
+            297,
+            297,
+            296,
+            296,
+            292,
+            275
+          ],
+          "forward_backward_native_px": {
+            "n": 6964,
+            "p05": 0.00032136368099600077,
+            "median": 0.010778875090181828,
+            "p95": 0.2605279371142387
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6952,
+            "p05": 0.00032136368099600077,
+            "median": 0.010703522246330976,
+            "p95": 0.2562909722328186
+          },
+          "common_forward_backward_native_px": {
+            "n": 5832,
+            "p05": 0.00032136368099600077,
+            "median": 0.010604686103761196,
+            "p95": 0.22226863875985145
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 5832,
+            "p05": 0.0008543884381651879,
+            "median": 0.020343095064163208,
+            "p95": 0.13531903177499766
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 6075,
+              "p05": 0.05357349937975272,
+              "median": 0.21714625557943473,
+              "p95": 0.8316515780478947
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 6075,
+              "p05": 0.01969535880055934,
+              "median": 0.11957322206770438,
+              "p95": 0.39141960180430707
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 5832,
+              "p05": 0.059618944319556146,
+              "median": 0.24452810261606245,
+              "p95": 1.0246369773122044
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 5832,
+              "p05": 0.026541168498942506,
+              "median": 0.15004351541019104,
+              "p95": 0.7248717846835231
+            },
+            "linear_fit_rms_native_px": 0.43608424014788294,
+            "quadratic_fit_rms_native_px": 0.2192600337519376,
+            "linear_leave_view_out_mean_native_px": 0.34931226169858487,
+            "quadratic_leave_view_out_mean_native_px": 0.22512692374857182,
+            "quadratic_leave_view_out_better_fraction": 0.6973593964334706,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.11643742056619495,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.07504230791619061
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 6958,
+          "possible_observations": 7128,
+          "all_view_features": 243,
+          "valid_features_per_local_page": [
+            282,
+            292,
+            296,
+            297,
+            297,
+            297,
+            297,
+            297,
+            296,
+            297,
+            295,
+            288,
+            274,
+            263,
+            268,
+            281,
+            293,
+            297,
+            297,
+            297,
+            297,
+            296,
+            296,
+            291,
+            274
+          ],
+          "forward_backward_native_px": {
+            "n": 6958,
+            "p05": 0.00030428776517510414,
+            "median": 0.010944276582449675,
+            "p95": 0.2646992847323416
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 6952,
+            "p05": 0.00030428776517510414,
+            "median": 0.010917316656559706,
+            "p95": 0.26385448575019815
+          },
+          "common_forward_backward_native_px": {
+            "n": 5832,
+            "p05": 0.00030428776517510414,
+            "median": 0.010925223585218191,
+            "p95": 0.22686170861124982
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 5832,
+            "p05": 0.0008331388235092163,
+            "median": 0.020710773766040802,
+            "p95": 0.13693895190954206
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 6075,
+              "p05": 0.05452409296554084,
+              "median": 0.22189627452060418,
+              "p95": 0.8486352557621841
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 6075,
+              "p05": 0.019912762208279332,
+              "median": 0.11940084893832037,
+              "p95": 0.3920923403696243
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 5832,
+              "p05": 0.061246385276478896,
+              "median": 0.24896630936447833,
+              "p95": 1.04596657714455
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 5832,
+              "p05": 0.02682580235127896,
+              "median": 0.15002293430973046,
+              "p95": 0.7256684112475401
+            },
+            "linear_fit_rms_native_px": 0.44779645478484026,
+            "quadratic_fit_rms_native_px": 0.22134350210454412,
+            "linear_leave_view_out_mean_native_px": 0.35733539486218485,
+            "quadratic_leave_view_out_mean_native_px": 0.2252640042975686,
+            "quadratic_leave_view_out_better_fraction": 0.7073045267489712,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.11911179828739495,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.07508800143252287
+          }
+        }
+      },
+      "seconds": 2.469000000040978,
+      "same_seed_narrow_common": 296,
+      "same_seed_wide_common": 243,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          5.866364002227783,
+          275.7191162109375
+        ],
+        [
+          1926.122802734375,
+          1253.4464111328125
+        ]
+      ]
+    },
+    {
+      "dataset": "20251021",
+      "set": "center",
+      "source": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\center\\01.tif",
+      "key": "20251021__center__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          12.147979831695556,
+          255.0
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 240,
+      "common_all_views_both_modes": 3,
+      "modes": {
+        "raw": {
+          "valid_observations": 4738,
+          "possible_observations": 5760,
+          "all_view_features": 14,
+          "valid_features_per_local_page": [
+            167,
+            223,
+            231,
+            238,
+            238,
+            239,
+            240,
+            239,
+            238,
+            236,
+            221,
+            175,
+            119,
+            121,
+            177,
+            208,
+            216,
+            231,
+            239,
+            239,
+            231,
+            187,
+            154,
+            89,
+            82
+          ],
+          "forward_backward_native_px": {
+            "n": 4738,
+            "p05": 0.00031023242772789674,
+            "median": 0.004505089949816465,
+            "p95": 0.2164462551474569
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4543,
+            "p05": 0.00030555701232515275,
+            "median": 0.004090066999197006,
+            "p95": 0.14609866887331008
+          },
+          "common_forward_backward_native_px": {
+            "n": 72,
+            "p05": 0.0002141004937584512,
+            "median": 0.006853202125057578,
+            "p95": 0.35911923050880457
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 72,
+            "p05": 0.0,
+            "median": 0.06173408031463623,
+            "p95": 0.7464246511459351
+          },
+          "epi_status": "insufficient_common_tracks"
+        },
+        "exposure_normalized": {
+          "valid_observations": 4708,
+          "possible_observations": 5760,
+          "all_view_features": 7,
+          "valid_features_per_local_page": [
+            169,
+            221,
+            230,
+            238,
+            238,
+            239,
+            240,
+            239,
+            238,
+            236,
+            227,
+            175,
+            116,
+            137,
+            184,
+            208,
+            218,
+            231,
+            239,
+            239,
+            231,
+            187,
+            154,
+            77,
+            37
+          ],
+          "forward_backward_native_px": {
+            "n": 4708,
+            "p05": 0.00030555701232515275,
+            "median": 0.004341239109635353,
+            "p95": 0.22193147838115637
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4543,
+            "p05": 0.000300563289783895,
+            "median": 0.003960236441344023,
+            "p95": 0.13057929724454861
+          },
+          "common_forward_backward_native_px": {
+            "n": 72,
+            "p05": 0.00018326904973946513,
+            "median": 0.005532715702429414,
+            "p95": 0.30260422676801696
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 72,
+            "p05": 0.0,
+            "median": 0.06173408031463623,
+            "p95": 0.6987706542015075
+          },
+          "epi_status": "insufficient_common_tracks"
+        }
+      },
+      "seconds": 0.43700000003445894,
+      "same_seed_narrow_common": 223,
+      "same_seed_wide_common": 3,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          3.0,
+          3.0
+        ],
+        [
+          683.0,
+          535.0
+        ]
+      ]
+    },
+    {
+      "dataset": "20251021",
+      "set": "checkboard",
+      "source": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\checkboard\\01.tif",
+      "key": "20251021__checkboard__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          13.056467247009277,
+          255.0
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 29,
+      "modes": {
+        "raw": {
+          "valid_observations": 5931,
+          "possible_observations": 7200,
+          "all_view_features": 43,
+          "valid_features_per_local_page": [
+            119,
+            225,
+            280,
+            297,
+            297,
+            297,
+            300,
+            297,
+            296,
+            296,
+            281,
+            229,
+            85,
+            121,
+            199,
+            246,
+            279,
+            297,
+            298,
+            298,
+            297,
+            295,
+            281,
+            212,
+            109
+          ],
+          "forward_backward_native_px": {
+            "n": 5931,
+            "p05": 0.0003379388799658045,
+            "median": 0.00373488268814981,
+            "p95": 0.14147015661001205
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5878,
+            "p05": 0.00033692199940560386,
+            "median": 0.003677225671708584,
+            "p95": 0.13857592344284053
+          },
+          "common_forward_backward_native_px": {
+            "n": 696,
+            "p05": 0.00028747590840794146,
+            "median": 0.004160918295383453,
+            "p95": 0.1411849781870842
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 696,
+            "p05": 0.0026003457605838776,
+            "median": 0.03819699585437775,
+            "p95": 0.16986063867807388
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 725,
+              "p05": 0.03230035248114792,
+              "median": 0.24334579980180585,
+              "p95": 0.8693010843670252
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 725,
+              "p05": 0.025754879458233137,
+              "median": 0.22184008759856855,
+              "p95": 0.8493502532167969
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 696,
+              "p05": 0.03530494723004186,
+              "median": 0.2992845499356197,
+              "p95": 1.1749922273316726
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 696,
+              "p05": 0.0330457177029108,
+              "median": 0.3145097744555275,
+              "p95": 1.6858315016073426
+            },
+            "linear_fit_rms_native_px": 0.460946064228779,
+            "quadratic_fit_rms_native_px": 0.4038556787228689,
+            "linear_leave_view_out_mean_native_px": 0.390773664047797,
+            "quadratic_leave_view_out_mean_native_px": 0.45272000798802076,
+            "quadratic_leave_view_out_better_fraction": 0.5057471264367817,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.390773664047797,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.45272000798802076
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 6461,
+          "possible_observations": 7200,
+          "all_view_features": 137,
+          "valid_features_per_local_page": [
+            225,
+            241,
+            285,
+            297,
+            297,
+            297,
+            300,
+            297,
+            296,
+            296,
+            285,
+            262,
+            205,
+            212,
+            238,
+            247,
+            281,
+            297,
+            298,
+            298,
+            297,
+            295,
+            280,
+            231,
+            204
+          ],
+          "forward_backward_native_px": {
+            "n": 6461,
+            "p05": 0.0003571990819182247,
+            "median": 0.0047826506197452545,
+            "p95": 0.1879013180732727
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5878,
+            "p05": 0.00033974775433307517,
+            "median": 0.003823159961029887,
+            "p95": 0.11002815030515183
+          },
+          "common_forward_backward_native_px": {
+            "n": 696,
+            "p05": 0.00028747590840794146,
+            "median": 0.004556560888886452,
+            "p95": 0.13149314373731613
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 696,
+            "p05": 0.002704717218875885,
+            "median": 0.04249386116862297,
+            "p95": 0.26213231682777405
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 725,
+              "p05": 0.041658458204390736,
+              "median": 0.2532045719591194,
+              "p95": 0.7627500575744871
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 725,
+              "p05": 0.027884644211031276,
+              "median": 0.21043510755270817,
+              "p95": 0.8099296063846527
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 696,
+              "p05": 0.045673668543337445,
+              "median": 0.2948681046779367,
+              "p95": 1.1065026457954141
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 696,
+              "p05": 0.03400659606390803,
+              "median": 0.2915270284456525,
+              "p95": 1.641572186787501
+            },
+            "linear_fit_rms_native_px": 0.4166584420455641,
+            "quadratic_fit_rms_native_px": 0.37437011226992584,
+            "linear_leave_view_out_mean_native_px": 0.37826318045215096,
+            "quadratic_leave_view_out_mean_native_px": 0.42965394721364,
+            "quadratic_leave_view_out_better_fraction": 0.5186781609195402,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.37826318045215096,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.42965394721364
+          }
+        }
+      },
+      "seconds": 0.43700000003445894,
+      "same_seed_narrow_common": 295,
+      "same_seed_wide_common": 29,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          689.0,
+          535.0
+        ]
+      ]
+    },
+    {
+      "dataset": "20251021",
+      "set": "mtf",
+      "source": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\mtf\\01.tif",
+      "key": "20251021__mtf__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          36.342655181884766,
+          255.0
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 0,
+      "modes": {
+        "raw": {
+          "valid_observations": 5013,
+          "possible_observations": 7200,
+          "all_view_features": 0,
+          "valid_features_per_local_page": [
+            166,
+            246,
+            270,
+            294,
+            299,
+            299,
+            300,
+            299,
+            297,
+            278,
+            225,
+            85,
+            16,
+            8,
+            163,
+            263,
+            257,
+            292,
+            299,
+            298,
+            242,
+            220,
+            150,
+            47,
+            0
+          ],
+          "forward_backward_native_px": {
+            "n": 5013,
+            "p05": 0.0004328752576839179,
+            "median": 0.005359376780688763,
+            "p95": 0.10337072461843456
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4906,
+            "p05": 0.00042731418943731114,
+            "median": 0.005116554209962487,
+            "p95": 0.0928175263106823
+          },
+          "common_forward_backward_native_px": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "epi_status": "insufficient_common_tracks"
+        },
+        "exposure_normalized": {
+          "valid_observations": 5066,
+          "possible_observations": 7200,
+          "all_view_features": 0,
+          "valid_features_per_local_page": [
+            163,
+            241,
+            268,
+            293,
+            299,
+            299,
+            300,
+            299,
+            297,
+            283,
+            253,
+            85,
+            15,
+            9,
+            181,
+            262,
+            253,
+            292,
+            299,
+            298,
+            243,
+            223,
+            156,
+            52,
+            3
+          ],
+          "forward_backward_native_px": {
+            "n": 5066,
+            "p05": 0.0004401307669468224,
+            "median": 0.005269750254228711,
+            "p95": 0.1182947400957346
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4906,
+            "p05": 0.0004227931203786284,
+            "median": 0.004952249815687537,
+            "p95": 0.09046359360218048
+          },
+          "common_forward_backward_native_px": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "epi_status": "insufficient_common_tracks"
+        }
+      },
+      "seconds": 0.43799999996554106,
+      "same_seed_narrow_common": 235,
+      "same_seed_wide_common": 0,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          7.0,
+          3.0
+        ],
+        [
+          699.0,
+          535.0
+        ]
+      ]
+    },
+    {
+      "dataset": "20251021",
+      "set": "random",
+      "source": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\random\\01.tif",
+      "key": "20251021__random__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          9.027017402648926,
+          137.620526123047
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 0,
+      "modes": {
+        "raw": {
+          "valid_observations": 5398,
+          "possible_observations": 7200,
+          "all_view_features": 0,
+          "valid_features_per_local_page": [
+            174,
+            254,
+            284,
+            299,
+            300,
+            300,
+            300,
+            300,
+            300,
+            296,
+            259,
+            167,
+            98,
+            98,
+            205,
+            262,
+            271,
+            296,
+            300,
+            300,
+            238,
+            197,
+            149,
+            49,
+            2
+          ],
+          "forward_backward_native_px": {
+            "n": 5398,
+            "p05": 0.0003597310278564692,
+            "median": 0.004999518860131502,
+            "p95": 0.16516160964965812
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4934,
+            "p05": 0.0003381972477654927,
+            "median": 0.004087262321263552,
+            "p95": 0.08339095264673207
+          },
+          "common_forward_backward_native_px": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "epi_status": "insufficient_common_tracks"
+        },
+        "exposure_normalized": {
+          "valid_observations": 5109,
+          "possible_observations": 7200,
+          "all_view_features": 0,
+          "valid_features_per_local_page": [
+            141,
+            256,
+            281,
+            299,
+            300,
+            300,
+            300,
+            300,
+            300,
+            297,
+            269,
+            78,
+            7,
+            15,
+            192,
+            258,
+            269,
+            296,
+            300,
+            300,
+            240,
+            198,
+            150,
+            48,
+            15
+          ],
+          "forward_backward_native_px": {
+            "n": 5109,
+            "p05": 0.00034808769123628736,
+            "median": 0.004259908571839333,
+            "p95": 0.09589874446392059
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4934,
+            "p05": 0.00033880010596476495,
+            "median": 0.003963732859119773,
+            "p95": 0.06792685016989697
+          },
+          "common_forward_backward_native_px": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 0,
+            "p05": null,
+            "median": null,
+            "p95": null
+          },
+          "epi_status": "insufficient_common_tracks"
+        }
+      },
+      "seconds": 0.43700000003445894,
+      "same_seed_narrow_common": 234,
+      "same_seed_wide_common": 0,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          690.0,
+          533.0
+        ]
+      ]
+    },
+    {
+      "dataset": "20251021",
+      "set": "real",
+      "source": "D:\\BBNC\\Dataset\\20251021\\raw\\lf\\real\\01.tif",
+      "key": "20251021__real__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          28.4787540435791,
+          255.0
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 300,
+      "common_all_views_both_modes": 4,
+      "modes": {
+        "raw": {
+          "valid_observations": 5445,
+          "possible_observations": 7200,
+          "all_view_features": 9,
+          "valid_features_per_local_page": [
+            102,
+            212,
+            276,
+            299,
+            299,
+            299,
+            300,
+            298,
+            298,
+            293,
+            279,
+            216,
+            63,
+            110,
+            193,
+            252,
+            258,
+            297,
+            299,
+            298,
+            284,
+            236,
+            160,
+            73,
+            51
+          ],
+          "forward_backward_native_px": {
+            "n": 5445,
+            "p05": 0.0004369452362880111,
+            "median": 0.0050291079096496105,
+            "p95": 0.16508198976516744
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5251,
+            "p05": 0.0004239637346472591,
+            "median": 0.004694948438555002,
+            "p95": 0.127507783472538
+          },
+          "common_forward_backward_native_px": {
+            "n": 96,
+            "p05": 0.0011532115167938173,
+            "median": 0.011649671010673046,
+            "p95": 0.11212587356567383
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 96,
+            "p05": 0.011864282190799713,
+            "median": 0.07169310748577118,
+            "p95": 0.33303751051425934
+          },
+          "epi_status": "insufficient_common_tracks"
+        },
+        "exposure_normalized": {
+          "valid_observations": 5625,
+          "possible_observations": 7200,
+          "all_view_features": 9,
+          "valid_features_per_local_page": [
+            191,
+            245,
+            281,
+            299,
+            299,
+            299,
+            300,
+            298,
+            298,
+            296,
+            287,
+            204,
+            105,
+            87,
+            233,
+            261,
+            258,
+            297,
+            299,
+            298,
+            283,
+            236,
+            155,
+            76,
+            40
+          ],
+          "forward_backward_native_px": {
+            "n": 5625,
+            "p05": 0.00042969139758497477,
+            "median": 0.0054177939891815186,
+            "p95": 0.17447471022605904
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5251,
+            "p05": 0.0004100041405763477,
+            "median": 0.004601100459694862,
+            "p95": 0.10066865757107735
+          },
+          "common_forward_backward_native_px": {
+            "n": 96,
+            "p05": 0.0010961692605633289,
+            "median": 0.011809051036834717,
+            "p95": 0.09146922454237938
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 96,
+            "p05": 0.012948073446750641,
+            "median": 0.07340879738330841,
+            "p95": 0.32029908895492554
+          },
+          "epi_status": "insufficient_common_tracks"
+        }
+      },
+      "seconds": 0.4369999999180436,
+      "same_seed_narrow_common": 282,
+      "same_seed_wide_common": 4,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          2.0,
+          1.0
+        ],
+        [
+          689.0,
+          528.0
+        ]
+      ]
+    },
+    {
+      "dataset": "20251024",
+      "set": "circle",
+      "source": "D:\\BBNC\\Dataset\\20251024\\raw\\lf\\circle\\01.tif",
+      "key": "20251024__circle__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          19.743978843688964,
+          255.17645263671875
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 219,
+      "common_all_views_both_modes": 69,
+      "modes": {
+        "raw": {
+          "valid_observations": 4038,
+          "possible_observations": 5256,
+          "all_view_features": 71,
+          "valid_features_per_local_page": [
+            87,
+            121,
+            162,
+            208,
+            208,
+            215,
+            219,
+            215,
+            204,
+            200,
+            193,
+            161,
+            104,
+            101,
+            114,
+            154,
+            189,
+            203,
+            209,
+            209,
+            200,
+            176,
+            162,
+            147,
+            96
+          ],
+          "forward_backward_native_px": {
+            "n": 4038,
+            "p05": 0.0008871436584740877,
+            "median": 0.022234728559851646,
+            "p95": 0.41774251759052267
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4019,
+            "p05": 0.0008854208863340319,
+            "median": 0.02203618921339512,
+            "p95": 0.39091533124446826
+          },
+          "common_forward_backward_native_px": {
+            "n": 1656,
+            "p05": 0.0007185910362750292,
+            "median": 0.01909357588738203,
+            "p95": 0.19312788173556328
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 1656,
+            "p05": 0.0004499703645706177,
+            "median": 0.019864454865455627,
+            "p95": 0.10701591521501541
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 1725,
+              "p05": 0.061081738931968756,
+              "median": 0.3254947359929892,
+              "p95": 1.3025239349433086
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 1725,
+              "p05": 0.046116764713600766,
+              "median": 0.25982964849385404,
+              "p95": 1.1624904165126875
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 1656,
+              "p05": 0.07037842598387327,
+              "median": 0.36319141567597046,
+              "p95": 1.631235315290276
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 1656,
+              "p05": 0.058792403911263405,
+              "median": 0.33251895032066103,
+              "p95": 1.9194085990265217
+            },
+            "linear_fit_rms_native_px": 0.6747689562175633,
+            "quadratic_fit_rms_native_px": 0.5463080373027172,
+            "linear_leave_view_out_mean_native_px": 0.5573985014888563,
+            "quadratic_leave_view_out_mean_native_px": 0.5603612739528152,
+            "quadratic_leave_view_out_better_fraction": 0.5223429951690821,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.18579950049628544,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.18678709131760507
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 4075,
+          "possible_observations": 5256,
+          "all_view_features": 76,
+          "valid_features_per_local_page": [
+            86,
+            127,
+            164,
+            206,
+            207,
+            216,
+            219,
+            214,
+            204,
+            200,
+            195,
+            161,
+            112,
+            103,
+            117,
+            154,
+            189,
+            204,
+            211,
+            209,
+            203,
+            179,
+            162,
+            149,
+            103
+          ],
+          "forward_backward_native_px": {
+            "n": 4075,
+            "p05": 0.0008610177203081549,
+            "median": 0.02130863070487976,
+            "p95": 0.41289428174495696
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4019,
+            "p05": 0.0008544265874661505,
+            "median": 0.020622694864869118,
+            "p95": 0.375457739830017
+          },
+          "common_forward_backward_native_px": {
+            "n": 1656,
+            "p05": 0.0007409567188005894,
+            "median": 0.018120418302714825,
+            "p95": 0.20040786266326904
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 1656,
+            "p05": 0.0005974173545837402,
+            "median": 0.019086996093392372,
+            "p95": 0.10742761194705963
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 1725,
+              "p05": 0.06318245654541653,
+              "median": 0.34497389761480723,
+              "p95": 1.224122778966545
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 1725,
+              "p05": 0.04187501540232363,
+              "median": 0.2488285410138621,
+              "p95": 1.0898181265027842
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 1656,
+              "p05": 0.07375323001957179,
+              "median": 0.39509575093958593,
+              "p95": 1.5397575444390164
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 1656,
+              "p05": 0.055117208726934305,
+              "median": 0.3240226319302541,
+              "p95": 1.79412505929686
+            },
+            "linear_fit_rms_native_px": 0.6430053479932034,
+            "quadratic_fit_rms_native_px": 0.523658344672184,
+            "linear_leave_view_out_mean_native_px": 0.5596386940131767,
+            "quadratic_leave_view_out_mean_native_px": 0.5424224187066762,
+            "quadratic_leave_view_out_better_fraction": 0.5772946859903382,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.18654623133772555,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.1808074729022254
+          }
+        }
+      },
+      "seconds": 2.3290000000270084,
+      "same_seed_narrow_common": 197,
+      "same_seed_wide_common": 69,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          21.510000228881836,
+          1.9554545879364014
+        ],
+        [
+          2115.802001953125,
+          1527.2100830078125
+        ]
+      ]
+    },
+    {
+      "dataset": "20251024",
+      "set": "mtf",
+      "source": "D:\\BBNC\\Dataset\\20251024\\raw\\lf\\mtf\\01.tif",
+      "key": "20251024__mtf__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          1611,
+          2151
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          19.893926124572754,
+          255.16477966308594
+        ],
+        "analysis_scale": 0.5113900511390052,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 252,
+      "common_all_views_both_modes": 80,
+      "modes": {
+        "raw": {
+          "valid_observations": 4663,
+          "possible_observations": 6048,
+          "all_view_features": 82,
+          "valid_features_per_local_page": [
+            98,
+            137,
+            185,
+            235,
+            238,
+            247,
+            252,
+            246,
+            234,
+            230,
+            224,
+            188,
+            124,
+            118,
+            137,
+            185,
+            219,
+            234,
+            240,
+            239,
+            230,
+            205,
+            188,
+            168,
+            114
+          ],
+          "forward_backward_native_px": {
+            "n": 4663,
+            "p05": 0.001014669134747237,
+            "median": 0.022103235125541687,
+            "p95": 0.41952563822269345
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4643,
+            "p05": 0.001012907235417515,
+            "median": 0.02193349227309227,
+            "p95": 0.392223569750785
+          },
+          "common_forward_backward_native_px": {
+            "n": 1920,
+            "p05": 0.000811125643667765,
+            "median": 0.018215762451291084,
+            "p95": 0.19197469800710676
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 1920,
+            "p05": 0.0006586909294128418,
+            "median": 0.01966911554336548,
+            "p95": 0.10864734649658199
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 2000,
+              "p05": 0.06573849030471135,
+              "median": 0.326547017019373,
+              "p95": 1.3879879232068428
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 2000,
+              "p05": 0.052513131580635884,
+              "median": 0.266197185916685,
+              "p95": 1.1919974127923294
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 1920,
+              "p05": 0.07575559016501367,
+              "median": 0.3691273248707727,
+              "p95": 1.7363167809847664
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 1920,
+              "p05": 0.06733437352844673,
+              "median": 0.3550904406813827,
+              "p95": 1.9329004105489334
+            },
+            "linear_fit_rms_native_px": 0.7167053057231798,
+            "quadratic_fit_rms_native_px": 0.5657258652889727,
+            "linear_leave_view_out_mean_native_px": 0.5729701034849763,
+            "quadratic_leave_view_out_mean_native_px": 0.5853461449511745,
+            "quadratic_leave_view_out_better_fraction": 0.5109375,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.1909900344949921,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.19511538165039152
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 4706,
+          "possible_observations": 6048,
+          "all_view_features": 88,
+          "valid_features_per_local_page": [
+            101,
+            147,
+            189,
+            235,
+            237,
+            248,
+            252,
+            246,
+            234,
+            229,
+            224,
+            188,
+            131,
+            122,
+            139,
+            184,
+            221,
+            234,
+            244,
+            239,
+            231,
+            206,
+            187,
+            170,
+            120
+          ],
+          "forward_backward_native_px": {
+            "n": 4706,
+            "p05": 0.0009045318001881242,
+            "median": 0.02154915127903223,
+            "p95": 0.4400392323732376
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 4643,
+            "p05": 0.0008971230708993971,
+            "median": 0.02085477113723755,
+            "p95": 0.39570058882236453
+          },
+          "common_forward_backward_native_px": {
+            "n": 1920,
+            "p05": 0.0006801454379456118,
+            "median": 0.01781228370964527,
+            "p95": 0.23054213076829902
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 1920,
+            "p05": 0.0006571590900421143,
+            "median": 0.018663793802261353,
+            "p95": 0.10927332341670988
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 2000,
+              "p05": 0.06907341177666604,
+              "median": 0.35073758313979714,
+              "p95": 1.3194800108591513
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 2000,
+              "p05": 0.05115640595092033,
+              "median": 0.2544803873805804,
+              "p95": 1.1171881605114773
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 1920,
+              "p05": 0.08008811772678517,
+              "median": 0.3954265209365404,
+              "p95": 1.6552449674847303
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 1920,
+              "p05": 0.07090666687632868,
+              "median": 0.34159646195924476,
+              "p95": 1.895180505786523
+            },
+            "linear_fit_rms_native_px": 0.7100406730162782,
+            "quadratic_fit_rms_native_px": 0.5438350522667084,
+            "linear_leave_view_out_mean_native_px": 0.5854841299192532,
+            "quadratic_leave_view_out_mean_native_px": 0.5660436783864076,
+            "quadratic_leave_view_out_better_fraction": 0.5666666666666667,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.19516137663975108,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.18868122612880253
+          }
+        }
+      },
+      "seconds": 2.35999999998603,
+      "same_seed_narrow_common": 227,
+      "same_seed_wide_common": 80,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 3.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          21.510000228881836,
+          1.9554545879364014
+        ],
+        [
+          2115.802001953125,
+          1558.497314453125
+        ]
+      ]
+    },
+    {
+      "dataset": "20251029",
+      "set": "circle",
+      "source": "D:\\BBNC\\Dataset\\20251029\\raw\\lf\\circle\\01.tif",
+      "key": "20251029__circle__01",
+      "header": {
+        "pages": 169,
+        "native_shape_hw": [
+          537,
+          717
+        ],
+        "dtype": "float32",
+        "description": ""
+      },
+      "pages_zero_based": [
+        6,
+        19,
+        32,
+        45,
+        58,
+        71,
+        84,
+        97,
+        110,
+        123,
+        136,
+        149,
+        162,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "reference_local_page": 6,
+      "reference_native_page": 84,
+      "angular_uv_vu": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -3.0,
+          0.0
+        ],
+        [
+          -2.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          0.0,
+          -6.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -2.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          4.0
+        ],
+        [
+          0.0,
+          5.0
+        ],
+        [
+          0.0,
+          6.0
+        ]
+      ],
+      "mapping_status": "source_verified_by_narrow_chosen_pairs",
+      "preprocessing": {
+        "shared_percentiles": [
+          9.852044582366943,
+          255.0
+        ],
+        "analysis_scale": 1.0,
+        "normalization": "raw uses one shared percentile range; normalized applies per-view 0.5/99.5 affine normalization to center range",
+        "boundary": "Stored processed stacks, not sensor RAW; image-level normalization is a controlled proxy, not calibrated irradiance."
+      },
+      "field_variant": "not_available_with_validated_layout_and_session_mapping",
+      "seed_policy": "frozen narrow-cross center feature IDs and shared intensity percentiles",
+      "status": "computed",
+      "initial_features": 263,
+      "common_all_views_both_modes": 129,
+      "modes": {
+        "raw": {
+          "valid_observations": 5769,
+          "possible_observations": 6312,
+          "all_view_features": 133,
+          "valid_features_per_local_page": [
+            201,
+            239,
+            260,
+            261,
+            261,
+            261,
+            263,
+            261,
+            261,
+            261,
+            255,
+            236,
+            196,
+            173,
+            218,
+            245,
+            261,
+            261,
+            261,
+            261,
+            261,
+            258,
+            247,
+            210,
+            160
+          ],
+          "forward_backward_native_px": {
+            "n": 5769,
+            "p05": 0.000662885804194957,
+            "median": 0.01714262366294861,
+            "p95": 0.27625890374183615
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5755,
+            "p05": 0.0006598108797334133,
+            "median": 0.017032992094755173,
+            "p95": 0.2736033916473389
+          },
+          "common_forward_backward_native_px": {
+            "n": 3096,
+            "p05": 0.0006737225485267118,
+            "median": 0.02254438865929842,
+            "p95": 0.23738038539886475
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 3096,
+            "p05": 0.0,
+            "median": 0.022549021989107132,
+            "p95": 0.2479242980480194
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 3225,
+              "p05": 0.03433419498951583,
+              "median": 0.17983475487602046,
+              "p95": 0.7545008326421557
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 3225,
+              "p05": 0.019185452987332957,
+              "median": 0.1102500446223028,
+              "p95": 0.45045929870574813
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 3096,
+              "p05": 0.03846291217006256,
+              "median": 0.20229821623701005,
+              "p95": 0.9039161232746133
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 3096,
+              "p05": 0.024224388964874215,
+              "median": 0.13994019436956412,
+              "p95": 0.7033032732968514
+            },
+            "linear_fit_rms_native_px": 0.47001822153341677,
+            "quadratic_fit_rms_native_px": 0.3314225524075397,
+            "linear_leave_view_out_mean_native_px": 0.31264794892882497,
+            "quadratic_leave_view_out_mean_native_px": 0.23786404426273786,
+            "quadratic_leave_view_out_better_fraction": 0.6579457364341085,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.31264794892882497,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.23786404426273786
+          }
+        },
+        "exposure_normalized": {
+          "valid_observations": 5812,
+          "possible_observations": 6312,
+          "all_view_features": 141,
+          "valid_features_per_local_page": [
+            208,
+            240,
+            260,
+            261,
+            261,
+            261,
+            263,
+            261,
+            261,
+            261,
+            256,
+            236,
+            199,
+            181,
+            221,
+            247,
+            261,
+            261,
+            261,
+            261,
+            261,
+            259,
+            246,
+            213,
+            175
+          ],
+          "forward_backward_native_px": {
+            "n": 5812,
+            "p05": 0.0006589606637135148,
+            "median": 0.017512990161776543,
+            "p95": 0.2880437657237051
+          },
+          "paired_observation_forward_backward_native_px": {
+            "n": 5755,
+            "p05": 0.0006535561697091906,
+            "median": 0.017099624499678612,
+            "p95": 0.2733349829912186
+          },
+          "common_forward_backward_native_px": {
+            "n": 3096,
+            "p05": 0.0006823937874287367,
+            "median": 0.022275778464972973,
+            "p95": 0.2342928759753704
+          },
+          "common_tracked_sample_intensity_abs_diff": {
+            "n": 3096,
+            "p05": 0.0,
+            "median": 0.022357553243637085,
+            "p95": 0.2447303682565689
+          },
+          "epi": {
+            "linear_fit_error_native_px": {
+              "n": 3225,
+              "p05": 0.038783904542612005,
+              "median": 0.1797068125184647,
+              "p95": 0.7498883453481996
+            },
+            "quadratic_fit_error_native_px": {
+              "n": 3225,
+              "p05": 0.01948866175627731,
+              "median": 0.10877240425832964,
+              "p95": 0.41821839950503725
+            },
+            "linear_leave_view_out_native_px": {
+              "n": 3096,
+              "p05": 0.043005852117019516,
+              "median": 0.2049173437302519,
+              "p95": 0.9111029276698458
+            },
+            "quadratic_leave_view_out_native_px": {
+              "n": 3096,
+              "p05": 0.024742875934712312,
+              "median": 0.13758577142749356,
+              "p95": 0.667649084291279
+            },
+            "linear_fit_rms_native_px": 0.3778369671594671,
+            "quadratic_fit_rms_native_px": 0.23870762018804575,
+            "linear_leave_view_out_mean_native_px": 0.3047347335450373,
+            "quadratic_leave_view_out_mean_native_px": 0.22201841470661596,
+            "quadratic_leave_view_out_better_fraction": 0.6695736434108527,
+            "linear_leave_view_out_mean_in_537_grid_pixels": 0.3047347335450373,
+            "quadratic_leave_view_out_mean_in_537_grid_pixels": 0.22201841470661596
+          }
+        }
+      },
+      "seconds": 0.4220000000204891,
+      "same_seed_narrow_common": 261,
+      "same_seed_wide_common": 129,
+      "wide_common_outside_narrow_common": 0,
+      "seed_native_max_difference": 0.0,
+      "units": {
+        "angular_step": "one stored [v,u] index increment, not scan motion or radians",
+        "native_space": "one retained output image pixel",
+        "spatial_grid_factor_vs_537x717": 1.0,
+        "factor_boundary": "Dimension ratio is an output sampling factor; physical scan motion not independently checked."
+      },
+      "feature_seed_bbox_native_xy": [
+        [
+          10.0,
+          1.0
+        ],
+        [
+          711.0,
+          529.0
+        ]
+      ]
+    }
+  ],
+  "source_pages": [
+    6,
+    19,
+    32,
+    45,
+    58,
+    71,
+    84,
+    97,
+    110,
+    123,
+    136,
+    149,
+    162,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "uv_vu": [
+    [
+      -6.0,
+      0.0
+    ],
+    [
+      -5.0,
+      0.0
+    ],
+    [
+      -4.0,
+      0.0
+    ],
+    [
+      -3.0,
+      0.0
+    ],
+    [
+      -2.0,
+      0.0
+    ],
+    [
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0
+    ],
+    [
+      2.0,
+      0.0
+    ],
+    [
+      3.0,
+      0.0
+    ],
+    [
+      4.0,
+      0.0
+    ],
+    [
+      5.0,
+      0.0
+    ],
+    [
+      6.0,
+      0.0
+    ],
+    [
+      0.0,
+      -6.0
+    ],
+    [
+      0.0,
+      -5.0
+    ],
+    [
+      0.0,
+      -4.0
+    ],
+    [
+      0.0,
+      -3.0
+    ],
+    [
+      0.0,
+      -2.0
+    ],
+    [
+      0.0,
+      -1.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      2.0
+    ],
+    [
+      0.0,
+      3.0
+    ],
+    [
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      5.0
+    ],
+    [
+      0.0,
+      6.0
+    ]
+  ],
+  "scope": "first retained stack per 169-page set, full central row/column 25 views; same sources, center feature IDs and gray-level percentiles as narrow experiment",
+  "boundary": "Additional angular profile on 12 already counted source files, not additional independent scenes. Wider-angle common-mask loss is paired by feature ID; geometric error values still have different mask populations unless explicitly intersected."
+}

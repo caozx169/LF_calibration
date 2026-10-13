@@ -18,7 +18,7 @@
 
 ## 输入和数据身份
 
-五批配置对应`20251031/noscan3`、1222、0524、0526、0526_2。共247个real/mixed输入，六组；棋盘几何主板142帧、12496个请求角点。图像来源与实际绑定范围见[manifest.json](../../../tmp/calibration/20261009_natural_texture_e38/inputs/manifest.json)。
+五批配置对应`20251031/noscan3`、1222、0524、0526、0526_2。共247个real/mixed输入，六组；棋盘几何主板142帧、12496个请求角点。图像来源与实际绑定范围见[manifest.json](../evidence/20261009_natural_texture_e38/inputs/manifest.json)。
 
 | 批次 | 独立场景输入 | 真实绑定棋盘帧 | 内容与光学条件 |
 |---|---:|---:|---|
@@ -61,7 +61,7 @@
 | 0526（含点板） | 108.96 / 36.93 | 84.25 / 16.87 | 82.67 / 16.69 | 80.95 / 16.74 | 75.97 / 18.65 |
 | 0526_2 | 47.85 / 18.01 | 23.54 / 5.86 | 24.06 / 5.83 | 23.13 / 5.83 | 22.73 / 5.87 |
 
-![联合约束两类留出表现](../../../tmp/calibration/20261009_natural_texture_e38/joint_tradeoff.png)
+![联合约束两类留出表现](../evidence/20261009_natural_texture_e38/joint_tradeoff.png)
 
 联合λ=0.05相对角点XY的场景帧均差分别−1.27/−2.83/−8.19/−8.28/−0.81mm；胜场54/66、100/107、32/32、12/12、25/30，名义帧级Wilcoxon p=2.25e−7/1.77e−18/4.66e−10/4.88e−4/3.24e−6。该候选同时比λ=5场景均值低，不意味着它是普遍最优权重或应替换生产包。
 
@@ -69,7 +69,7 @@
 
 **纹理对角点的作用，本轮验证的是共享标定参数的约束，不是重定位已检测角点。** 原角点XY保持固定；它们给曲线/field尺度与几何约束，图像提供角点以外的采样位置和梯度方向。两类残差、参考偏差、纹理/遮挡与参数模型之间存在折中，不由上述取舍唯一确定光学真因，也不由0524这条具体配置排障降低空间标定的一般作用。
 
-全部十分支的光度L1、二维残差、逐视角MAD、偏置及帧级比较见[正式summary](../../../tmp/calibration/20261009_natural_texture_e38/interleaved5/summary.json)、[统一讨论表](../../../tmp/calibration/20261009_natural_texture_e38/discussion_table.csv)。只1222存在少量图像查询越界；补算所有方法/八视角共同图内支持后，116840个采样中心保留116675个（损失0.141%），场景L1为1.337%(raw)→1.274%(角点XY)→1.254%(联合0.05)，收益未因边界共同支持复核而消失。棋盘47169个中心全部保留。见[边界补算](../../../tmp/calibration/20261009_natural_texture_e38/photo_support/summary.json)。
+全部十分支的光度L1、二维残差、逐视角MAD、偏置及帧级比较见[正式summary](../evidence/20261009_natural_texture_e38/interleaved5/summary.json)、[统一讨论表](../evidence/20261009_natural_texture_e38/discussion_table.csv)。只1222存在少量图像查询越界；补算所有方法/八视角共同图内支持后，116840个采样中心保留116675个（损失0.141%），场景L1为1.337%(raw)→1.274%(角点XY)→1.254%(联合0.05)，收益未因边界共同支持复核而消失。棋盘47169个中心全部保留。见[边界补算](../evidence/20261009_natural_texture_e38/photo_support/summary.json)。
 
 ## 1031整组场景留出：专门纹理板不是必要条件
 
@@ -91,7 +91,7 @@
 | 0526 | 106.98 | 82.51 | 82.14 |
 | 0526_2 | 47.85 | 24.41 | 24.32 |
 
-这里棋盘全部用于拟合，没有棋盘留出；与主表的曲线/折数/输入范围不同，不能把主表raw差别记成实现误差。增加photo-only棋盘使更多历史图像可用，但没有把当前权重下的场景表现自动推到最佳。完整表见[全棋盘附件](../../../tmp/calibration/20261009_natural_texture_e38/all_checker/full_checker/summary.json)。
+这里棋盘全部用于拟合，没有棋盘留出；与主表的曲线/折数/输入范围不同，不能把主表raw差别记成实现误差。增加photo-only棋盘使更多历史图像可用，但没有把当前权重下的场景表现自动推到最佳。完整表见[全棋盘附件](../evidence/20261009_natural_texture_e38/all_checker/full_checker/summary.json)。
 
 ## 跨批field迁移：共享硬件可测复用，不预设参数相同
 
@@ -107,15 +107,15 @@
 
 1031→1222源场相对目标自拟场再降3.11mm、78/107胜、p=2.16e−11，是可复用结构的直接正证据。反向real1虽优于raw，但弱于自拟场；real2与raw未检出差异(p=0.65)，弱于自拟场(p=1.05e−7)。25mm→50mm迁入有效但弱于目标自拟场，反向迁入与自拟场未检出差异(p=0.34)，不称两场相同。
 
-**应把坐标域、全局转换曲线、field来源与镜头/镜面状态分别登记。** “同一硬件”提供复用假设，不替代上述有向验证。当前仅迁field而目标重拟A/C；没有检验跨批冻结全部A/C/F，更没有同时联合两批的K/T或证明field是唯一物理畸变。具体协议及逐帧统计见[迁移结果](../../../tmp/calibration/20261009_natural_texture_e38/transfer/results.json)。
+**应把坐标域、全局转换曲线、field来源与镜头/镜面状态分别登记。** “同一硬件”提供复用假设，不替代上述有向验证。当前仅迁field而目标重拟A/C；没有检验跨批冻结全部A/C/F，更没有同时联合两批的K/T或证明field是唯一物理畸变。具体协议及逐帧统计见[迁移结果](../evidence/20261009_natural_texture_e38/transfer/results.json)。
 
 ## 覆盖、复核和余项
 
 正式五折389张测试图×10方法=3890条图像评价（142棋盘＋247real），棋盘1420条方法帧，独立跟踪2470条方法帧。请求12496个棋盘角点，共同可评分12472个：0526_2中24个缺原公开深度参考，不是逆解失败；所有方法正有限逆解均零失败。场景原始检测162686个中心，通过八视角共同LK资格且共同可评分148389个，247/247图均有评分；全部方法同点域，没有按误差剪尾。
 
-覆盖不等于全视场精度：1222有17帧少于100点，00077/00078仅21/29点，弱纹理背景支持集中；0526的点板/平台仅覆盖6/12粗视场格。保留这些帧，分别给空间覆盖，不把框内可跟踪点的MAE外推全场景。见[跟踪与覆盖说明](../../../tmp/calibration/20261009_natural_texture_e38/tracker/README.md)。
+覆盖不等于全视场精度：1222有17帧少于100点，00077/00078仅21/29点，弱纹理背景支持集中；0526的点板/平台仅覆盖6/12粗视场格。保留这些帧，分别给空间覆盖，不把框内可跟踪点的MAE外推全场景。见[跟踪与覆盖说明](../evidence/20261009_natural_texture_e38/tracker/README.md)。
 
-独立复算247份逐点prediction/commonmask，对2470条方法帧的CSV MAE最大差0、共同点数差0、逆解失败0；25个fold的A/C信息和实际NPZ全一致。迁移反射与UV重排手算逐值0；独立soft-L1再拟12套目标A/C的训练D预测最大差2.43e−9px。全批输入selected depth新鲜性缺陷0，中心角点与P=KT锚点0；这验证数值/来源闭合，不认证K/T或SL绝对正确。[独立复核记录](../../../tmp/calibration/20261009_natural_texture_e38/tracker/independent_validation.json)。
+独立复算247份逐点prediction/commonmask，对2470条方法帧的CSV MAE最大差0、共同点数差0、逆解失败0；25个fold的A/C信息和实际NPZ全一致。迁移反射与UV重排手算逐值0；独立soft-L1再拟12套目标A/C的训练D预测最大差2.43e−9px。全批输入selected depth新鲜性缺陷0，中心角点与P=KT锚点0；这验证数值/来源闭合，不认证K/T或SL绝对正确。[独立复核记录](../evidence/20261009_natural_texture_e38/tracker/independent_validation.json)。
 
 余项应继续使用已有数据：整个距离/FOV段留出；固定几何后比较White平场限幅/bias/有效角域，避免亮度项与位置项互相代偿；用更广角步验证同一field；恢复未绑定次板的实际行身份。0524具体配置的硬件/成像/观察器来源继续诊断，不能凭联合权重变化确定原因。暂不新增拍摄，不将上述候选自动替换生产包。
 
@@ -132,11 +132,11 @@
 & C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_synthesis.py
 ```
 
-输入新鲜性准备脚本为[natural_texture_inputs.py](../../../scripts/calibration_validation/natural_texture_inputs.py)，联合求解为[natural_texture_joint.py](../../../scripts/calibration_validation/natural_texture_joint.py)，独立评价为[natural_texture_tracker.py](../../../scripts/calibration_validation/natural_texture_tracker.py)。已有拟合均保留，不需要为查看结果重做优化；[discussion_summary.json](../../../tmp/calibration/20261009_natural_texture_e38/discussion_summary.json)汇合正式五折及整组留出的配对统计。所有p值是未作多重/历史重复使用校正的名义帧级检验，效应量、胜场和覆盖同时报告。
+输入新鲜性准备脚本为[natural_texture_inputs.py](../../../scripts/calibration_validation/natural_texture_inputs.py)，联合求解为[natural_texture_joint.py](../../../scripts/calibration_validation/natural_texture_joint.py)，独立评价为[natural_texture_tracker.py](../../../scripts/calibration_validation/natural_texture_tracker.py)。已有拟合均保留，不需要为查看结果重做优化；[discussion_summary.json](../evidence/20261009_natural_texture_e38/discussion_summary.json)汇合正式五折及整组留出的配对统计。所有p值是未作多重/历史重复使用校正的名义帧级检验，效应量、胜场和覆盖同时报告。
 
 ## 验证与执行边界
 
-联合求解合成已知A=-2400恢复为−2400.89，最大XY预测差0.00276px；gauge预测差0，破坏测试图/点/Z后训练参数逐值不变；固定A/C对照保持原值。组均权对重复某组图像不变；越界查询不删除，会计数并惩罚。单平面曲线设计rank1，浅深度条件数约39786，限制如实保留。[solver验证](../../../tmp/calibration/20261009_natural_texture_e38/solver/synthetic_checks.json)。
+联合求解合成已知A=-2400恢复为−2400.89，最大XY预测差0.00276px；gauge预测差0，破坏测试图/点/Z后训练参数逐值不变；固定A/C对照保持原值。组均权对重复某组图像不变；越界查询不删除，会计数并惩罚。单平面曲线设计rank1，浅深度条件数约39786，限制如实保留。[solver验证](../evidence/20261009_natural_texture_e38/solver/synthetic_checks.json)。
 
 本地GPU有其他工作，本轮一个完成折比较CPU/GPU后保留CUDA结果、后续使用CPU；最大场差0.00359px、留出图像L1差1.42e−6。每折记录实际设备，不称逐值一致。只停止过本任务自建的CUDA计算进程，没有中断其他GPU应用。
 

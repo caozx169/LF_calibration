@@ -1,0 +1,1728 @@
+{
+  "scope": "All 21 Ubuntu sessions explicitly named in coverage_matrix; 16 newly reconciled, 5 E28 retained statuses. No unrelated sessions.",
+  "sessions": [
+    {
+      "session_id": "20260620_handeye_v1",
+      "remote_exists": true,
+      "raw_png_images": 21,
+      "raw_metadata_json": 21,
+      "original_reconciliation_raw_count": 21,
+      "derived_asset_files": 28,
+      "new_center_frames": 21,
+      "new_field_protocols": [
+        "0620_circle37_raw",
+        "0620_cross9_raw"
+      ],
+      "existing_e28_frames": 0,
+      "status": "new_center_and_field_validation",
+      "reason": "Whole-image K/D/pose-conditional reprojection completed; recorded target/pixel conventions bound. No independent metric truth."
+    },
+    {
+      "session_id": "20260625_handeye_v2",
+      "remote_exists": true,
+      "raw_png_images": 24,
+      "raw_metadata_json": 24,
+      "original_reconciliation_raw_count": 24,
+      "derived_asset_files": 2,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "center_images_target_unbound",
+      "reason": "24 retained center PNGs; nominal 11x8 checkerboard redetection 0/24. Representative images show circular dots rather than the named checkerboard; target dimensions/IDs unbound. No focal/depth accuracy conclusion."
+    },
+    {
+      "session_id": "calib_checker_20260701_153457",
+      "remote_exists": true,
+      "raw_png_images": 31,
+      "raw_metadata_json": 31,
+      "original_reconciliation_raw_count": 31,
+      "derived_asset_files": 7,
+      "new_center_frames": 24,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "new_center_validation",
+      "reason": "Whole-image K/D/pose-conditional reprojection completed; recorded target/pixel conventions bound. No independent metric truth."
+    },
+    {
+      "session_id": "calib_checker_20260709_234312",
+      "remote_exists": true,
+      "raw_png_images": 100,
+      "raw_metadata_json": 100,
+      "original_reconciliation_raw_count": 100,
+      "derived_asset_files": 0,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 95,
+      "status": "existing_e28_conditional_validation",
+      "reason": "Already independently recomputed in E28; retained 9-view MAT roster. Current session raw counts refreshed, no duplicate rerun or sample-count addition."
+    },
+    {
+      "session_id": "camera_lf_calib_20260703_141650",
+      "remote_exists": true,
+      "raw_png_images": 155,
+      "raw_metadata_json": 155,
+      "original_reconciliation_raw_count": 155,
+      "derived_asset_files": 0,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 143,
+      "status": "existing_e28_conditional_validation",
+      "reason": "Already independently recomputed in E28; retained 9-view MAT roster. Current session raw counts refreshed, no duplicate rerun or sample-count addition."
+    },
+    {
+      "session_id": "camera_lf_calib_20260704_1520",
+      "remote_exists": true,
+      "raw_png_images": 100,
+      "raw_metadata_json": 100,
+      "original_reconciliation_raw_count": 100,
+      "derived_asset_files": 0,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 95,
+      "status": "existing_e28_conditional_validation",
+      "reason": "Already independently recomputed in E28; retained 9-view MAT roster. Current session raw counts refreshed, no duplicate rerun or sample-count addition."
+    },
+    {
+      "session_id": "camera_lf_calib_20260704_2030",
+      "remote_exists": true,
+      "raw_png_images": 30,
+      "raw_metadata_json": 30,
+      "original_reconciliation_raw_count": 30,
+      "derived_asset_files": 6,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "white_mla_checked_e26",
+      "reason": "30 White images; MLA/mean-white/lattice assets independently rechecked in E26. White session, no board depth calibration."
+    },
+    {
+      "session_id": "camera_lf_calib_20260715_225107",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 1,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "empty_initialization",
+      "reason": "Session metadata only; zero captured images, no calibration observations."
+    },
+    {
+      "session_id": "camera_lf_calib_20260715_230357",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 1,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "empty_initialization",
+      "reason": "Session metadata only; zero captured images, no calibration observations."
+    },
+    {
+      "session_id": "checker_105mm_20260916_190312",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 1,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "empty_initialization",
+      "reason": "Session metadata only; zero captured images, no calibration observations."
+    },
+    {
+      "session_id": "checker_105mm_20260916_192028",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 1,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "empty_initialization",
+      "reason": "Session metadata only; zero captured images, no calibration observations."
+    },
+    {
+      "session_id": "checker_105mm_20260916_192035",
+      "remote_exists": true,
+      "raw_png_images": 21,
+      "raw_metadata_json": 21,
+      "original_reconciliation_raw_count": 21,
+      "derived_asset_files": 0,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 17,
+      "status": "existing_e28_conditional_validation",
+      "reason": "Already independently recomputed in E28; retained 9-view MAT roster. Current session raw counts refreshed, no duplicate rerun or sample-count addition."
+    },
+    {
+      "session_id": "daheng_holegrid_fix_20260824_205015",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 1,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "extrinsic_correction_result_only",
+      "reason": "No captured images; result is a derived hand-eye/hole-grid rigid correction, not LF intrinsics or LF-SL T."
+    },
+    {
+      "session_id": "flexiv_handeye_20260811_173648",
+      "remote_exists": true,
+      "raw_png_images": 81,
+      "raw_metadata_json": 81,
+      "original_reconciliation_raw_count": 81,
+      "derived_asset_files": 0,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 68,
+      "status": "existing_e28_conditional_validation",
+      "reason": "Already independently recomputed in E28; retained 9-view MAT roster. Current session raw counts refreshed, no duplicate rerun or sample-count addition."
+    },
+    {
+      "session_id": "flexiv_handeye_recalib_20260812_205600",
+      "remote_exists": true,
+      "raw_png_images": 11,
+      "raw_metadata_json": 11,
+      "original_reconciliation_raw_count": 11,
+      "derived_asset_files": 29,
+      "new_center_frames": 11,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "new_center_validation",
+      "reason": "Whole-image K/D/pose-conditional reprojection completed; recorded target/pixel conventions bound. No independent metric truth. Historical event remains provided-K hand-eye update; this new offline K check is not evidence of physical refocus."
+    },
+    {
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "remote_exists": true,
+      "raw_png_images": 11,
+      "raw_metadata_json": 11,
+      "original_reconciliation_raw_count": 11,
+      "derived_asset_files": 2,
+      "new_center_frames": 11,
+      "new_field_protocols": [
+        "0824_replay_cross9_raw"
+      ],
+      "existing_e28_frames": 0,
+      "status": "new_center_and_field_validation",
+      "reason": "Whole-image K/D/pose-conditional reprojection completed; recorded target/pixel conventions bound. No independent metric truth."
+    },
+    {
+      "session_id": "flexiv_handeye_sweep_src_20260824",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 41,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 2,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "pose_plan_metadata_only",
+      "reason": "41 raw JSON metadata records and selected_poses; no raw image or center image. Robot pose plan is not optical calibration observations."
+    },
+    {
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "remote_exists": true,
+      "raw_png_images": 12,
+      "raw_metadata_json": 12,
+      "original_reconciliation_raw_count": 12,
+      "derived_asset_files": 9,
+      "new_center_frames": 12,
+      "new_field_protocols": [
+        "0824_corrected_cross9_raw",
+        "0824_corrected_cross9_priorfield",
+        "0824_corrected_cross9_raw_frozen_replay_K"
+      ],
+      "existing_e28_frames": 0,
+      "status": "new_center_and_field_validation",
+      "reason": "Whole-image K/D/pose-conditional reprojection completed; recorded target/pixel conventions bound. No independent metric truth."
+    },
+    {
+      "session_id": "flexiv_xy_checkerboard_fov_yaw_20260825",
+      "remote_exists": true,
+      "raw_png_images": 14,
+      "raw_metadata_json": 14,
+      "original_reconciliation_raw_count": 14,
+      "derived_asset_files": 4,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "legacy_spacing_table_only",
+      "reason": "14 raw images and paired spacing scalar tables; only two annotated center previews retained. Full corner coordinates and multi-view observations unavailable in saved results; new center extraction/identity binding would be needed."
+    },
+    {
+      "session_id": "flexiv_xyz_checkerboard_scan_20260825_163029",
+      "remote_exists": true,
+      "raw_png_images": 62,
+      "raw_metadata_json": 62,
+      "original_reconciliation_raw_count": 62,
+      "derived_asset_files": 7,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "legacy_spacing_table_only",
+      "reason": "62 raw images, 60 planned evaluation rows, 53 accepted in both legacy branches; no retained clean center images/full corner coordinates/multi-view D. Scalar tables reaggregated only."
+    },
+    {
+      "session_id": "lf_v6_corner_cross5x5_20260709",
+      "remote_exists": true,
+      "raw_png_images": 0,
+      "raw_metadata_json": 0,
+      "original_reconciliation_raw_count": 0,
+      "derived_asset_files": 61,
+      "new_center_frames": 0,
+      "new_field_protocols": [],
+      "existing_e28_frames": 0,
+      "status": "derived_evaluation_container",
+      "reason": "No new raw acquisition; contains model/geometry evaluation outputs of 0703/0704/0620. Source sessions already counted; not an independent optical session."
+    }
+  ],
+  "center_results": [
+    {
+      "name": "20260620_handeye_v1",
+      "status": "center_folds_complete",
+      "frames": 21,
+      "source": "data/sessions/20260620_handeye_v1/derived/handeye_branch_resolved_20260710/center_handeye_detections.json",
+      "pixel_base": 0,
+      "binding": "OpenCV corners and row object grid in snapshotted checkerboard.py/handeye solver; no +1 conversion",
+      "checkerboard": {
+        "cols": 11,
+        "rows": 8,
+        "square_mm": 20.0,
+        "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/session.json"
+      },
+      "size": [
+        1024,
+        768
+      ],
+      "models": [
+        {
+          "model": "radial2",
+          "n": 21,
+          "mean_rms_px": 0.08990203394323724,
+          "median_rms_px": 0.08487109567841401,
+          "p95_rms_px": 0.14924812299923884,
+          "fx_median": 1916.30740659857,
+          "fx_fold_cv": 0.000828693992960154,
+          "cx_median": 541.8434691023501,
+          "cx_fold_std": 0.10429713390448851,
+          "cy_median": 375.26001412477234,
+          "cy_fold_std": 1.2628670964755162
+        },
+        {
+          "model": "radial2_tangential",
+          "n": 21,
+          "mean_rms_px": 0.08635398627188506,
+          "median_rms_px": 0.07846471429706692,
+          "p95_rms_px": 0.14013690972351003,
+          "fx_median": 1918.4811015842258,
+          "fx_fold_cv": 0.0009607740798098812,
+          "cx_median": 541.0491044898226,
+          "cx_fold_std": 0.7737278796093474,
+          "cy_median": 388.7655973367368,
+          "cy_fold_std": 2.5391877470971163
+        }
+      ],
+      "boundary": "Whole-image train-only K/D; each held-out pose fitted to all its own corners. Conditional reprojection, not independent depth or physical K accuracy.",
+      "coverage_under_saved_K_diagnostic": {
+        "max_pairwise_normal_angle_deg": 59.692694113531466,
+        "pose_tz_range_mm": [
+          710.0291173640791,
+          965.6695819172515
+        ],
+        "center_xy_range_px": [
+          403.12987102161753,
+          327.94899710741913
+        ],
+        "boundary": "Saved K only characterizes the input pose range, not a new held-out depth score or physical truth."
+      }
+    },
+    {
+      "name": "calib_checker_20260701_153457",
+      "status": "center_folds_complete",
+      "frames": 24,
+      "source": "data/sessions/calib_checker_20260701_153457/derived/handeye_branch_resolved_20260710/center_handeye_detections.json",
+      "pixel_base": 0,
+      "binding": "OpenCV corners and row object grid in snapshotted checkerboard.py/handeye solver; no +1 conversion",
+      "checkerboard": {
+        "cols": 11,
+        "rows": 8,
+        "square_mm": 20.0,
+        "metadata_source": null
+      },
+      "size": [
+        1024,
+        768
+      ],
+      "models": [
+        {
+          "model": "radial2",
+          "n": 24,
+          "mean_rms_px": 0.07231553628719811,
+          "median_rms_px": 0.07128594514688219,
+          "p95_rms_px": 0.09115538590980372,
+          "fx_median": 1915.5274566598848,
+          "fx_fold_cv": 0.0006554221709377224,
+          "cx_median": 541.0594573362127,
+          "cx_fold_std": 0.11936931612351272,
+          "cy_median": 370.66148327557784,
+          "cy_fold_std": 0.8994205276705282
+        },
+        {
+          "model": "radial2_tangential",
+          "n": 24,
+          "mean_rms_px": 0.0713355533012001,
+          "median_rms_px": 0.07113663142102458,
+          "p95_rms_px": 0.08945541145452882,
+          "fx_median": 1916.929410357233,
+          "fx_fold_cv": 0.0007209763402601812,
+          "cx_median": 540.606198189461,
+          "cx_fold_std": 0.6602501831442957,
+          "cy_median": 377.2660683966474,
+          "cy_fold_std": 1.6583824595129522
+        }
+      ],
+      "boundary": "Whole-image train-only K/D; each held-out pose fitted to all its own corners. Conditional reprojection, not independent depth or physical K accuracy.",
+      "coverage_under_saved_K_diagnostic": {
+        "max_pairwise_normal_angle_deg": 48.9350732075318,
+        "pose_tz_range_mm": [
+          664.179134775551,
+          959.3390229442795
+        ],
+        "center_xy_range_px": [
+          475.09062446247447,
+          321.331796689467
+        ],
+        "boundary": "Saved K only characterizes the input pose range, not a new held-out depth score or physical truth."
+      }
+    },
+    {
+      "name": "flexiv_handeye_recalib_20260812_205600",
+      "status": "center_folds_complete",
+      "frames": 11,
+      "source": "data/sessions/flexiv_handeye_recalib_20260812_205600/derived/handeye/center_handeye_detections_flexiv_recalib_20260812.json",
+      "pixel_base": 0,
+      "binding": "OpenCV corners and row object grid in snapshotted checkerboard.py/handeye solver; no +1 conversion",
+      "checkerboard": {
+        "cols": 11,
+        "rows": 8,
+        "square_mm": 15.0,
+        "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_recalib_20260812_205600/session.json"
+      },
+      "size": [
+        1024,
+        768
+      ],
+      "models": [
+        {
+          "model": "radial2",
+          "n": 11,
+          "mean_rms_px": 0.09846721315099004,
+          "median_rms_px": 0.08665803466190032,
+          "p95_rms_px": 0.16872378941996005,
+          "fx_median": 1932.5544649373714,
+          "fx_fold_cv": 0.001361728043241392,
+          "cx_median": 540.2264136291354,
+          "cx_fold_std": 0.6144944228987669,
+          "cy_median": 366.45794994940684,
+          "cy_fold_std": 0.8751995652813374
+        },
+        {
+          "model": "radial2_tangential",
+          "n": 11,
+          "mean_rms_px": 0.09841392975586948,
+          "median_rms_px": 0.08590432016091226,
+          "p95_rms_px": 0.1670827032757959,
+          "fx_median": 1930.6807315931524,
+          "fx_fold_cv": 0.0014378085782698637,
+          "cx_median": 544.2588947164586,
+          "cx_fold_std": 1.6917738032864893,
+          "cy_median": 371.77718219128775,
+          "cy_fold_std": 0.5301275130309322
+        }
+      ],
+      "boundary": "Whole-image train-only K/D; each held-out pose fitted to all its own corners. Conditional reprojection, not independent depth or physical K accuracy.",
+      "coverage_under_saved_K_diagnostic": {
+        "max_pairwise_normal_angle_deg": 56.76801670599558,
+        "pose_tz_range_mm": [
+          522.213096158403,
+          699.3943107053126
+        ],
+        "center_xy_range_px": [
+          362.7635113976218,
+          256.6817949685184
+        ],
+        "boundary": "Saved K only characterizes the input pose range, not a new held-out depth score or physical truth."
+      }
+    },
+    {
+      "name": "flexiv_handeye_replay_20260824_210626",
+      "status": "center_folds_complete",
+      "frames": 11,
+      "source": "assets/rigs/20260526_2/handeye/center_handeye_detections_flexiv_recalib_20260824.json",
+      "pixel_base": 0,
+      "binding": "OpenCV corners and row object grid in snapshotted checkerboard.py/handeye solver; no +1 conversion",
+      "checkerboard": {
+        "cols": 11,
+        "rows": 8,
+        "square_mm": 15.0,
+        "metadata_source": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/session.json"
+      },
+      "size": [
+        1024,
+        768
+      ],
+      "models": [
+        {
+          "model": "radial2",
+          "n": 11,
+          "mean_rms_px": 0.10117021789904652,
+          "median_rms_px": 0.09212968042571157,
+          "p95_rms_px": 0.1722336730657058,
+          "fx_median": 1934.121443261493,
+          "fx_fold_cv": 0.0013489040473979115,
+          "cx_median": 540.677169196316,
+          "cx_fold_std": 0.783225672217261,
+          "cy_median": 365.38241077596825,
+          "cy_fold_std": 0.9342341038760646
+        },
+        {
+          "model": "radial2_tangential",
+          "n": 11,
+          "mean_rms_px": 0.1008748793983678,
+          "median_rms_px": 0.09098605581219225,
+          "p95_rms_px": 0.17121651279232653,
+          "fx_median": 1932.1483246203468,
+          "fx_fold_cv": 0.0014659609360665993,
+          "cx_median": 544.0944880359256,
+          "cx_fold_std": 2.020088167017214,
+          "cy_median": 371.6337890045345,
+          "cy_fold_std": 0.6048037952075705
+        }
+      ],
+      "boundary": "Whole-image train-only K/D; each held-out pose fitted to all its own corners. Conditional reprojection, not independent depth or physical K accuracy.",
+      "coverage_under_saved_K_diagnostic": {
+        "max_pairwise_normal_angle_deg": 56.790682127568815,
+        "pose_tz_range_mm": [
+          524.2895119549162,
+          701.0073915395772
+        ],
+        "center_xy_range_px": [
+          362.99869441986084,
+          256.7172644788569
+        ],
+        "boundary": "Saved K only characterizes the input pose range, not a new held-out depth score or physical truth."
+      }
+    },
+    {
+      "name": "20260625_handeye_v2",
+      "status": "insufficient_bound_center_frames",
+      "frames": 0
+    },
+    {
+      "name": "flexiv_lf_checkerboard_corrected_20260824",
+      "status": "center_folds_complete",
+      "frames": 12,
+      "source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261009_deploy_remaining_sessions\\flexiv_lf_checkerboard_corrected_20260824\\redetection.json",
+      "pixel_base": 0,
+      "binding": "named derived center PNG paired to session frame image by exact basename; snapshotted OpenCV detector",
+      "checkerboard": {
+        "cols": 11,
+        "rows": 8,
+        "square_mm": 15.0
+      },
+      "size": [
+        1024,
+        768
+      ],
+      "models": [
+        {
+          "model": "radial2",
+          "n": 12,
+          "mean_rms_px": 0.08042452858483123,
+          "median_rms_px": 0.08481149339145144,
+          "p95_rms_px": 0.09630031813508133,
+          "fx_median": 2745.240547590314,
+          "fx_fold_cv": 0.007975022265762908,
+          "cx_median": 715.8626298079232,
+          "cx_fold_std": 12.609784175417792,
+          "cy_median": 419.02374050232686,
+          "cy_fold_std": 5.524132791029805
+        },
+        {
+          "model": "radial2_tangential",
+          "n": 12,
+          "mean_rms_px": 0.07997559533612594,
+          "median_rms_px": 0.082793115931829,
+          "p95_rms_px": 0.09554179422851976,
+          "fx_median": 3050.7766703217135,
+          "fx_fold_cv": 0.08806848782454635,
+          "cx_median": 905.4255536066373,
+          "cx_fold_std": 246.9999277278541,
+          "cy_median": 400.9529203122479,
+          "cy_fold_std": 64.40593397304133
+        }
+      ],
+      "boundary": "Whole-image train-only K/D; each held-out pose fitted to all its own corners. Conditional reprojection, not independent depth or physical K accuracy.",
+      "coverage_under_saved_K_diagnostic": {
+        "max_pairwise_normal_angle_deg": 0.16611042943653992,
+        "pose_tz_range_mm": [
+          486.23771135088026,
+          605.9111670185295
+        ],
+        "center_xy_range_px": [
+          181.2832412719726,
+          121.41877850619227
+        ],
+        "boundary": "Saved K only characterizes the input pose range, not a new held-out depth score or physical truth."
+      }
+    }
+  ],
+  "field_results": [
+    {
+      "protocol": "0620_circle37_raw",
+      "source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261009_deploy_remaining_sessions\\sources\\data\\sessions\\20260620_handeye_v1\\derived\\legacy_migrated\\field_offset_calibration_pnp\\field_calibration_pnp.mat",
+      "frames": 21,
+      "views": 37,
+      "raw_mae_mm": 14.080043329639611,
+      "field_mae_mm": 6.6594054174340265,
+      "wins": 21,
+      "median_delta_mm": -6.120093487683172,
+      "p": 9.5367431640625e-07,
+      "common_points": 1848,
+      "reference_points": 1848,
+      "raw_finite_points": 1848,
+      "field_finite_points": 1848,
+      "worst_frame_delta_mm": -3.308959002838745,
+      "min_finite_noncenter_views": 36,
+      "disparity_anchor": 0.0,
+      "limits": [
+        "Relative to train-fold PnP, not SL/independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ]
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "source": "data/sessions/20260620_handeye_v1/derived/legacy_migrated/lf_disp_depth_calibration_prefield/lf_disp_depth_observations.csv",
+      "frames": 21,
+      "views": 9,
+      "raw_mae_mm": 12.714673668190228,
+      "field_mae_mm": 6.1644391693847815,
+      "wins": 21,
+      "median_delta_mm": -5.337121605010931,
+      "p": 9.5367431640625e-07,
+      "common_points": 1848,
+      "reference_points": 1848,
+      "raw_finite_points": 1848,
+      "field_finite_points": 1848,
+      "worst_frame_delta_mm": -3.504980878553484,
+      "min_finite_noncenter_views": 8,
+      "disparity_anchor": 2.220446049250313e-16,
+      "limits": [
+        "Relative to train-fold PnP, not SL/independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ]
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "source": "assets/rigs/20260526_2/lf_geometry/lf_disp_depth_observations.csv",
+      "frames": 11,
+      "views": 9,
+      "raw_mae_mm": 8.786465987955573,
+      "field_mae_mm": 4.178046973247282,
+      "wins": 11,
+      "median_delta_mm": -4.392736505850594,
+      "p": 0.0009765625,
+      "common_points": 968,
+      "reference_points": 968,
+      "raw_finite_points": 968,
+      "field_finite_points": 968,
+      "worst_frame_delta_mm": -2.0871883609549022,
+      "min_finite_noncenter_views": 8,
+      "disparity_anchor": 4.440892098500626e-16,
+      "limits": [
+        "Relative to train-fold PnP, not SL/independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ]
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "source": "data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5/lf_disp_depth_observations.csv",
+      "frames": 12,
+      "views": 9,
+      "raw_mae_mm": 11.629591852638114,
+      "field_mae_mm": 4.836637891613154,
+      "wins": 12,
+      "median_delta_mm": -6.606833428669693,
+      "p": 0.00048828125,
+      "common_points": 1056,
+      "reference_points": 1056,
+      "raw_finite_points": 1056,
+      "field_finite_points": 1056,
+      "worst_frame_delta_mm": -4.504963669550216,
+      "min_finite_noncenter_views": 8,
+      "disparity_anchor": 4.440892098500626e-16,
+      "limits": [
+        "Relative to train-fold PnP, not SL/independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ]
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "source": "data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5_fieldpnp_20260812/lf_disp_depth_observations.csv",
+      "frames": 12,
+      "views": 9,
+      "raw_mae_mm": 2.691911476709969,
+      "field_mae_mm": 2.0070048753943457,
+      "wins": 12,
+      "median_delta_mm": -0.5765079302255884,
+      "p": 0.00048828125,
+      "common_points": 1056,
+      "reference_points": 1056,
+      "raw_finite_points": 1056,
+      "field_finite_points": 1056,
+      "worst_frame_delta_mm": -0.22902645107829112,
+      "min_finite_noncenter_views": 8,
+      "disparity_anchor": 4.440892098500626e-16,
+      "limits": [
+        "Relative to train-fold PnP, not SL/independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ]
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "source": "data/sessions/flexiv_lf_checkerboard_corrected_20260824/derived/lf_disp_depth_cross5/lf_disp_depth_observations.csv",
+      "frames": 12,
+      "views": 9,
+      "raw_mae_mm": 7.684501718663477,
+      "field_mae_mm": 3.184679602455366,
+      "wins": 12,
+      "median_delta_mm": -4.372951396993952,
+      "p": 0.00048828125,
+      "common_points": 1056,
+      "reference_points": 1056,
+      "raw_finite_points": 1056,
+      "field_finite_points": 1056,
+      "worst_frame_delta_mm": -3.149824498025805,
+      "min_finite_noncenter_views": 8,
+      "disparity_anchor": 4.440892098500626e-16,
+      "limits": [
+        "Relative to PnP under frozen stored replay K/D; a diagnostic, not independent metric truth.",
+        "Same E28 estimator, but angular/provenance branches reported separately; no new transfer table.",
+        "Historic valid-frame selection is conditional; this rerun does not use stored Z/residual/kept for calibration."
+      ],
+      "reference_protocol": "Stored replay K/D frozen diagnostic; A/C/field target-train-only, not independent metric reference",
+      "frozen_K_source": "assets/rigs/20260526_2/handeye/center_handeye_result_flexiv_recalib_20260824.json"
+    }
+  ],
+  "legacy_spacing": [
+    {
+      "protocol": "0825_xy",
+      "axis": "horizontal",
+      "state": "field",
+      "shared_frame_candidates": 14,
+      "common_accepted_frames": 14,
+      "n": 14,
+      "median_spacing_mm": 14.857291230366195,
+      "mean_abs_frame_median_vs_nominal_mm": 0.16649085718308423
+    },
+    {
+      "protocol": "0825_xy",
+      "axis": "horizontal",
+      "state": "no_field",
+      "shared_frame_candidates": 14,
+      "common_accepted_frames": 14,
+      "n": 14,
+      "median_spacing_mm": 14.998185296779225,
+      "mean_abs_frame_median_vs_nominal_mm": 0.350886167923674
+    },
+    {
+      "protocol": "0825_xy",
+      "axis": "vertical",
+      "state": "field",
+      "shared_frame_candidates": 14,
+      "common_accepted_frames": 14,
+      "n": 14,
+      "median_spacing_mm": 14.462705990800767,
+      "mean_abs_frame_median_vs_nominal_mm": 0.5691168479910603
+    },
+    {
+      "protocol": "0825_xy",
+      "axis": "vertical",
+      "state": "no_field",
+      "shared_frame_candidates": 14,
+      "common_accepted_frames": 14,
+      "n": 14,
+      "median_spacing_mm": 13.50871670342188,
+      "mean_abs_frame_median_vs_nominal_mm": 1.5950521501871162
+    },
+    {
+      "protocol": "0825_xyz",
+      "axis": "horizontal",
+      "state": "field",
+      "shared_frame_candidates": 60,
+      "common_accepted_frames": 53,
+      "n": 53,
+      "median_spacing_mm": 14.914955012060979,
+      "mean_abs_frame_median_vs_nominal_mm": 0.1044475857808363
+    },
+    {
+      "protocol": "0825_xyz",
+      "axis": "horizontal",
+      "state": "no_field",
+      "shared_frame_candidates": 60,
+      "common_accepted_frames": 53,
+      "n": 53,
+      "median_spacing_mm": 15.06687599158303,
+      "mean_abs_frame_median_vs_nominal_mm": 0.3186827155155498
+    },
+    {
+      "protocol": "0825_xyz",
+      "axis": "vertical",
+      "state": "field",
+      "shared_frame_candidates": 60,
+      "common_accepted_frames": 53,
+      "n": 53,
+      "median_spacing_mm": 14.66447443334534,
+      "mean_abs_frame_median_vs_nominal_mm": 0.4187990447471569
+    },
+    {
+      "protocol": "0825_xyz",
+      "axis": "vertical",
+      "state": "no_field",
+      "shared_frame_candidates": 60,
+      "common_accepted_frames": 53,
+      "n": 53,
+      "median_spacing_mm": 13.506357457944716,
+      "mean_abs_frame_median_vs_nominal_mm": 1.4713773387510503
+    }
+  ],
+  "numeric_K_session_ids": [
+    "20260620_handeye_v1",
+    "calib_checker_20260701_153457",
+    "flexiv_handeye_recalib_20260812_205600",
+    "flexiv_handeye_replay_20260824_210626",
+    "flexiv_lf_checkerboard_corrected_20260824"
+  ],
+  "field_source_subset": [
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "000",
+      "frame_id": "20260620_handeye_v1/000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/000.png",
+      "raw_sha256": "6994a7e34704cc873d4c0c4ad70bcd40544f34ae67ec8fe1a5e50b270f25bda7",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "001",
+      "frame_id": "20260620_handeye_v1/001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/001.png",
+      "raw_sha256": "1d2ea71b1235a1cbcc8231972bef26acfcbe5fe6c10a3220ef448e240a2130b1",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "002",
+      "frame_id": "20260620_handeye_v1/002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/002.png",
+      "raw_sha256": "19cc58a002885433e2ea0047f2e815725bc556c2542735cb221fd63ab0ea33cb",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "003",
+      "frame_id": "20260620_handeye_v1/003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/003.png",
+      "raw_sha256": "03a1cb1c8e631ca2162a1558137d150db9c6568281f3551e1cc17c75de9ff8df",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "004",
+      "frame_id": "20260620_handeye_v1/004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/004.png",
+      "raw_sha256": "898251db194fa4c04f99efb0c8cc2ebf062d93241abf966c93363fb5b3465bd3",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "005",
+      "frame_id": "20260620_handeye_v1/005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/005.png",
+      "raw_sha256": "4931940d4271193b27b2c4d52b6c6aca931e60584ef732f0835b1525b19e0906",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "006",
+      "frame_id": "20260620_handeye_v1/006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/006.png",
+      "raw_sha256": "001e79fac0a51d898ac684ddb3673a857a9a0c4882d680a53a3494dc970acbec",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "007",
+      "frame_id": "20260620_handeye_v1/007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/007.png",
+      "raw_sha256": "eeb721d1a2b0a5718d1be1f794fe772805d74b083e222d2c2b03139784b6bcd7",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "008",
+      "frame_id": "20260620_handeye_v1/008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/008.png",
+      "raw_sha256": "093d3cd414fded9b6c54686e0552d7f3d18bbe3c9657084977c863eaf9bc666f",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "009",
+      "frame_id": "20260620_handeye_v1/009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/009.png",
+      "raw_sha256": "8917b21cce1bd7b95f432b82d287d5c120bac9e68c096169fc23708c703cf1f8",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "010",
+      "frame_id": "20260620_handeye_v1/010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/010.png",
+      "raw_sha256": "25672f01118f09df455e48f731a39d89c50ac87062b3aa94c399e09a291bc902",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "011",
+      "frame_id": "20260620_handeye_v1/011",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/011.png",
+      "raw_sha256": "4210ef7f8115d22e7171c1fab7390a683584ac7b015f41b30fd9c5d2e999abf0",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "012",
+      "frame_id": "20260620_handeye_v1/012",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/012.png",
+      "raw_sha256": "2b6e0f4e5ba527be5b455712a8fc1ab1b9bbd3dea45e9b174df391a1aa63e98e",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "013",
+      "frame_id": "20260620_handeye_v1/013",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/013.png",
+      "raw_sha256": "f624a4d9115d531483ceb2b4ea42d8df301622ab04f2a117377212a5f57b9395",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "014",
+      "frame_id": "20260620_handeye_v1/014",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/014.png",
+      "raw_sha256": "940573084f610590d1b5db32e8d76ecb6b2803081e222d39be9ab81519c067b9",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "015",
+      "frame_id": "20260620_handeye_v1/015",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/015.png",
+      "raw_sha256": "4096bf38a4e38500cbfb1a1fc9613ade9fdcce6da6e88099a8eb73a9a1cd1250",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "016",
+      "frame_id": "20260620_handeye_v1/016",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/016.png",
+      "raw_sha256": "a54ba9c8dbaeec2c231391a173abcd12486df4ab5764869da0e2de859412e3ce",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "017",
+      "frame_id": "20260620_handeye_v1/017",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/017.png",
+      "raw_sha256": "874de7b472d412c6fb35ffbde376df7e93dc9b75b08c551f9300da12b229cf5a",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "018",
+      "frame_id": "20260620_handeye_v1/018",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/018.png",
+      "raw_sha256": "313bcb8646ea8f3624ac84e9cda906facc6c83722d5de014bf2fd25cd97b86a0",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "019",
+      "frame_id": "20260620_handeye_v1/019",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/019.png",
+      "raw_sha256": "395181b64082af5473a78c19c1d260a2626bf65f61d637dcbedb5db31e3e92ad",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_circle37_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "020",
+      "frame_id": "20260620_handeye_v1/020",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/020.png",
+      "raw_sha256": "f91c2d8afc9dedc5a4fdc3e1732537cee86fdd3a8109920d6d57df6fca3ae813",
+      "views": 37,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "000",
+      "frame_id": "20260620_handeye_v1/000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/000.png",
+      "raw_sha256": "6994a7e34704cc873d4c0c4ad70bcd40544f34ae67ec8fe1a5e50b270f25bda7",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "001",
+      "frame_id": "20260620_handeye_v1/001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/001.png",
+      "raw_sha256": "1d2ea71b1235a1cbcc8231972bef26acfcbe5fe6c10a3220ef448e240a2130b1",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "002",
+      "frame_id": "20260620_handeye_v1/002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/002.png",
+      "raw_sha256": "19cc58a002885433e2ea0047f2e815725bc556c2542735cb221fd63ab0ea33cb",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "003",
+      "frame_id": "20260620_handeye_v1/003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/003.png",
+      "raw_sha256": "03a1cb1c8e631ca2162a1558137d150db9c6568281f3551e1cc17c75de9ff8df",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "004",
+      "frame_id": "20260620_handeye_v1/004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/004.png",
+      "raw_sha256": "898251db194fa4c04f99efb0c8cc2ebf062d93241abf966c93363fb5b3465bd3",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "005",
+      "frame_id": "20260620_handeye_v1/005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/005.png",
+      "raw_sha256": "4931940d4271193b27b2c4d52b6c6aca931e60584ef732f0835b1525b19e0906",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "006",
+      "frame_id": "20260620_handeye_v1/006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/006.png",
+      "raw_sha256": "001e79fac0a51d898ac684ddb3673a857a9a0c4882d680a53a3494dc970acbec",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "007",
+      "frame_id": "20260620_handeye_v1/007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/007.png",
+      "raw_sha256": "eeb721d1a2b0a5718d1be1f794fe772805d74b083e222d2c2b03139784b6bcd7",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "008",
+      "frame_id": "20260620_handeye_v1/008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/008.png",
+      "raw_sha256": "093d3cd414fded9b6c54686e0552d7f3d18bbe3c9657084977c863eaf9bc666f",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "009",
+      "frame_id": "20260620_handeye_v1/009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/009.png",
+      "raw_sha256": "8917b21cce1bd7b95f432b82d287d5c120bac9e68c096169fc23708c703cf1f8",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "010",
+      "frame_id": "20260620_handeye_v1/010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/010.png",
+      "raw_sha256": "25672f01118f09df455e48f731a39d89c50ac87062b3aa94c399e09a291bc902",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "011",
+      "frame_id": "20260620_handeye_v1/011",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/011.png",
+      "raw_sha256": "4210ef7f8115d22e7171c1fab7390a683584ac7b015f41b30fd9c5d2e999abf0",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "012",
+      "frame_id": "20260620_handeye_v1/012",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/012.png",
+      "raw_sha256": "2b6e0f4e5ba527be5b455712a8fc1ab1b9bbd3dea45e9b174df391a1aa63e98e",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "013",
+      "frame_id": "20260620_handeye_v1/013",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/013.png",
+      "raw_sha256": "f624a4d9115d531483ceb2b4ea42d8df301622ab04f2a117377212a5f57b9395",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "014",
+      "frame_id": "20260620_handeye_v1/014",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/014.png",
+      "raw_sha256": "940573084f610590d1b5db32e8d76ecb6b2803081e222d39be9ab81519c067b9",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "015",
+      "frame_id": "20260620_handeye_v1/015",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/015.png",
+      "raw_sha256": "4096bf38a4e38500cbfb1a1fc9613ade9fdcce6da6e88099a8eb73a9a1cd1250",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "016",
+      "frame_id": "20260620_handeye_v1/016",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/016.png",
+      "raw_sha256": "a54ba9c8dbaeec2c231391a173abcd12486df4ab5764869da0e2de859412e3ce",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "017",
+      "frame_id": "20260620_handeye_v1/017",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/017.png",
+      "raw_sha256": "874de7b472d412c6fb35ffbde376df7e93dc9b75b08c551f9300da12b229cf5a",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "018",
+      "frame_id": "20260620_handeye_v1/018",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/018.png",
+      "raw_sha256": "313bcb8646ea8f3624ac84e9cda906facc6c83722d5de014bf2fd25cd97b86a0",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "019",
+      "frame_id": "20260620_handeye_v1/019",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/019.png",
+      "raw_sha256": "395181b64082af5473a78c19c1d260a2626bf65f61d637dcbedb5db31e3e92ad",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0620_cross9_raw",
+      "session_id": "20260620_handeye_v1",
+      "key": "020",
+      "frame_id": "20260620_handeye_v1/020",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/20260620_handeye_v1/raw/020.png",
+      "raw_sha256": "f91c2d8afc9dedc5a4fdc3e1732537cee86fdd3a8109920d6d57df6fca3ae813",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "000_src000",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/000_src000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/000_src000.png",
+      "raw_sha256": "070a339da42a299ed29036ef03faea9fafb6c6781026795f4eb0c21fc29c3b89",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "001_src001",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/001_src001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/001_src001.png",
+      "raw_sha256": "38758b74368cebe3650f74869b0aed45f70c91206155acf4a9ef37525ed13ae0",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "002_src002",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/002_src002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/002_src002.png",
+      "raw_sha256": "104660c63b74f6ff3812801f9512b98c453cbb3af0fb8588b792923744117819",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "003_src003",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/003_src003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/003_src003.png",
+      "raw_sha256": "5ec47b8192447e7a31e4555c92044cbe6431929493bb030eee49d1f69f0a4597",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "004_src004",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/004_src004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/004_src004.png",
+      "raw_sha256": "3b67210c7d311c966eb23bd3d50010b4440e0b0d226f10ce3afc3c3299b743fa",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "005_src005",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/005_src005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/005_src005.png",
+      "raw_sha256": "2d3f7ab8b9330689ea8e8f3af85c59191e9a587eb9c3a0847dcf1cc51c394d94",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "006_src006",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/006_src006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/006_src006.png",
+      "raw_sha256": "ec03592bf3794c7aa1394396f252574ac5b1f8e23764583580e7909b114b30b5",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "007_src007",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/007_src007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/007_src007.png",
+      "raw_sha256": "da6a951096a1bfde4b0718e681d9e1ebe8e468aa7d80c2bee55b5dc645f4fe26",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "008_src008",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/008_src008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/008_src008.png",
+      "raw_sha256": "83243c2c907be4215bdee2e14995d6c1a667dc563fcd99e4f539b568b708cef6",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "009_src009",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/009_src009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/009_src009.png",
+      "raw_sha256": "850ea49dd253d106e92fab859fc64bf4dd6f64f2ecf357802f4b5b7a31babbc5",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_replay_cross9_raw",
+      "session_id": "flexiv_handeye_replay_20260824_210626",
+      "key": "010_src010",
+      "frame_id": "flexiv_handeye_replay_20260824_210626/010_src010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_handeye_replay_20260824_210626/raw/010_src010.png",
+      "raw_sha256": "c44c50be5af637f25ddf72cebf1ad68afb3b29f51dbf08b8a3c2ab3a8e567068",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "000_src000",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/000_src000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/000_src000.png",
+      "raw_sha256": "aa5a380be5c1ac16a88c982981f8d76abea76722d7378f7f2e0a54f9ee40b098",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "001_src001",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/001_src001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/001_src001.png",
+      "raw_sha256": "e51617da2259803bd4f1b108f9485abf3cc37d416a597a1f2ef5f3a1f51dc490",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "002_src002",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/002_src002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/002_src002.png",
+      "raw_sha256": "079388956b82075911c95170a78d96faa841cfaa9150e0128bfcfb8f9a0d5eca",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "003_src003",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/003_src003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/003_src003.png",
+      "raw_sha256": "e5a7e8364cc9f65365c15b9df542ac268fb9b76aacf4efb8586238460e9f0fb4",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "004_src004",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/004_src004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/004_src004.png",
+      "raw_sha256": "8fc5fc9673da5e87baa4cecafbec6f935465045c427add615394b5f0487b2487",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "005_src005",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/005_src005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/005_src005.png",
+      "raw_sha256": "f2f027a9a0f62b5d967060023f9d87e3965971a258f25d61b0976e83f3db260c",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "006_src006",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/006_src006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/006_src006.png",
+      "raw_sha256": "e0190b93c1571142901712dd074dc15d97d7f57f4d7952dfa4ad3b7d5623f107",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "007_src007",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/007_src007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/007_src007.png",
+      "raw_sha256": "24550884c00a2a5081205fb40184420b25d4666845c16b47cd07cba5766ce149",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "008_src008",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/008_src008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/008_src008.png",
+      "raw_sha256": "ad36652b07393131da880c4e9686a087bad545d623a14d87ff1848e748315ae9",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "009_src009",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/009_src009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/009_src009.png",
+      "raw_sha256": "56838dea7ab1635731e2036ec9b5270076a61f2a83f46d0732b6f579815373b9",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "010_src010",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/010_src010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/010_src010.png",
+      "raw_sha256": "49518fdf58982b6da8578833687a8dc62f700adfa82b1a4027897010cc99116e",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "011_src011",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/011_src011",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/011_src011.png",
+      "raw_sha256": "2cf4a05e69f60b361c8247b20573a29deef98dc90c20dbace5d5b5d11b9f2366",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "000_src000",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/000_src000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/000_src000.png",
+      "raw_sha256": "aa5a380be5c1ac16a88c982981f8d76abea76722d7378f7f2e0a54f9ee40b098",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "001_src001",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/001_src001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/001_src001.png",
+      "raw_sha256": "e51617da2259803bd4f1b108f9485abf3cc37d416a597a1f2ef5f3a1f51dc490",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "002_src002",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/002_src002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/002_src002.png",
+      "raw_sha256": "079388956b82075911c95170a78d96faa841cfaa9150e0128bfcfb8f9a0d5eca",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "003_src003",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/003_src003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/003_src003.png",
+      "raw_sha256": "e5a7e8364cc9f65365c15b9df542ac268fb9b76aacf4efb8586238460e9f0fb4",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "004_src004",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/004_src004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/004_src004.png",
+      "raw_sha256": "8fc5fc9673da5e87baa4cecafbec6f935465045c427add615394b5f0487b2487",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "005_src005",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/005_src005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/005_src005.png",
+      "raw_sha256": "f2f027a9a0f62b5d967060023f9d87e3965971a258f25d61b0976e83f3db260c",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "006_src006",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/006_src006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/006_src006.png",
+      "raw_sha256": "e0190b93c1571142901712dd074dc15d97d7f57f4d7952dfa4ad3b7d5623f107",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "007_src007",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/007_src007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/007_src007.png",
+      "raw_sha256": "24550884c00a2a5081205fb40184420b25d4666845c16b47cd07cba5766ce149",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "008_src008",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/008_src008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/008_src008.png",
+      "raw_sha256": "ad36652b07393131da880c4e9686a087bad545d623a14d87ff1848e748315ae9",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "009_src009",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/009_src009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/009_src009.png",
+      "raw_sha256": "56838dea7ab1635731e2036ec9b5270076a61f2a83f46d0732b6f579815373b9",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "010_src010",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/010_src010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/010_src010.png",
+      "raw_sha256": "49518fdf58982b6da8578833687a8dc62f700adfa82b1a4027897010cc99116e",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_priorfield",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "011_src011",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/011_src011",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/011_src011.png",
+      "raw_sha256": "2cf4a05e69f60b361c8247b20573a29deef98dc90c20dbace5d5b5d11b9f2366",
+      "views": 9,
+      "K_reference": "target_train_fold_K"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "000_src000",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/000_src000",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/000_src000.png",
+      "raw_sha256": "aa5a380be5c1ac16a88c982981f8d76abea76722d7378f7f2e0a54f9ee40b098",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "001_src001",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/001_src001",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/001_src001.png",
+      "raw_sha256": "e51617da2259803bd4f1b108f9485abf3cc37d416a597a1f2ef5f3a1f51dc490",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "002_src002",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/002_src002",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/002_src002.png",
+      "raw_sha256": "079388956b82075911c95170a78d96faa841cfaa9150e0128bfcfb8f9a0d5eca",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "003_src003",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/003_src003",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/003_src003.png",
+      "raw_sha256": "e5a7e8364cc9f65365c15b9df542ac268fb9b76aacf4efb8586238460e9f0fb4",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "004_src004",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/004_src004",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/004_src004.png",
+      "raw_sha256": "8fc5fc9673da5e87baa4cecafbec6f935465045c427add615394b5f0487b2487",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "005_src005",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/005_src005",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/005_src005.png",
+      "raw_sha256": "f2f027a9a0f62b5d967060023f9d87e3965971a258f25d61b0976e83f3db260c",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "006_src006",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/006_src006",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/006_src006.png",
+      "raw_sha256": "e0190b93c1571142901712dd074dc15d97d7f57f4d7952dfa4ad3b7d5623f107",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "007_src007",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/007_src007",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/007_src007.png",
+      "raw_sha256": "24550884c00a2a5081205fb40184420b25d4666845c16b47cd07cba5766ce149",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "008_src008",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/008_src008",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/008_src008.png",
+      "raw_sha256": "ad36652b07393131da880c4e9686a087bad545d623a14d87ff1848e748315ae9",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "009_src009",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/009_src009",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/009_src009.png",
+      "raw_sha256": "56838dea7ab1635731e2036ec9b5270076a61f2a83f46d0732b6f579815373b9",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "010_src010",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/010_src010",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/010_src010.png",
+      "raw_sha256": "49518fdf58982b6da8578833687a8dc62f700adfa82b1a4027897010cc99116e",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    },
+    {
+      "protocol": "0824_corrected_cross9_raw_frozen_replay_K",
+      "session_id": "flexiv_lf_checkerboard_corrected_20260824",
+      "key": "011_src011",
+      "frame_id": "flexiv_lf_checkerboard_corrected_20260824/011_src011",
+      "raw_image": "/home/caozx/LFdisp_deploy/data/sessions/flexiv_lf_checkerboard_corrected_20260824/raw/011_src011.png",
+      "raw_sha256": "2cf4a05e69f60b361c8247b20573a29deef98dc90c20dbace5d5b5d11b9f2366",
+      "views": 9,
+      "K_reference": "stored_replay_K_diagnostic"
+    }
+  ],
+  "counts": {
+    "named_sessions": 21,
+    "existing_e28_sessions": 5,
+    "new_center_sessions": 5,
+    "new_center_frames": 79,
+    "new_field_protocols": 6,
+    "field_source_path_records": 44,
+    "field_protocol_frame_occurrences": 89,
+    "remaining_target_unbound_sessions": 1,
+    "empty_initializations": 4
+  },
+  "limits": [
+    "Current source copies do not recover immutable historical optics versions.",
+    "Saved valid/selected rosters impose conditional selection; no SL or independent length truth.",
+    "K/D flexibility and motion coverage constrain identifiability; small reprojection error is not physical K accuracy.",
+    "37-view circle, 9-view cross, and prior image-field branches are distinct protocols, never independent source acquisitions."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-11",
+  "initial_execution": "Three isolated dataset jobs shared one RTX4090; scientific protocol was identical",
+  "observed_gpu_dedicated_MiB": 23934,
+  "observed_gpu_capacity_MiB": 24564,
+  "observed_adapter_shared_MiB": 6424,
+  "observed_1222_process_shared_MiB": 5472,
+  "observed_system_commit_headroom_GiB": 1.36,
+  "diagnosis": "Strong evidence of GPU memory overcommit and WDDM shared-memory pressure; no direct page-event trace or exact allocated/reserved process instrumentation, so not a unique runtime attribution",
+  "action": "Stopped only verified E46 PID19496 and PID73996 before any full split fit was saved. PID21808 (1222) subsequently exited with CUDA illegal memory access in backward; its queued continuation rejected absent complete artifacts. All three are now exited, no full split was published. Preserve original logs and reinitialize a fresh serial job",
+  "future_execution_changes": "The fresh serial CUDA job also exited with illegal memory access (old texture/run_serial_all.log), after one complete saved fold. All official25-folds now run unified CPU/batched in separate texture_cpu; old GPU fold0 remains diagnostic. Full FP32 source images are file-backed and training frames queried individually by the identical grid_sample to avoid whole-image private copies; host commit headroom measured only3.98GB despite75GB physical available. Backend values/gradients and indexed image querying are explicitly checked, no automatic device fallback",
+  "unchanged_science": "Same 389 source roster, full images, nativeFP32, 96points/cell seed38, nine methods, identical objectives, source folds,180iterations, training-only state selection; no result deleted or substituted"
+}

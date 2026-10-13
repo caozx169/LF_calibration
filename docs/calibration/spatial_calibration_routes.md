@@ -45,7 +45,7 @@
 
 数据根为`D:/BBNC/Dataset/<日期>/lf/calibration/characterboard/chosenviews`和对应`raw/depth/characterboard`。两批保存控制网格均为`(8,2,14,19)`，不是4×3标量D场。20241126仍保留既有名义尺度冲突标签，不据这些输出裁决绝对尺度。
 
-![既有LF与SL字符纹理板](../../tmp/calibration/20261009_texture_sl_route_review/characterboard_sources.png)
+![既有LF与SL字符纹理板](evidence/20261009_texture_sl_route_review/characterboard_sources.png)
 
 上图及已查看的1111/1、1126/10是四块不同尺度字符纹理板；pointboard圆点板另列。代码和文件名能绑定characterboard路线，但“母板/子板”的实体分工尚无独立命名证据，不自行把所有real1或pointboard叫子母板。
 

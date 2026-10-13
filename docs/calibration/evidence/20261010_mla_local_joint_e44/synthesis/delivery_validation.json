@@ -1,0 +1,277 @@
+{
+  "date": "2026-10-11",
+  "passed": true,
+  "failures": [],
+  "checks": {
+    "unique_workgroups_match_inventory_scope": {
+      "passed": true,
+      "detail": {
+        "workgroups": 60
+      }
+    },
+    "204_unique_old_roots": {
+      "passed": true,
+      "detail": null
+    },
+    "46_separate_new_top_entries": {
+      "passed": true,
+      "detail": null
+    },
+    "contiguous_E_registry": {
+      "passed": true,
+      "detail": {
+        "last": "E47"
+      }
+    },
+    "E17_not_executed": {
+      "passed": true,
+      "detail": null
+    },
+    "11_checks_per_workgroup": {
+      "passed": true,
+      "detail": null
+    },
+    "known_statuses": {
+      "passed": true,
+      "detail": null
+    },
+    "96_previous_unknowns_refreshed": {
+      "passed": true,
+      "detail": null
+    },
+    "reports_from_E24_exist": {
+      "passed": true,
+      "detail": {
+        "reports": 24
+      }
+    },
+    "local_markdown_links_exist": {
+      "passed": true,
+      "detail": {
+        "links_checked": 758,
+        "missing": []
+      }
+    },
+    "28_joined_reference_entries": {
+      "passed": true,
+      "detail": null
+    },
+    "all_four_model_table_branches_match_sources": {
+      "passed": true,
+      "detail": {
+        "loader_saved": {
+          "batches": 20,
+          "maximum_abs_difference": 0.0
+        },
+        "stack_p999": {
+          "batches": 12,
+          "maximum_abs_difference": 0.0
+        },
+        "loader_saved_depth3": {
+          "batches": 20,
+          "maximum_abs_difference": 0.0
+        },
+        "stack_p999_depth3": {
+          "batches": 12,
+          "maximum_abs_difference": 0.0
+        }
+      }
+    },
+    "655_readable_model_outputs": {
+      "passed": true,
+      "detail": null
+    },
+    "distance_holdout_missing_frames_accounted": {
+      "passed": true,
+      "detail": null
+    },
+    "V6_full_map_anchor_zero": {
+      "passed": true,
+      "detail": null
+    },
+    "lossless_transfer": {
+      "passed": true,
+      "detail": null
+    },
+    "E37_44_texture_57_checker_source_frames": {
+      "passed": true,
+      "detail": null
+    },
+    "E37_known_2D_displacement_recovered": {
+      "passed": true,
+      "detail": null
+    },
+    "E37_all_native_SL_projection_contracts_recovered": {
+      "passed": true,
+      "detail": null
+    },
+    "E37_common_coverage_and_positive_inverse": {
+      "passed": true,
+      "detail": null
+    },
+    "E37_corner_field_transfers_44_of_44_texture_images": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_247_real_221_photo_142_bound_checker_inputs": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_all_selected_depths_fresh_and_source_anchors_zero": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_25_fold_rosters_no_new_fit_leakage_and_unique389_test_images": {
+      "passed": true,
+      "detail": {
+        "leakage": [],
+        "test_images": 389
+      }
+    },
+    "E38_3890_photo_1420_corner_rows_all247_scene_frames_evaluated": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_12472_checker_and148389_scene_common_centers_inverse_failures_zero": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_joint_solver_identifiability_and_test_mutation_anchors": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_independent_recalculation_and_transfer_curve_anchors": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_all221_checker_photo_attachment_has_no_real_fit": {
+      "passed": true,
+      "detail": null
+    },
+    "E38_1031_whole_scene_rosters_and_four_transfer_directions": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_389_main_214_annex_physical_identity_and_RAW_replay": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_468_RAW_sources_120_exact1031_centers": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_five_White_sources_143_exposures_train_test_disjoint": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_lattice_masks_repeat_candidates_and_five_solver_regressions": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_independent_RAW_Decoder_replay_12_corrected_frontend_labels": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_400_train_only_KT_2080_independently_recomputed_point_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_angular_range_both_shared_and_per_variant_fixed_points": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_annex_actual_gain_metadata_corrected_without_image_change": {
+      "passed": true,
+      "detail": null
+    },
+    "E39_0319_White_only_not_geometry_scope": {
+      "passed": true,
+      "detail": null
+    },
+    "E40_389_RAW_142_checker_247_scene_saved_MAE_recalculation": {
+      "passed": true,
+      "detail": null
+    },
+    "E40_train_only_KT_native_SL_point_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E40_0319_White_only_and_no_production_promotion": {
+      "passed": true,
+      "detail": null
+    },
+    "E41_six_candidates_389_RAW_full_geometry_independently_recomputed": {
+      "passed": true,
+      "detail": null
+    },
+    "E41_350_train_only_KT_1820_native_SL_point_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E41_opt_in_solver_real25_problems_speed_and_same_inverse_support": {
+      "passed": true,
+      "detail": null
+    },
+    "E41_0319_White_only_components_exist_without_production_promotion": {
+      "passed": true,
+      "detail": null
+    },
+    "E42_389_source_packets_14004_geometry_250_parameters": {
+      "passed": true,
+      "detail": null
+    },
+    "E42_300_train_only_KT_1560_native_SL_point_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E42_0319_White_only_and_original_continuous_component_available": {
+      "passed": true,
+      "detail": null
+    },
+    "E43_55_grouped_fits_same_reference_not_new_KT": {
+      "passed": true,
+      "detail": null
+    },
+    "E43_3143_point_packets_12572_frame_rows_and_exact_index5_regression": {
+      "passed": true,
+      "detail": null
+    },
+    "E44_three_local_candidates_389_RAW_7780_geometry_rows": {
+      "passed": true,
+      "detail": null
+    },
+    "E44_200_train_only_KT_1040_nativeSL_point_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E44_55_train_only_profiles_3143_packets_75432_rows": {
+      "passed": true,
+      "detail": null
+    },
+    "E44_White_qualification_and_local_response_scope": {
+      "passed": true,
+      "detail": null
+    },
+    "E45_310_fits_5014_packets_exact_E43_regression": {
+      "passed": true,
+      "detail": null
+    },
+    "E45_55_mode_queries_gauge_preserved_cross_angle_scope": {
+      "passed": true,
+      "detail": null
+    },
+    "E46_389_sources_225_saved_fits_150_joint_optimizations": {
+      "passed": true,
+      "detail": null
+    },
+    "E46_640_paired_rows_and_389_same_point_effect_packets": {
+      "passed": true,
+      "detail": null
+    },
+    "E46_16_true_quadrants_5512_unique_test_points": {
+      "passed": true,
+      "detail": null
+    }
+  },
+  "scope": "Delivery consistency only; no physical accuracy certification."
+}

@@ -1,0 +1,757 @@
+{
+  "protocol": {
+    "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+    "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+    "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+    "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+    "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+    "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+    "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+    "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+    "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+  },
+  "synthetic": {
+    "protocol": {
+      "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+      "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+      "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+      "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+      "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+      "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+      "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+      "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+      "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+    },
+    "requested_cases": 243,
+    "comparison": [
+      {
+        "scenario": "disk",
+        "method": "production_paraboloid",
+        "requested": 81,
+        "valid": 0,
+        "error": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "rms": null,
+          "max": null
+        },
+        "failures": {
+          "relative_RMSE": 81
+        }
+      },
+      {
+        "scenario": "disk",
+        "method": "continuous_ncc_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.013923898747385042,
+          "median": 0.012856145530603087,
+          "p95": 0.024244225828975875,
+          "rms": 0.015366362641360192,
+          "max": 0.024244383983831407
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "disk",
+        "method": "integrated_pupil_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.003081935759815025,
+          "median": 0.0029485456403097626,
+          "p95": 0.005821708617757735,
+          "rms": 0.0033393905422473627,
+          "max": 0.00582170867520876
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "disk",
+        "method": "iterated_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.00689782458311634,
+          "median": 0.006765068476182118,
+          "p95": 0.010948149477806101,
+          "rms": 0.007326634150883773,
+          "max": 0.010961176124679521
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "disk",
+        "method": "production_circle",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.14492984304159306,
+          "median": 0.15522034924396252,
+          "p95": 0.2369050962957986,
+          "rms": 0.1608593615489571,
+          "max": 0.2369050987285964
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "gradient",
+        "method": "production_paraboloid",
+        "requested": 81,
+        "valid": 0,
+        "error": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "rms": null,
+          "max": null
+        },
+        "failures": {
+          "relative_RMSE": 81
+        }
+      },
+      {
+        "scenario": "gradient",
+        "method": "continuous_ncc_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.3495684413618817,
+          "median": 0.35006667114101975,
+          "p95": 0.3842312582317916,
+          "rms": 0.35056702407033213,
+          "max": 0.39782118434672015
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "gradient",
+        "method": "integrated_pupil_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.005280566493055032,
+          "median": 0.004495881761002175,
+          "p95": 0.011294189657493079,
+          "rms": 0.006204903992842578,
+          "max": 0.014026474367826223
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "gradient",
+        "method": "iterated_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.37152261957050536,
+          "median": 0.373122426105674,
+          "p95": 0.4121428311775164,
+          "rms": 0.37243990495791407,
+          "max": 0.43723393635607305
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "gradient",
+        "method": "production_circle",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.3090578889478164,
+          "median": 0.3266901469539326,
+          "p95": 0.47409219734621666,
+          "rms": 0.32694540190389754,
+          "max": 0.5258485122189387
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "cat_eye",
+        "method": "production_paraboloid",
+        "requested": 81,
+        "valid": 0,
+        "error": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "rms": null,
+          "max": null
+        },
+        "failures": {
+          "relative_RMSE": 81
+        }
+      },
+      {
+        "scenario": "cat_eye",
+        "method": "continuous_ncc_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.8758718139972073,
+          "median": 0.8734422912035062,
+          "p95": 0.8959386485661499,
+          "rms": 0.8759582482551533,
+          "max": 0.9005332308827377
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "cat_eye",
+        "method": "integrated_pupil_current",
+        "requested": 81,
+        "valid": 64,
+        "error": {
+          "n": 64,
+          "mean": 0.4130859735604493,
+          "median": 0.415026255982031,
+          "p95": 0.6056063540655128,
+          "rms": 0.4295335920543834,
+          "max": 0.6277914724179274
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "cat_eye",
+        "method": "iterated_circle_current",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.878046568798946,
+          "median": 0.8766109718518138,
+          "p95": 0.8931144332398765,
+          "rms": 0.8780860161960128,
+          "max": 0.9052334285433788
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      },
+      {
+        "scenario": "cat_eye",
+        "method": "production_circle",
+        "requested": 81,
+        "valid": 81,
+        "error": {
+          "n": 81,
+          "mean": 0.8509523179603844,
+          "median": 0.8480444244881632,
+          "p95": 0.9103275684822443,
+          "rms": 0.8518780228923566,
+          "max": 0.9469220267570027
+        },
+        "comparison_source": "existingE42syntheticper_phase.csv, same renderer/phases; no new fit, own support"
+      }
+    ],
+    "isolated_smooth_positive_control": {
+      "source_success": true,
+      "batch_success": true,
+      "source_center": [
+        19.208053588867188,
+        18.828142166137695
+      ],
+      "batch_center": [
+        19.208053588867188,
+        18.828142166137695
+      ],
+      "relative_rmse": 0.03460466184451422,
+      "center_error_raw_px": 0.028474254226901887,
+      "comparison": "separate isolated Gaussian sigma5, not one of the243dense-MLA benchmark cases",
+      "source_batch_max_abs_difference_raw_px": 0.0
+    },
+    "anchors": {
+      "source_vs_batch_success_mismatch": 0,
+      "max_success_center_difference_raw_px": 0.0
+    }
+  },
+  "white": [
+    {
+      "dataset": "20251222",
+      "protocol": {
+        "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+        "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+        "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+        "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+        "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+        "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+        "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+        "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+        "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+      },
+      "exposure": {
+        "path": "E:\\rawdata\\20251222\\white\\05.tif",
+        "label": 5.0,
+        "selection_center_median_dn": 105.59404099732637,
+        "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+      },
+      "raw_shape": [
+        7000,
+        9344
+      ],
+      "requested": 165,
+      "found_coarse": 165,
+      "source_success": 25,
+      "valid": 25,
+      "failures": {
+        "relative_RMSE": 140
+      },
+      "all_found_relative_rmse": {
+        "n": 165,
+        "mean": 0.1648926721502035,
+        "median": 0.16556536747160677,
+        "p95": 0.189420533322677,
+        "rms": 0.16551738873541416,
+        "max": 0.2033949727792024
+      },
+      "hessian_failed": 0,
+      "residual_failed": 140,
+      "circle_valid": 165,
+      "common": 25,
+      "difference_to_circle_not_truth_px": {
+        "n": 25,
+        "mean": 0.1297553359411445,
+        "median": 0.09399271341549224,
+        "p95": 0.33807953709411176,
+        "rms": 0.1881063704956776,
+        "max": 0.717282853826786
+      },
+      "same_actual_coarse": 138,
+      "different_actual_coarse": 27,
+      "source_ROI_formula_anchors": [
+        {
+          "index": 0,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 33,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 66,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 99,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 132,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        }
+      ],
+      "exact_identity_indices_match": true,
+      "production_saturation_policy": "paraboloid default has no saturation threshold; saturation flagged; circle-common comparison keepscirclequalification"
+    },
+    {
+      "dataset": "20260319",
+      "protocol": {
+        "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+        "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+        "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+        "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+        "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+        "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+        "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+        "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+        "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+      },
+      "exposure": {
+        "path": "E:\\rawdata\\20260319\\white\\03.tif",
+        "label": 3.0,
+        "selection_center_median_dn": 120.41499146074057,
+        "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+      },
+      "raw_shape": [
+        3672,
+        5496
+      ],
+      "requested": 165,
+      "found_coarse": 165,
+      "source_success": 88,
+      "valid": 88,
+      "failures": {
+        "relative_RMSE": 77
+      },
+      "all_found_relative_rmse": {
+        "n": 165,
+        "mean": 0.14931931956416608,
+        "median": 0.14919256777349144,
+        "p95": 0.17164440053766994,
+        "rms": 0.14988673218073947,
+        "max": 0.17871064119616475
+      },
+      "hessian_failed": 0,
+      "residual_failed": 77,
+      "circle_valid": 165,
+      "common": 88,
+      "difference_to_circle_not_truth_px": {
+        "n": 88,
+        "mean": 0.16199416793868324,
+        "median": 0.07879268073999993,
+        "p95": 0.7328414241311026,
+        "rms": 0.2686493690020051,
+        "max": 0.7993904753387293
+      },
+      "same_actual_coarse": 137,
+      "different_actual_coarse": 28,
+      "source_ROI_formula_anchors": [
+        {
+          "index": 0,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 33,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 66,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 99,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 132,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        }
+      ],
+      "exact_identity_indices_match": true,
+      "production_saturation_policy": "paraboloid default has no saturation threshold; saturation flagged; circle-common comparison keepscirclequalification"
+    },
+    {
+      "dataset": "20260524",
+      "protocol": {
+        "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+        "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+        "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+        "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+        "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+        "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+        "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+        "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+        "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+      },
+      "exposure": {
+        "path": "E:\\rawdata\\20260524\\white\\sum\\032.tif",
+        "label": 32.0,
+        "selection_center_median_dn": 112.52397435903549,
+        "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+      },
+      "raw_shape": [
+        3672,
+        5496
+      ],
+      "requested": 165,
+      "found_coarse": 158,
+      "source_success": 68,
+      "valid": 66,
+      "failures": {
+        "relative_RMSE": 79,
+        "no_declared_NCC_peak": 7,
+        "not_negative_Hessian": 9,
+        "vertex_boundary": 2,
+        "declared_identity_radius": 2
+      },
+      "all_found_relative_rmse": {
+        "n": 158,
+        "mean": 0.1508233710189504,
+        "median": 0.15159032891141483,
+        "p95": 0.1715281584778193,
+        "rms": 0.15148752817321415,
+        "max": 0.22837247443997719
+      },
+      "hessian_failed": 9,
+      "residual_failed": 82,
+      "circle_valid": 160,
+      "common": 66,
+      "difference_to_circle_not_truth_px": {
+        "n": 66,
+        "mean": 0.17593832265127465,
+        "median": 0.07799129874450944,
+        "p95": 0.7025445116371226,
+        "rms": 0.3145206694086876,
+        "max": 1.3643280114599685
+      },
+      "same_actual_coarse": 101,
+      "different_actual_coarse": 55,
+      "source_ROI_formula_anchors": [
+        {
+          "index": 0,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 32,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 63,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 96,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 128,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        }
+      ],
+      "exact_identity_indices_match": true,
+      "production_saturation_policy": "paraboloid default has no saturation threshold; saturation flagged; circle-common comparison keepscirclequalification"
+    },
+    {
+      "dataset": "20260526",
+      "protocol": {
+        "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+        "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+        "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+        "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+        "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+        "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+        "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+        "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+        "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+      },
+      "exposure": {
+        "path": "E:\\rawdata\\20260526\\white\\sum\\090.tif",
+        "label": 90.0,
+        "selection_center_median_dn": 110.21679627150297,
+        "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+      },
+      "raw_shape": [
+        7000,
+        9344
+      ],
+      "requested": 165,
+      "found_coarse": 160,
+      "source_success": 13,
+      "valid": 13,
+      "failures": {
+        "relative_RMSE": 147,
+        "no_declared_NCC_peak": 5
+      },
+      "all_found_relative_rmse": {
+        "n": 160,
+        "mean": 0.1690518981533736,
+        "median": 0.16841710449499298,
+        "p95": 0.19185375277082245,
+        "rms": 0.1696565357933053,
+        "max": 0.20610181061388372
+      },
+      "hessian_failed": 0,
+      "residual_failed": 147,
+      "circle_valid": 161,
+      "common": 13,
+      "difference_to_circle_not_truth_px": {
+        "n": 13,
+        "mean": 0.1800506622004724,
+        "median": 0.1412845341850833,
+        "p95": 0.41269084445152426,
+        "rms": 0.24145631847578808,
+        "max": 0.7238157988536246
+      },
+      "same_actual_coarse": 113,
+      "different_actual_coarse": 47,
+      "source_ROI_formula_anchors": [
+        {
+          "index": 0,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 32,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 64,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 101,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 133,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        }
+      ],
+      "exact_identity_indices_match": true,
+      "production_saturation_policy": "paraboloid default has no saturation threshold; saturation flagged; circle-common comparison keepscirclequalification"
+    },
+    {
+      "dataset": "20260526_2",
+      "protocol": {
+        "method": "existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15",
+        "coarse": "original9x9 parabolic template radius4, NCC>.5, original full9x9NMS; nearest declared identity within4rawpx",
+        "source_formula": "unweighted11x11 quadratic least squares; negative-definite Hessian, vertex abs<=6.5, range>=2, relativeRMSE<=.15; sourcefloat32vertex/output rounding",
+        "synthetic": "actual production process_full_image on243E40area-integrated9x9phase x3scenario images; only actual central-cell output matched",
+        "real": "exact165cell_indices from E42 white_validation.npz; each source middle of three fixed exposure labels; no all-lenslet refinement",
+        "failure": "success=False sourcecoarsefallback discarded; canonicalcenterNaN,fullrequesteddenominatorretained; no threshold adjustment",
+        "support": "own production+identity coverage and circle-common coverage separately; rawDN saturation/contrast preserved, no extra flatfield",
+        "coordinates": "native raw XY0,declaredcellidentity unchanged; compare image-defined circle/paraboloid centers, not opticaltruth",
+        "boundary": "11x11 quadratic dome is a different intensity-shape model from circle edge, continuous-circle resampling, or integrated pupil model"
+      },
+      "exposure": {
+        "path": "E:\\rawdata\\20260526_2\\white\\sum\\060.tif",
+        "label": 60.0,
+        "selection_center_median_dn": 118.45917837321758,
+        "target": "fixed45/110/185DN nearest central White median, no scene criterion"
+      },
+      "raw_shape": [
+        7000,
+        9344
+      ],
+      "requested": 165,
+      "found_coarse": 165,
+      "source_success": 19,
+      "valid": 19,
+      "failures": {
+        "relative_RMSE": 146
+      },
+      "all_found_relative_rmse": {
+        "n": 165,
+        "mean": 0.1663752796344643,
+        "median": 0.16546721927431174,
+        "p95": 0.19036635973315952,
+        "rms": 0.16704054875850496,
+        "max": 0.2053580726501927
+      },
+      "hessian_failed": 0,
+      "residual_failed": 146,
+      "circle_valid": 165,
+      "common": 19,
+      "difference_to_circle_not_truth_px": {
+        "n": 19,
+        "mean": 0.1269690813025098,
+        "median": 0.1304552270840423,
+        "p95": 0.18092842518772,
+        "rms": 0.13180328105164957,
+        "max": 0.2006164449109113
+      },
+      "same_actual_coarse": 125,
+      "different_actual_coarse": 40,
+      "source_ROI_formula_anchors": [
+        {
+          "index": 0,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 33,
+          "found": true,
+          "source_success": true,
+          "batch_success": true,
+          "max_success_center_difference_local_px": 0.0
+        },
+        {
+          "index": 66,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 99,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        },
+        {
+          "index": 132,
+          "found": true,
+          "source_success": false,
+          "batch_success": false,
+          "max_success_center_difference_local_px": null
+        }
+      ],
+      "exact_identity_indices_match": true,
+      "production_saturation_policy": "paraboloid default has no saturation threshold; saturation flagged; circle-common comparison keepscirclequalification"
+    }
+  ],
+  "counts": {
+    "synthetic_requested": 243,
+    "white_requested": 825,
+    "white_valid": 211,
+    "white_circle_common": 211
+  },
+  "seconds": 18.939331200090237,
+  "no_new_grid_generated": true,
+  "no_scene_scores_read": true,
+  "no_production_changes": true
+}

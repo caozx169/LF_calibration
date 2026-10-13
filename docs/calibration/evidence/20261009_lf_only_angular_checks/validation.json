@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-09",
+  "all_passed": true,
+  "checks": {
+    "primary_roster": {
+      "passed": true,
+      "selected_frames": 55,
+      "computed": 55,
+      "errors": 0,
+      "source_sets": 13
+    },
+    "source_page_literal": {
+      "passed": true,
+      "pages": [
+        58,
+        71,
+        82,
+        83,
+        84,
+        85,
+        86,
+        97,
+        110
+      ]
+    },
+    "informative_chosen_mapping": {
+      "passed": true,
+      "pairs": 41,
+      "maximum_per_view_informative_p95": 2.547448545442421e-08,
+      "minimum_informative_pixels_per_view": 6119,
+      "multiplier_counts": {
+        "1": 29,
+        "2": 12
+      }
+    },
+    "wide_same_seeds_subset": {
+      "passed": true,
+      "profiles": 12,
+      "maximum_seed_difference": 0.0,
+      "outside_narrow_common": 0
+    },
+    "wide_same_gray_scale": {
+      "passed": true
+    },
+    "analytic_linear_trajectory": {
+      "passed": true,
+      "linear_leave_view_out": 9.64013994273301e-14
+    },
+    "analytic_quadratic_trajectory": {
+      "passed": true,
+      "linear_leave_view_out": 1.1784026228487443,
+      "quadratic_leave_view_out": 1.3475607498021522e-12
+    },
+    "legacy_coverage_and_unresolved_layout": {
+      "passed": true,
+      "frames": 14,
+      "normalized_all_view_range": [
+        250,
+        284
+      ],
+      "raw_valid_observations": 8881,
+      "normalized_valid_observations": 28270,
+      "possible_observations": 29400
+    },
+    "fixed_virtual_camera_kd_folds": {
+      "passed": true,
+      "detected_frames": 14,
+      "models": 10
+    },
+    "psf_sample_counts": {
+      "passed": true,
+      "cache_patches": 4862,
+      "spot_frames": 23,
+      "spot_candidates": 31
+    },
+    "psf_position_predictions_finite": {
+      "passed": true
+    },
+    "report_links": {
+      "passed": true,
+      "missing": []
+    }
+  }
+}

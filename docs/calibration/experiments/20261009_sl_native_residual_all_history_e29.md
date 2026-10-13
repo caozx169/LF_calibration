@@ -122,7 +122,7 @@ S1/S2的每个差值都在该策略与S0的**共同有效角点**上重新计算
 
 本轮二次模板与E06的离散空间图/折半相关不是同一参数化或统计问题。尤其0526_2本轮的负结果**不能排除E06所见局部右缘条带**；一个局部条带可能不属于三个全局二次项的可表示范围。本节也是SL原生平面残差，不能与LF视差field校正的收益直接对号入座。
 
-![已知材料控制](../../../tmp/calibration/20261009_sl_native_residual_all_history/known_material_template_controls.png)
+![已知材料控制](../evidence/20261009_sl_native_residual_all_history/known_material_template_controls.png)
 
 ## 4. 横纵格距、距离和倾角
 
@@ -156,9 +156,9 @@ S1/S2的每个差值都在该策略与S0的**共同有效角点**上重新计算
 
 因此，SL“在这些平面上残差很小”与PnP–SL仍有数毫米整板偏差可以同时成立；前者的平面去除恰好对后者的一部分差异不敏感。新数据不是本轮前置条件：现阶段应把已完成的相对几何/重复性证据与未能识别的绝对尺度/零点分开保存。
 
-![全范围](../../../tmp/calibration/20261009_sl_native_residual_all_history/all_history_sl_panels.png)
+![全范围](../evidence/20261009_sl_native_residual_all_history/all_history_sl_panels.png)
 
-![主体范围放大，异常仍保留于全范围图](../../../tmp/calibration/20261009_sl_native_residual_all_history/all_history_sl_zoom.png)
+![主体范围放大，异常仍保留于全范围图](../evidence/20261009_sl_native_residual_all_history/all_history_sl_zoom.png)
 
 ## 6. 复跑与验证
 

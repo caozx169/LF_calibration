@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "synthetic_not_real_precision": true,
+  "gauge_prediction_max_difference_px": 0.0,
+  "gauge_representative_max_difference": 8.940696716308594e-08,
+  "gauge_projected_mean_after": 9.251858814269842e-18,
+  "joint_true_A": -2400.0,
+  "joint_recovered_A": -2400.885498046875,
+  "joint_recovered_C": 2.701002359390259,
+  "joint_all_frame_max_forward_error_px": 0.0027595067758177105,
+  "joint_training_objective": 0.003911137115210295,
+  "geometry_only_A": -2401.71240234375,
+  "geometry_only_C": 2.7025012969970703,
+  "test_mutation_parameter_max_difference": 0.0,
+  "fixed_curve_A_C_unchanged": true,
+  "curve_field_gradients": {
+    "A": 0.0004761975724250078,
+    "C": 0.3333378732204437,
+    "field_max": 0.07066157460212708
+  },
+  "source_group_balanced_mean": 6.0,
+  "repeated_real_group_balanced_mean": 6.0,
+  "outside_query_fixed_support": {
+    "requested_view_pixel_pairs": 648,
+    "outside_count": 405
+  },
+  "outside_query_native_l1_penalty": 11.501211166381836,
+  "training_source_group_keys": [
+    "checker",
+    "real"
+  ],
+  "wide_depth_conditioning": {
+    "invz_mean_1000_per_mm": 1.0394088824590046,
+    "invz_std_1000_per_mm": 0.3029456622823284,
+    "optimization_scale_1000_per_mm": 0.3029456622823284,
+    "scale_floor_used": false,
+    "unnormalized_AC_design_rank": 2,
+    "unnormalized_AC_condition": 7.027795342140339,
+    "reference_z_min_mm": 699.9999833106998,
+    "reference_z_max_mm": 1449.99997407198,
+    "active_training_frames": 3,
+    "interpretation": "curve conditioning only; does not remove curve/field/reference ambiguity"
+  },
+  "shallow_depth_conditioning": {
+    "invz_mean_1000_per_mm": 0.6666666865348815,
+    "invz_std_1000_per_mm": 3.63055735452225e-05,
+    "optimization_scale_1000_per_mm": 0.001,
+    "scale_floor_used": true,
+    "unnormalized_AC_design_rank": 2,
+    "unnormalized_AC_condition": 39785.749963191876,
+    "reference_z_min_mm": 1499.8999155786341,
+    "reference_z_max_mm": 1500.1000083601089,
+    "active_training_frames": 3,
+    "interpretation": "curve conditioning only; does not remove curve/field/reference ambiguity"
+  },
+  "single_plane_conditioning": {
+    "invz_mean_1000_per_mm": 0.6666666865348814,
+    "invz_std_1000_per_mm": 2.220446049250313e-16,
+    "optimization_scale_1000_per_mm": 0.001,
+    "scale_floor_used": true,
+    "unnormalized_AC_design_rank": 1,
+    "unnormalized_AC_condition": null,
+    "reference_z_min_mm": 1499.9999552965178,
+    "reference_z_max_mm": 1499.9999552965178,
+    "active_training_frames": 3,
+    "interpretation": "curve conditioning only; does not remove curve/field/reference ambiguity"
+  }
+}

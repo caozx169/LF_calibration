@@ -1,6 +1,6 @@
 # E26｜全历史前端资产横向检查与 White 曝光档位留出
 
-日期：2026-10-09。执行脚本：[historical_frontend_checks.py](../../../scripts/calibration_validation/historical_frontend_checks.py)。产物目录：[20261009_historical_frontend_checks](../../../tmp/calibration/20261009_historical_frontend_checks/)。
+日期：2026-10-09。执行脚本：[historical_frontend_checks.py](../../../scripts/calibration_validation/historical_frontend_checks.py)。产物目录：`tmp/calibration/20261009_historical_frontend_checks/`。
 
 2026-10-09讨论补充：本报告White/MLA/曝光部分为实际复算，光度field部分仅重聚合旧summary，没有重跑字符纹理板＋SL稠密深度的二维场优化。旧LF_calibration的characterboard/shiftmap路线和v2二维delta路线另见[空间标定路线](../spatial_calibration_routes.md)。0319/0524的具体设备/估计异常不作为一般空间标定反例；White CV与local−ideal也不是安装三维几何的独立验证。
 
@@ -31,7 +31,7 @@
 
 本地根目录状态：12 根含已重算的 White/MLA 资产，24 根仅定位到 center MAT，168 根在此次有界清单内未定位到二者。37 个 family 中 8 行关联本地 White/MLA 子集、5 行仅 center MAT、24 行未定位本地前端参数；这些包含 unclassified/处理支线行，不能换算成设备比例。1031 的 **scan** 行不因日期相同继承 `noscan3` 的前端结论。
 
-机器表：[asset_manifest.csv](../../../tmp/calibration/20261009_historical_frontend_checks/asset_manifest.csv)、[raw_asset_metrics.csv](../../../tmp/calibration/20261009_historical_frontend_checks/raw_asset_metrics.csv)、[root_coverage.csv](../../../tmp/calibration/20261009_historical_frontend_checks/root_coverage.csv)、[family_coverage.csv](../../../tmp/calibration/20261009_historical_frontend_checks/family_coverage.csv)、[exposure_input_manifest.csv](../../../tmp/calibration/20261009_historical_frontend_checks/exposure_input_manifest.csv)。主参数文件清单有 152 个本地存在文件；曝光 TIFF 另列，不混入参数数量。
+机器表：[asset_manifest.csv](../evidence/20261009_historical_frontend_checks/asset_manifest.csv)、[raw_asset_metrics.csv](../evidence/20261009_historical_frontend_checks/raw_asset_metrics.csv)、[root_coverage.csv](../evidence/20261009_historical_frontend_checks/root_coverage.csv)、[family_coverage.csv](../evidence/20261009_historical_frontend_checks/family_coverage.csv)、[exposure_input_manifest.csv](../evidence/20261009_historical_frontend_checks/exposure_input_manifest.csv)。主参数文件清单有 152 个本地存在文件；曝光 TIFF 另列，不混入参数数量。
 
 ## White、MLA 与 mask：重新计算结果
 
@@ -52,7 +52,7 @@
 
 当前这几份资产的 sensor mask 与 CMOS map 非零数一致。CMOS 类别码的数值之和不能当数量。0319 CMOS map 非零约 10.78%，但历史阈值/版本与当前 mask 管线未完成绑定，**不能称为 10.78% 物理坏点**；图像响应、阈值与有效曝光覆盖可能参与分类。`full_img_mask` 是 MLA local mosaic（如 0526_2 为 6975×9315），其分母与 raw sensor 不同，另表报告，不与 sensor mask 直接相加。
 
-![前端横向分项指标](../../../tmp/calibration/20261009_historical_frontend_checks/frontend_comparison.png)
+![前端横向分项指标](../evidence/20261009_historical_frontend_checks/frontend_comparison.png)
 
 ## 曝光档位留出：不再只看原拟合 R²
 
@@ -96,7 +96,7 @@
 
 内部校正 White CV：1222 **0.001906→0.003410**，0526_2 **0.016297→0.015490**。前者变差、后者改善；它们使用各自拟合 slope 的内部 proxy，**不是独立光度精度或最终深度改善**。这也说明不能用更低的自一致 loss 决定曝光标签问题已经解决。
 
-![曝光源诊断与空间影响](../../../tmp/calibration/20261009_historical_frontend_checks/exposure_diagnostics.png)
+![曝光源诊断与空间影响](../evidence/20261009_historical_frontend_checks/exposure_diagnostics.png)
 
 ## 光度细化：历史 image holdout 独立列出
 

@@ -1,0 +1,272 @@
+{
+  "schema": "E40_lattice_candidates_v1",
+  "experiment": "E41",
+  "coordinate_order": "YX",
+  "coordinate_base": 0,
+  "datasets": [
+    {
+      "dataset": "20251031",
+      "white_source": "20251222",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20251031\\noscan3\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "ncc_circle_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_ncc_circle_affine_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_ncc_circle_affine_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_seed_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_seed_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_seed_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_basis_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_basis_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_basis_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "exposure_robust_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\exposure_robust_affine_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\metadata.json",
+          "status": "ready",
+          "sha256": "2354117f0f60599d14f217ed4a1ad7beac13a19f4b4542a17150b527a08dee4a"
+        },
+        {
+          "name": "exposure_robust_spectral_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\exposure_robust_spectral_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\metadata.json",
+          "status": "ready",
+          "sha256": "ef61533c82f66c057d7b8478ad9f1f37e6f1b8c66706fa29ad9292531cedcfdc"
+        }
+      ]
+    },
+    {
+      "dataset": "20251222",
+      "white_source": "20251222",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "ncc_circle_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_ncc_circle_affine_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_ncc_circle_affine_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_seed_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_seed_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_seed_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_basis_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_basis_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20251222_spectral_basis_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "exposure_robust_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\exposure_robust_affine_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\metadata.json",
+          "status": "ready",
+          "sha256": "2354117f0f60599d14f217ed4a1ad7beac13a19f4b4542a17150b527a08dee4a"
+        },
+        {
+          "name": "exposure_robust_spectral_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\exposure_robust_spectral_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20251222\\metadata.json",
+          "status": "ready",
+          "sha256": "ef61533c82f66c057d7b8478ad9f1f37e6f1b8c66706fa29ad9292531cedcfdc"
+        }
+      ]
+    },
+    {
+      "dataset": "20260524",
+      "white_source": "20260524",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260524\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "ncc_circle_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_ncc_circle_affine_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_ncc_circle_affine_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_seed_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_spectral_seed_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_spectral_seed_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_basis_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_spectral_basis_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260524_spectral_basis_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "exposure_robust_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260524\\exposure_robust_affine_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260524\\metadata.json",
+          "status": "ready",
+          "sha256": "6288e35efcb0a781b08daa77ad39e0d1caeba5677588d4bc4a60cbec758f0efa"
+        },
+        {
+          "name": "exposure_robust_spectral_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260524\\exposure_robust_spectral_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260524\\metadata.json",
+          "status": "ready",
+          "sha256": "ba2ebe0009451cab637f7a3c52b7bb1046782696642f73fa7025a726281b76c6"
+        }
+      ]
+    },
+    {
+      "dataset": "20260526",
+      "white_source": "20260526",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260526\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "ncc_circle_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_ncc_circle_affine_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_ncc_circle_affine_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_seed_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_spectral_seed_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_spectral_seed_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_basis_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_spectral_basis_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_spectral_basis_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "exposure_robust_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526\\exposure_robust_affine_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526\\metadata.json",
+          "status": "ready",
+          "sha256": "6223821a5e51d39c1173a53cc0f49ec05c6185ee329b058dc76e37337e4788b8"
+        },
+        {
+          "name": "exposure_robust_spectral_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526\\exposure_robust_spectral_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526\\metadata.json",
+          "status": "ready",
+          "sha256": "ea6e6dde4cd0234f6fe2dee95b60de4a777d4552c0a79a72446f973cc0ef7c17"
+        }
+      ]
+    },
+    {
+      "dataset": "20260526_2",
+      "white_source": "20260526_2",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20260526_2\\raw_calib_assets\\mla_centers_ideal.npy",
+          "nan_fill": "reject",
+          "role": "baseline"
+        },
+        {
+          "name": "ncc_circle_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_ncc_circle_affine_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_ncc_circle_affine_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_seed_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_spectral_seed_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_spectral_seed_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "spectral_basis_circle_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_spectral_basis_circle_current_v2.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\spectral\\20260526_2_spectral_basis_circle_current_metadata_v2.json"
+        },
+        {
+          "name": "exposure_robust_affine_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526_2\\exposure_robust_affine_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526_2\\metadata.json",
+          "status": "ready",
+          "sha256": "0d10bc17a4e2b69391df0ae9594fe63b9e29472cc04634014238704e3f0ff5f8"
+        },
+        {
+          "name": "exposure_robust_spectral_current",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526_2\\exposure_robust_spectral_current_grid_yx0.npy",
+          "nan_fill": "reject",
+          "role": "candidate",
+          "metadata_path": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20261010_mla_components_e41\\exposure\\v2_nms9\\20260526_2\\metadata.json",
+          "status": "ready",
+          "sha256": "4d9bc8dc52b5a380c82aacd929a008de83d98fdb4c0e758eeb286497a0a3198f"
+        }
+      ]
+    }
+  ],
+  "fitting": "E40 exact encoded core9 observer and folds; train-only checker common support, same A/C and2Dfield; no scene fit",
+  "source_scope": "same389 bound RAW,142checker and247 real/mixed; five uniqueWhite incl0319, no0319 RAW geometry claim",
+  "source_component_parameters": "White-only fixed before scene scoring; no post-hoc combination selection",
+  "production_asset_writes": false
+}

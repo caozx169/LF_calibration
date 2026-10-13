@@ -40,9 +40,9 @@
 - 图中有明显平面内滚转，但多数姿态接近正面；内参拟合还需要绕棋盘横/竖轴的倾斜。单应分母最大/最小比约 1.014–1.150，只作透视变化描述，不换算或认证真实姿态角。
 - 当前解码的左右端角点中位 dx 绝对值约 **0.070–0.911 px**，上下端 dy 约 **0.160–0.997 px**。这是当前试解码的表观位移，受临时格点/补色/定位影响，未作为物理基线或公制深度证明。
 
-![20 张中心角点](../../../tmp/mer3_7x7_20261012_batch/audit_sampled9/all20_center_corners.jpg)
+![20 张中心角点](../evidence/mer3_7x7_20261012_batch/audit_sampled9/all20_center_corners.jpg)
 
-![覆盖与表观位移](../../../tmp/mer3_7x7_20261012_batch/audit_sampled9/batch_coverage_and_motion.png)
+![覆盖与表观位移](../evidence/mer3_7x7_20261012_batch/audit_sampled9/batch_coverage_and_motion.png)
 
 ## 结论与下一步
 
@@ -108,6 +108,6 @@
 
 诊断输出位于 `tmp/mer3_7x7_20261012_batch/geometry_diagnostic/`：`geometry_diagnostic.json`保存20帧PnP、两个粗标定模型、理论量及回归；`disparity_depth_diagnostic.png`对比理论、当前位移和清晰距离。脚本已实际运行并检查输出。现有白场光度处理及完整角点检测均保留，但**49视角的物理几何关系仍未通过验证**。
 
-![视差与距离诊断](../../../tmp/mer3_7x7_20261012_batch/geometry_diagnostic/disparity_depth_diagnostic.png)
+![视差与距离诊断](../evidence/mer3_7x7_20261012_batch/geometry_diagnostic/disparity_depth_diagnostic.png)
 
 进一步的[不拆机装配检查与绿色像素处理对照](20261012_mer3_assembly_check_protocol.md)已完成：20张×4处理×2角度共160组完整绿色角点，±2抽样可见随距离反号的表观位移，平场对比差异较小；不能把原RGB±3的不足1 px位移单独当作完全没有距离信息或硬件安装失败的证明。下一步用小光圈点阵及半口径遮挡直接检查MLA后焦和平行度/角度分离。

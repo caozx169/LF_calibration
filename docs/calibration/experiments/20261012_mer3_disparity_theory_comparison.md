@@ -50,9 +50,9 @@
 
 改变主镜头对焦零点Z0会改变理论式的常数项，但不会单独把逆距离系数从约7压到约1 px·m。不能仅用“棋盘接近1 m焦平面”解释整个0.65–1.35 m区间的系数差。
 
-![理论和实测](../../../tmp/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_theory_vs_measured.png)
+![理论和实测](../evidence/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_theory_vs_measured.png)
 
-![放大的实测曲线](../../../tmp/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_measured_curves.png)
+![放大的实测曲线](../evidence/mer3_7x7_20261012_center_validation/theory_comparison/inner_cross_measured_curves.png)
 
 ## 修正此前表述
 

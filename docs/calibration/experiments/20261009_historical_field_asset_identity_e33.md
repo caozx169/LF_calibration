@@ -1,6 +1,6 @@
 # E33：生产field资产的帧身份、角域与视差单位审计
 
-2026-10-09。状态：已完成。全程本地离线只读；未改生产资产、旧通用配对函数或历史实验数值。脚本：[historical_field_asset_identity.py](../../../scripts/calibration_validation/historical_field_asset_identity.py)。入口：[summary.json](../../../tmp/calibration/20261009_historical_field_asset_identity/summary.json)。
+2026-10-09。状态：已完成。全程本地离线只读；未改生产资产、旧通用配对函数或历史实验数值。脚本：[historical_field_asset_identity.py](../../../scripts/calibration_validation/historical_field_asset_identity.py)。入口：[summary.json](../evidence/20261009_historical_field_asset_identity/summary.json)。
 
 **四条当前MAT主链的旧池化配对，均与严格按源文件绑定的结果逐点一致。** 本次核验的是实际MAT行ID、参考角点ID和37视角数值，不是仅比较hash或最终MAE。现有1222、0524、0526_2、0526主链结果无需因此撤回；但跨帧池化仍不是可推广的安全接口。
 
@@ -49,7 +49,7 @@
 
 仅从D/E/H现有asset inventory与7个配置的输出资产目录发现候选，没有全盘递归：58个路径中，24个真实field MAT读取检查、32个pytest合成fixture单列排除、2个配置期望文件当前缺失（0319/0604）。缺少这两个field MAT不等于对应家族没有标定数据，检测源支线仍存在。
 
-逐资产结果见[asset_manifest.json](../../../tmp/calibration/20261009_historical_field_asset_identity/asset_manifest.json)和[asset_coordinate_summary.csv](../../../tmp/calibration/20261009_historical_field_asset_identity/asset_coordinate_summary.csv)。24个真实资产包含当前包、历史backup、photometric候选/heldout/probe和0916 staging；这些版本不是24组独立采集。
+逐资产结果见[asset_manifest.json](../evidence/20261009_historical_field_asset_identity/asset_manifest.json)和[asset_coordinate_summary.csv](../evidence/20261009_historical_field_asset_identity/asset_coordinate_summary.csv)。24个真实资产包含当前包、历史backup、photometric候选/heldout/probe和0916 staging；这些版本不是24组独立采集。
 
 | 检查 | 24个真实MAT结果 |
 |---|---|

@@ -1,6 +1,6 @@
 # E30 — 历史 V6 模型列、强度政策与同点 LK9 对照
 
-日期：2026-10-09。20批434帧主分支、12批221帧归一化诊断及同点比较全部完成；最终数字见[summary_complete.json](../../../tmp/calibration/20261009_history_model_batch/summary_complete.json)。本轮没有拍摄新数据，没有改动原始图像、生产标定包或模型权重。
+日期：2026-10-09。20批434帧主分支、12批221帧归一化诊断及同点比较全部完成；最终数字见[summary_complete.json](../evidence/20261009_history_model_batch/summary_complete.json)。本轮没有拍摄新数据，没有改动原始图像、生产标定包或模型权重。
 
 2026-10-09讨论修订：0319/0524为带用户报告安装问题的旧小面阵支线，本报告保留的是当前模型/跟踪器及4×3标量D场估计的异常记录，不作为空间标定原理或一般作用反例。输入归一化定位为基础兼容性排障，不列为光学标定核心结论。本实验未重跑纹理图像＋SL稠密深度驱动的二维光度field优化。
 
@@ -12,7 +12,7 @@
 4. **距离覆盖约束同样作用于模型列。** 1222从interleaved5的12.50→6.92 mm变为depth3的13.55→11.36 mm。0514归一化depth3 raw出现35个无效逆解及4358 mm的共同域长尾均值，field为190 mm，但仅6/10帧改善、p=0.084；巨大均值下降不能替代帧级一致性和覆盖检查。该压力测试也改变训练K/D/T，不能把差异独归field或模型。
 5. **对角精度与绝对尺度可信度必须分开。** 1025/1126的两参考对角线可到5–13 mm，交叉却仍约531/2144 mm。A/C可以吸收各参考尺度，因此小对角留出误差不能独立认证真实尺度；这两批和legacy同观测支线只作诊断。
 
-![历史模型、归一化与同点LK9](../../../tmp/calibration/20261009_history_model_batch/model_history_overview.png)
+![历史模型、归一化与同点LK9](../evidence/20261009_history_model_batch/model_history_overview.png)
 
 以上MAE均为帧内角点平均后再作帧均，单位mm，默认train/eval PnP；完整双参考四格、逐状态尾部和覆盖见下列产物。名义p是探索性统计，多个批次并非独立硬件复现。
 
@@ -46,15 +46,15 @@
 | 20260526 | 11 | 36.10→22.72 | — |
 | 20260526_2 | 25 | 19.21→8.67 | — |
 
-包含3个诊断支线、双参考对角线、同点LK9和同点强度配对的完整可读表见[tables.md](../../../tmp/calibration/20261009_history_model_batch/tables.md)。该表和`model_summary.csv`均保留帧数、点数、胜场与名义p；所有四格在JSON/CSV中逐项列出。
+包含3个诊断支线、双参考对角线、同点LK9和同点强度配对的完整可读表见[tables.md](../evidence/20261009_history_model_batch/tables.md)。该表和`model_summary.csv`均保留帧数、点数、胜场与名义p；所有四格在JSON/CSV中逐项列出。
 
-这不是跨批相机精度榜。相同视差扰动映射到深度约按`Z²/|A|`放大，各批参考链与光学状态也不同；应同时查看[E25几何条件表](../../../tmp/calibration/20261009_historical_corner_expansion/geometry_conditioning.csv)。例如0514/0515_1归一化后模型和LK9都仍有大深度误差，仅凭本表不能把其来源归到某个观察器。
+这不是跨批相机精度榜。相同视差扰动映射到深度约按`Z²/|A|`放大，各批参考链与光学状态也不同；应同时查看[E25几何条件表](../evidence/20261009_historical_corner_expansion/geometry_conditioning.csv)。例如0514/0515_1归一化后模型和LK9都仍有大深度误差，仅凭本表不能把其来源归到某个观察器。
 
 ## 输入和模型：明确两个命名政策
 
 - 冻结V6：`/home/disk1/LFdisp/exps/V6Pretrain/version_4/checkpoints/last.ckpt`，源代码来自同实验`backup/src`，实际配置和运行环境保存在`predictions/runtime.json`。FP32，batch1，GPU4，原TF32设置，不训练、不替换权重。
 - 固定十字9页：zero-based `[22,31,38,39,40,41,42,49,58]`，对应处理栈中心行/列±1、±2。相同图像送三个重复RGB通道。不由81页标签推断物理硬件必定是9×9，也不由文件名否定上游扫描。
-- 主分支`loader_saved`完全沿用原`RealMetaDataset._image_to_tensor`：整数除其dtype最大值，float保留存储单位，非有限像素置零。原函数快照在[real_meta_dataset.py](../../../tmp/calibration/20261009_history_model_batch/source_snapshots/real_meta_dataset.py)。float单位与整数归一并不等价，因此不能把这条处理链的失败直接归为相机质量或网络能力问题。
+- 主分支`loader_saved`完全沿用原`RealMetaDataset._image_to_tensor`：整数除其dtype最大值，float保留存储单位，非有限像素置零。原函数快照在[real_meta_dataset.py](../evidence/20261009_history_model_batch/source_snapshots/real_meta_dataset.py)。float单位与整数归一并不等价，因此不能把这条处理链的失败直接归为相机质量或网络能力问题。
 - 独立候选`stack_p999`预先固定为：当输入为float且全栈最大值>1.5时，用9页所有有限像素的共同99.9分位作一个缩放因子，除后clip到[0,1]，再送同一原loader。不逐视角独立归一，不用深度选择因子。该分支只请求12批221帧；其余213帧没有请求该诊断，不能记作推理失败。
 - 原始空间分辨率保留。对407×609、400×608、776×1037、2328×3111等不能满足模型pixel-unshuffle的尺寸，固定在右/下reflect补到32倍数，只在输出端去pad；没有resize或源图裁切。该边界适配是新工程分支，不能称为所有历史栈均原封不动经过旧eval入口。
 - 每帧输出保留角点采样和预测分位数。只有1222数字锚保留完整深度前的视差图，避免产生重复的大幅dense输出。角点坐标按MATLAB XY减1后双线性采样，`D_model=-pred_disp`。

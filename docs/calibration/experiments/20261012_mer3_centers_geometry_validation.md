@@ -84,6 +84,6 @@ cross 5×5也有稳定距离趋势，但第二步系数没有简单变成第一�
 - `inner_cross_stability.json`：中心cross 3×3、扩展cross 5×5和外侧诊断分别记录。
 - `synthetic_phase_check.json`：已知真值定位检查。
 
-![原像素与两套中心](../../../tmp/mer3_7x7_20261012_center_validation/native_spot_center_overlay.png)
+![原像素与两套中心](../evidence/mer3_7x7_20261012_center_validation/native_spot_center_overlay.png)
 
-![中心十字距离规律](../../../tmp/mer3_7x7_20261012_center_validation/center_ab_depth_geometry.png)
+![中心十字距离规律](../evidence/mer3_7x7_20261012_center_validation/center_ab_depth_geometry.png)
