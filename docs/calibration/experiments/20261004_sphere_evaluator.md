@@ -2,6 +2,13 @@
 
 日期:2026-10-04。状态:**评价器已完成并通过合成验证;实拍球面数据尚不存在**(R14:"离线先建评价器和合成受控扰动验证,实拍待现场条件具备")。对应三轨指令第3条:球面评价保留两个问题——固定外参评价整个系统、仅刚体对齐后评价形状,两口径并列,不做自由尺度配准。
 
+## 结论
+
+- **两种口径各看一类误差。** 固定外参的系统级把T平移一对一传进球心误差（+1 mm→1.03 mm），T旋转0.1°在1.5 m处给2.63 mm（≈|c|·sinθ）；仅平移对齐的形状级对这些刚体误差完全不敏感，只对非刚体畸变有反应（实测field幅度：形状径向残差0.71→1.01 mm）。
+- **形状级对焦距类误差几乎看不见。** z缩放ε=0.25%主要把球心沿光轴推出3.32 mm，形状部分只有ε·R≈0.15 mm，低于点密度下限。
+- **球心误差与点云Chamfer是两个量**：同心不同半径的球前者为零、后者不为零。Chamfer基线1.017 mm是本设置的点密度下限，跨密度不可比。
+- 实拍球面数据尚不存在；评价器可直接接实拍点云。
+
 模块:[sphere_evaluator.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/sphere_evaluator.py:1)(`evaluate_sphere(points, c_ref, r_ref)` 可直接用于后续实拍数据);产物 `tmp/calibration/20261004_sphere_evaluator/{summary.json, synthetic_sweep.csv, e15_synthetic_sweep.png}`。
 
 ## 评价器口径(R14逐条落实)

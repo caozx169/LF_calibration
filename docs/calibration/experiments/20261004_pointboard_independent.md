@@ -4,6 +4,13 @@
 
 **场景独立性**:pointboard(棋盘背面点阵板,36个样本,均有SL/mpdat `z_proj`侧车;00033无mpdat除外)从未参与E09–E12任何field或A/C拟合。候选标定包由[pointboard_independent_package.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/pointboard_independent_package.py:1)在**全部43帧棋盘**上拟合(逐帧用其own-fold参考链,与E09–E12同一链)并冻结;pointboard侧**不重拟任何参数**。
 
+## 结论
+
+- **field收益不依赖棋盘。** 在36个从未参与拟合的pointboard样本上，冻结的棋盘标定包零重拟：输出域校正让模型MAE 15.752/16.816→10.740/10.641 mm（30–32/36样本更好），跟踪器改善3.8–4.6 mm；视场内外两半都改善，外半更多（模型img−raw外半−7.5/−8.9 mm）。
+- **图像域与输出域总体同水平**（img−out p=0.062–0.70），逐点不等价（预测深度差中位≈4 mm）。输出域零推理成本，图像域要重推理。
+- **免参考检查同样改善。** 跟踪器逐视角视差MAD 0.0826→0.0565/0.0544 px（约−33%），不读z_proj，说明warp改善的是多视角几何一致性本身，不是对参考的拟合。
+- **field不消除距离趋势和参考间偏差。** 模型pnp的趋势raw −13.77→img −19.19 mm/m，pnp/sl分支间约5.9 mm的偏差也保留：它们是整板级成分（E14），不是视场内的空间图案。
+
 ## 协议
 
 - **三组**(参数全部来自冻结棋盘包):

@@ -4,6 +4,13 @@
 
 脚本:[distance_trend_attribution.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/distance_trend_attribution.py:1)(主实验)与[distance_trend_rfov_followup.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/distance_trend_rfov_followup.py:1)(收口补算:rfov控制与窄带子集,产物`e16_1_rfov_followup.json`);产物 `tmp/calibration/20261005_distance_trend_attribution/{summary.json, e16_1_per_frame.csv, e16_2_variants.csv, e16_3_per_frame.csv, e16_1_rfov_followup.json, e16_panels.png}`。锚点:重建链44帧MAE **6.9828mm = 协议6.983** ✓(43帧共同集6.913,annex单列);基线趋势 **−10.34mm/m ≈ E14 −10.38** ✓(43帧,μ为帧均值口径)。
 
+## 结论
+
+- **−10.4 mm/m的距离趋势控制姿态与视场位置后几乎不变**：控制倾角/cx/cy后−10.33 mm/m，rfov±30 px窄带（n=30）仍−9.70 mm/m。距离与视场半径本身共变（r=0.60），非线性/交互项在n=43下分不开。
+- **焦距、板尺、SL-z三者对趋势一阶等价：每+1%分别+9.9/+9.9/−9.8 mm/m。** PnP深度与焦距、板尺都成正比；SL-z尺度作用在参考一侧，符号相反。所以趋势这一个观测量分不开三者。重拟T沿光轴移动约17 mm/1%，吸收常数项而不吸收趋势；T是“SL点云→LF像素”的像素目标拟合，不经过板，对板尺天然看不见。
+- **横向残差是唯一的区分线索，给出的是条件性提示。** 只调板尺压不住横向与趋势（±1%的latMAE 0.691–1.371 mm，实测0.346 mm）；横向最优点在板尺+0.3~+0.5%，前提是其余参数正确。SL原生格距比中位1.00298（+0.30%）方向一致，但不构成确认。
+- **打破简并要靠独立测量**：E17-a独立长跨距（不确定度须<0.1%）与E17-b独立核验的轴向位移；目前不执行、不阻塞。
+
 ## E16-1 控制姿态与视场后,距离趋势仍在(2026-10-05收口:控制范围如实限定)
 
 数据:extrinsic_verified逐帧记录(整板偏移μ、SL均深z̄、板倾角、板心像素;FOV半径rfov=√(cx²+cy²),相对FOV中心)。相关结构与联合控制:
