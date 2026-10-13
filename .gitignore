@@ -9,6 +9,11 @@
 tmp/
 cache/
 
+# Agent and tool scratch folders.
+.codex_remote_stage/
+.opus_work/
+.playwright-mcp/
+
 # Debug top-level scripts are versioned; generated probe output directories are not.
 debug/**/
 !debug/block_granularity_probe/
