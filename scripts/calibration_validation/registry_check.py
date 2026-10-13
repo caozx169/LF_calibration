@@ -929,8 +929,8 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                                    "train_ref": "pnp", "eval_ref": "pnp"})
     if model_rows:
         lines = ["# 模型观察器 × 硬件与命名强度政策（MO簇）", "", GEN,
-                 "主表为PnP/PnP帧均MAE mm，raw/field共同有效域；两政策之间不能直接相减，正式政策效应见下表。",
-                 "硬件指纹仅表示尺寸一致；†为尺度冲突或同观测参数分支，不进入主复现分母。",
+                 "主表：PnP/PnP帧均MAE（mm），各政策内部raw/field共同域；两政策的正式比较见下方同点表。",
+                 "†为尺度冲突或同观测参数分支，不计入主复现；fingerprint只表示尺寸一致。",
                  "", "| 批次 | MLA / 证据等级 | 原loader raw→field | 共同p99.9 raw→field | 原loader / p99.9的模型−LK9（field，同点mm） |",
                  "|---|---|---|---|---|"]
         for row in sorted(model_rows, key=lambda r: r["key"]):
@@ -953,7 +953,7 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
         for c in counts:
             if c["id"].startswith("CC-MO"):
                 lines.append(f"| {c['id']} | {c['text']} | {c['reported']} | {c['computed']} | {'是' if c['ok'] else '**否**'} |")
-        lines += ["", "E10的43帧与E30的44帧不得当作精度变化。模型/LK差异也不是纯网络结构效应；保留0319、0524与短焦大尾部。", ""]
+        lines += ["", "E10（43帧）与E30（44帧）名册不同，汇总差异不是精度变化。模型−LK9比较的是完整处理链，不是网络结构。", ""]
         (VIEWS / "model_observers.md").write_text("\n".join(lines), encoding="utf-8")
 
     # --- forward curves and independent asset/coordinate identity
@@ -961,8 +961,8 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
                                    "source_observer": "LK_cross13", "ref": "pnp", "protocol": "interleaved5"})
     if curve_rows:
         lines = ["# 曲线误差、逆解覆盖与资产身份（CI簇）", "", GEN,
-                 "前向D单位为输出子视图px/角向步；每格raw→二次，名义p，合法逆解覆盖。†为尺度冲突/同观测诊断支线。",
-                 "前向D、逆向Z、逆解覆盖各自保留，不能将剩余合法点的低误差当部署通过。", "",
+                 "每格：前向D误差（子视图px/角向步）raw→二次；名义p；二次曲线合法逆解覆盖。†为诊断支线。",
+                 "无合法逆解的点留在分母里；只看剩余点的误差不能判定可部署。", "",
                  "| 批次 | MLA / 证据等级 | 交错五折 | 距离三组 |", "|---|---|---|---|"]
         for row in sorted(curve_rows, key=lambda r: r["key"]):
             mla, _, grade = binding(ds_by_id[row["dataset"]])
@@ -984,7 +984,7 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
             lines.append(f"| {row['key']} | {int(v['frames'])} | {int(v['pose_frames'])} | {v['order']} / {int(v['offset'])} | {fmt(v['reproj'],4)} |")
         v = vals("R-E33-ubuntu-total")
         lines += ["", f"副本共{int(v['frames'])}帧；姿态约定实际绑定{int(v['pose_frames'])}/{int(v['frames'])}（KI-10）。",
-                  "24个真实MAT是资产版本数，非独立采集数；9×9内部坐标自洽不代表13×13或MER3验证。", "",
+                  "24是资产版本数，不是独立采集；只覆盖9×9。", "",
                   "## 计数复核", "", "| ID | 内容 | 报告/登记 | 重算 | 一致 |", "|---|---|---|---|---|"]
         for c in counts:
             if c["id"].startswith("CC-CI"):
@@ -996,7 +996,7 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
     angular_rows = select_rows(rows, {"evidence": "E31", "metric": "angular_set_median", "mode": "raw"})
     if angular_rows:
         lines = ["# LF-only、未绑定图域与其他模态（LM簇）", "", GEN,
-                 "表间单位/参考不同，不跨表排名。已确认的型号、MLA与镜头不自动绑定机身个体、对焦、安装或当前参数。",
+                 "各表单位与参考不同，不跨表排名。型号确认不等于机身、对焦或安装确认。",
                  "", "## 内圈留目标视角轨迹（E31，native output px）", "",
                  "| 批次 / set | MLA / 等级 | 原强度 线性→二阶 | 归一强度 线性→二阶 |", "|---|---|---|---|"]
         for row in angular_rows:
@@ -1016,13 +1016,13 @@ def write_views(hw, datasets, evidence, results, claims, v1, v2, v3, coverage, s
         for row in select_rows(rows, {"evidence": "E35", "metric": "field_protocol"}):
             v = vals(row["id"])
             lines.append(f"| {row['key']} | {fmt(v['raw'],3)}→{fmt(v['field'],3)} | {int(v['wins'])}/{int(v['n'])} | {int(v['common'])}/{int(v['reference'])} |")
-        lines += ["", "六协议89次帧出现仅对应44源路径；corrected含弱K约束，冻结存量K单列为诊断。", "",
+        lines += ["", "89次协议帧只对应44个源路径；corrected协议K约束弱，冻结存量K只作诊断。", "",
                   "## LF–ToF保存数组与页面覆盖（E36）", "",
                   "| 子集 | 同stem对 | 有效深度帧中位(%) | 深度中位mm | raw / 归一共同点帧中位 |", "|---|---|---|---|---|"]
         for row in select_rows(rows, {"evidence": "E36", "metric": "tof_summary"}):
             v = vals(row["id"])
             lines.append(f"| {row['key']} | {int(v['measured'])}/{int(v['named'])} | {fmt(v['mid_pct'],3)} | {fmt(v['depth'],2)} | {int(v['raw'])} / {int(v['norm'])} |")
-        lines += ["", "保存depth为已配准页输出；缺原生ToF K/T、同步和角域生成，不是独立公制真值。", "",
+        lines += ["", "保存depth是已配准页输出，缺原生ToF K/T、同步与角域生成，不是独立公制真值。", "",
                   "## 覆盖、失败与计数", "", "| ID | 内容 | 报告/登记 | 重算 | 一致 |", "|---|---|---|---|---|"]
         for c in counts:
             if c["id"].startswith("CC-LM"):

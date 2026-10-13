@@ -2,7 +2,7 @@
 
 返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX）、模型观察器簇（MO）、曲线/资产身份簇（CI）、LF-only/其他模态簇（LM），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** E01–E47与M01–M09均已有证据登记；E17仍为未执行的未来可选项。登记不替代原报告，也不自动改写历史结论。
 
-转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)、[模型观察器簇（MO）](cluster_model_observer_20261012.md)、[曲线/资产身份簇（CI）](cluster_curve_identity_20261012.md)、[LF-only/其他模态簇（LM）](cluster_lf_other_modality_20261012.md)。[本轮收口与待批准提案](rollout_review_20261012.md)汇总覆盖、跨硬件认识、KI-09/10补注以及证据可携带性/大本营瘦身建议。
+转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)、[模型观察器簇（MO）](cluster_model_observer_20261012.md)、[曲线/资产身份簇（CI）](cluster_curve_identity_20261012.md)、[LF-only/其他模态簇（LM）](cluster_lf_other_modality_20261012.md)。[转换收口](rollout_review_20261012.md)汇总覆盖、跨硬件认识与已执行的变更（KI-09/10补注、证据版本化、大本营瘦身）。
 
 ## 四层登记
 
@@ -47,9 +47,9 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 - **头条计数**：claims.yaml 的 count_checks 用结果行重算“20/22”之类的计数（where 过滤池、numerator 判定命中），与报告写法比较。
 - **派生字段**：结果行可用 derive 由源字段计算（如 E16 的趋势变化量 = 扰动后斜率 − 基线斜率），再与报告值比较。
 - **取数扩展**：`records`/`fields`数字路径可索引数组（如`K.0.0`），键中的字面点用`\.`；`aggregate`支持mean/median/min/max/sum，字段的`agg`另支持len以核对列表计数。头条计数的`sum_fields: {numerator: scored, denominator: requested}`按批相加重算帧级覆盖，避免把批次数当帧数。
-- [模型×硬件视图](views/model_observers.md)分别保留原loader、共同p99.9和严格同点模型/LK9比较；2026-10-12经用户授权补注KI-09，原表值保留，reported取更正值并留修订记录；KI-09/10均已resolved，`--strict`通过。
-- [曲线与资产身份视图](views/curve_asset_identity.md)并列前向D、逆解覆盖与指定源身份；`agg: exists`重读可选coef键的存在性，不把登记时的布尔快照当重新核对的计数。
-- [LF与其他模态视图](views/lf_other_modalities.md)保留本地图域的像素单位、协议内field收益和保存ToF数组覆盖；未知硬件身份保持unknown。
+- [模型×硬件视图](views/model_observers.md)：原loader、共同p99.9与严格同点模型/LK9三种比较分列。
+- [曲线与资产身份视图](views/curve_asset_identity.md)：前向D、逆解覆盖与指定源身份并列；`agg: exists`每次重读可选coef键是否存在，不沿用登记时的快照。
+- [LF与其他模态视图](views/lf_other_modalities.md)：各图域保留自己的像素单位；未证实的硬件保持unknown。
 
 脚本只写 views/，不改原始数据、生产资产或任何报告。`--strict` 时 V2 mismatch 也返回非零。它校验登记一致性与转录，不认证物理精度。
 

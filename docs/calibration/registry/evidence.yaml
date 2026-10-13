@@ -572,7 +572,7 @@ evidence:
     reference: [PnP, SL]
     design: 共同43帧、外折名册与角点坐标相同；prefield模型与角点及校正角点配对
     datasets: [DS-20251222]
-    summary: 模型prefield与角点总体MAE接近、逐点差约3mm；模型列复现参考分裂，不认证绝对尺度。
+    summary: '1222共同43帧上V6与角点prefield总体MAE接近（差0.02–0.03mm）、逐点预测差中位约3mm；裸V6比折内校正角点高4.65–4.77mm；参考分歧在模型列同样出现。'
     limits: E10未对模型自身加field；00028独立annex，分母保留44。
   - id: E30
     title: 历史20批模型观察器与命名强度政策
@@ -626,8 +626,8 @@ evidence:
       DS-SL-E22-15, DS-SL-E22-16, DS-SL-E22-17, DS-SL-E22-18, DS-SL-E22-19, DS-SL-E22-2, DS-SL-E22-20, DS-SL-E22-21, DS-SL-E22-22, DS-SL-E22-23, DS-SL-E22-24, DS-SL-E22-25,
       DS-SL-E22-26, DS-SL-E22-27, DS-SL-E22-28, DS-SL-E22-29, DS-SL-E22-3, DS-SL-E22-30, DS-SL-E22-31, DS-SL-E22-32, DS-SL-E22-33, DS-SL-E22-34, DS-SL-E22-35, DS-SL-E22-36,
       DS-SL-E22-37, DS-SL-E22-38, DS-SL-E22-39, DS-SL-E22-40, DS-SL-E22-5, DS-SL-E22-6, DS-SL-E22-7]
-    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
-    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+    summary: '0319中心页重新检测与参考链逐值一致（33/37有效帧），扩为37视角锚点；SL-only 41组中31组可测（508帧）；0901/0820的147个保存栈全为81页9×9布局。'
+    limits: '约1.003的格距比只在有名义依据的4–5组；布局证据不排除上游13×13选页；硬件未绑定处保持unknown。'
   - id: E31
     title: LF-only角域代理、固定页面K/D与PSF
     date: '2026-10-09'
@@ -637,8 +637,8 @@ evidence:
     reference: [内部一致性, 报告指定参考]
     design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
     datasets: [DS-20240511, DS-20250317, DS-20250505, DS-20250702, DS-20251021, DS-20251024, DS-20251029, DS-20260604]
-    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
-    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+    summary: '历史chosen9有两种角步（0505/0702 ±2/±4，1021/1024/1029 ±1/±2）；内圈十字二阶轨迹留出收益随set而变；扩到完整中心十字后12个profile共同覆盖全部下降；40511固定页可做二维K/D；0317 PSF位置留出支持二维二次R80。'
+    limits: '像素视差单位随角步与空间采样（3倍）变化，不跨批排名；两份PSF缓存不是独立采集；不认证深度。'
   - id: E34
     title: 未归类根实查与二维K/D支线
     date: '2026-10-09'
@@ -652,8 +652,8 @@ evidence:
       DS-unbound-2d-d-20250312-checkboard-776x1037-images, DS-unbound-2d-d-20250320-checkboard_extrin-776x1037-images, DS-unbound-2d-d-20250320-checkboard_intrin-776x1037-images,
       DS-unbound-2d-d-20250324-checkboard_extrin-776x1037-images, DS-unbound-2d-d-20250417-checkboard-537x717-images, DS-unbound-2d-e-20250610-checkboard-918x1368-avi,
       DS-unbound-2d-e-20250611-checkboard-1836x2744-avi, DS-unbound-2d-e-20250611-checkboard-1836x2744-tif, DS-unbound-2d-h-20250417-checkboard-7000x9344-bmp]
-    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
-    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+    summary: '旧总账204根全部仍存在；96个旧未知根逐根有界实查并给出路由；19个二维协议中8个达到K/D拟合条件（120个有效文件），其余11个保留不足原因。'
+    limits: '目录路由不是硬件身份；像素残差只属于各自图域，留一测试图仍拟合自身姿态。'
   - id: E35
     title: 剩余部署命名会话
     date: '2026-10-09'
@@ -667,8 +667,8 @@ evidence:
       DS-ubuntu-checker_105mm_20260916_192028, DS-ubuntu-daheng_holegrid_fix_20260824_205015, DS-ubuntu-flexiv_handeye_recalib_20260812_205600, DS-ubuntu-flexiv_handeye_replay_20260824_210626,
       DS-ubuntu-flexiv_handeye_sweep_src_20260824, DS-ubuntu-flexiv_lf_checkerboard_corrected_20260824, DS-ubuntu-flexiv_xy_checkerboard_fov_yaw_20260825, DS-ubuntu-flexiv_xyz_checkerboard_scan_20260825_163029,
       DS-ubuntu-lf_v6_corner_cross5x5_20260709]
-    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
-    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+    summary: '21个命名会话状态刷新；5会话79帧新增K/D验证；6个历史几何处理协议89/89协议帧改善；0825格距横纵均改善。'
+    limits: '89次协议帧只对应44个源路径；corrected协议K约束弱，冻结存量K只作诊断。'
   - id: E36
     title: 早期LF–ToF数组与页间覆盖
     date: '2026-10-09'
@@ -678,5 +678,5 @@ evidence:
     reference: [内部一致性, 报告指定参考]
     design: 转录既有结果，保留单位/图域/处理与失败分母，不执行新实验
     datasets: [DS-LF_ToF_paired_data_01, DS-LF_ToF_paired_data_02]
-    summary: 逐表和头条数已登记；核验为登记一致性，非物理精度认证
-    limits: 硬件未知保持unknown；source-only不冒充报告值；不合并同源处理支线为独立采集
+    summary: '早期LF–ToF两组41对保存数组同stem配对、尺寸一致、无负数或非有限值；共享灰度下全部帧零共同点，逐页归一后仍有4/20与9/21帧零共同点。'
+    limits: '保存depth为已配准页输出，缺原生K/T、同步与角域生成，不是独立公制真值。'
