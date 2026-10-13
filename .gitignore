@@ -31,3 +31,7 @@ debug/**/
 # Versioned copies of the small files calibration reports cite (figures included);
 # full experiment outputs stay in tmp/. See docs/calibration/evidence/README.md.
 !docs/calibration/evidence/**
+
+# Figures that research docs keep next to themselves (report folders, audit evidence).
+!docs/**/*.png
+!docs/**/*.jpg
