@@ -146,7 +146,7 @@ def track_frame(frame):
     """Measure and return raw tracks; all numerical eligibility is frozen here."""
     images, center_id, side_ids, uv = selected_images(frame)
     center = images[center_id]
-    z = tifffile.imread(frame.get("depth_path", frame.get("depth_raw_path")))
+    z = tifffile.imread(resolve_runtime_path(frame.get("depth_path", frame.get("depth_raw_path"))))
     if z.shape != center.shape:
         raise ValueError("Projected SL and selected center domains differ")
     depth_ok, positive, depth_range, depth_support = depth_eligibility(z)

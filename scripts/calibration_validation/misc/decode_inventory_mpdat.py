@@ -1,6 +1,6 @@
 """Isolated file-only MPDAT decoding. Never creates/opens a sensor."""
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 import argparse
 import json
 import subprocess
@@ -18,7 +18,7 @@ if args.worker is not None:
     import tifffile
     pass
     from algorithms.preprocess.no_scan_preprocess import process_mpdat
-    item=items[args.worker];out=Path(item['output_dir']);out.mkdir(parents=True,exist_ok=True)
+    item=items[args.worker];out=resolve_runtime_path(item['output_dir']);out.mkdir(parents=True,exist_ok=True)
     stem=item['key'];paths=[out/(stem+'.png')]+[out/(stem+'_'+c+'.tif') for c in 'xyz']
     if not all(p.exists() for p in paths):
         gray,z,x,y=process_mpdat(item['source_mpdat'])

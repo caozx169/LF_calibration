@@ -8,7 +8,7 @@ unknown unless an existing source manifest binds them.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 
 import argparse
 import collections
@@ -347,7 +347,7 @@ def source_relations(roots):
     # Decode manifests bind E/H observations to actual raw paths, without a date guess.
     for group,examples in gray_examples.items():
         for gray in examples:
-            source=Path(gray).with_name(Path(gray).stem+'_source.json')
+            source=resolve_runtime_path(gray).with_name(Path(gray).stem+'_source.json')
             if source.exists():
                 d=read_json(source).get('source',{})
                 for key in ['source_mpdat','source_directory']:
@@ -879,7 +879,7 @@ def finalize():
     fig,axes=plt.subplots(3,4,figsize=(14,9))
     for ax in axes.ravel():ax.axis('off')
     for ax,(name,p) in zip(axes.ravel(),tiles):
-        ax.imshow(Image.open(p['representative_png']),cmap='gray')
+        ax.imshow(Image.open(resolve_runtime_path(p['representative_png'])),cmap='gray')
         label=f"{name}: {p.get('pages',1)} page(s)"
         if p.get('checkerboard_detected'):label+=f" / checker {p['pattern_wh']}"
         ax.set_title(label,fontsize=9)

@@ -64,7 +64,7 @@ def prepare_data(frames, device="cuda", points_per_cell=96, seed=38, image_store
             raise ValueError("One optical batch must have one explicitly bound native image/UV domain")
         images, center_idx = read_selected(frame)
         center = images[center_idx]
-        depth = tifffile.imread(frame["depth_path"]).astype(np.float32)
+        depth = tifffile.imread(resolve_runtime_path(frame["depth_path"])).astype(np.float32)
         if depth.shape != shape:
             raise ValueError("Public SL depth and LF image dimensions differ")
         valid_z = np.isfinite(depth) & (depth > 0)

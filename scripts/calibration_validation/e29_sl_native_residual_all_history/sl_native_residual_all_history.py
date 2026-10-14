@@ -203,7 +203,7 @@ def load_dense(f):
     if len(f["xyz_paths"]) != 3:
         return None
     try:
-        xyz = np.stack([tifffile.imread(p) for p in f["xyz_paths"]], axis=-1).astype(float)
+        xyz = np.stack([tifffile.imread(resolve_runtime_path(p)) for p in f["xyz_paths"]], axis=-1).astype(float)
     except Exception as exc:
         f["dense_error"] = repr(exc)
         return None
@@ -250,7 +250,8 @@ def corrected_affine11(xyz, valid, xy):
 
 
 def source_signature(f):
-    return [(normpath(p), Path(p).stat().st_size, Path(p).stat().st_mtime_ns)
+    # Identity stays the recorded path; the stat comes from where the file lives now.
+    return [(normpath(p), resolve_runtime_path(p).stat().st_size, resolve_runtime_path(p).stat().st_mtime_ns)
             for p in f["xyz_paths"]]
 
 

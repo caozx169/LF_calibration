@@ -1,6 +1,6 @@
 """Make representative SL intensity previews for unknown raw groups; file SDK only."""
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 import argparse,json,subprocess,sys,shutil
 from pathlib import Path
 ROOT=Path(r'D:\BBNC\LF_calibration_v2')
@@ -21,8 +21,8 @@ if a.worker is not None:
     pass
     from algorithms.preprocess.no_scan_preprocess import process_mpdat
     j=jobs[a.worker]
-    if not Path(j['output']).exists():
-        source=j['source']
+    if not resolve_runtime_path(j['output']).exists():
+        source=str(resolve_runtime_path(j['source']))
         # The installed SDK file loader does not accept UTF-8 Chinese paths.
         # Keep an exact isolated ASCII-path copy and retain the original manifest path.
         if not source.isascii():
@@ -32,7 +32,7 @@ if a.worker is not None:
         gray,_,_,_=process_mpdat(source)
         ok,encoded=cv2.imencode('.png',gray)
         if not ok:raise RuntimeError('PNG encoding failed')
-        Path(j['output']).write_bytes(encoded.tobytes())
+        resolve_runtime_path(j['output']).write_bytes(encoded.tobytes())
 else:
     results=[]
     for i,j in enumerate(jobs):

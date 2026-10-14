@@ -6,7 +6,7 @@ are native zero-based raw sensor YX in the exported full grids.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 
 import argparse
 import csv
@@ -544,12 +544,12 @@ def validate_existing(date,out):
         ("saved_ideal",a["seed_xy"]),("saved_local",local[a["cell_rc"][:,0],a["cell_rc"][:,1],::-1]),("rerun_circle11",a["old_xy"]))}
     seeds,rc=sample_grid(ideal,31,41);predictions=dict(saved_ideal=seeds,saved_local=local[rc[:,0],rc[:,1],::-1])
     for kind,model in summary["models"].items():
-        grid=np.load(model["path"]);predictions[kind]=grid[rc[:,0],rc[:,1],::-1]
+        grid=np.load(resolve_runtime_path(model["path"]));predictions[kind]=grid[rc[:,0],rc[:,1],::-1]
         dx=np.diff(grid,axis=1);dy=np.diff(grid,axis=0)
         jac=dx[:-1,:,1]*dy[:,:-1,0]-dx[:-1,:,0]*dy[:,:-1,1]
         model["geometry_checks"]=dict(all_finite=bool(np.isfinite(grid).all()),positive_index_orientation=bool(np.all(jac>0)),
                                       horizontal_pitch=q(np.linalg.norm(dx,axis=-1)),vertical_pitch=q(np.linalg.norm(dy,axis=-1)))
-        model["sha256"]=hashlib.sha256(Path(model["path"]).read_bytes()).hexdigest()
+        model["sha256"]=hashlib.sha256(resolve_runtime_path(model["path"]).read_bytes()).hexdigest()
     validation=[];exp=selected_exposures(date)
     for e in exp:
         image=read_image(e["path"]);obs=batch_centers(image,seeds,summary["radius_nominal_px"],qualification=True,radius_anchor=summary["edge_radius_anchor_px"])

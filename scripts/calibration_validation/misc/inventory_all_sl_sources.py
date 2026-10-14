@@ -1,6 +1,6 @@
 """Read existing ledgers plus bounded directory metadata; writes isolated inventory only."""
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 import csv
 import argparse
 import json
@@ -122,7 +122,7 @@ BASE.mkdir(parents=True,exist_ok=True)
 closure=BASE/'source_closure.json'
 if closure.exists():out['scope_closure']=readj(closure)
 for sample in out['decode_candidates']:
-    cp=Path(sample['output_dir']);key=sample['key']
+    cp=resolve_runtime_path(sample['output_dir']);key=sample['key']
     sample['decode_state']='decoded_complete' if (cp/(key+'_source.json')).exists() and (cp/(key+'.png')).exists() and all((cp/(key+'_'+c+'.tif')).exists() for c in 'xyz') else 'not_decoded'
 (BASE/'source_inventory.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 md=['# 全SL棋盘来源盘点','', '2026-09-30。只读既有D/E/H总账及指定目录metadata，新增解码只写本tmp。现有缓存既可能在depth_cache，也可能嵌在checker_remap/checker等目录，不能按目录名判缺失。','',

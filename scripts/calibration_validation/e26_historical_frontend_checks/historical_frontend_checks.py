@@ -8,7 +8,7 @@ not physical optical-center accuracy or metric depth accuracy.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT, SCRATCH_ROOT
+from configs.contracts import RUNS_ROOT, SCRATCH_ROOT, resolve_runtime_path
 
 import argparse
 import csv
@@ -897,7 +897,7 @@ def main():
     if args.refresh_white_only:
         summary=read_json(args.out/"summary.json")
         for r in summary["raw_asset_dirs"]:
-            root=Path(r["path"])
+            root=resolve_runtime_path(r["path"])
             if (root/"slope_map.tif").exists() and (root/"mla_centers_ideal.npy").exists():
                 cfg=next((c for c in configs if c["paths"]["raw_calib"]["asset_dir"]==root),{})
                 pp=cfg.get("preprocess",{})

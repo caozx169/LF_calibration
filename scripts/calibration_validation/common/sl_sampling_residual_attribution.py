@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import tifffile
+from configs.contracts import resolve_runtime_path
 
 PRIMARY_SETS = {"20251222": "checkerboard", "20251031": "checkerboard", "20260526_2": "checker_remap"}
 AFFINE_MIN_VALID = 12
@@ -233,9 +234,9 @@ def analyze_dataset(ds, args, rng):
         if not npz_path.exists():
             continue
         d = np.load(npz_path)
-        gray_prefix = str(row["source_gray"])[:-4]
+        gray_prefix = str(resolve_runtime_path(row["source_gray"]))[:-4]
         xyz, valid = load_xyz(gray_prefix)
-        gray = plt.imread(str(row["source_gray"]))
+        gray = plt.imread(str(resolve_runtime_path(row["source_gray"])))
         xy = d["pixel_xy"]
         samples, fails = sample_strategies(xyz, valid, xy)
         # verify S0 equals the stored experiment values (cache version lock)

@@ -16,7 +16,7 @@ to the field defined here. Never import either old coefficient/field blindly.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 import argparse
 import json
 from pathlib import Path
@@ -366,7 +366,7 @@ def audit_legacy_numeric(manifest_path, out):
     results=[]
     for ds in manifest['datasets']:
         specification=ds['corner_packet']
-        path=Path(specification['path'] if isinstance(specification,dict) else specification)
+        path=resolve_runtime_path(specification['path'] if isinstance(specification,dict) else specification)
         if not path.exists():
             continue
         p=load_packet(path)
@@ -410,7 +410,7 @@ def run_corner_manifest(manifest_path,out,datasets=None):
         if datasets and name not in datasets:
             continue
         specification=ds['corner_packet']
-        path=Path(specification['path'] if isinstance(specification,dict) else specification)
+        path=resolve_runtime_path(specification['path'] if isinstance(specification,dict) else specification)
         if not path.exists():
             coverage.append(dict(dataset=name,status='missing_packet',path=str(path)))
             continue

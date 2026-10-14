@@ -5,7 +5,7 @@ No TIFF, calibration MAT, model, device, or remote asset is modified.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT, SCRATCH_ROOT
+from configs.contracts import RUNS_ROOT, SCRATCH_ROOT, resolve_runtime_path
 
 import argparse
 import json
@@ -212,7 +212,7 @@ def enumerate_frames(date, config, pose_path, out, refresh_stale=False):
     collections += [("real", x) for x in config["paths"]["real_sets"] if x["name"].startswith("real")]
     for set_type, entry in collections:
         group = entry["name"]
-        directory = Path(entry["preprocess_dir"] if set_type == "checker" else entry["output_dir"])
+        directory = resolve_runtime_path(entry["preprocess_dir"] if set_type == "checker" else entry["output_dir"])
         images = number_paths(directory)
         frame_rows = []
         for image_path in images:
@@ -385,7 +385,7 @@ def build_corner_packet(date, config, records, observation, out):
         ids = np.arange(source["row_start_0based"],source["row_stop_exclusive"])
         actual = field["impts2d_valid"][ids][:, :, selected].transpose(2, 0, 1)-1
         center = actual[4]
-        depth_image = tifffile.imread(frame["depth_path"])
+        depth_image = tifffile.imread(resolve_runtime_path(frame["depth_path"]))
         # MATLAB round for positive XY1, then MATLAB index -> numpy XY0.
         pos = np.floor(center+1+.5).astype(int)-1
         inside = ((pos[:, 0]>=0)&(pos[:, 0]<depth_image.shape[1])&
@@ -493,13 +493,13 @@ def input_checks(manifest,out):
         keys.add(identity)
         if not frame["depth_path"] or frame["input_defects"]:
             raise ValueError(f"Selected depth has unresolved input defects: {identity}")
-        depth=Path(frame["depth_path"])
+        depth=resolve_runtime_path(frame["depth_path"])
         if depth.stat().st_mtime<max(Path(frame["views_path"]).stat().st_mtime,
                                     Path(frame["production_KT_path"]).stat().st_mtime):
             raise ValueError(f"Selected reference is stale at delivery: {identity}")
     for dataset in manifest["datasets"]:
         meta=dataset["corner_packet"]
-        packet=np.load(meta["path"],allow_pickle=False)
+        packet=np.load(resolve_runtime_path(meta["path"]),allow_pickle=False)
         if not np.array_equal(packet["uv_vu"],UV9):
             raise ValueError("Delivered packet angular unit/order drifted")
         if packet["side_xy"].shape!=(9,len(packet["center_xy"]),2):

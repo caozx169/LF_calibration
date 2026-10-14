@@ -8,7 +8,7 @@ converted with the source realign/imwriteTFmeta row/column angular contract.
 """
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 
 import argparse
 import json
@@ -232,7 +232,7 @@ def make_corner_packet(date, root, out, dataset_observation, uv, shape_hw, cente
         raise ValueError("Texture and corner selected angular page counts disagree")
     if np.nanmax(np.abs(disparity[center_page])) != 0:
         raise ValueError("Recovered center page does not match archived zero-disparity page")
-    observed = np.load(dataset_observation["numericNPZ"], allow_pickle=False)
+    observed = np.load(resolve_runtime_path(dataset_observation["numericNPZ"]), allow_pickle=False)
     observed_xy = observed["image_points_matlab_xy_PNx2"]
     cost = np.empty((frames, len(observed_xy)))
     for i in range(frames):

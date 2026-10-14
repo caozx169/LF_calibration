@@ -38,7 +38,7 @@ def register(root):
         assets = raw_asset_paths(load_config("configs.dataset_" + dataset))
         record = by_source[source]
         candidates = {r["name"]: r for r in record["candidates"]}
-        metadata_path = Path(record["white_metadata_path"])
+        metadata_path = resolve_runtime_path(record["white_metadata_path"])
         metadata = engine.load(metadata_path)
         losses = metadata["white_prior_losses"]
         if [r["name"] for r in losses] != list(NAMES):
