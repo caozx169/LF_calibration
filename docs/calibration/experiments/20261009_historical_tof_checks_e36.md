@@ -2,7 +2,7 @@
 
 2026-10-09。全程本地离线，只读已有文件；没有模型推理、深度曲线拟合、新采集或生产参数改动。脚本：[historical_tof_checks.py](../../../scripts/calibration_validation/e36_historical_tof_checks/historical_tof_checks.py)。产物：[summary.json](../evidence/20261009_historical_tof_checks/summary.json)、[逐帧表](../evidence/20261009_historical_tof_checks/per_frame.csv)。
 
-**缺SL不等于无可检验内容，但这两组深度不是原生ToF XYZ。** 原README明确说明，保存的是已对应LF第29页（一基）的361×481深度，单位mm、0表示无信息。它给出了可用的数据约定，没有给出原始ToF内参、配准T、同步或角域生成过程。因此本轮验证数据结构、覆盖与页间可跟踪性，不把README中的“绝对深度”措辞升级为独立计量认证。
+**没有SL也有可检验的内容，但这两组深度不是原生ToF XYZ。** 原README明确说明，保存的是已对应LF第29页（一基）的361×481深度，单位mm、0表示无信息。它给出了可用的数据约定，没有给出原始ToF内参、配准T、同步或角域生成过程。所以本轮验证数据结构、覆盖与页间可跟踪性；README里的“绝对深度”不等于独立计量认证。
 
 ## 数据与覆盖
 
