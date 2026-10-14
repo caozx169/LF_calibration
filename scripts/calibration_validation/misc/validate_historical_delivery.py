@@ -6,7 +6,7 @@ It reads existing evidence and writes only a derived validation summary.
 
 from __future__ import annotations
 
-from configs.contracts import RUNS_ROOT
+from configs.contracts import RUNS_ROOT, resolve_runtime_path
 
 import csv
 import json
@@ -23,7 +23,8 @@ OUT = RUNS_ROOT / 'calibration/20261009_historical_synthesis'
 
 
 def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Recorded artifact paths may predate the tmp/ -> runs/ split; map them at read time.
+    return json.loads(resolve_runtime_path(path).read_text(encoding="utf-8"))
 
 
 def main():
