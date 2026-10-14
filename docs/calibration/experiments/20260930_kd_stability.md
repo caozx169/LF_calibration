@@ -19,7 +19,7 @@
 复跑(conda soap,约3分钟):
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/kd_stability_distance_trend.py
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e08_kd_stability/kd_stability_distance_trend.py
 ```
 
 输出:`tmp/calibration/20260930_kd_stability/`(summary.json、图);关键图随本报告目录保存。

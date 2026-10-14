@@ -96,12 +96,12 @@ MacBook Air 到位后，保持主镜头对焦、光圈和光场组件状态，�
 
 ## 工具与验证
 
-- 新增 `scripts/capture_galaxy_exposure_stack.py`：同一程序采白/暗场，逐帧 RAW、均值、方差及 manifest，结束时恢复相机设置。
-- 新增 `scripts/analyze_galaxy_exposure_stack.py`：验证配对参数、扣暗，复用现有 `ext_slope` 拟合并绘图。
+- 新增 `scripts/tools/capture_galaxy_exposure_stack.py`：同一程序采白/暗场，逐帧 RAW、均值、方差及 manifest，结束时恢复相机设置。
+- 新增 `scripts/tools/analyze_galaxy_exposure_stack.py`：验证配对参数、扣暗，复用现有 `ext_slope` 拟合并绘图。
 - 两次真实采集、均值读回、远端 RAW/均值数量核对、局部 conda `soap` 拟合均通过；已查看输出图。
 
 本机分析命令：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/analyze_galaxy_exposure_stack.py --white tmp/mer3_7x7_20261010/multiexposure/foam_white_gain0_20261010_164823 --dark tmp/mer3_7x7_20261010/multiexposure/capped_dark_gain0_20261010_165346 --output tmp/mer3_7x7_20261010/multiexposure/paired_response_analysis
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/tools/analyze_galaxy_exposure_stack.py --white tmp/mer3_7x7_20261010/multiexposure/foam_white_gain0_20261010_164823 --dark tmp/mer3_7x7_20261010/multiexposure/capped_dark_gain0_20261010_165346 --output tmp/mer3_7x7_20261010/multiexposure/paired_response_analysis
 ```

@@ -1,6 +1,6 @@
 # E28：Ubuntu历史会话的条件留出与跨会话参数复用
 
-2026-10-09。在线只读取得Ubuntu历史角点/参数的小型副本，在本机soap离线计算。脚本：[deploy_history_validation.py](../../../scripts/calibration_validation/deploy_history_validation.py)；数值入口：[summary.json](../evidence/20261009_deploy_history_validation/summary.json)、[逐帧表](../evidence/20261009_deploy_history_validation/per_frame.csv)、[跨会话表](../evidence/20261009_deploy_history_validation/cross_session_summary.csv)。没有采集、运动、推理或生产参数更新。
+2026-10-09。在线只读取得Ubuntu历史角点/参数的小型副本，在本机soap离线计算。脚本：[deploy_history_validation.py](../../../scripts/calibration_validation/common/deploy_history_validation.py)；数值入口：[summary.json](../evidence/20261009_deploy_history_validation/summary.json)、[逐帧表](../evidence/20261009_deploy_history_validation/per_frame.csv)、[跨会话表](../evidence/20261009_deploy_history_validation/cross_session_summary.csv)。没有采集、运动、推理或生产参数更新。
 
 ## 主要结果
 
@@ -63,4 +63,4 @@
 
 ![条件留出结果](../evidence/20261009_deploy_history_validation/deploy_fold_comparison.png)
 
-复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/deploy_history_validation.py`。只有加`--fetch`才只读获取指定源资产；已有本地小型副本可完全离线复算。新增结果不能替代生产包，绝对精度/独立球面验收尚未获得。
+复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/deploy_history_validation.py`。只有加`--fetch`才只读获取指定源资产；已有本地小型副本可完全离线复算。新增结果不能替代生产包，绝对精度/独立球面验收尚未获得。

@@ -22,7 +22,7 @@ if str(PROBE_DIR) not in sys.path:
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2, process_mpdat
 from pointboard_detection_probe import choose_points, fit_grid
-from project_contracts import load_config, raw_asset_paths, resolve_viewidxs
+from configs.contracts import load_config, raw_asset_paths, resolve_viewidxs
 
 
 @dataclass

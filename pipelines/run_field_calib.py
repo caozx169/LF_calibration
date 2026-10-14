@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 
 from scipy.io import savemat
 
-from project_contracts import (
+from configs.contracts import (
     ROOT as REPO_ROOT,
     checkerboard_set,
     ensure_dir,

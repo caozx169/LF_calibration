@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from algorithms.raw_calib import ext_bad_pixels, ext_slope, mla_calibration
-from project_contracts import load_config
+from configs.contracts import load_config
 
 
 GROUPS = {

@@ -116,20 +116,20 @@ LK9 与 LK13 的 field 阳性/阴性分组一致，MAE 不能因此视为逐点�
 
 新脚本：
 
-- [historical_corner_expansion.py](../../../scripts/calibration_validation/historical_corner_expansion.py)：源普查、冻结LK跟踪、双角域、双训练/评价参考、raw/field/二次曲线、图。
-- [historical_corner_depth_holdout.py](../../../scripts/calibration_validation/historical_corner_depth_holdout.py)：复用同一冻结图像跟踪，按距离留出重算全链。
-- [historical_corner_stability_followup.py](../../../scripts/calibration_validation/historical_corner_stability_followup.py)：冻结曲线下的稳定性定义补充，明确空间有效胞数。
-- [historical_corner_expansion_synthesis.py](../../../scripts/calibration_validation/historical_corner_expansion_synthesis.py)：完整覆盖、旧37角点对照、两种split压力表、几何放大与二次曲线覆盖摘要。
-- [historical_corner_expansion_verify.py](../../../scripts/calibration_validation/historical_corner_expansion_verify.py)：复跑代数、已知位移合成图像、参考链逐值锚点、共同mask和稳定性锚点；记录库版本。
+- [historical_corner_expansion.py](../../../scripts/calibration_validation/common/historical_corner_expansion.py)：源普查、冻结LK跟踪、双角域、双训练/评价参考、raw/field/二次曲线、图。
+- [historical_corner_depth_holdout.py](../../../scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_depth_holdout.py)：复用同一冻结图像跟踪，按距离留出重算全链。
+- [historical_corner_stability_followup.py](../../../scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_stability_followup.py)：冻结曲线下的稳定性定义补充，明确空间有效胞数。
+- [historical_corner_expansion_synthesis.py](../../../scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_expansion_synthesis.py)：完整覆盖、旧37角点对照、两种split压力表、几何放大与二次曲线覆盖摘要。
+- [historical_corner_expansion_verify.py](../../../scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_expansion_verify.py)：复跑代数、已知位移合成图像、参考链逐值锚点、共同mask和稳定性锚点；记录库版本。
 
 所有产物在 `tmp/calibration/20261009_historical_corner_expansion/`；各批有 `summary.json/fits.json/per_frame.csv/angular_linearity.csv`，距离协议对应 `depth_holdout/<dataset>/`；逐帧轨迹和forward/backward误差保存在 `tracking/`。跟踪缓存签名包含固定协议、源文件metadata和种子，重算参考/曲线不会使用旧深度结果缓存。5个新脚本已通过soap Python编译检查；主表和depth3图均已生成，主图已目检。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_corner_expansion.py --workers 4
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_corner_depth_holdout.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_corner_stability_followup.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_corner_expansion_synthesis.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_corner_expansion_verify.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/historical_corner_expansion.py --workers 4
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_depth_holdout.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_stability_followup.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_expansion_synthesis.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e25_historical_corner_expansion/historical_corner_expansion_verify.py
 ```
 
 源普查已完成后可为第一条增加 `--reuse-inventory`，但该选项只适合确认原数据/导出未变化的当前批续跑。没有新拍、模型运行、远端操作或生产包替换。

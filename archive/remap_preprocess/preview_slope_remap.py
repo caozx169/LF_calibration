@@ -12,7 +12,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2, _remap_views
-from project_contracts import load_config, raw_asset_paths, resolve_viewidxs
+from configs.contracts import load_config, raw_asset_paths, resolve_viewidxs
 
 
 def make_bgr_view(view_gray: np.ndarray) -> np.ndarray:

@@ -38,6 +38,15 @@ BOUND_GRADES = {"user_confirmed", "file_verified"}
 NUM = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?"
 
 
+def resolve_recorded_path(path):
+    """Resolve relocated files without changing stored historical/KI values."""
+    mapping = {
+        "scripts/calibration_validation/validate_historical_delivery.py":
+            "scripts/calibration_validation/misc/validate_historical_delivery.py",
+    }
+    return REPO / mapping.get(str(path), str(path))
+
+
 def load_yaml(name):
     return yaml.safe_load((REG / name).read_text(encoding="utf-8"))
 
@@ -381,7 +390,7 @@ def check_numbers(results, evidence):
 def check_known_issues(claims):
     out = []
     for issue in claims["known_issues"]:
-        text = (REPO / issue["file"]).read_text(encoding="utf-8")
+        text = resolve_recorded_path(issue["file"]).read_text(encoding="utf-8")
         if "present_pattern" in issue:
             hits = text.count(issue["present_pattern"])
             state = "open" if hits else "resolved"

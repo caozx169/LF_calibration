@@ -1,6 +1,6 @@
 # E36：两组早期LF–ToF数据的来源、有效深度与页间检查
 
-2026-10-09。全程本地离线，只读已有文件；没有模型推理、深度曲线拟合、新采集或生产参数改动。脚本：[historical_tof_checks.py](../../../scripts/calibration_validation/historical_tof_checks.py)。产物：[summary.json](../evidence/20261009_historical_tof_checks/summary.json)、[逐帧表](../evidence/20261009_historical_tof_checks/per_frame.csv)。
+2026-10-09。全程本地离线，只读已有文件；没有模型推理、深度曲线拟合、新采集或生产参数改动。脚本：[historical_tof_checks.py](../../../scripts/calibration_validation/e36_historical_tof_checks/historical_tof_checks.py)。产物：[summary.json](../evidence/20261009_historical_tof_checks/summary.json)、[逐帧表](../evidence/20261009_historical_tof_checks/per_frame.csv)。
 
 **缺SL不等于无可检验内容，但这两组深度不是原生ToF XYZ。** 原README明确说明，保存的是已对应LF第29页（一基）的361×481深度，单位mm、0表示无信息。它给出了可用的数据约定，没有给出原始ToF内参、配准T、同步或角域生成过程。因此本轮验证数据结构、覆盖与页间可跟踪性，不把README中的“绝对深度”措辞升级为独立计量认证。
 
@@ -41,7 +41,7 @@
 复跑：
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_tof_checks.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e36_historical_tof_checks/historical_tof_checks.py
 ```
 
 分母包含全部20+21对，归一前后使用同一参考seed，页面集合与阈值固定，未按深度结果选取点或调处理参数。原始数据与归档均保留。

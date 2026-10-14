@@ -1,6 +1,6 @@
 # E27：全历史内参模型与评价目标对照
 
-2026-10-09。离线执行完成，原始图像、生产参数、相机及机器人均未改动。脚本：[historical_intrinsic_models.py](../../../scripts/calibration_validation/historical_intrinsic_models.py)；数值入口：[summary.json](../evidence/20261009_historical_intrinsic_models/summary.json)、[模型总表](../evidence/20261009_historical_intrinsic_models/intrinsic_model_summary.csv)、[分组留出总表](../evidence/20261009_historical_intrinsic_models/grouped_holdout_summary.csv)。
+2026-10-09。离线执行完成，原始图像、生产参数、相机及机器人均未改动。脚本：[historical_intrinsic_models.py](../../../scripts/calibration_validation/e27_historical_intrinsic_models/historical_intrinsic_models.py)；数值入口：[summary.json](../evidence/20261009_historical_intrinsic_models/summary.json)、[模型总表](../evidence/20261009_historical_intrinsic_models/intrinsic_model_summary.csv)、[分组留出总表](../evidence/20261009_historical_intrinsic_models/grouped_holdout_summary.csv)。
 
 ## 这次回答什么
 
@@ -75,4 +75,4 @@
 
 ![内参模型与两类评价](../evidence/20261009_historical_intrinsic_models/intrinsic_models.png)
 
-复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_intrinsic_models.py`。脚本已有结果则读取对应本轮目录；更换协议/源观测应使用新的`--out`。本轮没有用测试结果选生产K/D，没有新拍摄或模型推理。
+复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e27_historical_intrinsic_models/historical_intrinsic_models.py`。脚本已有结果则读取对应本轮目录；更换协议/源观测应使用新的`--out`。本轮没有用测试结果选生产K/D，没有新拍摄或模型推理。

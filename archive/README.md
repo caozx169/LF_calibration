@@ -2,4 +2,4 @@
 
 This folder stores retired debug and diagnostics scripts, notes, and small result tables.
 
-Large generated artifacts such as TIFF stacks, preview PNGs, NPY intermediates, and bytecode caches are intentionally not archived here. New exploratory outputs should go under `debug/`.
+`debug_probes_202605/`, `diagnostics_202605/`, and `experiments_202605/` preserve the former root exploratory trees, including local untracked outputs. Large generated artifacts remain untracked. New exploratory work goes under `scripts/calibration_validation/` in the corresponding experiment folder.

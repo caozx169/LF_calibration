@@ -6,7 +6,7 @@
 
 ## 方法
 
-脚本：[mask_vignetting_check_e47.py](../../../scripts/calibration_validation/mask_vignetting_check_e47.py)。对1222、0526、0526_2分别读取`sensor_bad_mask.tif`、`slope_map.tif`、`mla_centers_ideal.npy`，在原生sensor坐标下比较被标像素与全体像素（每16像素取样）的三种位置统计：
+脚本：[mask_vignetting_check_e47.py](../../../scripts/calibration_validation/e47_mask_vignetting/mask_vignetting_check_e47.py)。对1222、0526、0526_2分别读取`sensor_bad_mask.tif`、`slope_map.tif`、`mla_centers_ideal.npy`，在原生sensor坐标下比较被标像素与全体像素（每16像素取样）的三种位置统计：
 
 - 归一化半径：以传感器中心为原点、按半宽/半高归一并除以√2；
 - 局部响应：16×16像素块slope中位数相对中央块的比值；
@@ -33,7 +33,7 @@
 ## 复跑
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/mask_vignetting_check_e47.py --output tmp/calibration/20261012_mask_vignetting_e47_repeat
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e47_mask_vignetting/mask_vignetting_check_e47.py --output tmp/calibration/20261012_mask_vignetting_e47_repeat
 ```
 
 输出目录须为新目录。小证据：[summary.json](20261012_mask_vignetting_e47/summary.json)。

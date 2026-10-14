@@ -20,7 +20,7 @@ if str(PROBE_DIR) not in sys.path:
     sys.path.insert(0, str(PROBE_DIR))
 
 from pointboard_disparity_validation import detect_view_points, to_uint8_image
-from project_contracts import load_config, resolve_viewidxs
+from configs.contracts import load_config, resolve_viewidxs
 
 
 @dataclass

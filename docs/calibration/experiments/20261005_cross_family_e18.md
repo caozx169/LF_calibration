@@ -13,7 +13,7 @@
 
 ## 工作2：全部合格参考批次的误差模式总表
 
-脚本 [cross_family_error_modes.py](../../../scripts/calibration_validation/cross_family_error_modes.py)；产物 `tmp/calibration/20261005_cross_family_modes/{per_batch_modes.csv, summary.json, modes_panels.png}`。输入为28个配对批次的既有 `extrinsic_verified/per_frame.json`（pixel目标 / interleaved5 / train_radial2主列；storedKD另列），无任何新推理。
+脚本 [cross_family_error_modes.py](../../../scripts/calibration_validation/e18_cross_family/cross_family_error_modes.py)；产物 `tmp/calibration/20261005_cross_family_modes/{per_batch_modes.csv, summary.json, modes_panels.png}`。输入为28个配对批次的既有 `extrinsic_verified/per_frame.json`（pixel目标 / interleaved5 / train_radial2主列；storedKD另列），无任何新推理。
 
 锚点核验：1222斜率−10.38 mm/m、共同均值份额0.786与E14一致；1031 MAE 12.669、0901 22.30、0319 2.975、0524 2.179、0526 2.855、0526_2 2.398与全SL外表逐批一致。
 
@@ -73,7 +73,7 @@
 
 ### 阶段A：角点观察器 raw / 输出域折内D空间校正
 
-脚本 [corner_correction_0526_2.py](../../../scripts/calibration_validation/corner_correction_0526_2.py)；产物 `tmp/calibration/20261005_0526_2_corner_field/`。协议与1222角点半表（E09）相同：视差=36非中心视角投影px/步；曲线D=a/z+c稳健拟合（深度门限按家族自适应为[650,1450]mm）；dspace_infold为简化4×3块中位数校正，逐折逐训练参考重拟合。参考链sanity=2.398mm与全SL外表精确一致；视差实现与mat内`norm_disparitys`最大差4.4e−16。
+脚本 [corner_correction_0526_2.py](../../../scripts/calibration_validation/common/corner_correction_0526_2.py)；产物 `tmp/calibration/20261005_0526_2_corner_field/`。协议与1222角点半表（E09）相同：视差=36非中心视角投影px/步；曲线D=a/z+c稳健拟合（深度门限按家族自适应为[650,1450]mm）；dspace_infold为简化4×3块中位数校正，逐折逐训练参考重拟合。参考链sanity=2.398mm与全SL外表精确一致；视差实现与mat内`norm_disparitys`最大差4.4e−16。
 
 留出MAE（mm）／斜率（mm/m）：
 
@@ -88,13 +88,13 @@
 
 ### 阶段B：图像域严格协议（raw / zero / field_pnp / field_sl）
 
-- 字段构建：[image_domain_field_stacks_0526_2.py](../../../scripts/calibration_validation/image_domain_field_stacks_0526_2.py)；与E12相同的最小位移候选构造（shift_v = −off·(du,dv)，**候选方法，非已识别光学畸变**）；pnp/sl两分支独立；中心视角零位移；|shift|上限≈0.71px。产物 `tmp/calibration/20261005_0526_2_image_field/{fields.npz, manifest.json}`。
-- warp：[warp_stacks_0526_2.py](../../../scripts/calibration_validation/warp_stacks_0526_2.py)，生产`run_apply_fieldoffset.py`语义（bicubic/border、align_corners=True、uint8往返），本机CUDA。严格同field协议：评价折f的训练帧与测试帧用同一F_b[f]。共275栈：zero 25（恒等路径）＋测试侧2×25＋训练侧2×5×20。产物 `stacks_local/05262_cb25_*`。
+- 字段构建：[image_domain_field_stacks_0526_2.py](../../../scripts/calibration_validation/e18_cross_family/image_domain_field_stacks_0526_2.py)；与E12相同的最小位移候选构造（shift_v = −off·(du,dv)，**候选方法，非已识别光学畸变**）；pnp/sl两分支独立；中心视角零位移；|shift|上限≈0.71px。产物 `tmp/calibration/20261005_0526_2_image_field/{fields.npz, manifest.json}`。
+- warp：[warp_stacks_0526_2.py](../../../scripts/calibration_validation/e18_cross_family/warp_stacks_0526_2.py)，生产`run_apply_fieldoffset.py`语义（bicubic/border、align_corners=True、uint8往返），本机CUDA。严格同field协议：评价折f的训练帧与测试帧用同一F_b[f]。共275栈：zero 25（恒等路径）＋测试侧2×25＋训练侧2×5×20。产物 `stacks_local/05262_cb25_*`。
 - 小批验证：zero组25/25栈与原始逐像素一致（max|diff|=0，恒等重采样路径验证）；field组中心页未动（0px）；位移方向经**亚像素胜/负/平局检查器**（[ncc_checker_subpixel_0526_2_batched.py](../evidence/20261005_0526_2_image_field/ncc_checker_subpixel_0526_2_batched.py)，批量实现与1222逐点版逐值锚定max diff=0）：合成已知位移≥±0.2px时3168/3164全对、两符号一致；真实field两分支**0负**（field_pnp 1129胜/1755平，field_sl 1096胜/1774平；平局集中在<0.1px低于检查器分辨率的位移档）。旧整数窗口NCC在本家族同样不适用（亚像素位移下大量平局），符号证据只来自已知位移检查。
 - MATLAB重检测（生产配方，14组）：[detect_corners_0526_2.m](../evidence/20261005_0526_2_image_field/detect_corners_0526_2.m)，raw组锚点=与生产mat角点一致（评估脚本内核验）。
-- 严格评估：[image_domain_field_strict_eval_0526_2.py](../../../scripts/calibration_validation/image_domain_field_strict_eval_0526_2.py)；产物 `tmp/calibration/20261005_0526_2_image_field/eval_strict/`。
+- 严格评估：[image_domain_field_strict_eval_0526_2.py](../../../scripts/calibration_validation/e18_cross_family/image_domain_field_strict_eval_0526_2.py)；产物 `tmp/calibration/20261005_0526_2_image_field/eval_strict/`。
 
-**结果**（评估脚本 [image_domain_field_strict_eval_0526_2.py](../../../scripts/calibration_validation/image_domain_field_strict_eval_0526_2.py)，产物 `eval_strict/{summary.json, per_frame.csv, *.png}`）：
+**结果**（评估脚本 [image_domain_field_strict_eval_0526_2.py](../../../scripts/calibration_validation/e18_cross_family/image_domain_field_strict_eval_0526_2.py)，产物 `eval_strict/{summary.json, per_frame.csv, *.png}`）：
 
 双锚点精确通过：(a) raw组重检测角点与生产mat逐点一致（81400点 max=0.0px）；(b) raw行MAE与阶段A prefield逐格 max|diff|=0.00（修订记录：初版评估脚本误用"帧所属折"参考做训练侧拟合，与E12/阶段A的"评价折参考链"口径不一致，已修正并复跑；字段资产与warp链对该口径不变——field拟合对初值与参考折选择均不敏感的检查：max|Δoff|=1.7e−9）。
 
@@ -156,16 +156,16 @@
 
 ```bash
 # 工作2
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/cross_family_error_modes.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/cross_family_error_modes.py
 # 工作3 阶段A
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/corner_correction_0526_2.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/corner_correction_0526_2.py
 # 工作3 阶段B
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/image_domain_field_stacks_0526_2.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/warp_stacks_0526_2.py --pilot
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/warp_stacks_0526_2.py --strict-train
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/image_domain_field_stacks_0526_2.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/warp_stacks_0526_2.py --pilot
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/warp_stacks_0526_2.py --strict-train
 C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261005_0526_2_image_field/ncc_checker_subpixel_0526_2_batched.py
 # MATLAB R2024a: run('tmp/calibration/20261005_0526_2_image_field/detect_corners_0526_2.m')
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/image_domain_field_strict_eval_0526_2.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/image_domain_field_strict_eval_0526_2.py
 ```
 
 ## 后续（持续项，非本轮阻塞）

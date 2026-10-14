@@ -14,9 +14,9 @@ cache/
 .playwright-mcp/
 
 # Debug top-level scripts are versioned; generated probe output directories are not.
-debug/**/
-!debug/block_granularity_probe/
-!debug/block_granularity_probe/summary.json
+archive/debug_probes_202605/**/
+!archive/debug_probes_202605/block_granularity_probe/
+!archive/debug_probes_202605/block_granularity_probe/summary.json
 
 !archive/**/*.py
 !archive/**/*.m
@@ -45,14 +45,20 @@ scratch/
 runs/
 
 # Existing text outputs; dependency manifests remain visible.
-/debug/slope_remap_20260524/relative_to_center_mean_grid_masked.txt
-/debug/slope_remap_20260524/relative_to_center_p50_grid_masked.txt
-/debug/slope_remap_20260524/summary.txt
-/debug/slope_remap_20260524/view_mean_grid.txt
-/debug/slope_remap_20260524/view_std_grid.txt
-/diagnostics/slope_remap_20260526/summary.txt
-/diagnostics/slope_remap_20260526/view_mean_grid.txt
-/diagnostics/slope_remap_20260526/view_std_grid.txt
-/diagnostics/slope_remap_20260526_2/summary.txt
-/diagnostics/slope_remap_20260526_2/view_mean_grid.txt
-/diagnostics/slope_remap_20260526_2/view_std_grid.txt
+/archive/debug_probes_202605/slope_remap_20260524/relative_to_center_mean_grid_masked.txt
+/archive/debug_probes_202605/slope_remap_20260524/relative_to_center_p50_grid_masked.txt
+/archive/debug_probes_202605/slope_remap_20260524/summary.txt
+/archive/debug_probes_202605/slope_remap_20260524/view_mean_grid.txt
+/archive/debug_probes_202605/slope_remap_20260524/view_std_grid.txt
+/archive/diagnostics_202605/slope_remap_20260526/summary.txt
+/archive/diagnostics_202605/slope_remap_20260526/view_mean_grid.txt
+/archive/diagnostics_202605/slope_remap_20260526/view_std_grid.txt
+/archive/diagnostics_202605/slope_remap_20260526_2/summary.txt
+/archive/diagnostics_202605/slope_remap_20260526_2/view_mean_grid.txt
+/archive/diagnostics_202605/slope_remap_20260526_2/view_std_grid.txt
+
+# Archived generated outputs remain local; track code and existing small summaries.
+/archive/debug_probes_202605/**/
+!/archive/debug_probes_202605/block_granularity_probe/
+!/archive/debug_probes_202605/block_granularity_probe/summary.json
+/archive/diagnostics_202605/**/

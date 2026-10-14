@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 
 from scipy.io import loadmat, savemat
 
-from project_contracts import (
+from configs.contracts import (
     ROOT as REPO_ROOT,
     center_asset_paths,
     checkerboard_set,

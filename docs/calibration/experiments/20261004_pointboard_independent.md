@@ -2,7 +2,7 @@
 
 日期:2026-10-04。家族:1222(6500万9×9)。状态:**已完成**。对应[next_experiments](../next_experiments.md)三轨指令第1条:"优先验证同一光学状态的独立场景……仅用棋盘确定候选标定包,然后固定参数比较raw/输出域校正/图像域校正。这样最直接检验收益是否超出棋盘纹理与角点。"
 
-**场景独立性**:pointboard(棋盘背面点阵板,36个样本,均有SL/mpdat `z_proj`侧车;00033无mpdat除外)从未参与E09–E12任何field或A/C拟合。候选标定包由[pointboard_independent_package.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/pointboard_independent_package.py:1)在**全部43帧棋盘**上拟合(逐帧用其own-fold参考链,与E09–E12同一链)并冻结;pointboard侧**不重拟任何参数**。
+**场景独立性**:pointboard(棋盘背面点阵板,36个样本,均有SL/mpdat `z_proj`侧车;00033无mpdat除外)从未参与E09–E12任何field或A/C拟合。候选标定包由[pointboard_independent_package.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e13_pointboard_independent/pointboard_independent_package.py:1)在**全部43帧棋盘**上拟合(逐帧用其own-fold参考链,与E09–E12同一链)并冻结;pointboard侧**不重拟任何参数**。
 
 ## 结论
 
@@ -122,7 +122,7 @@ raw **0.0826px** → img_field_pnp **0.0565px** / img_field_sl **0.0544px**(收�
 
 ```
 # 冻结标定包(本地)
-C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/pointboard_independent_package.py
+C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e13_pointboard_independent/pointboard_independent_package.py
 # 本地warp 158栈(生产语义;GPU约4分钟)
 C:\Users\Admin\.conda\envs\soap\python.exe tmp/calibration/20261004_pointboard_independent/warp_stacks_local.py
 # 上传+远端推理(A1003,GPU4,约3分钟;yaml须save_visualization: true否则npz不落盘)
@@ -130,9 +130,9 @@ bash tmp/calibration/20261004_pointboard_independent/upload_e13.sh
 tr -d '\r' < tmp/calibration/20261004_pointboard_independent/run_e13_evals.sh | ssh a1003 "bash -s"
 bash tmp/calibration/20261004_pointboard_independent/download_npz.sh
 # 跟踪(本地)+主评价+FOV后补
-C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/pointboard_independent_eval.py --stage track
-C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/pointboard_independent_eval.py --stage eval
-C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/pointboard_fov_split.py
+C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/common/pointboard_independent_eval.py --stage track
+C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/common/pointboard_independent_eval.py --stage eval
+C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e13_pointboard_independent/pointboard_fov_split.py
 ```
 
 ## 产物

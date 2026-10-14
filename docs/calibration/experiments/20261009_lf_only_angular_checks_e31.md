@@ -2,7 +2,7 @@
 
 日期：2026-10-09。全部为已有 TIFF/MAT 的 CPU 离线计算，没有使用 SL、LiDAR 深度或模型输出，没有新增采集、写原始/生产参数或执行硬件动作。
 
-脚本：[lf_only_angular_checks.py](../../../scripts/calibration_validation/lf_only_angular_checks.py)。产物：`tmp/calibration/20261009_lf_only_angular_checks/`。
+脚本：[lf_only_angular_checks.py](../../../scripts/calibration_validation/common/lf_only_angular_checks.py)。产物：`tmp/calibration/20261009_lf_only_angular_checks/`。
 
 ## 结论与支持范围
 
@@ -135,10 +135,10 @@
 ## 复跑与验证
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_only_angular_checks.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_only_angular_checks.py --wide-only
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_only_angular_checks.py --legacy-kd-only
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/lf_only_angular_checks.py --validate-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/lf_only_angular_checks.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/lf_only_angular_checks.py --wide-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/lf_only_angular_checks.py --legacy-kd-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/lf_only_angular_checks.py --validate-only
 ```
 
 逐帧缓存只存在本轮独占tmp目录；重新聚合不重复读全部大图。主表[summary.json](../evidence/20261009_lf_only_angular_checks/summary.json)、[source_inventory.csv](../evidence/20261009_lf_only_angular_checks/source_inventory.csv)、[frame_metrics.csv](../evidence/20261009_lf_only_angular_checks/frame_metrics.csv)；宽角[wide_summary.json](../evidence/20261009_lf_only_angular_checks/wide_summary.json)；PSF[psf_summary.json](../evidence/20261009_lf_only_angular_checks/psf_summary.json)与逐sample/position表均可复算。

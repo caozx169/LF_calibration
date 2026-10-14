@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:
 from loguru import logger
 
 from algorithms.raw_calib import ext_bad_pixels, ext_slope, mla_calibration
-from project_contracts import ensure_dir, load_config, raw_asset_paths, validate_raw_calib_assets
+from configs.contracts import ensure_dir, load_config, raw_asset_paths, validate_raw_calib_assets
 
 
 

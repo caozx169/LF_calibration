@@ -24,7 +24,7 @@ from algorithms.photometric_field_refine import (
     select_field_views,
 )
 from algorithms.field_diagnostics import generate_field_diagnostics
-from project_contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
+from configs.contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:

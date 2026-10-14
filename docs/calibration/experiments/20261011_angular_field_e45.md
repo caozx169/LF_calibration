@@ -125,11 +125,11 @@ index5共同正逆解支持，单位mm；各批分别24/43/27/16/32个唯一棋�
 
 E43原index5 curve/free参数、mask、284条棋盘指标回归逐值一致。独立重算 **5014逐点包、34604帧×模型×支持记录**，指标最大差0，mask/逆解数量错误0，源帧泄漏0，无拟合失败或漏测主棋盘帧。已知线性/二次场、视角留出、训练外数据修改隔离、C/field gauge及与原free私有单位基等价锚点通过；模式分解/gauge实际误差≤3.56×10⁻¹⁵。完整数据见[geometry summary](../evidence/20261011_angular_field_e45/geometry/summary.json)、[geometry validation](../evidence/20261011_angular_field_e45/geometry/validation.json)、[模式诊断](../evidence/20261011_angular_field_e45/modes/report.md)。
 
-源码：[angular_field_e45.py](../../../scripts/calibration_validation/angular_field_e45.py)、[angular_mode_probe_e45.py](../../../scripts/calibration_validation/angular_mode_probe_e45.py)。
+源码：[angular_field_e45.py](../../../scripts/calibration_validation/common/angular_field_e45.py)、[angular_mode_probe_e45.py](../../../scripts/calibration_validation/e45_angular_field/angular_mode_probe_e45.py)。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/angular_field_e45.py --help
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/angular_mode_probe_e45.py --help
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/angular_field_e45.py --help
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e45_angular_field/angular_mode_probe_e45.py --help
 ```
 
 同一角域约束下的普通图像/角点联合，以及真正二维区域留出已由[E46](20261011_texture_angular_e46.md)完成。纹理轨沿原E38 MAT/LK图域，不与本报告的编码观察器分数跨表排名。接续优先现有非十字视角、共同输入观察器对照及White响应加权；现役White、MLA格和部署标定包保持原版本。

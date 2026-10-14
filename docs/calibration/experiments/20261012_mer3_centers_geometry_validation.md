@@ -67,7 +67,7 @@ cross 5×5也有稳定距离趋势，但第二步系数没有简单变成第一�
 
 ## 产物与验证
 
-新增脚本：`scripts/validate_mer3_centers_geometry.py`。完整重跑：
+新增脚本：`scripts/tools/validate_mer3_centers_geometry.py`。完整重跑：
 
 ```powershell
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts\validate_mer3_centers_geometry.py --baseline tmp\mer3_7x7_20261010 --aperture tmp\mer3_7x7_20261012_aperture --batch tmp\mer3_7x7_20261012_batch --output tmp\mer3_7x7_20261012_center_validation --stage both

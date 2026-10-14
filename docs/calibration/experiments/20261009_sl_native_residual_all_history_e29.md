@@ -1,6 +1,6 @@
 # E29：全部历史SL缓存的取样敏感性与整帧留出残差模板
 
-日期：2026-10-09。状态：已完成。全程离线，只读既有SL/XYZ/角点缓存；未拍摄、未运行模型、未修改原始/生产标定资产。脚本：[sl_native_residual_all_history.py](../../../scripts/calibration_validation/sl_native_residual_all_history.py)。结果目录：`tmp/calibration/20261009_sl_native_residual_all_history/`。
+日期：2026-10-09。状态：已完成。全程离线，只读既有SL/XYZ/角点缓存；未拍摄、未运行模型、未修改原始/生产标定资产。脚本：[sl_native_residual_all_history.py](../../../scripts/calibration_validation/e29_sl_native_residual_all_history/sl_native_residual_all_history.py)。结果目录：`tmp/calibration/20261009_sl_native_residual_all_history/`。
 
 ## 可以讨论的结论
 
@@ -163,7 +163,7 @@ S1/S2的每个差值都在该策略与S0的**共同有效角点**上重新计算
 ## 6. 复跑与验证
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/sl_native_residual_all_history.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e29_sl_native_residual_all_history/sl_native_residual_all_history.py
 ```
 
 首次全量需要读取原生XYZ；复跑校验取样缓存所绑定的源路径/大小/mtime，仅源变化时重算。正式入口`summary.json`、`group_results.json`，主表`group_coverage_geometry.csv`、`template_cv_summary.csv`；逐帧和支持明细：

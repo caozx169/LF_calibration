@@ -119,20 +119,20 @@ phase_current在棋盘对ideal_current并无统一改善：1031 9.56→11.27、1
 完整验证入口：[validation.json](../evidence/20261010_flatfield_lattice_e39/synthesis/validation.json)、[solver回归](../evidence/20261010_flatfield_lattice_e39/synthesis/solver_all_families_anchor.json)、[全结果CSV](../evidence/20261010_flatfield_lattice_e39/synthesis/scene_results.csv)。图已目检，正式数值以这些派生产物及各轨summary为准。名义帧级配对p未经多重校正，仅辅助探索，不能用角点数冒充独立实验数。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_white_holdout_e39.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_lattice_stability_e39.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_source_inventory_e39.py --phase inventory
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_source_inventory_e39.py --phase replay
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_source_inventory_e39.py --phase identity1031
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_source_inventory_e39.py --phase version0524
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_source_inventory_e39.py --phase finalize
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_scene_e39.py --phase extract
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_scene_e39.py --phase evaluate
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_scene_e39.py --phase extract --annex
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_scene_e39.py --phase evaluate --annex
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_intrinsic_refit_e39.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_angular_common_e39.py --all-studies
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/flatfield_synthesis_e39.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/historical_white_holdout_e39.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/historical_lattice_stability_e39.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_source_inventory_e39.py --phase inventory
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_source_inventory_e39.py --phase replay
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_source_inventory_e39.py --phase identity1031
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_source_inventory_e39.py --phase version0524
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_source_inventory_e39.py --phase finalize
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/flatfield_scene_e39.py --phase extract
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/flatfield_scene_e39.py --phase evaluate
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/flatfield_scene_e39.py --phase extract --annex
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/flatfield_scene_e39.py --phase evaluate --annex
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/flatfield_intrinsic_refit_e39.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_angular_common_e39.py --all-studies
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e39_flatfield_lattice/flatfield_synthesis_e39.py
 ```
 
 均用soap环境；base SciPy已有LAPACK崩溃，未再使用。离线范围限本轮兼容RAW/White，不将9×9结果外推到13×13、其他焦点或未绑定早期相机。坏点mask固定同一local域以隔离候选，不是每lattice重新标传感器坏点；场景测试特征是E38预先选定支持，未重新发现新角点。没有新模型推理、真实时间噪声或独立绝对长度验收，生产包保持原样。

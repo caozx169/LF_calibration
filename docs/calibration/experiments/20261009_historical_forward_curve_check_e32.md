@@ -1,6 +1,6 @@
 # E32：前向视差误差、逆深度误差与逆解覆盖分开评价
 
-2026-10-09。复用E25已保存的轨迹、训练折曲线与对应外折参考，**不增加拟合、不读新图、不运行模型**。脚本：[historical_forward_curve_check.py](../../../scripts/calibration_validation/historical_forward_curve_check.py)；产物：[汇总](../evidence/20261009_historical_forward_curve_check/summary.json)、[主表](../evidence/20261009_historical_forward_curve_check/primary.csv)、[逐帧](../evidence/20261009_historical_forward_curve_check/per_frame.csv)。
+2026-10-09。复用E25已保存的轨迹、训练折曲线与对应外折参考，**不增加拟合、不读新图、不运行模型**。脚本：[historical_forward_curve_check.py](../../../scripts/calibration_validation/e32_historical_forward_curve_check/historical_forward_curve_check.py)；产物：[汇总](../evidence/20261009_historical_forward_curve_check/summary.json)、[主表](../evidence/20261009_historical_forward_curve_check/primary.csv)、[逐帧](../evidence/20261009_historical_forward_curve_check/per_frame.csv)。
 
 ## 新结论
 
@@ -34,4 +34,4 @@
 
 ![前向误差与逆解覆盖](../evidence/20261009_historical_forward_curve_check/forward_inverse.png)
 
-复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_forward_curve_check.py`。没有将测试Z用于选根、选择曲线或裁掉大但有限的预测。
+复跑：`C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e32_historical_forward_curve_check/historical_forward_curve_check.py`。没有将测试Z用于选根、选择曲线或裁掉大但有限的预测。

@@ -25,7 +25,7 @@
 
 - **模型视差语义**(`backup/src` 确认，勿重推）:`dispnetv6.py` 输出 `pred_disp`(768×1024 float32)，单位 px/相邻视角步(9×9网格步)，warp 约定 `src_xy = xy − disp·(du,dv)`，与 coef.mat 的 legacy 符号一致；转 MATLAB 符号取 `D = −pred_disp`。在角点中心视角 xy 处双线性采样得逐角点模型 D。
 - **评价协议**：与半表逐条相同——43 帧共同集(00028 角点检测被拒，计缺失，覆盖率分母保留 44)、`extrinsic_verified/models.json` fold 名册、88 角点、仅训练帧拟合 D=a/z+c(soft_l1，深度门 [1000,2600]mm),ẑ=a/(D−c)，双参考(PnP/SL）交叉评价。角点侧观察者列直接复用半表 parquet（序校验 max|diff|=0.0)。
-- **复跑**:`'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/model_2x2_column.py`(约 3s，读 npz + 半表 parquet)。
+- **复跑**:`'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/model_2x2_column.py`(约 3s，读 npz + 半表 parquet)。
 
 ## 复现锚点
 
@@ -101,7 +101,7 @@ eval_sl 榜：postfield现役资产（泄漏诊断） 7.05 < 角点折内D空间
 
 ## 产物与图
 
-- 脚本：[model_2x2_column.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/model_2x2_column.py:1)；产物 `tmp/calibration/20261002_model_2x2_column/`(summary.json、per_corner_model.parquet、per_frame_model.csv、model_vs_corner_D_sanity.csv)。
+- 脚本：[model_2x2_column.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/model_2x2_column.py:1)；产物 `tmp/calibration/20261002_model_2x2_column/`(summary.json、per_corner_model.parquet、per_frame_model.csv、model_vs_corner_D_sanity.csv)。
 - 远端会话产物（非生产）：数据目录、eval 配置、`eval_cb44_pilot/`、`eval_sanity_pb_last/`、`eval_checkerboard44_prefield/`(A1003,/home/disk1 98%、/home/disk2 99% 满，后续注意清理)。
 
 | 图 | 内容 |

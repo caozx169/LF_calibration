@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from algorithms.raw_calib.bad_pixel_patch_stack import sample_mla_patches, tile_patches, PatchStackBadPixelConfig
-from project_contracts import load_config, raw_asset_paths
+from configs.contracts import load_config, raw_asset_paths
 
 
 def make_1to1_overlay(base_gray: np.ndarray, mask: np.ndarray, color_bgr: list[int]) -> np.ndarray:

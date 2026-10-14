@@ -58,14 +58,14 @@ depth3的field胜场分别23/24、31/43、13/27、14/16、28/32；fov3分别23/2
 
 ## 5. 实现与验证
 
-[脚本](../../../scripts/calibration_validation/mla_geometry_holdouts_e43.py)实际完成55次split拟合、110个curve/field状态。3143逐点包、12572逐帧记录，其中棋盘主评价1704行、场景各折诊断10868行；两个支持口径不是额外样本。
+[脚本](../../../scripts/calibration_validation/common/mla_geometry_holdouts_e43.py)实际完成55次split拟合、110个curve/field状态。3143逐点包、12572逐帧记录，其中棋盘主评价1704行、场景各折诊断10868行；两个支持口径不是额外样本。
 
 index5全部284个棋盘state行、A/C/field参数与E41 own_support逐值差0；全部逐点包独立重算MAE/bias差0、mask/逆解计数差0、训练测试重叠0、主表重复棋盘0。无拟合失败或超出预期C–field常数gauge的额外数值零空间。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_geometry_holdouts_e43.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/mla_geometry_holdouts_e43.py
 # 只重算保存结果，不重新拟合
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_geometry_holdouts_e43.py --summary-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/mla_geometry_holdouts_e43.py --summary-only
 ```
 
 后续仍可用既有数据比较连续中心候选、图像/几何联合目标及更完整的按区域留出。此批给出可用支持与外推代价，不以补拍为前提，也不改变生产标定包。

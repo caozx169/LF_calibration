@@ -22,7 +22,7 @@
 
 G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把几何权重降到0.05，field正则系数保持1e−4，等效正则/几何比例也改变。因此J.05−G是固定联合方案的效果，不能把全部收益单独归因于纹理项；严格分离权重和正则贡献需另设控制，本轮未执行。原参数曲线条件化还随激活的训练目标计算，有限迭代路径也非逐步相同。
 
-源码：[texture_angular_e46.py](../../../scripts/calibration_validation/texture_angular_e46.py)；[CPU正式实验声明](../evidence/20261011_texture_angular_e46/texture_cpu/protocol.json)。
+源码：[texture_angular_e46.py](../../../scripts/calibration_validation/common/texture_angular_e46.py)；[CPU正式实验声明](../evidence/20261011_texture_angular_e46/texture_cpu/protocol.json)。
 
 ### 1.1 普通/混合场景留出
 
@@ -157,12 +157,12 @@ G与J5的几何权重均为5，是开关光度目标的匹配对照；J.05还把
 原逐帧、批量、批量＋索引图像三条路径的合成训练外修改隔离差0、线性角域子空间误差0，见[selfcheck](../evidence/20261011_texture_angular_e46/texture_cpu/selfcheck.json)。六步优化中索引图像与原查询结果A/C/field逐值一致；几何批量与逐帧因FP32归约次序有微小差别（field最大7.24×10⁻⁶px），不承诺相同优化轨迹。这些不替代实际源帧结果核验。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/spatial_quadrant_e46.py --phase validate
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/texture_angular_e46.py --summarize
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/texture_angular_validation_e46.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/texture_angular_statistics_e46.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e46_texture_angular/spatial_quadrant_e46.py --phase validate
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/texture_angular_e46.py --summarize
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e46_texture_angular/texture_angular_validation_e46.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e46_texture_angular/texture_angular_statistics_e46.py
 ```
 
-源码：[spatial_quadrant_e46.py](../../../scripts/calibration_validation/spatial_quadrant_e46.py)、[来源/公式验证](../../../scripts/calibration_validation/texture_angular_validation_e46.py)、[配对/效应量验证](../../../scripts/calibration_validation/texture_angular_statistics_e46.py)。工程上，区域外推需要显式模型先验和覆盖说明；数据充分时的分块空间校正与无观测区域的任意填值不是同一个问题。现役White、MLA格和生产标定包不替换。两轨的光学状态与E45逐项对应，0319未进入此五批场景实验。
+源码：[spatial_quadrant_e46.py](../../../scripts/calibration_validation/e46_texture_angular/spatial_quadrant_e46.py)、[来源/公式验证](../../../scripts/calibration_validation/e46_texture_angular/texture_angular_validation_e46.py)、[配对/效应量验证](../../../scripts/calibration_validation/e46_texture_angular/texture_angular_statistics_e46.py)。工程上，区域外推需要显式模型先验和覆盖说明；数据充分时的分块空间校正与无观测区域的任意填值不是同一个问题。现役White、MLA格和生产标定包不替换。两轨的光学状态与E45逐项对应，0319未进入此五批场景实验。
 
 后续仍只用历史资产：非十字视角补混合角域项；共同输入域对齐MATLAB/float/encoded定位；已有White响应/有效角域加权与J.05匹配控制。当前不把有限共同中心profile、固定参考纹理联合或全局区域外推称为完整MLA物理中心/K/T/纹理连续联合求解。

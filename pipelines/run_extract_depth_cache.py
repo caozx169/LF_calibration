@@ -15,7 +15,7 @@ import tifffile as tif
 from loguru import logger
 
 from algorithms.preprocess.no_scan_preprocess import process_mpdat
-from project_contracts import (
+from configs.contracts import (
     depth_cache_dir,
     depth_cache_sets,
     ensure_dir,

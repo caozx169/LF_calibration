@@ -2,7 +2,7 @@
 
 2026-10-09。仅只读SSH核查coverage_matrix已经登记的21个命名session；没有遍历617个无关session，没有采集、运动、推理、写远端或替换生产参数。5个E28会话只刷新raw文件数；其余16个会话核查162个结果文件，取得小型本地副本，在soap环境用CPU重算。
 
-脚本：[deploy_remaining_sessions.py](../../../scripts/calibration_validation/deploy_remaining_sessions.py)。产物：`tmp/calibration/20261009_deploy_remaining_sessions/`。权威范围入口：[21会话状态表](../evidence/20261009_deploy_remaining_sessions/session_status.csv)、[summary.json](../evidence/20261009_deploy_remaining_sessions/summary.json)、[field源子集逐路径映射](../evidence/20261009_deploy_remaining_sessions/field_source_subset.csv)。
+脚本：[deploy_remaining_sessions.py](../../../scripts/calibration_validation/e35_deploy_remaining_sessions/deploy_remaining_sessions.py)。产物：`tmp/calibration/20261009_deploy_remaining_sessions/`。权威范围入口：[21会话状态表](../evidence/20261009_deploy_remaining_sessions/session_status.csv)、[summary.json](../evidence/20261009_deploy_remaining_sessions/summary.json)、[field源子集逐路径映射](../evidence/20261009_deploy_remaining_sessions/field_source_subset.csv)。
 
 ## 主要结论与支持范围
 
@@ -112,10 +112,10 @@ corrected的fx折中位分别2745/3051px，与重投影都很小并存；两模�
 已有本地副本时，以下四步完全离线：
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/deploy_remaining_sessions.py centers
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/deploy_remaining_sessions.py fields
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/deploy_remaining_sessions.py overview
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/deploy_remaining_sessions.py validate
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e35_deploy_remaining_sessions/deploy_remaining_sessions.py centers
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e35_deploy_remaining_sessions/deploy_remaining_sessions.py fields
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e35_deploy_remaining_sessions/deploy_remaining_sessions.py overview
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e35_deploy_remaining_sessions/deploy_remaining_sessions.py validate
 ```
 
 只读刷新入口分别为`discover`、`fetch`、`fetch-followup`、`fetch-source`、`identity`。`detect`使用已取回的center PNG重检测，结果缓存只写本轮tmp。源文件副本以SHA256核验；E28旧报告/模型/共享索引未修改。

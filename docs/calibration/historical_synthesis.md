@@ -144,10 +144,10 @@ flowchart LR
 汇总只读取已落盘实验，不新拟合、不改变评分mask：
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_synthesis.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/common/historical_synthesis.py
 ```
 
-交付一致性由[检查脚本](../../scripts/calibration_validation/validate_historical_delivery.py)复核，结果见[final_validation.json](evidence/20261009_historical_synthesis/final_validation.json)：工作组/根目录/实验ID去重、11类检查完整、报告链接存在、四种模型分支与逐批汇总逐值一致、未评分帧计入分母。它不代替各实验的科学锚点，也不认证物理精度。
+交付一致性由[检查脚本](../../scripts/calibration_validation/misc/validate_historical_delivery.py)复核，结果见[final_validation.json](evidence/20261009_historical_synthesis/final_validation.json)：工作组/根目录/实验ID去重、11类检查完整、报告链接存在、四种模型分支与逐批汇总逐值一致、未评分帧计入分母。它不代替各实验的科学锚点，也不认证物理精度。
 
 | 实验 | 主要证据 |
 |---|---|

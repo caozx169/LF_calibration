@@ -4,7 +4,7 @@
 
 > 2026-10-09修订：[E26全历史前端检查](20261009_historical_frontend_checks_e26.md)确认CMOS图是0/1/2/3类别码，原338/1469为码值之和，不是坏点数。本表已改为148/637非零像素；脚本改用`count_nonzero`。原E21计算产物保留为历史记录，当前数量依据E26独立重算。后续[三观察器E24](20261009_observer_failure_followup_e24.md)也已把0524的A/B对照扩为同视角共同mask，不再凭早期三栈定位NCC机制。
 
-本批只做离线计算；未启动相机/机械臂；原始数据、生产标定包未改动。产物 `tmp/calibration/20261007_frontend_line/{summary.json, epi_panels.png}`；脚本 [frontend_line_0524_0526_2.py](../../../scripts/calibration_validation/frontend_line_0524_0526_2.py)。
+本批只做离线计算；未启动相机/机械臂；原始数据、生产标定包未改动。产物 `tmp/calibration/20261007_frontend_line/{summary.json, epi_panels.png}`；脚本 [frontend_line_0524_0526_2.py](../../../scripts/calibration_validation/e21_frontend_line/frontend_line_0524_0526_2.py)。
 
 ## 一句话结论
 
@@ -76,5 +76,5 @@
 ## 复跑
 
 ```bash
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/frontend_line_0524_0526_2.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e21_frontend_line/frontend_line_0524_0526_2.py
 ```

@@ -182,14 +182,14 @@
 独立校验入口：[validation_v2_final.json](../evidence/20261010_mla_refinement_e40/eval/validation_v2_final.json)；汇总复算：[synthesis/validation.json](../evidence/20261010_mla_refinement_e40/synthesis/validation.json)；[K/T复算](../evidence/20261010_mla_refinement_e40/eval/intrinsic/validation.json)。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_register_e40.py --extra-index tmp/calibration/20261010_mla_refinement_e40/local/candidate_index.json tmp/calibration/20261010_mla_refinement_e40/grid/candidate_index.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_eval_e40.py --phase extract --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_eval_e40.py --phase evaluate --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_eval_e40.py --phase intrinsic --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/mla_refine_synthesis_e40.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e40_mla_refinement/mla_refine_register_e40.py --extra-index tmp/calibration/20261010_mla_refinement_e40/local/candidate_index.json tmp/calibration/20261010_mla_refinement_e40/grid/candidate_index.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase extract --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase evaluate --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase intrinsic --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_synthesis_e40.py
 ```
 
-[主提取/评价实现](../../../scripts/calibration_validation/mla_refine_eval_e40.py)、[局部实现](../../../scripts/calibration_validation/mla_local_refine_e40.py)、[频谱实现](../../../scripts/calibration_validation/mla_grid_refine_e40.py)、[汇总表](../evidence/20261010_mla_refinement_e40/synthesis/tables.md)、[所有支持与几何指标](../evidence/20261010_mla_refinement_e40/synthesis/geometry_all_supports.csv)均保存。Python用soap环境，避免base SciPy历史LAPACK崩溃。
+[主提取/评价实现](../../../scripts/calibration_validation/common/mla_refine_eval_e40.py)、[局部实现](../../../scripts/calibration_validation/common/mla_local_refine_e40.py)、[频谱实现](../../../scripts/calibration_validation/e40_mla_refinement/mla_grid_refine_e40.py)、[汇总表](../evidence/20261010_mla_refinement_e40/synthesis/tables.md)、[所有支持与几何指标](../evidence/20261010_mla_refinement_e40/synthesis/geometry_all_supports.csv)均保存。Python用soap环境，避免base SciPy历史LAPACK崩溃。
 
 ## 8. 可用于下一轮离线研究的结论
 
@@ -222,7 +222,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_valida
 
 因此，**E40的窗口改善需要结合边缘选择/拟合域一起理解，不是“halo是独立已证实的生产修复”**。扩大滤波范围让旧选点域内的梯度改变，代数圆拟合仍受邻近微像、裁窗取点范围和强边缘影响；这些具体成分没有逐项独立归因。没有为这一失败组件继续生成全网格或重跑389 RAW，更没有改生产模块。
 
-[补测实现](../../../scripts/calibration_validation/mla_component_ablation_e40.py)、[完整数据](../evidence/20261010_mla_refinement_e40/components/halo_only_summary.json)、[数值验证](../evidence/20261010_mla_refinement_e40/components/halo_only_validation.json)已保存。保留的代数拟合与生产函数、旧合成baseline与E40原产物差均为0；halo与完整图像滤波定位最大差3.75×10⁻⁸px，符合代码中显式记录的float32卷积数值容差1×10⁻⁶px（不同图宽的卷积舍入差），不假称bit-identical。
+[补测实现](../../../scripts/calibration_validation/e40_mla_refinement/mla_component_ablation_e40.py)、[完整数据](../evidence/20261010_mla_refinement_e40/components/halo_only_summary.json)、[数值验证](../evidence/20261010_mla_refinement_e40/components/halo_only_validation.json)已保存。保留的代数拟合与生产函数、旧合成baseline与E40原产物差均为0；halo与完整图像滤波定位最大差3.75×10⁻⁸px，符合代码中显式记录的float32卷积数值容差1×10⁻⁶px（不同图宽的卷积舍入差），不假称bit-identical。
 
 ### 9.2 可复用组件与真实接入状态
 

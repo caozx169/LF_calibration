@@ -15,7 +15,7 @@ import torch
 import torch.nn.functional as F
 from loguru import logger
 
-from project_contracts import (
+from configs.contracts import (
     field_asset_paths,
     load_config,
     load_field_calibration,

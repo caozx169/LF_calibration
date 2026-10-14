@@ -86,7 +86,7 @@ A1/A2 数值与一次独立的外部复算线索(Codex 2026-10-04，未落盘)�
 
 ## 产物与复跑
 
-- 代码：[model_dspace_correction.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/model_dspace_correction.py:1)(约5s)；产物 `tmp/calibration/20261002_model_dspace_correction/`(summary.json、per_frame_dspace.csv)。
+- 代码：[model_dspace_correction.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/model_dspace_correction.py:1)(约5s)；产物 `tmp/calibration/20261002_model_dspace_correction/`(summary.json、per_frame_dspace.csv)。
 - 图：[dspace_states_mae.png](20261002_model_dspace_correction/dspace_states_mae.png)(五状态双榜)、[frame_diff_vs_prefield.png](20261002_model_dspace_correction/frame_diff_vs_prefield.png)(逐帧改善分布)。
 
 ## 边界

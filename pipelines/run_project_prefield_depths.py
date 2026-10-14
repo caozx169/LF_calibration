@@ -14,7 +14,7 @@ from loguru import logger
 
 from algorithms.depth_projection.project_depth import project_depth_file
 from algorithms.preprocess.no_scan_preprocess import process_mpdat
-from project_contracts import (
+from configs.contracts import (
     depth_cache_dir,
     depth_cache_sets,
     load_config,

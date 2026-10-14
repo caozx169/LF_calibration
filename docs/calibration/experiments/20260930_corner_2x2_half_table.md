@@ -19,7 +19,7 @@
 复跑(conda soap,约1分钟):
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/corner_2x2_half_table.py
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/corner_2x2_half_table.py
 ```
 
 输出:`tmp/calibration/20260930_corner_2x2_half_table/`(summary.json、per_corner.parquet、per_frame_metrics.csv、图);图随本报告目录保存。

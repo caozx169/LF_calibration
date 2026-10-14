@@ -2,7 +2,7 @@
 
 日期：2026-10-09。状态：已完成。执行范围：历史数据离线补算；不拍摄、不修改原始数据或生产标定包、不运行模型。前序：[E23](20261008_detect_family_chain_e23.md)、[E20](20261007_residual_structure_e20.md)、[E21](20261007_frontend_line_e21.md)。
 
-脚本：[observer_failure_followup.py](../../../scripts/calibration_validation/observer_failure_followup.py)。产物：`tmp/calibration/20261009_observer_failure_followup/`。本报告两条支线分别限0319的33帧和0524的12帧；不将结果外推到其他相机/焦距/会话。
+脚本：[observer_failure_followup.py](../../../scripts/calibration_validation/e24_observer_failure_followup/observer_failure_followup.py)。产物：`tmp/calibration/20261009_observer_failure_followup/`。本报告两条支线分别限0319的33帧和0524的12帧；不将结果外推到其他相机/焦距/会话。
 
 2026-10-09讨论修订：两批来自用户报告安装不良的旧小面阵支线，RAW 3672×5496，历史配置2.4µm/50mm；0524 White边缘微像模糊与0319历史crop冲突另见[家族登记](../families.md)。本报告定位当前观察器与4×3分块×视角残差场的失败，不将其称为空间标定原理或一般效用的反例。MLA倾斜的具体因果贡献尚未测定；负结果数值完全保留。
 
@@ -146,7 +146,7 @@ A逐帧12/12都劣于B和C，四个交叉格帧级Wilcoxon均`p=0.000488`。B−
 - `0524_three_observers_points.csv`：共同角点身份与三种D；`0524_three_observers_disparity.csv`：逐帧深度/视差差异；`0524_three_observers_per_frame.csv`、`0524_summary.json`：折内拟合与共同交叉评价。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/observer_failure_followup.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e24_observer_failure_followup/observer_failure_followup.py
 # 也可只复跑 --part 0319 或 --part 0524
 ```
 

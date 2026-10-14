@@ -18,7 +18,7 @@
 - 检测器为 OpenCV SB，已知物理板 **11×8 内角点**，`NORMALIZE+ACCURACY+EXHAUSTIVE`。每视角按线性亮度 P01/P99 归一化，仅用于定位。
 - 彩色 PNG 共用每帧中心视图的 P99 白点再应用显示曲线，属于预览；每帧另存 float32 `center_rgb_linear.tif`，不含显示曲线，仍为扣暗/响应归一/补色后的相对值。
 
-本轮脚本：`scripts/inspect_mer3_checkerboard_batch.py`。输出目录：`tmp/mer3_7x7_20261012_batch/audit_sampled9`。
+本轮脚本：`scripts/tools/inspect_mer3_checkerboard_batch.py`。输出目录：`tmp/mer3_7x7_20261012_batch/audit_sampled9`。
 
 ## 检测与曝光
 
@@ -67,7 +67,7 @@
 
 ### 中心视图粗标定及棋盘距离
 
-新脚本 `scripts/analyze_mer3_disparity_geometry.py` 读取现存20×88中心角点，按20 mm格距拟合中心相机。约束为 fx=fy、主点固定(321,320.5)、切向畸变及k2/k3固定为0，仅拟合 f 和 k1。得到：
+新脚本 `scripts/tools/analyze_mer3_disparity_geometry.py` 读取现存20×88中心角点，按20 mm格距拟合中心相机。约束为 fx=fy、主点固定(321,320.5)、切向畸变及k2/k3固定为0，仅拟合 f 和 k1。得到：
 
 - fx=fy≈**1373.17 px**，k1≈**−0.02787**，样本内重投影 RMS≈**0.214 px**。
 - 棋盘中心相机轴向 Z≈**0.652–1.342 m**；不是到棋盘左上角的距离，也不是欧氏距离。

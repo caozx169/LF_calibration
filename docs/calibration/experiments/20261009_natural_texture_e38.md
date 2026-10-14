@@ -124,15 +124,15 @@
 仓库根`D:/BBNC/LF_calibration_v2`，Python使用`C:/Users/Admin/.conda/envs/soap/python.exe`。所有输出都在`tmp/calibration/20261009_natural_texture_e38/`；脚本`--help`列出选批/方法和可恢复计算选项。
 
 ```powershell
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_joint.py --self-test
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_experiment.py --scheme interleaved5 --device cpu
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_tracker.py --phase evaluate --scheme interleaved5
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_results.py --scheme interleaved5
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_transfer.py
-& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/natural_texture_synthesis.py
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/natural_texture_joint.py --self-test
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/natural_texture_experiment.py --scheme interleaved5 --device cpu
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/natural_texture_tracker.py --phase evaluate --scheme interleaved5
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/natural_texture_results.py --scheme interleaved5
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e38_natural_texture/natural_texture_transfer.py
+& C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e38_natural_texture/natural_texture_synthesis.py
 ```
 
-输入新鲜性准备脚本为[natural_texture_inputs.py](../../../scripts/calibration_validation/natural_texture_inputs.py)，联合求解为[natural_texture_joint.py](../../../scripts/calibration_validation/natural_texture_joint.py)，独立评价为[natural_texture_tracker.py](../../../scripts/calibration_validation/natural_texture_tracker.py)。已有拟合均保留，不需要为查看结果重做优化；[discussion_summary.json](../evidence/20261009_natural_texture_e38/discussion_summary.json)汇合正式五折及整组留出的配对统计。所有p值是未作多重/历史重复使用校正的名义帧级检验，效应量、胜场和覆盖同时报告。
+输入新鲜性准备脚本为[natural_texture_inputs.py](../../../scripts/calibration_validation/e38_natural_texture/natural_texture_inputs.py)，联合求解为[natural_texture_joint.py](../../../scripts/calibration_validation/common/natural_texture_joint.py)，独立评价为[natural_texture_tracker.py](../../../scripts/calibration_validation/common/natural_texture_tracker.py)。已有拟合均保留，不需要为查看结果重做优化；[discussion_summary.json](../evidence/20261009_natural_texture_e38/discussion_summary.json)汇合正式五折及整组留出的配对统计。所有p值是未作多重/历史重复使用校正的名义帧级检验，效应量、胜场和覆盖同时报告。
 
 ## 验证与执行边界
 

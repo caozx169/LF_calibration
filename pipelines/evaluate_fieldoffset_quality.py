@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import tifffile as tif
 
-from project_contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
+from configs.contracts import load_config, load_field_calibration, resolve_set_public_dir, resolve_set_view_spec, resolve_viewidxs
 
 
 def build_parser() -> argparse.ArgumentParser:

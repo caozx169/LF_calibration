@@ -26,7 +26,7 @@
 复跑(conda soap):
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/sl_sampling_residual_attribution.py
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/sl_sampling_residual_attribution.py
 ```
 
 输出:`tmp/calibration/20260930_sl_sampling_residuals/`(summary.json、逐角点parquet、图);关键图随本报告目录保存。

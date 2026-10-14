@@ -9,7 +9,7 @@
 - **球心误差与点云Chamfer是两个量**：同心不同半径的球前者为零、后者不为零。Chamfer基线1.017 mm是本设置的点密度下限，跨密度不可比。
 - 实拍球面数据尚不存在；评价器可直接接实拍点云。
 
-模块:[sphere_evaluator.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/sphere_evaluator.py:1)(`evaluate_sphere(points, c_ref, r_ref)` 可直接用于后续实拍数据);产物 `tmp/calibration/20261004_sphere_evaluator/{summary.json, synthetic_sweep.csv, e15_synthetic_sweep.png}`。
+模块:[sphere_evaluator.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e15_sphere_evaluator/sphere_evaluator.py:1)(`evaluate_sphere(points, c_ref, r_ref)` 可直接用于后续实拍数据);产物 `tmp/calibration/20261004_sphere_evaluator/{summary.json, synthetic_sweep.csv, e15_synthetic_sweep.png}`。
 
 ## 评价器口径(R14逐条落实)
 
@@ -64,7 +64,7 @@
 ## 复跑与接入实拍的路径
 
 ```
-C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/sphere_evaluator.py --synthetic
+C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e15_sphere_evaluator/sphere_evaluator.py --synthetic
 ```
 
 实拍数据到位后:重建点云(同一坐标系)+参考球(球心/半径,SL或名义)→ `evaluate_sphere()`,两口径结果并列报告;raw/输出域/图像域field作为**候选处理分支**分别过同一评价器,raw对照保留,不直接替换部署标定包。

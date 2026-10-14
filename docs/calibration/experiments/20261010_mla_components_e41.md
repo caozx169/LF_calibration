@@ -32,7 +32,7 @@
 | 多曝光 | exposure_robust_affine_current | 三曝光中心中位聚合＋NCC/MAD质量权重＋稳健affine |
 | 多曝光＋频谱 | exposure_robust_spectral_current | 同多曝光观察/权重，固定频谱basis、稳健拟合平移 |
 
-正式复用入口是[mla_grid_components.py](../../../algorithms/raw_calib/mla_grid_components.py)和[robust_linear.py](../../../algorithms/robust_linear.py)。[E41 runner](../../../scripts/calibration_validation/mla_components_eval_e41.py)实际导入并使用两者，生产默认管线不切换。多曝光同时改变聚合、权重与稳健拟合，是组件包对照，不能唯一归因其中一项。
+正式复用入口是[mla_grid_components.py](../../../algorithms/raw_calib/mla_grid_components.py)和[robust_linear.py](../../../algorithms/robust_linear.py)。[E41 runner](../../../scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py)实际导入并使用两者，生产默认管线不切换。多曝光同时改变聚合、权重与稳健拟合，是组件包对照，不能唯一归因其中一项。
 
 同E40的实际编码观察器、固定物理特征ID与参考Z；核心9是中心及水平/竖直±1、±2的十字九视角，**不是全81页或13×13角域验收**。训练只用棋盘，同一训练mask、五折、同复杂度A/C及完整8视角二维3×4 field。所有real/mixed均不参与拟合。只拟合曲线与加field分列，三支持域（自身、全候选共同、与现役两两共同）及失检/逆解失败全部保留；不裁去巨大有限正Z。
 
@@ -121,11 +121,11 @@
 复跑入口（使用soap环境，先保留冻结候选，不把旧pilot当正式输入）：
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_components_eval_e41.py --phase extract
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_components_eval_e41.py --phase evaluate
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_components_eval_e41.py --phase intrinsic
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase extract
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase evaluate
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase intrinsic
 C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261010_mla_components_e41/validation/independent_validation_e41.py --evaluated --label E41_final --out tmp/calibration/20261010_mla_components_e41/validation/final_validation.json
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/mla_components_synthesis_e41.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/mla_components_synthesis_e41.py
 ```
 
 后续离线优先研究连续采样/整数峰相位和训练侧角域几何约束，仍用历史RAW与整段距离/FOV留出。多曝光与频谱诊断保留，求解加速已形成可用组件；本批不把局部小收益升级为生产网格替换，空间标定仍作为主几何校正环节。硬件/绝对尺度身份与13×13角域尚未因此解决，E17不执行、不阻塞。

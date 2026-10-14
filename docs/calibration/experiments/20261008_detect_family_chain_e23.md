@@ -114,8 +114,8 @@ E20同定义（resid = D − (a_fold/z + c_fold)，PnP主参考）。产物 `tmp
 # 预测（应先于校正运行并落盘）
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 tmp/calibration/20261008_detect_family_predict/run_prediction.py 20260319 20250903
 # 折内校正
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/corner_correction_family.py --dataset 20260319 --out tmp/calibration/20261008_20260319_corner_field
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/corner_correction_family.py --dataset 20250903 --out tmp/calibration/20261008_20250903_corner_field
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/common/corner_correction_family.py --dataset 20260319 --out tmp/calibration/20261008_20260319_corner_field
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/common/corner_correction_family.py --dataset 20250903 --out tmp/calibration/20261008_20250903_corner_field
 # 0903检测与锚点（需MATLAB R2024a）
 "C:/Program Files/MATLAB/R2024a/bin/matlab.exe" -batch "run('tmp/calibration/20261008_0903_detect_anchor/detect_corners_0903.m')"
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 tmp/calibration/20261008_0903_detect_anchor/anchor_check_0903.py

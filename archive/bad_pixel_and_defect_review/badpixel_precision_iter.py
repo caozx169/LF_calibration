@@ -17,7 +17,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from algorithms.raw_calib.bad_pixel_patch_stack import sample_mla_patches, tile_patches
 from algorithms.raw_calib.bad_pixel_patch_stack import PatchStackBadPixelConfig
-from project_contracts import load_config, raw_asset_paths
+from configs.contracts import load_config, raw_asset_paths
 
 
 @dataclass(frozen=True)

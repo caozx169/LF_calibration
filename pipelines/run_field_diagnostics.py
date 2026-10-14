@@ -10,7 +10,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from algorithms.field_diagnostics import generate_field_diagnostics
-from project_contracts import load_config
+from configs.contracts import load_config
 
 
 def build_parser() -> argparse.ArgumentParser:

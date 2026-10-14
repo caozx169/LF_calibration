@@ -12,7 +12,7 @@
 
 ## 残差定义（四家族统一）
 
-`resid_{c,v} = D_{c,v} − (a_fold/z_c + c_fold)`：每名册帧用**自己折**的train-only prefield拟合（a,c）与**自己折**的参考链（每帧恰好留出一次，无训练接触）；主参考PnP-z，SL-z（valid掩码）作敏感性。单位=视差px/视角步（生产约定）。脚本 [residual_structure_4family.py](../../../scripts/calibration_validation/residual_structure_4family.py)，复用E19家族通用装载/配对/拟合链（锚点：sanity 6.983/2.398/2.855/2.179 与全SL外表逐值一致；视差实现max|diff|≤6.7e−16；配对0.000px；1222名册44帧中00028不在mat=覆盖损失，43帧进入分析）。
+`resid_{c,v} = D_{c,v} − (a_fold/z_c + c_fold)`：每名册帧用**自己折**的train-only prefield拟合（a,c）与**自己折**的参考链（每帧恰好留出一次，无训练接触）；主参考PnP-z，SL-z（valid掩码）作敏感性。单位=视差px/视角步（生产约定）。脚本 [residual_structure_4family.py](../../../scripts/calibration_validation/common/residual_structure_4family.py)，复用E19家族通用装载/配对/拟合链（锚点：sanity 6.983/2.398/2.855/2.179 与全SL外表逐值一致；视差实现max|diff|≤6.7e−16；配对0.000px；1222名册44帧中00028不在mat=覆盖损失，43帧进入分析）。
 
 ## 主表
 
@@ -57,7 +57,7 @@
 ## 复跑
 
 ```bash
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/residual_structure_4family.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/residual_structure_4family.py
 # 复审补算（视角均值口径离散度，2026-10-08）：
 C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261008_e20_addendum/view_averaged_dispersion.py
 ```

@@ -25,7 +25,7 @@ if str(PROBE_DIR) not in sys.path:
 
 from algorithms.depth_projection.project_depth import project_depth_file
 from pointboard_detection_probe import choose_points, fit_grid
-from project_contracts import center_asset_paths, load_config, resolve_viewidxs
+from configs.contracts import center_asset_paths, load_config, resolve_viewidxs
 
 
 @dataclass

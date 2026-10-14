@@ -30,7 +30,7 @@ from pointboard_disparity_validation import (
     robust_mad,
     sample_depth,
 )
-from project_contracts import center_asset_paths, load_config, load_field_calibration, resolve_viewidxs
+from configs.contracts import center_asset_paths, load_config, load_field_calibration, resolve_viewidxs
 
 
 @dataclass

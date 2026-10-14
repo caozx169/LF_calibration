@@ -37,7 +37,7 @@ from pointboard_field_correction_validation import (
     sample_field_offsets,
     uv_offsets_for_views,
 )
-from project_contracts import center_asset_paths, load_config, load_field_calibration, resolve_viewidxs
+from configs.contracts import center_asset_paths, load_config, load_field_calibration, resolve_viewidxs
 
 
 @dataclass

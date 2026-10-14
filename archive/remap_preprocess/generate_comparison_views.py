@@ -12,7 +12,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import algorithms.preprocess.no_scan_preprocess as nsp
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2
-from project_contracts import load_config, validate_raw_calib_assets, resolve_viewidxs
+from configs.contracts import load_config, validate_raw_calib_assets, resolve_viewidxs
 
 
 def make_bgr_view(view_gray: np.ndarray) -> np.ndarray:

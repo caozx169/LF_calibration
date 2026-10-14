@@ -78,11 +78,11 @@ D:\BBNC\LF_calibration_v2\tmp\mer3_7x7_20261010\checkerboard_trials\capture_2026
 - `checkerboard_trial.json`：逐视图角点数、包围框、匹配位移和明确限制。
 - `roi_quality.json`：棋盘传感器 ROI 的亮度/饱和核对。
 
-新增工具 `scripts/inspect_lf_checkerboard_trial.py`，只写试验目录，不改变历史标定参数。两张真实棋盘图均已运行检测，检查了中心角点叠加图；完整图的 49/49 检测数量和对应关系均通过。
+新增工具 `scripts/tools/inspect_lf_checkerboard_trial.py`，只写试验目录，不改变历史标定参数。两张真实棋盘图均已运行检测，检查了中心角点叠加图；完整图的 49/49 检测数量和对应关系均通过。
 
 ## 彩色预览与移动 GIF（同日后续）
 
-按用户要求，新增 `scripts/render_lf_color_preview.py`，从本次 80 ms 原始 BayerRG8 棋盘图生成 **49 个彩色试解码视图**，不是对灰度图着色。
+按用户要求，新增 `scripts/tools/render_lf_color_preview.py`，从本次 80 ms 原始 BayerRG8 棋盘图生成 **49 个彩色试解码视图**，不是对灰度图着色。
 
 采样与显示方法：
 
@@ -99,7 +99,7 @@ D:\BBNC\LF_calibration_v2\tmp\mer3_7x7_20261010\checkerboard_trials\capture_2026
 
 ## 处理核对、视角质量与 EPI 复查（同日后续）
 
-用户追问实际处理、视角质量以及是否存在真实视差/EPI。本轮新增 `scripts/inspect_lf_view_quality.py`，读取同一 80 ms 试拍与现有临时资产，输出在完整棋盘目录的 `view_quality` 内。
+用户追问实际处理、视角质量以及是否存在真实视差/EPI。本轮新增 `scripts/tools/inspect_lf_view_quality.py`，读取同一 80 ms 试拍与现有临时资产，输出在完整棋盘目录的 `view_quality` 内。
 
 实际处理已经核对：
 

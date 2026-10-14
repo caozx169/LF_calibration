@@ -14,7 +14,7 @@ import tifffile as tif
 from loguru import logger
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2
-from project_contracts import (
+from configs.contracts import (
     ensure_dir,
     load_config,
     raw_asset_paths,

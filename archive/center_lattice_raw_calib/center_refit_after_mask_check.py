@@ -13,7 +13,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from algorithms.raw_calib import mla_calibration
-from project_contracts import load_config, raw_asset_paths
+from configs.contracts import load_config, raw_asset_paths
 
 
 def repair_by_median(image: np.ndarray, mask: np.ndarray, kernel_size: int) -> np.ndarray:

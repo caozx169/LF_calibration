@@ -7,10 +7,8 @@ import numpy as np
 import tifffile as tiff
 from loguru import logger
 
-import PyMps as mps
-
 from algorithms.preprocess.view_sampling import build_lattice_sampling_maps
-from project_contracts import build_center_grid_viewidxs
+from configs.contracts import build_center_grid_viewidxs
 
 
 def fill_nan_weighted(arr):
@@ -44,6 +42,8 @@ def fill_nan_weighted(arr):
 
 
 def process_mpdat(mpdat_path):
+    from third_party import PyMps as mps
+
     mpdat, _ = mps.Uitls_LoadLoaclMpdata(bytes(str(mpdat_path), 'utf-8'))
     mps.Uitls_PostProcessRemoveBurrps(mpdat)
     mpdat = mps.Uitls_ConvertTFloat3DDataFrame(mpdat)

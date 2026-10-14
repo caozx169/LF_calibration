@@ -183,16 +183,16 @@ depth3/fov3每棋盘帧每协议只测试一次。场景各折重复评价是训
 ## 复现入口与产物
 
 ```powershell
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_template_e44.py
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_e44.py --phase register
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_e44.py --phase extract
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_e44.py --phase evaluate
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_e44.py --phase intrinsic
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_profile_e44.py
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_identifiability_e44.py --phase analyze
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_identifiability_e44.py --phase summarize
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_joint_e44.py --phase synthesis
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/mla_local_validation_e44.py --evaluated
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_template_e44.py
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_e44.py --phase register
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_e44.py --phase extract
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_e44.py --phase evaluate
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_e44.py --phase intrinsic
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_profile_e44.py
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_identifiability_e44.py --phase analyze
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_identifiability_e44.py --phase summarize
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_joint_e44.py --phase synthesis
+& C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e44_mla_local_joint/mla_local_validation_e44.py --evaluated
 ```
 
 总根为`tmp/calibration/20261010_mla_local_joint_e44/`；`white/`为中心观测/候选/先验及空间留出，`scene/`为三候选实际观察包，`eval/`为固定index5与K/T，`joint/`为三协议训练选择，`identifiability/`为自由度诊断，`synthesis/`为汇总。各分支原资格与失败不能从报告表格平均值反推，须读取逐帧/coverage产物。

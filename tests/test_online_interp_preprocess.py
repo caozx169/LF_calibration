@@ -8,7 +8,7 @@ import torch
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2
 from pipelines.run_apply_fieldoffset import apply_field_offsets, restore_dtype
 from pipelines.run_extract_prefield import format_view_output
-from scripts.online_interp_preprocess import FieldOffsetState, OnlineInterpConfig, OnlineInterpPreprocessor
+from scripts.tools.online_interp_preprocess import FieldOffsetState, OnlineInterpConfig, OnlineInterpPreprocessor
 
 
 def make_centers(rows: int = 5, cols: int = 6) -> np.ndarray:

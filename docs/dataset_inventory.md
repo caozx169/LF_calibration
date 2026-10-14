@@ -121,7 +121,7 @@ angular bin 归一化；空间域影响用曝光归一化后的 `slope_map` 计�
 | 曝光范围 | 未标注 | 1 -- 60 ms | 1 -- 170 ms | 1 -- 320 ms | 1 -- 600 ms |
 
 所有 TIF 都是 AVI 多帧平均后的结果，用于压制读出噪声。BMP 为单帧直出。
-`avi2tif.py` 提取 green channel 并逐帧累积平均，输出 float32 TIF。
+`scripts/tools/avi2tif.py` 提取 green channel 并逐帧累积平均，输出 float32 TIF。
 
 ### raw_calib 引用
 

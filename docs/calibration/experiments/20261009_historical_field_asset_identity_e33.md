@@ -1,6 +1,6 @@
 # E33：生产field资产的帧身份、角域与视差单位审计
 
-2026-10-09。状态：已完成。全程本地离线只读；未改生产资产、旧通用配对函数或历史实验数值。脚本：[historical_field_asset_identity.py](../../../scripts/calibration_validation/historical_field_asset_identity.py)。入口：[summary.json](../evidence/20261009_historical_field_asset_identity/summary.json)。
+2026-10-09。状态：已完成。全程本地离线只读；未改生产资产、旧通用配对函数或历史实验数值。脚本：[historical_field_asset_identity.py](../../../scripts/calibration_validation/e33_historical_field_asset_identity/historical_field_asset_identity.py)。入口：[summary.json](../evidence/20261009_historical_field_asset_identity/summary.json)。
 
 **四条当前MAT主链的旧池化配对，均与严格按源文件绑定的结果逐点一致。** 本次核验的是实际MAT行ID、参考角点ID和37视角数值，不是仅比较hash或最终MAE。现有1222、0524、0526_2、0526主链结果无需因此撤回；但跨帧池化仍不是可推广的安全接口。
 
@@ -126,7 +126,7 @@ Ubuntu数值副本没有保存`fieldoffset`和a/b/c，本次只检查其实际�
 - `synthetic_unit_anchor.json`：已知像素/角向步合成位移检查。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_field_asset_identity.py
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e33_historical_field_asset_identity/historical_field_asset_identity.py
 ```
 
 未解边界：两条混板MAT尾段仍缺逐帧边界；其余资产的normD/坐标自洽检查不等于全部源帧身份已恢复；实际角点物理身份仍需与对应棋盘/源图像约定一起解释。当前结论是**四主链的科学输入被直接确认，跨实现坐标和全局池化接口的风险被明确限定**，不升级为所有历史field包均正确。

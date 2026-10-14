@@ -1,6 +1,6 @@
 # E26｜全历史前端资产横向检查与 White 曝光档位留出
 
-日期：2026-10-09。执行脚本：[historical_frontend_checks.py](../../../scripts/calibration_validation/historical_frontend_checks.py)。产物目录：`tmp/calibration/20261009_historical_frontend_checks/`。
+日期：2026-10-09。执行脚本：[historical_frontend_checks.py](../../../scripts/calibration_validation/e26_historical_frontend_checks/historical_frontend_checks.py)。产物目录：`tmp/calibration/20261009_historical_frontend_checks/`。
 
 2026-10-09讨论补充：本报告White/MLA/曝光部分为实际复算，光度field部分仅重聚合旧summary，没有重跑字符纹理板＋SL稠密深度的二维场优化。旧LF_calibration的characterboard/shiftmap路线和v2二维delta路线另见[空间标定路线](../spatial_calibration_routes.md)。0319/0524的具体设备/估计异常不作为一般空间标定反例；White CV与local−ideal也不是安装三维几何的独立验证。
 
@@ -56,7 +56,7 @@
 
 ## 曝光档位留出：不再只看原拟合 R²
 
-生产源码链：[run_raw_calib.py:34](../../../pipelines/run_raw_calib.py:34) 传入 `ext_slope.exposure_time`；[project_contracts.py:187](../../../project_contracts.py:187) 默认 None；[ext_slope.py:98](../../../algorithms/raw_calib/ext_slope.py:98) 在 None 时采用数值 TIFF 文件名。当前 7 份规范化配置均未设置独立曝光数组。`11`、`020` 因而在当前生产入口中是曝光标签，并非本文擅自把一般帧号解释成曝光。它们仍是继承标签，未独立测量实际快门或照明量。
+生产源码链：[run_raw_calib.py:34](../../../pipelines/run_raw_calib.py:34) 传入 `ext_slope.exposure_time`；[configs/contracts.py:187](../../../configs/contracts.py:187) 默认 None；[ext_slope.py:98](../../../algorithms/raw_calib/ext_slope.py:98) 在 None 时采用数值 TIFF 文件名。当前 7 份规范化配置均未设置独立曝光数组。`11`、`020` 因而在当前生产入口中是曝光标签，并非本文擅自把一般帧号解释成曝光。它们仍是继承标签，未独立测量实际快门或照明量。
 
 每隔 16 个 raw pixel 取固定网格；按排序后的曝光档交替分成两折，逐像素只用训练档拟合 `I=s·t+b`，测试档只评价 10<DN<250 的未饱和响应，至少 3 个训练有效档。训练与测试曝光不交叉；并列无偏置 `I=s·t`。有效像素分母、逐档观察数和误差均落盘。这里留出的是曝光档，不是独立场景或逐次原始曝光帧。
 
@@ -127,10 +127,10 @@ Ubuntu 当前 rig `lf_optics` 的 local−ideal 中位 0.23454 raw px；0704 Whi
 ## 验证、复跑与当前缺口
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_frontend_checks.py
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_frontend_checks.py --exposure-only
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_frontend_checks.py --exposure-diagnostics-only
-C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/historical_frontend_checks.py --remote-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e26_historical_frontend_checks/historical_frontend_checks.py
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e26_historical_frontend_checks/historical_frontend_checks.py --exposure-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e26_historical_frontend_checks/historical_frontend_checks.py --exposure-diagnostics-only
+C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e26_historical_frontend_checks/historical_frontend_checks.py --remote-only
 ```
 
 `--refresh-white-only`、`--refresh-ledgers-only` 用已有主表补算对应模块，避免重复读取其它大图。所有产物在本轮独占 tmp 目录，原始/生产资产、模型权重与远端文件均未改变。

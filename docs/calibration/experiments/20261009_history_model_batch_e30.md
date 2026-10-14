@@ -108,15 +108,15 @@ depth3主分支实际评分427/434帧，归一化分支214/221帧；损失全部
 
 ```powershell
 $e30Python = 'C:/Users/Admin/.conda/envs/soap/python.exe'
-& $e30Python scripts/calibration_validation/history_model_batch.py evaluate
-& $e30Python scripts/calibration_validation/history_model_batch.py evaluate --prediction-subdir predictions_p999 --report-subdir eval_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
-& $e30Python scripts/calibration_validation/history_model_compare_lk.py --report-subdir comparison
-& $e30Python scripts/calibration_validation/history_model_compare_lk.py --prediction-subdir predictions_p999 --report-subdir comparison_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
-& $e30Python scripts/calibration_validation/history_model_policy_compare.py
-& $e30Python scripts/calibration_validation/history_model_batch.py evaluate --reference-scheme depth3 --report-subdir depth3
-& $e30Python scripts/calibration_validation/history_model_batch.py evaluate --reference-scheme depth3 --prediction-subdir predictions_p999 --report-subdir depth3_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
-& $e30Python scripts/calibration_validation/history_model_audit.py
-& $e30Python scripts/calibration_validation/history_model_synthesis.py
+& $e30Python scripts/calibration_validation/common/history_model_batch.py evaluate
+& $e30Python scripts/calibration_validation/common/history_model_batch.py evaluate --prediction-subdir predictions_p999 --report-subdir eval_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
+& $e30Python scripts/calibration_validation/common/history_model_compare_lk.py --report-subdir comparison
+& $e30Python scripts/calibration_validation/common/history_model_compare_lk.py --prediction-subdir predictions_p999 --report-subdir comparison_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
+& $e30Python scripts/calibration_validation/e30_history_model_batch/history_model_policy_compare.py
+& $e30Python scripts/calibration_validation/common/history_model_batch.py evaluate --reference-scheme depth3 --report-subdir depth3
+& $e30Python scripts/calibration_validation/common/history_model_batch.py evaluate --reference-scheme depth3 --prediction-subdir predictions_p999 --report-subdir depth3_p999 --datasets 20241111 20241125 20241126 20250514 20250515_1 20250515_2 20250802 20250813 20250820 20250901 20250903 legacy_tmp
+& $e30Python scripts/calibration_validation/e30_history_model_batch/history_model_audit.py
+& $e30Python scripts/calibration_validation/e30_history_model_batch/history_model_synthesis.py
 ```
 
 ## 适用边界

@@ -64,7 +64,7 @@
 
 ## 产物和验证
 
-新增 `scripts/plot_mer3_disparity_theory.py`，实际运行：
+新增 `scripts/tools/plot_mer3_disparity_theory.py`，实际运行：
 
 ```powershell
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts\plot_mer3_disparity_theory.py --validation tmp\mer3_7x7_20261012_center_validation --nominal-geometry tmp\mer3_7x7_20261012_batch\geometry_diagnostic\geometry_diagnostic.json --output tmp\mer3_7x7_20261012_center_validation\theory_comparison

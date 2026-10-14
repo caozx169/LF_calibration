@@ -173,7 +173,7 @@ LOO 离散是当前算法/图集下的数值敏感性，包含非凸优化、模
 
 ## 6. 交付与复现
 
-- 脚本：[historical_unclassified_reconciliation.py](../../../scripts/calibration_validation/historical_unclassified_reconciliation.py)。
+- 脚本：[historical_unclassified_reconciliation.py](../../../scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py)。
 - 总账更新：[root_reconciliation_updates.json](../evidence/20261009_unclassified_reconciliation/root_reconciliation_updates.json)，**list[dict] 共 204 行**，字段至少 `root/classification/representative_evidence/remaining_gap/suggested_family_ids`；同时保留 previous/current category、was_unclassified、exists、source_relations、工作组建议、旧文件数未重扫标记。
 - `input_root_reconciliation_snapshot.json` 保存本轮开始时 204/96 的实际范围；主 agent 随后合并分类时，重跑不会把旧未知队列悄悄变成零。
 - 新顶层另表：[new_top_level_entries.json](../evidence/20261009_unclassified_reconciliation/new_top_level_entries.json)，46 行，其中 16 目录。`top_level_refresh.json` 保存实际一级目录条目。
@@ -182,12 +182,12 @@ LOO 离散是当前算法/图集下的数值敏感性，包含非凸优化、模
 - [summary.json](../evidence/20261009_unclassified_reconciliation/summary.json)、[validation.json](../evidence/20261009_unclassified_reconciliation/validation.json)。204 根唯一、所有必需合并字段、每根≤3图、固定目录/页、LOO n−1 且留出文件不在训练名单、最少8帧、unit-grid 无公制深度等检查通过。
 
 ```powershell
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase probe --workers 2
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase repair-probes
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase kd --kd-limit 4
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase expand-kd
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase partial-grid
-& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/historical_unclassified_reconciliation.py --phase finalize
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase probe --workers 2
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase repair-probes
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase kd --kd-limit 4
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase expand-kd
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase partial-grid
+& C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e34_unclassified_reconciliation/historical_unclassified_reconciliation.py --phase finalize
 ```
 
 probe 复用本隔离目录已保存的每根证据；完整从头复跑应指定新的隔离输出目录/显式清除自身缓存后再跑，不能把缓存读取称为重新读了所有源图。K/D 同样复用已完成目录的实验结果。本批实际做过首次源读与计算，图已目检。共享 README/families/conclusions/coverage 由主 agent 统一整合，本报告未写这些共享文件。

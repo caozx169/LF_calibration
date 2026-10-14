@@ -5,7 +5,7 @@ import torch
 
 from algorithms.preprocess.no_scan_preprocess import _format_output
 from pipelines.run_apply_fieldoffset import apply_field_offsets
-from project_contracts import normalize_config, resolve_viewidxs
+from configs.contracts import normalize_config, resolve_viewidxs
 
 
 def test_resolve_viewidxs_supports_all_center_and_explicit_specs() -> None:

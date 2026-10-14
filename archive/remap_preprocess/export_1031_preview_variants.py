@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from algorithms.preprocess.no_scan_preprocess import NoScanPreprocessorV2, _fill_nan_stack, _remap_views
-from project_contracts import load_config, resolve_viewidxs, validate_raw_calib_assets
+from configs.contracts import load_config, resolve_viewidxs, validate_raw_calib_assets
 
 
 CONFIG_NAME = "dataset_20251031"

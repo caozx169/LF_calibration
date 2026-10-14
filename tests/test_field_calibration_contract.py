@@ -7,7 +7,7 @@ import pytest
 from scipy.io import savemat
 
 from pipelines.evaluate_fieldoffset_quality import build_corrected_stack, resolve_requested_sets, write_corrected_stack
-from project_contracts import depth_cache_dir, depth_cache_sets, load_field_calibration, normalize_config, projection_sets, projection_source
+from configs.contracts import depth_cache_dir, depth_cache_sets, load_field_calibration, normalize_config, projection_sets, projection_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
