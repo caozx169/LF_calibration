@@ -1,5 +1,9 @@
 """Register White-only E40 grids for an existing-source RAW comparison."""
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 import sys
@@ -9,7 +13,7 @@ import numpy as np
 REPO=Path(__file__).resolve().parents[3]
 from configs.contracts import load_config,raw_asset_paths
 
-ROOT=REPO/"tmp/calibration/20261010_mla_refinement_e40"
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_refinement_e40'
 DATASETS=["20251031","20251222","20260524","20260526","20260526_2"]
 
 
@@ -33,7 +37,7 @@ def main():
             if len(entries)!=1:raise ValueError(f"Need exactly one White registration: {source} {white_source}")
             for row in entries[0]["candidates"]:
                 row=dict(row)
-                path=Path(row["grid_yx0_path"])
+                path=Path(resolve_runtime_path(row["grid_yx0_path"]))
                 if not path.is_absolute():path=source.parent/path
                 row["grid_yx0_path"]=str(path.resolve())
                 candidates.append(row)
@@ -41,7 +45,7 @@ def main():
         if len(names)!=len(set(names)):raise ValueError("Repeated frontend name")
         shape=np.load(ideal,mmap_mode="r").shape
         for row in candidates:
-            path=Path(row["grid_yx0_path"])
+            path=Path(resolve_runtime_path(row["grid_yx0_path"]))
             grid=np.load(path,mmap_mode="r")
             if grid.shape!=shape:raise ValueError(f"Grid identity shape mismatch {path}")
             finite=np.isfinite(grid).all(-1)

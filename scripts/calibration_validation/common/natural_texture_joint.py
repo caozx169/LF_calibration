@@ -7,6 +7,8 @@ Photo and geometry are each averaged by source frame before weighting them.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import json
 from pathlib import Path
@@ -20,7 +22,7 @@ from scripts.calibration_validation.common.texture_sl_experiment import (
 from scripts.calibration_validation.common.texture_sl_corner_bridge import load_packet, sample_field
 
 
-DEFAULT_OUT = Path(__file__).resolve().parents[3] / "tmp/calibration/20261009_natural_texture_e38/solver"
+DEFAULT_OUT = RUNS_ROOT / 'calibration/20261009_natural_texture_e38/solver'
 
 
 def _align_packet_and_initial(data, packet, initial_fit):

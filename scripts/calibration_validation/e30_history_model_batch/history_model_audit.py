@@ -129,7 +129,7 @@ def main():
                          for k in ['raw_mae','dspace_mae'])
     assert regression_max == 0
     summary['interleaved_extension_regression'] = dict(rows=len(joined), max_abs_MAE_difference_mm=regression_max)
-    e25 = load(M.ROOT/'tmp/calibration/20261009_historical_corner_expansion/summary.json')
+    e25 = load(M.ROOT/'runs/calibration/20261009_historical_corner_expansion/summary.json')
     sanity_by_dataset = {s['dataset']: s['reference_sanity_mae_mm'] for s in e25['family_summaries']
                          if 'reference_sanity_mae_mm' in s}
     e30 = load(out/'summary.json')

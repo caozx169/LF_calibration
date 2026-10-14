@@ -5,6 +5,8 @@ No scale, test alignment, robust trimming, or production calibration writes.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
 import argparse
 import csv
 import json
@@ -55,7 +57,7 @@ def load_inputs(observations, sl_dir, dataset='20251222'):
             continue
         xy = np.asarray(pose['imagePointsMatlabXY'], float)
         xy[~np.asarray(pose['detectedKeypoints'], bool)] = np.nan
-        with np.load(slrow['output_npz']) as z:
+        with np.load(resolve_runtime_path(slrow['output_npz'])) as z:
             xyz, valid = z['xyz_cache_observed'], z['valid_bilinear_support']
             sl_shape = tuple(np.max(z['row_col'], axis=0).astype(int)+1)
         if xyz.shape != board.shape:

@@ -4,6 +4,10 @@ Only the 21 sessions already named in coverage_matrix are inspected. Remote
 Python runs from stdin with -B; all persistent outputs belong to this local tmp.
 """
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import base64
 import io
@@ -23,10 +27,10 @@ from scipy.optimize import linear_sum_assignment
 from scipy.stats import wilcoxon
 
 REPO=Path(__file__).resolve().parents[3]
-OUT=REPO/'tmp/calibration/20261009_deploy_remaining_sessions'
+OUT=RUNS_ROOT / 'calibration/20261009_deploy_remaining_sessions'
 REMOTE='/home/caozx/LFdisp_deploy'
 PYTHON='/home/caozx/miniconda3/envs/lfdisp/bin/python'
-E28=REPO/'tmp/calibration/20261009_deploy_history_validation'
+E28=RUNS_ROOT / 'calibration/20261009_deploy_history_validation'
 import scripts.calibration_validation.common.deploy_history_validation as H
 from scripts.calibration_validation.common.validate_pnp_sl_reference import dump,pnp
 
@@ -635,7 +639,7 @@ def validate_outputs(out):
         for r in json.loads((out/manifest).read_text(encoding='utf-8')):
             if not r['exists']:continue
             copies+=1
-            if hashlib.sha256(Path(r['local']).read_bytes()).hexdigest()!=r['sha256']:mismatch.append(r['path'])
+            if hashlib.sha256(Path(resolve_runtime_path(r['local'])).read_bytes()).hexdigest()!=r['sha256']:mismatch.append(r['path'])
     check('source_copy_hashes',not mismatch,copied_files=copies,mismatches=mismatch)
     sessions=summary['numeric_K_session_ids'];center_frames=0;center_models=0
     center_ok=True

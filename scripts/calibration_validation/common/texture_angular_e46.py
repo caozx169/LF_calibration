@@ -6,6 +6,8 @@ Only the new angular parameterization/objective is compared; K/T/Z stay fixed.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import gc
 from pathlib import Path
@@ -26,8 +28,8 @@ from scripts.calibration_validation.common.natural_texture_experiment import pre
 from scripts.calibration_validation.common.natural_texture_joint import solve_joint, _synthetic_inputs
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump, write_csv
 
-ROOT = REPO / "tmp/calibration/20261011_texture_angular_e46"
-SOURCE = REPO / "tmp/calibration/20261009_natural_texture_e38"
+ROOT = RUNS_ROOT / 'calibration/20261011_texture_angular_e46'
+SOURCE = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 METHODS = ("curve_only", "free_corner", "linear_corner", "free_geometry", "free_joint5",
            "free_joint005", "linear_geometry", "linear_joint5", "linear_joint005")
 OPTIMIZERS = {

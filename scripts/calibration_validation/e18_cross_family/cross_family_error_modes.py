@@ -35,8 +35,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(r"D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_all_sl")
-OUT = Path(r"D:\BBNC\LF_calibration_v2\tmp\calibration\20261005_cross_family_modes")
+ROOT = Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20260930_all_sl')
+OUT = Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261005_cross_family_modes')
 
 # strata from the qualification inventory (docs/calibration/experiments/
 # 20260930_qualification_inventory/qualification_inventory.json), hardcoded to

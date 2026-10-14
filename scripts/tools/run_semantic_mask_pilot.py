@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from configs.contracts import SCRATCH_ROOT
+
 import argparse
 import json
 import os
@@ -18,7 +20,7 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT_ROOT = REPO_ROOT / "tmp" / "semantic_mask_pilot"
+DEFAULT_OUT_ROOT = SCRATCH_ROOT / "semantic_mask_pilot"
 DEFAULT_REVIEW_ROOT = REPO_ROOT / "configs" / "sample_lists" / "reviews"
 DEFAULT_SAM2_CONFIG = "configs/sam2.1/sam2.1_hiera_l.yaml"
 DEFAULT_SAM2_CHECKPOINT = Path(r"D:\tmp\sam2\checkpoints\sam2.1_hiera_large.pt")

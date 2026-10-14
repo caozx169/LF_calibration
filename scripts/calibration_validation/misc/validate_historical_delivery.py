@@ -6,6 +6,8 @@ It reads existing evidence and writes only a derived validation summary.
 
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 import re
@@ -17,7 +19,7 @@ from scripts.calibration_validation.common.historical_synthesis import model_sum
 
 REPO = Path(__file__).resolve().parents[3]
 DOC = REPO / "docs/calibration"
-OUT = REPO / "tmp/calibration/20261009_historical_synthesis"
+OUT = RUNS_ROOT / 'calibration/20261009_historical_synthesis'
 
 
 def read_json(path):
@@ -109,7 +111,7 @@ def main():
     check("all_four_model_table_branches_match_sources",
           all(v["maximum_abs_difference"] == 0.0 for v in model_differences.values()), model_differences)
 
-    model = read_json(REPO / "tmp/calibration/20261009_history_model_batch/summary_complete.json")
+    model = read_json(RUNS_ROOT / 'calibration/20261009_history_model_batch/summary_complete.json')
     counts = model["counts"]
     check("655_readable_model_outputs", counts["primary"]["outputs_readable"] == 434
           and counts["p999"]["outputs_readable"] == 221)
@@ -119,7 +121,7 @@ def main():
           and counts["depth3_p999"]["frames_unscored_due_to_fold_requirements"] == 7)
     check("V6_full_map_anchor_zero", model["anchors"]["codec_anchor_verification"]["full_map_vs_E10_max_abs_diff"] == 0.0)
     check("lossless_transfer", counts["lossless_transfer"]["all_byte_exact"])
-    texture_root = REPO / "tmp/calibration/20261009_texture_sl_e37"
+    texture_root = RUNS_ROOT / 'calibration/20261009_texture_sl_e37'
     texture = read_json(texture_root / "summary.json")
     inputs = read_json(texture_root / "inputs/input_checks.json")
     anchor = read_json(texture_root / "texture_optimizer_anchor.json")
@@ -142,7 +144,7 @@ def main():
         r["wins_a"] for r in texture["paired_comparisons"]
         if r["domain"] == "tracker" and r["a"] == "corner_vector" and r["b"] == "raw") == 44)
 
-    ordinary_root = REPO / "tmp/calibration/20261009_natural_texture_e38"
+    ordinary_root = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
     ordinary_inputs = read_json(ordinary_root / "inputs/input_checks.json")
     ordinary = read_json(ordinary_root / "interleaved5/summary.json")
     tracks = read_json(ordinary_root / "tracker/interleaved5_summary.json")
@@ -220,7 +222,7 @@ def main():
                         if source else not s["train_natural_photo_keys"])
     check("E38_1031_whole_scene_rosters_and_four_transfer_directions", scene_valid
           and len(transfer["protocol"]) == 4 and len(transfer["results"]) == 15)
-    frontend_root=REPO/"tmp/calibration/20261010_flatfield_lattice_e39"
+    frontend_root=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39'
     frontend=read_json(frontend_root/"synthesis/validation.json")
     check("E39_389_main_214_annex_physical_identity_and_RAW_replay",
           frontend["passed"] and frontend["main_frames"]==389 and frontend["annex_frames"]==214
@@ -268,7 +270,7 @@ def main():
     check("E39_0319_White_only_not_geometry_scope",
           "20260319" in by_id["E39"]["check_batch_scopes"]["white_mla"]
           and "20260319" not in by_id["E39"]["check_batch_scopes"]["kd"])
-    refine_root = REPO / "tmp/calibration/20261010_mla_refinement_e40"
+    refine_root = RUNS_ROOT / 'calibration/20261010_mla_refinement_e40'
     refined = read_json(refine_root / "synthesis/validation.json")
     check("E40_389_RAW_142_checker_247_scene_saved_MAE_recalculation",
           refined["passed"] and refined["counts"] == dict(frames=389, checker_frames=142, real_frames=247)
@@ -281,7 +283,7 @@ def main():
     check("E40_0319_White_only_and_no_production_promotion",
           "20260319" in by_id["E40"]["check_batch_scopes"]["white_mla"]
           and "20260319" not in by_id["E40"]["check_batch_scopes"]["kd"])
-    components_root = REPO / "tmp/calibration/20261010_mla_components_e41"
+    components_root = RUNS_ROOT / 'calibration/20261010_mla_components_e41'
     components = read_json(components_root / "synthesis/validation.json")
     component_QA = read_json(components_root / "validation/final_validation.json")
     check("E41_six_candidates_389_RAW_full_geometry_independently_recomputed",
@@ -313,7 +315,7 @@ def main():
           and "20260319" not in by_id["E41"]["check_batch_scopes"]["kd"]
           and (REPO / "algorithms/raw_calib/mla_grid_components.py").is_file()
           and (REPO / "algorithms/robust_linear.py").is_file())
-    phase_root=REPO / "tmp/calibration/20261010_mla_phase_e42"
+    phase_root=RUNS_ROOT / 'calibration/20261010_mla_phase_e42'
     phase=read_json(phase_root/"synthesis/validation.json")
     phase_QA=read_json(phase_root/"validation/final_validation.json")
     check("E42_389_source_packets_14004_geometry_250_parameters",
@@ -332,7 +334,7 @@ def main():
           "20260319" in by_id["E42"]["check_batch_scopes"]["white_mla"]
           and "20260319" not in by_id["E42"]["check_batch_scopes"]["kd"]
           and (REPO/"algorithms/raw_calib/mla_continuous.py").is_file())
-    holdout_root=REPO / "tmp/calibration/20261010_mla_holdouts_e43"
+    holdout_root=RUNS_ROOT / 'calibration/20261010_mla_holdouts_e43'
     holdout=read_json(holdout_root/"validation.json")
     holdout_summary=read_json(holdout_root/"summary.json")
     check("E43_55_grouped_fits_same_reference_not_new_KT",
@@ -348,7 +350,7 @@ def main():
           and sum(r["index5_checked_checker_state_rows"] for r in holdout["index5_regression"])==284
           and all(r["maximum_metric_difference"]==0 and r["maximum_AC_field_parameter_difference"]==0
                   for r in holdout["index5_regression"]))
-    local_root = REPO / "tmp/calibration/20261010_mla_local_joint_e44"
+    local_root = RUNS_ROOT / 'calibration/20261010_mla_local_joint_e44'
     local = read_json(local_root/"synthesis/validation.json")
     local_QA = read_json(local_root/"validation/final_validation.json")
     check("E44_three_local_candidates_389_RAW_7780_geometry_rows",
@@ -386,7 +388,7 @@ def main():
           and local_ident["status"]=="passed" and local_ident["saved_split_packets_checked"]==55
           and "20260319" in by_id["E44"]["check_batch_scopes"]["white_mla"]
           and "20260319" not in by_id["E44"]["check_batch_scopes"]["kd"])
-    angular_root = REPO / "tmp/calibration/20261011_angular_field_e45"
+    angular_root = RUNS_ROOT / 'calibration/20261011_angular_field_e45'
     angular = read_json(angular_root/"geometry/validation.json")
     angular_summary = read_json(angular_root/"geometry/summary.json")
     angular_modes = read_json(angular_root/"modes/summary.json")
@@ -406,7 +408,7 @@ def main():
           and angular_modes["numerical_anchors"]["actual_saved_fit_energy_identity_max_abs"]<1e-12
           and angular_modes["numerical_anchors"]["mixed_uxuy_column_max_abs"]==0
           and "kd" not in by_id["E45"]["checks"] and "white_mla" not in by_id["E45"]["checks"])
-    texture_root = REPO / "tmp/calibration/20261011_texture_angular_e46"
+    texture_root = RUNS_ROOT / 'calibration/20261011_texture_angular_e46'
     texture = read_json(texture_root/"texture_cpu/validation.json")
     texture_summary = read_json(texture_root/"texture_cpu/summary.json")
     texture_independent = read_json(texture_root/"texture_cpu/independent_validation.json")

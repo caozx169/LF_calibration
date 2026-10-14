@@ -163,7 +163,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/image_domain_field_stacks_0526_2.py
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/warp_stacks_0526_2.py --pilot
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/warp_stacks_0526_2.py --strict-train
-C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261005_0526_2_image_field/ncc_checker_subpixel_0526_2_batched.py
+C:/Users/Admin/.conda/envs/soap/python.exe runs/calibration/20261005_0526_2_image_field/ncc_checker_subpixel_0526_2_batched.py
 # MATLAB R2024a: run('tmp/calibration/20261005_0526_2_image_field/detect_corners_0526_2.m')
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e18_cross_family/image_domain_field_strict_eval_0526_2.py
 ```

@@ -5,6 +5,8 @@ The audited E25 source binding is reused; this does not invent a new view grid.
 Prediction files store corner samples, avoiding large redundant dense outputs.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 import sys
@@ -20,9 +22,9 @@ import scripts.calibration_validation.common.corner_2x2_half_table as C
 from scripts.calibration_validation.common.validate_pnp_sl_reference import dump
 
 ROOT = Path(__file__).resolve().parents[3]
-CACHE = ROOT/'tmp/calibration/20260930_all_sl'
-OUT = ROOT/'tmp/calibration/20261009_history_model_batch'
-INV = ROOT/'tmp/calibration/20261009_historical_corner_expansion/inventory.json'
+CACHE = RUNS_ROOT / 'calibration/20260930_all_sl'
+OUT = RUNS_ROOT / 'calibration/20261009_history_model_batch'
+INV = RUNS_ROOT / 'calibration/20261009_historical_corner_expansion/inventory.json'
 VIEWS = np.array([[-2,0],[-1,0],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,0],[2,0]])
 PAGES = ((VIEWS[:,0]+4)*9+VIEWS[:,1]+4).tolist()
 CONFLICTS = {'20241025','20241126','20250414','legacy_tmp'}
@@ -232,7 +234,7 @@ def evaluate(out,prediction_subdir='predictions',report_subdir=None,datasets=Non
     manifest=json.loads((out/'inputs/manifest.json').read_text(encoding='utf-8'))
     anchor=out/prediction_subdir/'20251222/checkerboard__00002.npz'
     if anchor.exists():
-        old=ROOT/'tmp/calibration/20261002_model_2x2_column/npz_prefield/checkerboard_00002_data.npz'
+        old=RUNS_ROOT / 'calibration/20261002_model_2x2_column/npz_prefield/checkerboard_00002_data.npz'
         a=np.load(anchor)['pred_disp'];b=np.load(old)['pred_disp']
         dump(eval_out/'inference_anchor.json',dict(shape=list(a.shape),max_abs_diff=float(np.max(abs(a-b))),
                                              old_output=str(old),new_output=str(anchor)))

@@ -277,10 +277,10 @@ def analyze(ds, args, rng):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--observations", default="tmp/calibration/20260930_all_sl/camera_observations.json")
-    ap.add_argument("--sl-root", default="tmp/calibration/20260930_all_sl")
+    ap.add_argument("--observations", default='runs/calibration/20260930_all_sl/camera_observations.json')
+    ap.add_argument("--sl-root", default='runs/calibration/20260930_all_sl')
     ap.add_argument("--datasets", nargs="+", default=["20251222", "20260526_2", "20260319", "20250901"])
-    ap.add_argument("--out", default="tmp/calibration/20260930_kd_stability")
+    ap.add_argument("--out", default='runs/calibration/20260930_kd_stability')
     args = ap.parse_args()
     assert self_check()
     rng = np.random.default_rng(SEED)

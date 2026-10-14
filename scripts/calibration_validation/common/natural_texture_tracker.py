@@ -9,6 +9,10 @@ Canonical model: side-center=(A/Z+C)*uv_xy+field(observed side_xy).
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import hashlib
@@ -26,7 +30,7 @@ REPO = HERE.parents[2]
 from scripts.calibration_validation.common.texture_sl_corner_bridge import sample_field
 from scipy.stats import wilcoxon
 
-ROOT = REPO / "tmp/calibration/20261009_natural_texture_e38"
+ROOT = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 EXPECTED_UV = np.array([[-2,0],[-1,0],[0,-2],[0,-1],[0,1],[0,2],[1,0],[2,0]])
 PROTOCOL = dict(
     version="natural-lk-v1", observed="zero-based native XY, side-minus-center",
@@ -92,7 +96,7 @@ def selected_images(frame):
     chosen = [int(x) for x in chosen]
     if len(chosen) != len(uv) or len(set(chosen)) != len(chosen):
         raise ValueError("Selected-page mapping must be unique and match UV rows")
-    with tifffile.TiffFile(frame["views_path"]) as source:
+    with tifffile.TiffFile(resolve_runtime_path(frame["views_path"])) as source:
         nsource = len(source.pages)
         if nsource == len(chosen):
             indices = list(range(nsource))

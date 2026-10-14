@@ -5,6 +5,8 @@ No SL coordinates, residuals, depth, or physical spacing select detections.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import copy
 import json
 from pathlib import Path
@@ -15,7 +17,7 @@ import tifffile
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'tmp/calibration/20260930_all_sl'
+OUT = RUNS_ROOT / 'calibration/20260930_all_sl'
 
 
 def dump(path, obj):

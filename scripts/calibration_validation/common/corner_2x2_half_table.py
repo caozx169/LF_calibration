@@ -43,9 +43,9 @@ from scripts.calibration_validation.common.compare_extrinsic_objectives import l
 DATASET = "20251222"
 FIELD_CAL = r"D:\BBNC\Dataset\20251222\field_calib_assets\field_calibration.mat"
 FIELD_PHOTO = r"D:\BBNC\Dataset\20251222\field_calib_assets\field_calibration_photometric.mat"
-MODELS = "tmp/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json"
-OBS = "tmp/calibration/20260930_all_sl/camera_observations.json"
-SL_DIR = "tmp/calibration/20260930_all_sl/20251222/sl_native"
+MODELS = 'runs/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json'
+OBS = 'runs/calibration/20260930_all_sl/camera_observations.json'
+SL_DIR = 'runs/calibration/20260930_all_sl/20251222/sl_native'
 CENTER_LOCAL = 18  # 0-based local index of the center view inside the 37-view circle
 STORED_A_LEGACY = 16516.42667218405   # coef.mat (SL-ref, all-frames; diagnostic only)
 STORED_C_LEGACY = -8.300164241996741
@@ -256,7 +256,7 @@ def grouped_mae(z_ref, z_hat, keys):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="tmp/calibration/20260930_corner_2x2_half_table")
+    ap.add_argument("--out", default='runs/calibration/20260930_corner_2x2_half_table')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)

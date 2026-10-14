@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DIR = Path(r"D:\BBNC\LF_calibration_v2\tmp\calibration\20261005_distance_trend_attribution")
+DIR = Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261005_distance_trend_attribution')
 
 
 def ols(y, X, names):

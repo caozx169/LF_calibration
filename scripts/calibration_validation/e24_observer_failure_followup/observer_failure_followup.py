@@ -226,7 +226,7 @@ def run_0319(out):
     ev.to_csv(out / "0319_candidates_per_frame.csv", index=False)
     pd.DataFrame(cells).to_csv(out / "0319_training_cells.csv", index=False)
     anchors = {}
-    baseline = pd.read_csv("tmp/calibration/20261008_20260319_corner_field/per_frame_metrics.csv")
+    baseline = pd.read_csv('runs/calibration/20261008_20260319_corner_field/per_frame_metrics.csv')
     for state, old_state in (("raw", "prefield"), ("standard", "dspace_infold")):
         now = ev[ev.state == state]
         before = baseline[baseline.state == old_state].copy()
@@ -303,7 +303,7 @@ def run_0524(out):
                              ((uv[:, 0] == 0) ^ (uv[:, 1] == 0)))
     assert len(selected) == 12
     frames, pointrows, diffrows = [], [], []
-    for path in sorted(Path("tmp/calibration/20261008_0524_method_compare/intermediates").glob("*.npz")):
+    for path in sorted(Path('runs/calibration/20261008_0524_method_compare/intermediates').glob("*.npz")):
         z = np.load(path)
         stem, center = path.stem, z["center_corners"]
         key, mat = stem_key[stem], mats[stem]
@@ -496,7 +496,7 @@ def run_0319_quality(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path("tmp/calibration/20261009_observer_failure_followup"))
+    ap.add_argument("--out", type=Path, default=Path('runs/calibration/20261009_observer_failure_followup'))
     ap.add_argument("--part", choices=("all", "0319", "0524"), default="all")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

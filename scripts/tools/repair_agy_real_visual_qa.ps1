@@ -1,5 +1,5 @@
 param(
-    [string]$QaRoot = "tmp\agy_real_visual_qa",
+    [string]$QaRoot = "scratch\agy_real_visual_qa",
     [switch]$RebuildManifest
 )
 

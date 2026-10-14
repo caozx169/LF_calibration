@@ -1,8 +1,10 @@
 """Make representative SL intensity previews for unknown raw groups; file SDK only."""
+
+from configs.contracts import RUNS_ROOT
 import argparse,json,subprocess,sys,shutil
 from pathlib import Path
 ROOT=Path(r'D:\BBNC\LF_calibration_v2')
-ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--worker',type=int);ap.add_argument('--inventory',type=Path,default=ROOT/'tmp/calibration/20260930_all_sl/source_inventory.json');a=ap.parse_args();BASE=a.inventory.parent
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--worker',type=int);ap.add_argument('--inventory',type=Path,default=RUNS_ROOT / 'calibration/20260930_all_sl/source_inventory.json');a=ap.parse_args();BASE=a.inventory.parent
 d=json.loads((BASE/'source_inventory.json').read_text(encoding='utf-8'))
 out=BASE/'source_previews/raw_unknown';out.mkdir(parents=True,exist_ok=True)
 jobs=[]

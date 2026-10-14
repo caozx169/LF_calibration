@@ -107,9 +107,9 @@
 主输出：`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_all_sl`。最终外参采用各批`extrinsic_verified`，源名单在[运行状态](20260930_all_sl_datasets/extrinsic_verified_status.json)；`extrinsic_all`中0319/0524的早期混板试跑已标INVALID，不在本报告使用。较早导出MAT不是最终角点，最终JSON及`camera_observations_final_<id>.npz`为准。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/run_available_extrinsics.py --root tmp/calibration/20260930_all_sl --observations tmp/calibration/20260930_all_sl/camera_observations.json --output-name extrinsic_repeat
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/summarize_sl_board_families.py --root tmp/calibration/20260930_all_sl --output tmp/calibration/20260930_all_sl/aggregate
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/build_all_sl_results.py --root tmp/calibration/20260930_all_sl --output docs/calibration/experiments/20260930_all_sl_datasets --status tmp/calibration/20260930_all_sl/extrinsic_repeat_status.json
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/run_available_extrinsics.py --root runs/calibration/20260930_all_sl --observations runs/calibration/20260930_all_sl/camera_observations.json --output-name extrinsic_repeat
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/summarize_sl_board_families.py --root runs/calibration/20260930_all_sl --output runs/calibration/20260930_all_sl/aggregate
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/build_all_sl_results.py --root runs/calibration/20260930_all_sl --output docs/calibration/experiments/20260930_all_sl_datasets --status runs/calibration/20260930_all_sl/extrinsic_repeat_status.json
 ```
 
 源解码、SL检测、MATLAB/SB角点恢复的脚本均在`scripts/calibration_validation/`；输入恢复顺序见上方观测说明。检测分母、误检QA、数值副本和处理版本须一起保留，不能仅复跑成功子集。

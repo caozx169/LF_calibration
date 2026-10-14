@@ -1,6 +1,8 @@
 """Join E38 completed protocols for discussion without refitting any parameter."""
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 from pathlib import Path
@@ -12,7 +14,7 @@ import numpy as np
 
 from scripts.calibration_validation.common.natural_texture_results import paired, read_csv
 
-ROOT = Path(__file__).resolve().parents[3] / "tmp/calibration/20261009_natural_texture_e38"
+ROOT = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 METHODS = ["raw", "corner_xy", "geometry_joint", "checker_joint", "natural_joint",
            "combined_joint", "combined_joint_w05", "combined_joint_w005",
            "checker_fixed", "natural_photo_fixed"]

@@ -46,7 +46,7 @@ from scripts.calibration_validation.common.image_domain_field_eval import MIN_VI
 from scripts.calibration_validation.common.image_domain_field_strict_eval import NPZ_RAW  # noqa: E402
 from scripts.calibration_validation.common.image_domain_field_stacks import MODEL_VIEWS9, SOURCE81  # noqa: E402
 
-OUT = Path("tmp/calibration/20261004_pointboard_independent")
+OUT = Path('runs/calibration/20261004_pointboard_independent')
 PB_FRAMES = [f"{i:05d}" for i in range(2, 39) if i != 33]  # 36 samples with z_proj
 
 

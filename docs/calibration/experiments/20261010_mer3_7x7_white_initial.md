@@ -68,7 +68,7 @@ RAW 同时存在 Bayer 2×2 色滤阵列和约 7 像素的光场周期。几何�
 使用本机 conda `soap`：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/tools/inspect_lf_white_raw.py --raw tmp/mer3_7x7_20261010/capture_20261010_162124/white_raw.tif --output tmp/mer3_7x7_20261010/capture_20261010_162124/white_analysis --angular-size 7
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/tools/inspect_lf_white_raw.py --raw runs/mer3_7x7_20261010/capture_20261010_162124/white_raw.tif --output runs/mer3_7x7_20261010/capture_20261010_162124/white_analysis --angular-size 7
 ```
 
 命令通过，已检查原像素局部图及初始中心叠加图。正式 raw calibration、RGB 解码和棋盘几何标定仍待后续采集与验证。

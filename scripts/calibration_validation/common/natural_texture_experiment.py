@@ -5,6 +5,10 @@ folds isolate the new A/C/field fit. Dedicated characterboard captures are not
 required. All derived data are written into this experiment's own directory.
 """
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import gc
@@ -20,14 +24,14 @@ from scripts.calibration_validation.common.texture_sl_corner_bridge import (fit_
                                       evaluate_corner_calibration)
 
 REPO = Path(__file__).resolve().parents[3]
-OUT = REPO / "tmp/calibration/20261009_natural_texture_e38"
+OUT = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 METHODS = ["raw", "corner_xy", "geometry_joint", "checker_joint", "natural_joint",
            "combined_joint", "checker_fixed", "natural_photo_fixed", "combined_joint_w05", "combined_joint_w005"]
 
 
 def read_selected(frame):
     pages = frame["chosen_raw_pages_zero"]
-    with tifffile.TiffFile(frame["views_path"]) as tif:
+    with tifffile.TiffFile(resolve_runtime_path(frame["views_path"])) as tif:
         images = np.stack([tif.pages[int(p)].asarray() for p in pages]).astype(np.float32)
     images *= float(frame["intensity_scale"])
     if not np.isfinite(images).all() or images.min() < -.001 or images.max() > 1.001:

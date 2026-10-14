@@ -11,6 +11,25 @@ from scipy.io import loadmat
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNS_ROOT = ROOT / "runs"
+SCRATCH_ROOT = ROOT / "scratch"
+
+
+def resolve_runtime_path(value):
+    """Map old local tmp paths at IO time; recorded values stay unchanged."""
+    path = Path(value)
+    if path.is_absolute():
+        try:
+            relative = path.relative_to(ROOT)
+        except ValueError:
+            return path
+    else:
+        relative = path
+    parts = relative.parts
+    if len(parts) >= 2 and parts[0] == "tmp":
+        root = RUNS_ROOT if parts[1] == "calibration" or parts[1].startswith("mer3_7x7_") else SCRATCH_ROOT
+        return root.joinpath(*parts[1:])
+    return path
 
 RAW_ASSET_NAMES = {
     "slope_map": "slope_map.tif",

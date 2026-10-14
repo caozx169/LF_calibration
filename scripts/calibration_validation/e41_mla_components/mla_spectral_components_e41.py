@@ -5,6 +5,10 @@ YX0. All candidates are registered before downstream scene evaluation.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -26,8 +30,8 @@ from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 from algorithms.raw_calib.mla_grid_components import (ncc_map,refine_indexed_circles,
     fit_indexed_affine,fit_indexed_fixed_basis,affine_grid_yx0)
 
-OUT=REPO/'tmp/calibration/20261010_mla_components_e41/spectral'
-SPECTRAL=REPO/'tmp/calibration/20261010_mla_refinement_e40/grid'
+OUT=RUNS_ROOT / 'calibration/20261010_mla_components_e41/spectral'
+SPECTRAL=RUNS_ROOT / 'calibration/20261010_mla_refinement_e40/grid'
 DATASETS=['20251222','20260319','20260524','20260526','20260526_2']
 NAMES=['ncc_circle_affine_current','spectral_seed_circle_current','spectral_basis_circle_current']
 PROTOCOL=dict(
@@ -298,7 +302,7 @@ def validate_frozen():
                 refined_distance_to_control_seed_raw_px=float(np.linalg.norm(xy-packet['savedideal_seed_xy'][j])),
                 refined_distance_to_spectral_seed_raw_px=float(np.linalg.norm(xy-packet['spectral_seed_xy'][j]))))
         for cand in item['candidates']:
-            path=Path(cand['grid_yx0_path']); metadata=json.loads(Path(cand['metadata_path']).read_text())
+            path=Path(resolve_runtime_path(cand['grid_yx0_path'])); metadata=json.loads(Path(resolve_runtime_path(cand['metadata_path'])).read_text())
             grid=np.load(path);newcoeff=np.asarray(metadata['affine_xy_coeff'])
             oldpath=OUT/f"{dataset}_{cand['name']}.npy"
             entry=dict(dataset=dataset,name=cand['name'],shape_equal=grid.shape==ideal.shape,

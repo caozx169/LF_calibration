@@ -45,7 +45,7 @@ from scripts.calibration_validation.common.image_domain_field_eval import (  # n
 )
 
 BRANCHES = ("field_pnp", "field_sl")
-NPZ_RAW = Path("tmp/calibration/20261002_model_2x2_column/npz_prefield")
+NPZ_RAW = Path('runs/calibration/20261002_model_2x2_column/npz_prefield')
 E12_EVAL = E12 / "eval"
 
 

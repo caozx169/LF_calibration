@@ -103,5 +103,5 @@ MacBook Air 到位后，保持主镜头对焦、光圈和光场组件状态，�
 本机分析命令：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/tools/analyze_galaxy_exposure_stack.py --white tmp/mer3_7x7_20261010/multiexposure/foam_white_gain0_20261010_164823 --dark tmp/mer3_7x7_20261010/multiexposure/capped_dark_gain0_20261010_165346 --output tmp/mer3_7x7_20261010/multiexposure/paired_response_analysis
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/tools/analyze_galaxy_exposure_stack.py --white runs/mer3_7x7_20261010/multiexposure/foam_white_gain0_20261010_164823 --dark runs/mer3_7x7_20261010/multiexposure/capped_dark_gain0_20261010_165346 --output runs/mer3_7x7_20261010/multiexposure/paired_response_analysis
 ```

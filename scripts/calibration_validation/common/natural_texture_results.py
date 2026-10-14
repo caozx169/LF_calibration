@@ -1,5 +1,7 @@
 """E38 summary of fitted joint solutions and held-out natural-scene observers."""
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import json
@@ -10,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT=Path(__file__).resolve().parents[3]/"tmp/calibration/20261009_natural_texture_e38"
+ROOT=RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 
 
 def read_csv(path):

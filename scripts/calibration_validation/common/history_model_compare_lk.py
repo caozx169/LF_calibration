@@ -5,6 +5,8 @@ train-fold scalar A/C and 4x3 output-D correction on the SAME finite training
 corners, followed by scoring on the intersection of all four positive inverses.
 """
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
 import argparse
 import json
 from pathlib import Path
@@ -52,7 +54,7 @@ def main():
                 missed.append(key);continue
             with np.load(pred) as a:
                 model_D,xy=a['D_model'],a['xy']
-            with np.load(track['cache']) as a:
+            with np.load(resolve_runtime_path(track['cache'])) as a:
                 pts=a['tracked'].astype(float)
             assert pts.shape[0]==len(xy)
             assert np.array_equal(pts[:,:,H.CENTER],xy,equal_nan=True),(ds,key,'LK seed identity mismatch')

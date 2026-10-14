@@ -1,5 +1,7 @@
 """Join completed E39 numerical tracks, retain their different denominators."""
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import csv
 import json
 from pathlib import Path
@@ -10,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO=Path(__file__).resolve().parents[3]
-ROOT=REPO/"tmp/calibration/20261010_flatfield_lattice_e39"
+ROOT=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39'
 OUT=ROOT/"synthesis"
 DATASETS=["20251031","20251222","20260524","20260526","20260526_2"]
 EXPECTED=[90,150,59,28,62]
@@ -48,7 +50,7 @@ def main():
             paths=sorted(folder.glob("*/*_observations.npz"))
             if len(paths)!=n:raise ValueError(f"Incomplete {protocol} {dataset}: {len(paths)}/{n}")
             versions=[];frame_types=[];replay=[]
-            with np.load(REPO/"tmp/calibration/20261009_natural_texture_e38/inputs"/dataset/"corner_packet.npz") as old:
+            with np.load(RUNS_ROOT / 'calibration/20261009_natural_texture_e38/inputs'/dataset/"corner_packet.npz") as old:
                 checker={str(key):old["depth_mm"][old["corner_frame_index"]==i]
                          for i,key in enumerate(old["frame_keys"])}
             for path in paths:

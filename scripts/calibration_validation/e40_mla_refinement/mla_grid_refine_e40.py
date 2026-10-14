@@ -6,6 +6,10 @@ No scene, checkerboard, SL depth, or saved free-local centers enter fitting.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import hashlib
@@ -27,7 +31,7 @@ from scipy.ndimage import map_coordinates
 REPO = Path(__file__).resolve().parents[3]
 from configs.contracts import load_config
 
-OUT = REPO / "tmp/calibration/20261010_mla_refinement_e40/grid"
+OUT = RUNS_ROOT / 'calibration/20261010_mla_refinement_e40/grid'
 DATASETS = ["20251222", "20260319", "20260524", "20260526", "20260526_2"]
 NAME = "fourier_global_current"
 PROTOCOL = dict(
@@ -346,7 +350,7 @@ def diagnostics_dataset(dataset):
         result=diagnostic_fit(slope,meta,np.array([fx*(w-1),fy*(h-1)]))
         result['region']=label
         regional.append(result)
-    manifest=REPO/'tmp/calibration/20261010_flatfield_lattice_e39/lattice/input_manifest.csv'
+    manifest=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/lattice/input_manifest.csv'
     rows=list(csv.DictReader(manifest.open(encoding='utf8')))
     qualification=[]; eligible=[]
     for row in rows:
@@ -470,7 +474,7 @@ def make_summary():
     for ax,ds in zip(axes.ravel(),diagnostic):
         name=ds['dataset']; meta=json.loads((OUT/f'{name}_spectral_metadata_v3.json').read_text())
         path=Path(meta['source_saved_ideal']); ideal=np.load(path,mmap_mode='r')
-        proposed=np.load(meta['grid_yx0_path'],mmap_mode='r')
+        proposed=np.load(resolve_runtime_path(meta['grid_yx0_path']),mmap_mode='r')
         yy,xx=np.meshgrid(np.linspace(2,ideal.shape[0]-3,9).round().astype(int),
                           np.linspace(2,ideal.shape[1]-3,11).round().astype(int),indexing='ij')
         d=proposed[yy,xx].astype(float)-ideal[yy,xx].astype(float)

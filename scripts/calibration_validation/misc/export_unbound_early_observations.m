@@ -2,7 +2,7 @@ function export_unbound_early_observations(outputDir, group)
 % Recover image observations even when physical spacing/center identity is
 % absent. These records are not admitted to the calibrated paired protocol.
     repo=fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
-    if nargin<1,outputDir=fullfile(repo,'tmp','calibration','20260930_all_sl');end
+    if nargin<1,outputDir=fullfile(repo,'runs','calibration','20260930_all_sl');end
     if nargin<2,group='early';end
     specs={ '20240925','D:\BBNC\Dataset\20240925','*.jpg',0,''; ...
         '20240925_gray','D:\BBNC\Dataset\20240925\gray','*.jpg',0,''; ...

@@ -6,6 +6,8 @@ are fixed at alpha0 side positions. Physical identities and E43 splits stay fixe
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -23,8 +25,8 @@ import scripts.calibration_validation.common.mla_refine_eval_e40 as engine
 import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump, write_csv
 
-ROOT = REPO / "tmp/calibration/20261010_mla_local_joint_e44"
-SPLITS = REPO / "tmp/calibration/20261010_mla_holdouts_e43"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_local_joint_e44'
+SPLITS = RUNS_ROOT / 'calibration/20261010_mla_holdouts_e43'
 PROTOCOLS = ("index5", "depth3", "fov3")
 RTOLS = (1e-10, 1e-8, 1e-6)
 GRID_HW = (3, 4)

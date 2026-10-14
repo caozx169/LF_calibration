@@ -1,5 +1,9 @@
 """Register E41 component combinations on the existing five RAW batches."""
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import json
 import sys
 from pathlib import Path
@@ -8,7 +12,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[3]
 from configs.contracts import load_config, raw_asset_paths
 
-ROOT = REPO / "tmp/calibration/20261010_mla_components_e41"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 DATASETS = ("20251031", "20251222", "20260524", "20260526", "20260526_2")
 NAMES = ("ideal_current", "ncc_circle_affine_current", "spectral_seed_circle_current",
          "spectral_basis_circle_current", "exposure_robust_affine_current", "exposure_robust_spectral_current")
@@ -31,7 +35,7 @@ def main():
         if tuple(r["name"] for r in candidates) != NAMES:
             raise ValueError("Six declared E41 combinations/order required")
         for row in candidates:
-            a = np.load(row["grid_yx0_path"], mmap_mode="r")
+            a = np.load(resolve_runtime_path(row["grid_yx0_path"]), mmap_mode="r")
             if a.shape != shape or not np.isfinite(a).all():
                 raise ValueError("Grid source identity/shape or finite coordinates differ")
         datasets.append(dict(dataset=dataset, white_source=source, baseline="ideal_current", candidates=candidates))

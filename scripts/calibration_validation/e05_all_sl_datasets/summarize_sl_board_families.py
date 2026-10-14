@@ -3,6 +3,8 @@
 Frame statistics are kept separate from pooled adjacent-edge statistics.
 An affine grid fit is descriptive only: it never modifies observed XYZ.
 """
+
+from configs.contracts import resolve_runtime_path
 import argparse
 import csv
 import json
@@ -34,7 +36,7 @@ def summarize(root, output):
             if not eligible(sample):
                 failures.append(dict(dataset=dataset, key=sample['key'], reason=sample.get('failure','not measured')))
                 continue
-            with np.load(sample['output_npz']) as z:
+            with np.load(resolve_runtime_path(sample['output_npz'])) as z:
                 xyz, rc = z['xyz_cache_observed'], z['row_col']
                 mask = z['valid_bilinear_support'] & np.isfinite(xyz).all(1)
                 if mask.sum()<6:

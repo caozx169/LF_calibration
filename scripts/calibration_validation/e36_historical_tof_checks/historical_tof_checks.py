@@ -6,6 +6,8 @@ ToF rays, K and registration T are unavailable. No absolute-accuracy claim.
 
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 from pathlib import Path
@@ -23,7 +25,7 @@ from scripts.calibration_validation.common.lf_only_angular_checks import normali
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "tmp/calibration/20261009_historical_tof_checks"
+OUT = RUNS_ROOT / 'calibration/20261009_historical_tof_checks'
 DATA = Path("D:/BBNC/Dataset")
 PAGES = [0, 9, 18, 27, 28, 36, 45, 54, 63]
 

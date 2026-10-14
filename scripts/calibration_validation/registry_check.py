@@ -45,7 +45,19 @@ def resolve_recorded_path(path):
         "scripts/calibration_validation/validate_historical_delivery.py":
             "scripts/calibration_validation/misc/validate_historical_delivery.py",
     }
-    return REPO / mapping.get(str(path), str(path))
+    full = Path(mapping.get(str(path), str(path)))
+    if full.is_absolute():
+        try:
+            relative = full.relative_to(REPO)
+        except ValueError:
+            return full
+    else:
+        relative = full
+    parts = relative.parts
+    if len(parts) >= 2 and parts[0] == "tmp":
+        root = "runs" if parts[1] == "calibration" or parts[1].startswith("mer3_7x7_") else "scratch"
+        relative = Path(root, *parts[1:])
+    return REPO / relative
 
 
 def load_yaml(name):
@@ -107,7 +119,7 @@ _cache = {}
 
 def load_source(path):
     if path not in _cache:
-        full = REPO / path
+        full = resolve_recorded_path(path)
         if not full.exists():
             _cache[path] = None
         elif full.suffix == ".csv":
@@ -227,10 +239,10 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
 
     matrix_reports = {e["id"]: e.get("report") for e in coverage.get("current_experiment_evidence", [])}
     for ev in evidence:
-        if not (REPO / ev["report"]).is_file():
+        if not resolve_recorded_path(ev["report"]).is_file():
             errors.append(f"{ev['id']} report missing: {ev['report']}")
         for out in ev.get("outputs") or []:
-            if not (REPO / out).exists():
+            if not resolve_recorded_path(out).exists():
                 warnings.append(f"{ev['id']} output missing (tmp/ is not versioned): {out}")
         for ds in ev.get("datasets", []):
             if ds not in ds_by_id:
@@ -241,7 +253,7 @@ def check_structure(hw, datasets, evidence, results, claims, coverage):
 
     for ev in evidence:
         for table in ev.get("generated_tables", []):
-            if not (REPO / table["generator"]).is_file():
+            if not resolve_recorded_path(table["generator"]).is_file():
                 errors.append(f"{ev['id']} generated table {table['path']}: generator missing {table['generator']}")
 
     checks = results["checks"]

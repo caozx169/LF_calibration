@@ -6,10 +6,7 @@ from pathlib import Path
 import sys
 
 REPO=Path(__file__).resolve().parents[3]
-sys.path.insert(0,str(REPO/"tmp/calibration/20261010_mla_components_e41/validation"))
-from scripts.calibration_validation.common import mla_refine_eval_e40
-sys.modules.setdefault("mla_refine_eval_e40", mla_refine_eval_e40)
-from independent_validation_e41 import previous,paired_statistics
+from scripts.calibration_validation.common.historical_validation import previous,paired_statistics
 from scripts.calibration_validation.common.mla_phase_candidates_e42 import ROOT,NAMES
 
 

@@ -15,6 +15,8 @@ an offset ADDED to side-minus-center, so its fieldoffset has the opposite sign
 to the field defined here. Never import either old coefficient/field blindly.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 from pathlib import Path
@@ -591,7 +593,7 @@ def main():
     ap.add_argument('--self-test',action='store_true')
     ap.add_argument('--manifest',type=Path)
     ap.add_argument('--datasets',nargs='*')
-    ap.add_argument('--out',type=Path,default=Path(__file__).resolve().parents[3]/'tmp/calibration/20261009_texture_sl_e37/corner')
+    ap.add_argument('--out',type=Path,default=RUNS_ROOT / 'calibration/20261009_texture_sl_e37/corner')
     args=ap.parse_args()
     if args.self_test:
         print(json.dumps(synthetic_checks(args.out),indent=2,default=_json_default))

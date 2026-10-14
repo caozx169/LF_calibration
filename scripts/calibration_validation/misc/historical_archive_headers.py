@@ -6,6 +6,8 @@ member comparisons establish only the explicitly named archive/directory links.
 
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import json
 import subprocess
 import zipfile
@@ -14,8 +16,8 @@ from pathlib import Path, PurePosixPath
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "tmp/calibration/20261009_historical_synthesis"
-INPUT = ROOT / "tmp/calibration/20261009_unclassified_reconciliation/new_top_level_entries.json"
+OUT = RUNS_ROOT / 'calibration/20261009_historical_synthesis'
+INPUT = RUNS_ROOT / 'calibration/20261009_unclassified_reconciliation/new_top_level_entries.json'
 
 
 def zip_header(path: Path):

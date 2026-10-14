@@ -56,8 +56,8 @@ from scripts.calibration_validation.common.image_domain_field_eval import MIN_VI
 from scripts.calibration_validation.common.image_domain_field_strict_eval import NPZ_RAW, fit_one, load_model_disp_subset  # noqa: E402
 from scripts.calibration_validation.common.compare_extrinsic_objectives import load_inputs  # noqa: E402
 
-OUT_DEFAULT = "tmp/calibration/20261004_reference_divergence_modes"
-E12 = Path("tmp/calibration/20261004_image_domain_field")
+OUT_DEFAULT = 'runs/calibration/20261004_reference_divergence_modes'
+E12 = Path('runs/calibration/20261004_image_domain_field')
 ANNEX_KEY = "checkerboard/00028"
 IMG_CX, IMG_CY = 512.5, 384.5  # MATLAB 1-based center of the 1024 x 768 center view
 MIN_CORNERS_FIT = 20

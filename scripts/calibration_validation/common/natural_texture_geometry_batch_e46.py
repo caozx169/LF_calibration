@@ -6,6 +6,8 @@ the equal frame mean. No images, calibration or solver state are changed.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -25,7 +27,7 @@ from scripts.calibration_validation.common.natural_texture_joint import (
 
 
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_OUT = REPO / "tmp/calibration/20261011_texture_angular_e46/texture/geometry_backend_probe"
+DEFAULT_OUT = RUNS_ROOT / 'calibration/20261011_texture_angular_e46/texture/geometry_backend_probe'
 
 
 def pack_geometry_frames(geometry_frames):
@@ -254,7 +256,7 @@ def main():
     _write_csv(args.out/"timing.csv", timing_rows)
     summary = dict(
         status="FP32 values and field/A/C gradients agree within explicit numerical tolerances",
-        source_packet=str(REPO/"tmp/calibration/20261009_natural_texture_e38/inputs/20260526_2/corner_packet.npz"),
+        source_packet=str(RUNS_ROOT / 'calibration/20261009_natural_texture_e38/inputs/20260526_2/corner_packet.npz'),
         source_functions=["natural_texture_joint._training_geometry", "texture_angular_e46.source_data",
                           "texture_angular_e46.eligible", "texture_sl_experiment.field_query/geometry_loss"],
         devices=devices, dtype="torch.float32", value_atol=2e-6, gradient_atol=2e-6, rtol=3e-5,

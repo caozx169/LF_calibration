@@ -6,6 +6,8 @@ recomputed from center corners. Production paths on both hosts stay unchanged.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import base64
 import io
@@ -285,7 +287,7 @@ def transfer(source, target, target_models):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', type=Path, default=ROOT/'tmp/calibration/20261009_deploy_history_validation')
+    ap.add_argument('--out', type=Path, default=RUNS_ROOT / 'calibration/20261009_deploy_history_validation')
     ap.add_argument('--fetch', action='store_true')
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

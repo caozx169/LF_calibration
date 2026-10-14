@@ -23,6 +23,8 @@ Usage: python distance_trend_attribution.py [--out tmp/calibration/20261005_dist
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
 import argparse
 import copy
 import json
@@ -37,10 +39,10 @@ import matplotlib.pyplot as plt
 from scripts.calibration_validation.common.compare_extrinsic_objectives import load_inputs  # noqa: E402
 from scripts.calibration_validation.common.validate_pnp_sl_reference import evaluate, fit_extrinsic, orientations  # noqa: E402
 
-MODELS = "tmp/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json"
-PER_FRAME = "tmp/calibration/20260930_all_sl/20251222/extrinsic_verified/per_frame.json"
-OBS = "tmp/calibration/20260930_all_sl/camera_observations.json"
-SL_DIR = "tmp/calibration/20260930_all_sl/20251222/sl_native"
+MODELS = 'runs/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json'
+PER_FRAME = 'runs/calibration/20260930_all_sl/20251222/extrinsic_verified/per_frame.json'
+OBS = 'runs/calibration/20260930_all_sl/camera_observations.json'
+SL_DIR = 'runs/calibration/20260930_all_sl/20251222/sl_native'
 DATASET = "20251222"
 ANNEX = "checkerboard/00028"  # model-only annex frame, reported separately
 EXPECTED_MAE = 6.983
@@ -314,7 +316,7 @@ def part3_sl_native():
     for sm in sl_summary["samples"]:
         if not sm.get("detected") or not sm.get("output_npz"):
             continue
-        with np.load(sm["output_npz"]) as z:
+        with np.load(resolve_runtime_path(sm["output_npz"])) as z:
             adj = z["adjacency"]
             lengths = z["adjacent_lengths"]
             row_ep = z["row_endpoint_distances"]
@@ -385,7 +387,7 @@ def part3_sl_native():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="tmp/calibration/20261005_distance_trend_attribution")
+    ap.add_argument("--out", default='runs/calibration/20261005_distance_trend_attribution')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)

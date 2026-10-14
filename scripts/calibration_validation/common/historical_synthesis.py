@@ -7,6 +7,8 @@ Run with the soap conda Python; it does not acquire data or alter calibration as
 
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 from pathlib import Path
@@ -19,7 +21,7 @@ import numpy as np
 
 
 REPO = Path(__file__).resolve().parents[3]
-BASE = REPO / "tmp/calibration"
+BASE = RUNS_ROOT / 'calibration'
 OUT = BASE / "20261009_historical_synthesis"
 
 

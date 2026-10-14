@@ -1,11 +1,15 @@
 """Bounded known-cache discovery and auto-pattern SL geometry measurement."""
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT/'tmp/calibration/20260930_all_sl'
+OUT = RUNS_ROOT / 'calibration/20260930_all_sl'
 MATLAB = 'C:/Program Files/MATLAB/R2024a/bin/matlab.exe'
 
 
@@ -62,7 +66,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT/'cache_jobs.json').write_text(json.dumps(jobs,indent=2),encoding='utf-8')
     for job in jobs:
-        output = Path(job['output'])
+        output = Path(resolve_runtime_path(job['output']))
         prior = json.loads((output/'summary.json').read_text(encoding='utf-8'))
         if 'detected_count' in prior and prior.get('attempted') == job['candidates']:
             print('SKIP completed '+job['dataset'],flush=True)

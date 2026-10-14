@@ -6,6 +6,8 @@ Failed source results return coarse coordinates; these are NEVER estimates.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 import os
@@ -24,9 +26,9 @@ REPO=Path(__file__).resolve().parents[3]
 from algorithms.raw_calib.mla_calibration import (process_full_image,calc_parabolic_template,detect_peaks_nms)
 from scripts.calibration_validation.common.mla_local_refine_e40 import render_integrated,read_image,dump,csvwrite,q
 
-ROOT=REPO/'tmp/calibration/20261010_mla_phase_e42'
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_phase_e42'
 OUT=ROOT/'paraboloid'
-E41=REPO/'tmp/calibration/20261010_mla_components_e41/exposure/v2_nms9'
+E41=RUNS_ROOT / 'calibration/20261010_mla_components_e41/exposure/v2_nms9'
 DATASETS=['20251222','20260319','20260524','20260526','20260526_2']
 PROTOCOL=dict(
     method='existing mla_calibration.process_full_image(refine_method=paraboloid,refine_size=11), defaultcontrast2/relativeRMSE.15',

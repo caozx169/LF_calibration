@@ -6,6 +6,8 @@ reported separately by callers. All coordinates are native zero-based XY.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -27,7 +29,7 @@ import scripts.calibration_validation.common.mla_refine_eval_e40 as e40
 import scripts.calibration_validation.common.mla_geometry_holdouts_e43 as e43
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump,write_csv
 
-ROOT=REPO/'tmp/calibration/20261011_angular_field_e45/geometry'
+ROOT=RUNS_ROOT / 'calibration/20261011_angular_field_e45/geometry'
 MODES=('curve','angular_linear','angular_quadratic','independent_xy')
 ANGULAR_MODES=('angular_linear','angular_quadratic')
 PROTOCOLS=('index5','depth3')

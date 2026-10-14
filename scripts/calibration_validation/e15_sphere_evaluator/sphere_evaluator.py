@@ -80,10 +80,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT_DEFAULT = "tmp/calibration/20261004_sphere_evaluator"
-MODELS = "tmp/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json"
-PKG_PNP = "tmp/calibration/20261004_pointboard_independent/package_pnp.json"
-FIELDS_NPZ = "tmp/calibration/20261004_pointboard_independent/e13_fields.npz"
+OUT_DEFAULT = 'runs/calibration/20261004_sphere_evaluator'
+MODELS = 'runs/calibration/20260930_all_sl/20251222/extrinsic_verified/models.json'
+PKG_PNP = 'runs/calibration/20261004_pointboard_independent/package_pnp.json'
+FIELDS_NPZ = 'runs/calibration/20261004_pointboard_independent/e13_fields.npz'
 IMG_H, IMG_W = 768, 1024
 TRIM = 0.10
 COV_BINS = (12, 24)

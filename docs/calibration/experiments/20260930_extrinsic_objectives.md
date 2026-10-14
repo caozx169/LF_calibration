@@ -60,7 +60,7 @@
 ## 复跑、证据及检查
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/compare_extrinsic_objectives.py --observations tmp/calibration/20260930_reference_checks/camera_observations.json --sl-dir tmp/calibration/20260930_reference_checks/sl_native --output tmp/calibration/20260930_extrinsic_objectives_repeat
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/compare_extrinsic_objectives.py --observations runs/calibration/20260930_reference_checks/camera_observations.json --sl-dir runs/calibration/20260930_reference_checks/sl_native --output runs/calibration/20260930_extrinsic_objectives_repeat
 ```
 
 输出必须为空目录。脚本复用上一轮PnP/投影/刚体函数，原输入由上一轮观测恢复和SL检测工具产生。原始输出：`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_extrinsic_objectives`。

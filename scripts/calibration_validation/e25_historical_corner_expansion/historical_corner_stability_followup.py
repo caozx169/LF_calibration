@@ -6,6 +6,8 @@ global angular profile that cancels when views are averaged for prediction.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
 import json
 import math
 from pathlib import Path
@@ -38,7 +40,7 @@ def main():
                 if len(candidate) != 1:
                     continue
                 key = candidate[0]
-            with np.load(t["cache"]) as z:
+            with np.load(resolve_runtime_path(t["cache"])) as z:
                 pts = z["tracked"].astype(float)
             D = H.disparity(pts)
             ok = np.isfinite(D[:, cols]).sum(1) >= math.ceil(len(cols)*.75)

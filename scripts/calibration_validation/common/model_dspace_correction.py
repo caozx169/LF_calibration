@@ -82,7 +82,7 @@ def fit_trainfold_field_1d(D, z, xy_center, n_iter=2, min_samples=10):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--npz", default=str(NPZ_DIR))
-    ap.add_argument("--out", default="tmp/calibration/20261002_model_dspace_correction")
+    ap.add_argument("--out", default='runs/calibration/20261002_model_dspace_correction')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -143,7 +143,7 @@ def main():
         print(f"fits done: {rname}", flush=True)
 
     # ---------------- anchor: corner dspace refit must reproduce the half-table parquet
-    corner_pc = pd.read_parquet("tmp/calibration/20260930_corner_2x2_half_table/per_corner.parquet")
+    corner_pc = pd.read_parquet('runs/calibration/20260930_corner_2x2_half_table/per_corner.parquet')
     anchor = 0.0
     for f in frames:
         bx, by = block_ids(f["xy_center"])
@@ -282,7 +282,7 @@ def main():
                 frame=frame_compare("model_dspace_own", "transfer_field_refit_model_curve", rname, ename),
                 point=point_compare("model_dspace_own", "transfer_field_refit_model_curve", rname, ename))
     # corner_dspace frame rows live in the half-table csv, not in pf
-    corner_pf = pd.read_csv("tmp/calibration/20260930_corner_2x2_half_table/per_frame_metrics.csv")
+    corner_pf = pd.read_csv('runs/calibration/20260930_corner_2x2_half_table/per_frame_metrics.csv')
     for rname in ("pnp", "sl"):
         for ename in ("eval_pnp", "eval_sl"):
             tag = f"{rname}|{ename}"

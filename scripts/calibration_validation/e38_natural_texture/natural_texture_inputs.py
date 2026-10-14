@@ -5,6 +5,8 @@ No TIFF, calibration MAT, model, device, or remote asset is modified.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT, SCRATCH_ROOT
+
 import argparse
 import json
 import re
@@ -23,9 +25,9 @@ from scipy.optimize import linear_sum_assignment
 REPO = Path(__file__).resolve().parents[3]
 from configs.contracts import load_config, resolve_set_view_spec, resolve_viewidxs
 
-OUT = REPO / "tmp/calibration/20261009_natural_texture_e38/inputs"
-OBS = REPO / "tmp/calibration/20260930_all_sl/camera_observations.json"
-IDENTITY = REPO / "tmp/calibration/20261009_historical_field_asset_identity"
+OUT = RUNS_ROOT / 'calibration/20261009_natural_texture_e38/inputs'
+OBS = RUNS_ROOT / 'calibration/20260930_all_sl/camera_observations.json'
+IDENTITY = RUNS_ROOT / 'calibration/20261009_historical_field_asset_identity'
 DATASETS = ("20251031", "20251222", "20260524", "20260526", "20260526_2")
 UV9 = np.array([[-2, 0], [-1, 0], [0, -2], [0, -1], [0, 0],
                 [0, 1], [0, 2], [1, 0], [2, 0]], dtype=np.int32)
@@ -249,7 +251,7 @@ def enumerate_frames(date, config, pose_path, out, refresh_stale=False):
                 fresh = not failures
             else:
                 failures.append("missing_public_depth")
-            qa = REPO/"tmp/agy_real_visual_qa"/(LABELS[date]+"_"+group)/(image_path.stem+".json")
+            qa = SCRATCH_ROOT / 'agy_real_visual_qa'/(LABELS[date]+"_"+group)/(image_path.stem+".json")
             qa_record = None
             if qa.exists():
                 content = json.loads(qa.read_text(encoding="utf-8-sig"))

@@ -6,6 +6,8 @@ This isolates filtering boundary from the full E40 arc/symmetry replacement.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import itertools
 import json
 import sys
@@ -20,7 +22,7 @@ from configs.contracts import load_config, raw_asset_paths
 from scripts.calibration_validation.common.mla_local_refine_e40 import circle_old, read_image, render_integrated, selected_exposures, sample_grid
 from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 
-ROOT = REPO / "tmp/calibration/20261010_mla_refinement_e40/components"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_refinement_e40/components'
 SOURCES = ("20251222", "20260319", "20260524", "20260526", "20260526_2")
 SHIFTS = ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1))
 

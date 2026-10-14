@@ -4,10 +4,10 @@ function export_all_sl_camera_observations(outputDir)
 % files are detected independently and retain their filename and finite mask.
     repo = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
     if nargin < 1
-        outputDir = fullfile(repo, 'tmp', 'calibration', '20260930_all_sl');
+        outputDir = fullfile(repo, 'runs', 'calibration', '20260930_all_sl');
     end
     if ~isfolder(outputDir), mkdir(outputDir); end
-    original = fullfile(repo, 'tmp', 'calibration', '20260930_reference_checks', 'camera_observations.json');
+    original = fullfile(repo, 'runs', 'calibration', '20260930_reference_checks', 'camera_observations.json');
     report = jsondecode(fileread(original));
     originalDatasets = to_cells(report.datasets);
     ids = {'20251031','20251222','20260319','20260524','20260526','20260526_2','20260604'};

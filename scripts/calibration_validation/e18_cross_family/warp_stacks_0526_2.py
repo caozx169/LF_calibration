@@ -29,7 +29,7 @@ import tifffile as tif
 import torch
 import torch.nn.functional as Ft
 
-BASE = Path("tmp/calibration/20261005_0526_2_image_field")
+BASE = Path('runs/calibration/20261005_0526_2_image_field')
 SRC_DIR = Path("D:/BBNC/Dataset/20260526_2/checker_remap")
 H, W = 768, 1024
 

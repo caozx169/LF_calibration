@@ -6,6 +6,10 @@ come from E38 source packets; lattice transports centers, radiometric policies
 share those same centers. Checker identities use archived per-file corners.
 """
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import gc
@@ -25,8 +29,8 @@ from algorithms.preprocess.no_scan_preprocess import (_fill_nan_stack, _load_bad
 from scripts.calibration_validation.common.texture_sl_corner_bridge import fit_global_curve, fit_corner_calibration, sample_field
 from threadpoolctl import threadpool_limits
 
-ROOT = REPO / "tmp/calibration/20261010_flatfield_lattice_e39"
-E38 = REPO / "tmp/calibration/20261009_natural_texture_e38"
+ROOT = RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39'
+E38 = RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 UV = np.array([(v,0) for v in range(-4,0)]+[(0,u) for u in range(-4,0)]+[(0,0)]+
               [(0,u) for u in range(1,5)]+[(v,0) for v in range(1,5)], np.float32)
 CENTER = 8
@@ -308,7 +312,7 @@ def extract(args):
             if raw is None: raise ValueError("RAW unreadable")
             raw=raw.astype(np.float32)
             reference=oldframes[(dataset,frame["key"])]
-            with tifffile.TiffFile(reference["views_path"]) as tif:
+            with tifffile.TiffFile(resolve_runtime_path(reference["views_path"])) as tif:
                 public_center=tif.pages[40].asarray()
                 public9=np.stack([tif.pages[int(p)].asarray() for p in reference["chosen_raw_pages_zero"]])
             if frame["set_type"]=="real":

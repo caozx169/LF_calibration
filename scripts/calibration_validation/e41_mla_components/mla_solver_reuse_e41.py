@@ -6,6 +6,8 @@ Performance and all-source forward/inverse comparisons are measured separately.
 No old experiment output or original/production data is modified.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import gc
 import sys
@@ -22,7 +24,7 @@ import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 import scripts.calibration_validation.common.mla_refine_eval_e40 as e40
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump,write_csv
 
-ROOT=REPO/"tmp/calibration/20261010_mla_components_e41"
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 E40=e40.ROOT
 SOLVERS={"lsmr_reference":lsmr_robust_linear,"gram_component":fast_robust_linear}
 

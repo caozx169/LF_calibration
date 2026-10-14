@@ -6,6 +6,8 @@ segments remain unresolved unless a per-file boundary has independent evidence.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import ast
 import hashlib
@@ -415,7 +417,7 @@ def check_main(ds, observations, out, images=True):
 
 
 def ubuntu_numeric_copies(out):
-    source_root = ROOT / "tmp/calibration/20261009_deploy_history_validation"
+    source_root = RUNS_ROOT / 'calibration/20261009_deploy_history_validation'
     results = []
     for name in H.ASSETS:
         path = source_root / name / "observations.npz"
@@ -462,7 +464,7 @@ def synthetic():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=ROOT / "tmp/calibration/20261009_historical_field_asset_identity")
+    ap.add_argument("--out", type=Path, default=RUNS_ROOT / 'calibration/20261009_historical_field_asset_identity')
     ap.add_argument("--skip-images", action="store_true")
     args = ap.parse_args()
     out = args.out

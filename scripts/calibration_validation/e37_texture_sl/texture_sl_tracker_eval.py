@@ -5,6 +5,10 @@ are measured once on original images; all methods use exactly the same rows.
 Positive original projected SL pixels define reference support, not LK targets.
 """
 from __future__ import annotations
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import json
@@ -15,11 +19,11 @@ import tifffile
 from scipy.stats import wilcoxon
 from scripts.calibration_validation.common.texture_sl_corner_bridge import sample_field
 
-ROOT = Path(__file__).resolve().parents[3] / "tmp/calibration/20261009_texture_sl_e37"
+ROOT = RUNS_ROOT / 'calibration/20261009_texture_sl_e37'
 
 
 def track_frame(frame):
-    stack = tifffile.imread(frame["views_path"])
+    stack = tifffile.imread(resolve_runtime_path(frame["views_path"]))
     if stack.max() > 2:
         raise ValueError("Expected stored normalized float characterboard images")
     images = np.clip(np.rint(stack * 255), 0, 255).astype(np.uint8)

@@ -8,6 +8,8 @@ unknown unless an existing source manifest binds them.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import collections
 import concurrent.futures
@@ -28,7 +30,7 @@ from PIL import Image
 from scipy.io import whosmat
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'tmp/calibration/20261009_unclassified_reconciliation'
+OUT = RUNS_ROOT / 'calibration/20261009_unclassified_reconciliation'
 INV = ROOT / 'docs/calibration/audits/20260925'
 PATTERNS = [(11, 8), (8, 11), (8, 5), (5, 8), (19, 13), (13, 19),
             (26, 17), (17, 26), (14, 11), (11, 14), (9, 6), (6, 9)]
@@ -320,8 +322,8 @@ def examine_root(task):
 def source_relations(roots):
     relations=collections.defaultdict(list)
     rlist=[x['root'] for x in roots]
-    e05=read_json(ROOT/'tmp/calibration/20260930_all_sl/camera_observations.json')
-    e27=read_json(ROOT/'tmp/calibration/20261009_historical_intrinsic_models/summary.json')
+    e05=read_json(RUNS_ROOT / 'calibration/20260930_all_sl/camera_observations.json')
+    e27=read_json(RUNS_ROOT / 'calibration/20261009_historical_intrinsic_models/summary.json')
     e27ids={d['dataset'] for d in e27['datasets']}
     for d in e05['datasets']:
         paths={d['root'],d.get('centerMat','')}
@@ -334,7 +336,7 @@ def source_relations(roots):
                 relations[norm(r)].append({'experiment':'E05/E27' if d['dataset'] in e27ids else 'E05',
                     'work_group':d['dataset'],'source_path_examples':hits[:3],
                     'relation':'exact_ancestor_of_saved_input_path','input_path_count':len(hits)})
-    manifest=read_json(ROOT/'tmp/calibration/20261009_sl_native_residual_all_history/input_manifest.json')
+    manifest=read_json(RUNS_ROOT / 'calibration/20261009_sl_native_residual_all_history/input_manifest.json')
     bygroup=collections.defaultdict(set)
     gray_examples=collections.defaultdict(list)
     for row in manifest:
@@ -355,7 +357,7 @@ def source_relations(roots):
             hits=sorted(p for p in paths if under(p,r))
             if hits:relations[norm(r)].append({'experiment':'E29','work_group':group,
                     'source_path_examples':hits[:3],'relation':'exact_ancestor_of_saved_or_decode_manifest_input_path','input_path_count':len(hits)})
-    rawinv=read_json(ROOT/'tmp/calibration/20260930_all_sl/source_inventory.json')
+    rawinv=read_json(RUNS_ROOT / 'calibration/20260930_all_sl/source_inventory.json')
     for d in rawinv.get('raw_groups',[]):
         for r in rlist:
             if not under(d.get('root',''),r):continue

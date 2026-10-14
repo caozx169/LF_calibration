@@ -7,6 +7,10 @@ training subset. The observer is not the production 37-view corner detector.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import hashlib
 import json
@@ -28,8 +32,8 @@ import tifffile
 import scripts.calibration_validation.common.corner_2x2_half_table as C
 
 ROOT = Path(__file__).resolve().parents[3]
-BASE = ROOT / "tmp/calibration/20260930_all_sl"
-DEFAULT_OUT = ROOT / "tmp/calibration/20261009_historical_corner_expansion"
+BASE = RUNS_ROOT / 'calibration/20260930_all_sl'
+DEFAULT_OUT = RUNS_ROOT / 'calibration/20261009_historical_corner_expansion'
 OFFSETS = np.array([(v - 4, u - 4) for v in range(9) for u in range(9)
                     if (v == 4 or u == 4) and max(abs(v - 4), abs(u - 4)) <= 3])
 PAGES = ((OFFSETS[:, 0] + 4) * 9 + OFFSETS[:, 1] + 4).astype(int)
@@ -447,7 +451,7 @@ def evaluate_dataset(ds, rows, tracking, out):
         if key not in fold_of or track is None:
             skipped.append(dict(key=key, reason="no_paired_reference_roster" if key not in fold_of else "tracking_missing"))
             continue
-        with np.load(track["cache"]) as z:
+        with np.load(resolve_runtime_path(track["cache"])) as z:
             pts = z["tracked"].astype(float)
             seed_ok = z["seed_valid"].astype(bool)
         ref = refs[(fold_of[key], key)]

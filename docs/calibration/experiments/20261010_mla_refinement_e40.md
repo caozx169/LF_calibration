@@ -182,10 +182,10 @@
 独立校验入口：[validation_v2_final.json](../evidence/20261010_mla_refinement_e40/eval/validation_v2_final.json)；汇总复算：[synthesis/validation.json](../evidence/20261010_mla_refinement_e40/synthesis/validation.json)；[K/T复算](../evidence/20261010_mla_refinement_e40/eval/intrinsic/validation.json)。
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e40_mla_refinement/mla_refine_register_e40.py --extra-index tmp/calibration/20261010_mla_refinement_e40/local/candidate_index.json tmp/calibration/20261010_mla_refinement_e40/grid/candidate_index.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase extract --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase evaluate --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase intrinsic --candidate-manifest tmp/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/e40_mla_refinement/mla_refine_register_e40.py --extra-index runs/calibration/20261010_mla_refinement_e40/local/candidate_index.json runs/calibration/20261010_mla_refinement_e40/grid/candidate_index.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase extract --candidate-manifest runs/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase evaluate --candidate-manifest runs/calibration/20261010_mla_refinement_e40/candidate_manifest.json
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_eval_e40.py --phase intrinsic --candidate-manifest runs/calibration/20261010_mla_refinement_e40/candidate_manifest.json
 C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 -B scripts/calibration_validation/common/mla_refine_synthesis_e40.py
 ```
 

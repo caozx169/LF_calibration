@@ -34,7 +34,7 @@ def main():
     depth = H.combine(root / "depth_holdout") if (root / "depth_holdout").is_dir() else pd.DataFrame()
     rows = []
     for ds, olddir in OLD.items():
-        old = pd.read_csv(H.ROOT / "tmp/calibration" / olddir / "per_frame_metrics.csv")
+        old = pd.read_csv(H.ROOT / 'runs/calibration' / olddir / "per_frame_metrics.csv")
         old.eval_ref = old.eval_ref.str.replace("eval_", "", regex=False)
         new = pd.read_csv(root / ds / "per_frame.csv")
         for tr in ("pnp", "sl"):

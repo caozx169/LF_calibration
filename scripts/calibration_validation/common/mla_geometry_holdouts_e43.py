@@ -5,6 +5,8 @@ core9 observations, SL Z, archived K/T and 8-view2D3x4 complexity stay frozen.
 The E41 formal common training eligibility is retained for regression parity.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import gc
@@ -21,8 +23,8 @@ import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 import scripts.calibration_validation.common.mla_refine_eval_e40 as e40
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump,write_csv
 
-ROOT=REPO/"tmp/calibration/20261010_mla_holdouts_e43"
-E41=REPO/"tmp/calibration/20261010_mla_components_e41"
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_holdouts_e43'
+E41=RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 PROTOCOLS=("index5","depth3","fov3")
 
 

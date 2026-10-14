@@ -5,6 +5,8 @@ No RAW extraction, coordinate blending, ordinary/mixed-scene fitting or producti
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -24,9 +26,9 @@ import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 import scripts.calibration_validation.common.mla_refine_eval_e40 as e40
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump,write_csv
 
-ROOT=REPO/'tmp/calibration/20261010_mla_local_joint_e44'
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_local_joint_e44'
 OUT=ROOT/'joint'
-E43=REPO/'tmp/calibration/20261010_mla_holdouts_e43'
+E43=RUNS_ROOT / 'calibration/20261010_mla_holdouts_e43'
 NAMES=('ideal_current','local_half_current','local_full_current')
 ALPHAS=np.array([0.,.5,1.])
 GAMMAS=(0.,.1,1.)

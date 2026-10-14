@@ -1,4 +1,8 @@
 """Read cached SL observations only; no LF pose, metric board fit or model."""
+
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 from pathlib import Path
@@ -37,7 +41,7 @@ def refresh_aggregates(output):
         lengths, residuals = [], []
         for row in rows:
             if eligible(row):
-                with np.load(row['output_npz']) as z:
+                with np.load(resolve_runtime_path(row['output_npz'])) as z:
                     lengths.extend(z['adjacent_lengths'])
                     residuals.extend(np.abs(z['plane_signed_residual']))
         all_lengths.extend(lengths)
@@ -62,7 +66,7 @@ def endpoint_summary(output):
                                  'row_endpoint_distances', 'col_endpoint_distances',
                                  'row_endpoint_per_10', 'col_endpoint_per_7']}
         manifest = json.loads((output/'summary.json').read_text(encoding='utf-8'))
-        files = [Path(s['output_npz']) for s in manifest['samples'] if s['key'].startswith(name+'/')
+        files = [Path(resolve_runtime_path(s['output_npz'])) for s in manifest['samples'] if s['key'].startswith(name+'/')
                  and eligible(s)]
         for path in files:
             with np.load(path) as data:
@@ -188,7 +192,7 @@ def measure(gray_path, output, pattern=(11, 8), matlab_first=False, require_patt
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-root', type=Path, default=Path('D:/BBNC/Dataset/20251222/depth_cache'))
-    ap.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[3] / 'tmp/calibration/20260930_reference_checks/sl_native')
+    ap.add_argument('--output', type=Path, default=RUNS_ROOT / 'calibration/20260930_reference_checks/sl_native')
     ap.add_argument('--sets', nargs='+', default=['checkerboard','checkerboard2'])
     ap.add_argument('--pattern', nargs=2, type=int, default=[11,8])
     ap.add_argument('--matlab-first', action='store_true', help='Use saved auto-pattern MATLAB detections; missing detections remain failures')
@@ -223,7 +227,7 @@ def main():
     vals = []
     for s in report['samples']:
         if eligible(s):
-            with np.load(s['output_npz']) as d:
+            with np.load(resolve_runtime_path(s['output_npz'])) as d:
                 vals.extend(d['adjacent_lengths'])
     report['aggregate_adjacent_length'] = stats(vals)
     report['by_set'] = {}
@@ -233,7 +237,7 @@ def main():
         for row in rows:
             if not eligible(row):
                 continue
-            with np.load(row['output_npz']) as data:
+            with np.load(resolve_runtime_path(row['output_npz'])) as data:
                 lengths.extend(data['adjacent_lengths'])
                 residuals.extend(np.abs(data['plane_signed_residual']))
         report['by_set'][name] = {

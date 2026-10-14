@@ -10,14 +10,14 @@ CONFIG = {
         "checkerboard_sets": [
             {
                 "name": "checkerboard",
-                "input_root": r"D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\checker",
+                "input_root": 'D:\\BBNC\\LF_calibration_v2\\scratch\\raw_20260604_valid\\checker',
                 "preprocess_dir": r"D:\BBNC\Dataset\20260604\checker_remap",
             },
         ],
         "real_sets": [
             {
                 "name": "psf",
-                "input_root": r"D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\psf",
+                "input_root": 'D:\\BBNC\\LF_calibration_v2\\scratch\\raw_20260604_valid\\psf',
                 "output_dir": r"D:\BBNC\Dataset\20260604\psf_remap",
             },
         ],

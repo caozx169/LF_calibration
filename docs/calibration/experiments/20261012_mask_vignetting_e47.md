@@ -33,7 +33,7 @@
 ## 复跑
 
 ```powershell
-C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e47_mask_vignetting/mask_vignetting_check_e47.py --output tmp/calibration/20261012_mask_vignetting_e47_repeat
+C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/e47_mask_vignetting/mask_vignetting_check_e47.py --output runs/calibration/20261012_mask_vignetting_e47_repeat
 ```
 
 输出目录须为新目录。小证据：[summary.json](20261012_mask_vignetting_e47/summary.json)。

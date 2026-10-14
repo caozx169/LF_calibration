@@ -6,6 +6,8 @@ identified spatial calibrations. Global poly2 is an explicit prior candidate.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -24,7 +26,7 @@ import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 from algorithms.robust_linear import fast_robust_linear
 from scripts.calibration_validation.common.flatfield_scene_e39 import dump,write_csv
 
-ROOT=REPO/"tmp/calibration/20261011_texture_angular_e46/spatial"
+ROOT=RUNS_ROOT / 'calibration/20261011_texture_angular_e46/spatial'
 MODELS=("curve","bilinear3x4","poly2")
 LABELS=("TL","TR","BL","BR")
 

@@ -7,6 +7,8 @@ the existing forward query kernel and independently evaluate nuisance scores.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
 import argparse
 import csv
 import gc
@@ -123,7 +125,7 @@ def photo_source_records(frames,selected):
     """Replay seed38 in original full-family order, retaining no large stacks."""
     rng=np.random.default_rng(38);records=[];examples={};maxpoints=1152
     for index,frame in enumerate(frames):
-        with tifffile.TiffFile(frame["views_path"]) as tif:
+        with tifffile.TiffFile(resolve_runtime_path(frame["views_path"])) as tif:
             center=tif.pages[int(frame["center_page_zero"])].asarray().astype(np.float32)
         center*=float(frame["intensity_scale"])
         z=tifffile.imread(frame["depth_path"]).astype(np.float32);h,w=frame["shape_hw"]

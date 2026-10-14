@@ -4,7 +4,7 @@ function export_legacy_sl_camera_observations(outputDir, group)
 % *_interp and depth sidecars are excluded. Center page 5 corresponds to
 % raw 81-view page 41 per legacy main.m and script/extractview.m.
     repo = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
-    if nargin < 1, outputDir = fullfile(repo,'tmp','calibration','20260930_all_sl'); end
+    if nargin < 1, outputDir = fullfile(repo,'runs','calibration','20260930_all_sl'); end
     if nargin < 2, group='recent'; end
     if ~isfolder(outputDir), mkdir(outputDir); end
     ids = {'20250802','20250813','20250820','20250901','20250903'};

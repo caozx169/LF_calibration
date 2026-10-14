@@ -6,6 +6,8 @@ all five CPU datasets and final paired tables complete.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -18,7 +20,7 @@ import numpy as np
 from scipy.stats import wilcoxon
 
 REPO=Path(__file__).resolve().parents[3]
-ROOT=REPO/'tmp/calibration/20261011_texture_angular_e46/texture_cpu'
+ROOT=RUNS_ROOT / 'calibration/20261011_texture_angular_e46/texture_cpu'
 DATASETS=('20251031','20251222','20260524','20260526','20260526_2')
 CONTRASTS=(('free_corner','linear_corner'),('free_geometry','linear_geometry'),
     ('free_joint5','linear_joint5'),('free_joint005','linear_joint005'),

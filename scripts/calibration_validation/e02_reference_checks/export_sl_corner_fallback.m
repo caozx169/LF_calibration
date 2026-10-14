@@ -3,7 +3,7 @@ function export_sl_corner_fallback(outputRoot)
 % Reads cached SL grayscale only. Never runs calibration or writes production.
     if nargin < 1
       outputRoot = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), ...
-        'tmp', 'calibration', '20260930_reference_checks', 'sl_native');
+        'runs', 'calibration', '20260930_reference_checks', 'sl_native');
     end
     report = jsondecode(fileread(fullfile(outputRoot, 'summary.json')));
     for i = 1:numel(report.samples)

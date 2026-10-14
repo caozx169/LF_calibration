@@ -1,6 +1,8 @@
 """E42 White-only continuous-center candidates and known-pupil experiments."""
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import json
 from pathlib import Path
@@ -18,8 +20,8 @@ from algorithms.raw_calib.mla_grid_components import ncc_map, fit_indexed_affine
 from algorithms.raw_calib.mla_continuous import subpixel_ncc_peak, continuous_circle, integrated_pupil
 from scripts.calibration_validation.common.mla_local_refine_e40 import dump, csvwrite, q, read_image, render_integrated, selected_exposures
 
-ROOT = REPO / "tmp/calibration/20261010_mla_phase_e42"
-E41 = REPO / "tmp/calibration/20261010_mla_components_e41"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_phase_e42'
+E41 = RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 SOURCES = ("20251222", "20260319", "20260524", "20260526", "20260526_2")
 DATASETS = ("20251031", "20251222", "20260524", "20260526", "20260526_2")
 METHODS = ("continuous_ncc_circle_current", "iterated_circle_current", "integrated_pupil_current")

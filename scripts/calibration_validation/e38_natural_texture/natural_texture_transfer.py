@@ -6,6 +6,8 @@ all target natural scenes remain outside fitting. Mirror/lens differences are
 retained as optical-state conditions, not treated as removable by coordinates.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import json
@@ -15,7 +17,7 @@ from scipy.stats import wilcoxon
 from scripts.calibration_validation.common.texture_sl_corner_bridge import sample_field,fit_global_curve
 from scripts.calibration_validation.common.natural_texture_tracker import cached_track_frame,evaluate,reflect_field_and_views
 
-ROOT=Path(__file__).resolve().parents[3]/"tmp/calibration/20261009_natural_texture_e38"
+ROOT=RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 PAIRS=[("20251031","20251222"),("20251222","20251031"),
        ("20260526","20260526_2"),("20260526_2","20260526")]
 

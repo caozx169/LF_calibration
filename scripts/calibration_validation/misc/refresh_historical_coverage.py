@@ -6,6 +6,8 @@ the report, actual batch subset and metric boundary; E never means passed.
 
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 DOC = REPO / "docs/calibration"
-TMP = REPO / "tmp/calibration"
+TMP = RUNS_ROOT / 'calibration'
 DATE = "2026-10-09"
 PUBLISH_DATE = "2026-10-11"
 CHECKS = ["white_mla", "kd", "independent_pnp", "native_reference",

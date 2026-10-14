@@ -7,6 +7,10 @@ arrays are memory-mapped, never loaded together or rewritten.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import collections
 import csv
@@ -23,7 +27,7 @@ import torch
 import torch.nn.functional as F
 
 ROOT=Path(__file__).resolve().parents[3]
-OUT=ROOT/'tmp/calibration/20261009_texture_sl_e37/legacy_replay'
+OUT=RUNS_ROOT / 'calibration/20261009_texture_sl_e37/legacy_replay'
 DATASETS=('20241013','20241111','20241126')
 SIDE_PAGES=(0,2)
 RAW9=(22,31,38,39,40,41,42,49,58)
@@ -333,7 +337,7 @@ def diagnose():
             last_dataset=dataset
         dr=tifffile.imread(frame['depth_raw_path']);df=tifffile.imread(frame['depth_fill_path'])
         rm=np.isfinite(dr)&(dr>0);fm=np.isfinite(df)&(df>0)
-        with tifffile.TiffFile(frame['views_path']) as tf:
+        with tifffile.TiffFile(resolve_runtime_path(frame['views_path'])) as tf:
             pages=len(tf.pages);center_k=6 if pages==13 else 4
             center=tf.pages[center_k].asarray()
         row={'dataset':dataset,'key':key,'views_path':frame['views_path'],'shape_hw':list(center.shape),'pages':pages,

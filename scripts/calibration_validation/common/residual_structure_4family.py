@@ -49,7 +49,7 @@ N_SPLITS = 200
 MIN_CELL = 8          # min samples for a (block,view) cell median
 RNG = np.random.default_rng(20261007)
 
-PER_FRAME_JSON = r"tmp\calibration\20260930_all_sl\{ds}\extrinsic_verified\per_frame.json"
+PER_FRAME_JSON = 'runs\\calibration\\20260930_all_sl\\{ds}\\extrinsic_verified\\per_frame.json'
 
 
 def robust_std(x):
@@ -269,7 +269,7 @@ def analyze_family(ds, frames, meta):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=r"tmp\calibration\20261007_residual_structure_4family")
+    ap.add_argument("--out", default='runs\\calibration\\20261007_residual_structure_4family')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)

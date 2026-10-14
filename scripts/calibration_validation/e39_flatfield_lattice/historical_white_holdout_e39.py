@@ -6,6 +6,8 @@ written.  Exposure-model residuals are not measured temporal camera noise.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -20,7 +22,7 @@ REPO = Path(__file__).resolve().parents[3]
 from algorithms.preprocess.view_sampling import estimate_lattice_unit_vectors
 from configs.contracts import load_config, resolve_viewidxs
 
-OUT = REPO / "tmp/calibration/20261010_flatfield_lattice_e39/white"
+OUT = RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/white'
 DATES = ("20251222", "20260319", "20260524", "20260526", "20260526_2")
 UV = np.array([[v, u] for v in range(-4, 5) for u in range(-4, 5)])
 GROUPS = dict(all81=np.arange(81), center25=np.array(resolve_viewidxs("center5x5", 9)),

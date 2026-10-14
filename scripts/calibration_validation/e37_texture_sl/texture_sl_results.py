@@ -1,5 +1,7 @@
 """Summarize E37's existing fitted outputs; no fitting or inference."""
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import csv
 import json
 from pathlib import Path
@@ -9,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[3] / "tmp/calibration/20261009_texture_sl_e37"
+ROOT = RUNS_ROOT / 'calibration/20261009_texture_sl_e37'
 METHODS = ["raw", "corner_scalar", "corner_vector", "corner_geometry_l1", "corner_joint", "texture_zero", "corner_texture", "corner_texture_fine"]
 
 

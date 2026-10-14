@@ -46,7 +46,7 @@ from scripts.calibration_validation.common.corner_2x2_half_table import (  # noq
     load_observer, load_references, metrics_of,
 )
 
-NPZ_DIR = Path(r"tmp/calibration/20261002_model_2x2_column/npz_prefield")
+NPZ_DIR = Path('runs/calibration/20261002_model_2x2_column/npz_prefield')
 ALL44 = [f"{i:05d}" for i in (2, 3, *range(5, 47))]
 
 
@@ -80,7 +80,7 @@ def zhat_from_D(D: np.ndarray, a: float, c: float) -> np.ndarray:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--npz", default=str(NPZ_DIR))
-    ap.add_argument("--out", default="tmp/calibration/20261002_model_2x2_column")
+    ap.add_argument("--out", default='runs/calibration/20261002_model_2x2_column')
     args = ap.parse_args()
     npz_dir = Path(args.npz)
     outdir = Path(args.out)
@@ -186,7 +186,7 @@ def main():
     print("model cross-eval done", flush=True)
 
     # ---------------- paired differences vs corner observer (same corners, same refs)
-    corner_dir = Path("tmp/calibration/20260930_corner_2x2_half_table")
+    corner_dir = Path('runs/calibration/20260930_corner_2x2_half_table')
     corner_pc = pd.read_parquet(corner_dir / "per_corner.parquet")
     half_summary = json.loads((corner_dir / "summary.json").read_text(encoding="utf-8"))
     half_fits = half_summary["fits"]

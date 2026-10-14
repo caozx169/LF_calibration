@@ -124,7 +124,7 @@
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase extract
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase evaluate
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/e41_mla_components/mla_components_eval_e41.py --phase intrinsic
-C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261010_mla_components_e41/validation/independent_validation_e41.py --evaluated --label E41_final --out tmp/calibration/20261010_mla_components_e41/validation/final_validation.json
+C:/Users/Admin/.conda/envs/soap/python.exe runs/calibration/20261010_mla_components_e41/validation/independent_validation_e41.py --evaluated --label E41_final --out runs/calibration/20261010_mla_components_e41/validation/final_validation.json
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/mla_components_synthesis_e41.py
 ```
 

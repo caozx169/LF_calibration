@@ -5,6 +5,8 @@ and computes new regional/paired diagnostics. It never reads scene scores.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import gc
 import json
@@ -25,9 +27,9 @@ REPO = Path(__file__).resolve().parents[3]
 from configs.contracts import load_config, raw_asset_paths
 from algorithms.preprocess.view_sampling import build_lattice_sampling_maps
 
-OUT = REPO / "tmp/calibration/20261010_mla_phase_e42/hardware"
-E41 = REPO / "tmp/calibration/20261010_mla_components_e41/exposure/v2_nms9"
-E39 = REPO / "tmp/calibration/20261010_flatfield_lattice_e39/white"
+OUT = RUNS_ROOT / 'calibration/20261010_mla_phase_e42/hardware'
+E41 = RUNS_ROOT / 'calibration/20261010_mla_components_e41/exposure/v2_nms9'
+E39 = RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/white'
 DATES = ("20251222", "20260319", "20260524", "20260526", "20260526_2")
 REGIONS = ("C", "TL", "TR", "BL", "BR")
 LABELS = dict(C="Center", TL="Raw top left", TR="Raw top right", BL="Raw bottom left", BR="Raw bottom right")
@@ -408,7 +410,7 @@ def anchors():
 
 def complete_delivery(summary):
     # Header/provenance completion uses input identity only, never scene scores.
-    manifest_path=REPO/"tmp/calibration/20261010_flatfield_lattice_e39/sources/manifest.json"
+    manifest_path=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/sources/manifest.json'
     frames=json.loads(manifest_path.read_text(encoding="utf8"))["frames"]
     actual_whites=0
     for row in summary["mapping"]:

@@ -1,6 +1,8 @@
 """Reproduce E25 algebra, synthetic-image and archived-reference anchors."""
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
 import json
 from pathlib import Path
 
@@ -51,7 +53,7 @@ def main():
         row = dict(dataset="synthetic", key=str(slope), source_file=str(path), selected_file=str(path),
                    selected_info=H.inspect_tiff(path), seed_xy=pts.tolist(), seed_valid=[True]*len(pts))
         tracked = H.track_one(row, root)
-        with np.load(tracked["cache"]) as cache:
+        with np.load(resolve_runtime_path(tracked["cache"])) as cache:
             observed = H.disparity(cache["tracked"].astype(float))
         synthetic.append(dict(expected_px_per_step=slope, median=float(np.nanmedian(observed)),
                               p95_abs_error=float(np.nanpercentile(np.abs(observed-slope), 95)),

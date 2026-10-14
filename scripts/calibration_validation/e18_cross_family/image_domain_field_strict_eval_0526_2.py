@@ -43,8 +43,8 @@ from scripts.calibration_validation.common.corner_correction_0526_2 import (  # 
     load_observer_family,
 )
 
-E18 = Path("tmp/calibration/20261005_0526_2_image_field")
-STAGE_A = Path("tmp/calibration/20261005_0526_2_corner_field")
+E18 = Path('runs/calibration/20261005_0526_2_image_field')
+STAGE_A = Path('runs/calibration/20261005_0526_2_corner_field')
 GROUPS = ("raw", "zero", "field_pnp", "field_sl")
 BRANCHES = ("field_pnp", "field_sl")
 

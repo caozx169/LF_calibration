@@ -29,7 +29,7 @@ from scripts.calibration_validation.common.corner_correction_0526_2 import (  # 
     load_observer_family,
 )
 
-OUT = Path("tmp/calibration/20261005_0526_2_image_field")
+OUT = Path('runs/calibration/20261005_0526_2_image_field')
 # 81-page stack order (row-major, first coord = v, -4..4); same layout as 1222
 SOURCE81 = [[v, u] for v in range(-4, 5) for u in range(-4, 5)]
 

@@ -4,7 +4,7 @@ import csv,json,argparse
 import cv2
 import numpy as np
 
-BASE=Path(r'D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_all_sl')
+BASE=Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20260930_all_sl')
 _ap=argparse.ArgumentParser(description=__doc__);_ap.add_argument('--source',type=Path,default=BASE/'p16_20260924_230215');_ap.add_argument('--output',type=Path,default=BASE/'P16_20260924_charuco_native');_args=_ap.parse_args()
 SRC=_args.source
 OUT=_args.output

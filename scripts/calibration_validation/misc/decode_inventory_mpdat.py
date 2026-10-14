@@ -1,4 +1,6 @@
 """Isolated file-only MPDAT decoding. Never creates/opens a sensor."""
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 import subprocess
@@ -6,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT=Path(r'D:\BBNC\LF_calibration_v2')
-ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--groups',nargs='*');ap.add_argument('--worker',type=int);ap.add_argument('--inventory',type=Path,default=ROOT/'tmp/calibration/20260930_all_sl/source_inventory.json');args=ap.parse_args()
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--groups',nargs='*');ap.add_argument('--worker',type=int);ap.add_argument('--inventory',type=Path,default=RUNS_ROOT / 'calibration/20260930_all_sl/source_inventory.json');args=ap.parse_args()
 BASE=args.inventory.parent
 inventory=json.loads(args.inventory.read_text(encoding='utf-8'))
 items=inventory['decode_candidates']

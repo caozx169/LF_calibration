@@ -124,7 +124,7 @@ raw **0.0826px** → img_field_pnp **0.0565px** / img_field_sl **0.0544px**(收�
 # 冻结标定包(本地)
 C:\Users\Admin\.conda\envs\soap\python.exe scripts/calibration_validation/e13_pointboard_independent/pointboard_independent_package.py
 # 本地warp 158栈(生产语义;GPU约4分钟)
-C:\Users\Admin\.conda\envs\soap\python.exe tmp/calibration/20261004_pointboard_independent/warp_stacks_local.py
+C:\Users\Admin\.conda\envs\soap\python.exe runs/calibration/20261004_pointboard_independent/warp_stacks_local.py
 # 上传+远端推理(A1003,GPU4,约3分钟;yaml须save_visualization: true否则npz不落盘)
 bash tmp/calibration/20261004_pointboard_independent/upload_e13.sh
 tr -d '\r' < tmp/calibration/20261004_pointboard_independent/run_e13_evals.sh | ssh a1003 "bash -s"

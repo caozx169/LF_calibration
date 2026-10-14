@@ -6,6 +6,10 @@ per-input encoding, physical feature/corner identities and core9 stay fixed.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import gc
 import json
@@ -26,19 +30,19 @@ from algorithms.preprocess.no_scan_preprocess import _fill_nan_stack,_load_bad_m
 from scripts.calibration_validation.common.flatfield_scene_e39 import remap,encode,lk,refine,sample,dump,write_csv,fast_robust_linear
 import scripts.calibration_validation.common.texture_sl_corner_bridge as bridge
 
-ROOT=REPO/"tmp/calibration/20261010_mla_refinement_e40"
-E38=REPO/"tmp/calibration/20261009_natural_texture_e38"
-E39=REPO/"tmp/calibration/20261010_flatfield_lattice_e39"
+ROOT=RUNS_ROOT / 'calibration/20261010_mla_refinement_e40'
+E38=RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
+E39=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39'
 DATASETS=("20251031","20251222","20260524","20260526","20260526_2")
 PATCH_RADIUS=2
 PATCH_OFFSETS=np.array([(x,y) for y in range(-PATCH_RADIUS,PATCH_RADIUS+1) for x in range(-PATCH_RADIUS,PATCH_RADIUS+1)],np.float32)
 
 
-def load(path):return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+def load(path):return json.loads(resolve_runtime_path(path).read_text(encoding="utf-8-sig"))
 
 
 def resolve_grid_path(value,manifest_path):
-    p=Path(value)
+    p=resolve_runtime_path(value)
     return p if p.is_absolute() else Path(manifest_path).resolve().parent/p
 
 
@@ -98,7 +102,7 @@ class CandidateDecoder:
         self.maps={};self.white={};self.meta={}
         uv81=np.stack(np.unravel_index(np.arange(81),(9,9)),-1)-4
         for c in spec["candidates"]:
-            name=c["name"];grid=np.load(c["grid_yx0_path"])
+            name=c["name"];grid=np.load(resolve_runtime_path(c["grid_yx0_path"]))
             if grid.shape!=self.ideal.shape or grid.ndim!=3 or grid.shape[-1]!=2:
                 raise ValueError(f"{name}: candidate must preserve full saved MLA index grid")
             missing=~np.isfinite(grid).all(-1)
@@ -167,7 +171,7 @@ def extract(args,specs):
             if raw is None:raise ValueError("Bound RAW cannot be decoded")
             raw=raw.astype(np.float32)
             reference=old[(dataset,key)]
-            with tifffile.TiffFile(reference["views_path"]) as tif:
+            with tifffile.TiffFile(resolve_runtime_path(reference["views_path"])) as tif:
                 public=np.stack([tif.pages[int(p)].asarray() for p in decoder.pages])
             if tuple(public.shape[1:])!=decoder.hw:raise ValueError("Fixed source and lattice output domains differ")
             if frame["set_type"]=="real":
@@ -249,7 +253,7 @@ def inspect(args,specs):
         frames,corners,keys,uv=source_roster(dataset)
         assets=raw_asset_paths(load_config("configs.dataset_"+dataset));ideal=np.load(assets["mla_centers_ideal"])
         for c in spec["candidates"]:
-            p=Path(c["grid_yx0_path"]);exists=p.exists();shape=invalid=None
+            p=Path(resolve_runtime_path(c["grid_yx0_path"]));exists=p.exists();shape=invalid=None
             if exists:
                 a=np.load(p,mmap_mode="r");shape=list(a.shape);invalid=int((~np.isfinite(a).all(-1)).sum())
                 if a.shape!=ideal.shape:raise ValueError("Candidate full-grid identity shape differs")

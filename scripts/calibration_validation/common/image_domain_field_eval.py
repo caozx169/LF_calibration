@@ -58,10 +58,10 @@ from scripts.calibration_validation.common.corner_2x2_half_table import (  # noq
 )
 from scripts.calibration_validation.common.model_2x2_column import load_model_disp, sample_model_D, zhat_from_D  # noqa: E402
 
-E12 = Path("tmp/calibration/20261004_image_domain_field")
+E12 = Path('runs/calibration/20261004_image_domain_field')
 GROUPS = ("raw", "zero", "field_pnp", "field_sl")
 NPZ_OF = {
-    "raw": Path("tmp/calibration/20261002_model_2x2_column/npz_prefield"),
+    "raw": Path('runs/calibration/20261002_model_2x2_column/npz_prefield'),
     "zero": E12 / "npz_zero",
     "field_pnp": E12 / "npz_field_pnp",
     "field_sl": E12 / "npz_field_sl",

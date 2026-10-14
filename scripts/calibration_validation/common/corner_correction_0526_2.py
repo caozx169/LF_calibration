@@ -38,9 +38,9 @@ import scripts.calibration_validation.common.corner_2x2_half_table as C  # noqa:
 
 DATASET = "20260526_2"
 FIELD_CAL = r"D:\BBNC\Dataset\20260526_2\field_calib_assets\field_calibration.mat"
-MODELS = r"tmp\calibration\20260930_all_sl\20260526_2\extrinsic_verified\models.json"
-OBS = r"tmp\calibration\20260930_all_sl\camera_observations.json"
-SL_DIR = r"tmp\calibration\20260930_all_sl\20260526_2\sl_native"
+MODELS = 'runs\\calibration\\20260930_all_sl\\20260526_2\\extrinsic_verified\\models.json'
+OBS = 'runs\\calibration\\20260930_all_sl\\camera_observations.json'
+SL_DIR = 'runs\\calibration\\20260930_all_sl\\20260526_2\\sl_native'
 DEPTH_GATE = (650.0, 1450.0)
 EXPECTED_MAE = 2.398  # 0526_2 protocol frame-equal Z MAE (all-SL extrinsic table)
 
@@ -67,7 +67,7 @@ def load_observer_family(field_cal_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=r"tmp\calibration\20261005_0526_2_corner_field")
+    ap.add_argument("--out", default='runs\\calibration\\20261005_0526_2_corner_field')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)

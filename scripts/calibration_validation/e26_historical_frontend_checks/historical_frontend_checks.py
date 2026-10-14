@@ -8,6 +8,8 @@ not physical optical-center accuracy or metric depth accuracy.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT, SCRATCH_ROOT
+
 import argparse
 import csv
 import importlib
@@ -41,7 +43,7 @@ ROOT_INVENTORIES = [
 RAW_NAMES = ["slope_map.tif", "bias_map.tif", "fits_map.tif",
              "mla_centers_ideal.npy", "mla_centers_local.npy",
              "sensor_bad_mask.tif", "cmos_bad_pixel_map.tif", "full_img_mask.tif"]
-OUTPUT = REPO / "tmp/calibration/20261009_historical_frontend_checks"
+OUTPUT = RUNS_ROOT / 'calibration/20261009_historical_frontend_checks'
 
 
 def read_json(path):
@@ -324,8 +326,8 @@ def photometric_metrics(configs):
     paths = set()
     for cfg in configs:
         paths.add(cfg["paths"]["field_calib"]["asset_dir"] / "photometric_field_refine_summary.json")
-    paths.update((REPO / "tmp/photometric_candidates_fixed_field_heldout").glob("*_summary.json"))
-    paths.update((REPO / "tmp/photometric_ablation_20260529").glob("*.json"))
+    paths.update((SCRATCH_ROOT / 'photometric_candidates_fixed_field_heldout').glob("*_summary.json"))
+    paths.update((SCRATCH_ROOT / 'photometric_ablation_20260529').glob("*.json"))
     results = []
     for p in sorted(paths):
         if not p.exists():

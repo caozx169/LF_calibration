@@ -8,6 +8,8 @@ test images fit only their board pose. Original E01/E38 outputs stay unchanged.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -22,10 +24,10 @@ REPO=Path(__file__).resolve().parents[3]
 from scripts.calibration_validation.common.compare_extrinsic_objectives import load_inputs
 from scripts.calibration_validation.common.validate_pnp_sl_reference import calibrate,evaluate,fit_extrinsic,pnp,clean,self_check
 
-ROOT=REPO/"tmp/calibration/20261010_flatfield_lattice_e39"
+ROOT=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39'
 OUT=ROOT/"sources/intrinsic_refit"
-E38=REPO/"tmp/calibration/20261009_natural_texture_e38/inputs"
-OLD=REPO/"tmp/calibration/20260930_all_sl"
+E38=RUNS_ROOT / 'calibration/20261009_natural_texture_e38/inputs'
+OLD=RUNS_ROOT / 'calibration/20260930_all_sl'
 DATASETS=("20251031","20251222","20260524","20260526","20260526_2")
 PRIORITY=("ideal__current","local__current","smooth__current","ideal__none",
           "ideal__full","ideal__bias_current","ideal__cap2_all")

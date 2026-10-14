@@ -4,7 +4,7 @@ function export_camera_observations(outputDir)
 % Source pixel coordinates are retained in MATLAB's original convention.
     repo = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
     if nargin < 1
-        outputDir = fullfile(repo, 'tmp', 'calibration', '20260930_reference_checks');
+        outputDir = fullfile(repo, 'runs', 'calibration', '20260930_reference_checks');
     end
     if ~exist(outputDir, 'dir'), mkdir(outputDir); end
     ids = {'20251031', '20251222', '20260524', '20260526', '20260526_2', '20260604'};

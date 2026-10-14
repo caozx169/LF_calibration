@@ -4,12 +4,14 @@ No numerical recomputation. Completed data packages are copied inside the
 isolated E38 root, with unique dataset/frame/method ownership checked first.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import csv
 import json
 import shutil
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[3]/"tmp/calibration/20261009_natural_texture_e38"
+ROOT=RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 
 
 def read_rows(path):

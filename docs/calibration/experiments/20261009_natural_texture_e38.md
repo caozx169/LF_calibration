@@ -121,7 +121,7 @@
 
 ## 复跑入口
 
-仓库根`D:/BBNC/LF_calibration_v2`，Python使用`C:/Users/Admin/.conda/envs/soap/python.exe`。所有输出都在`tmp/calibration/20261009_natural_texture_e38/`；脚本`--help`列出选批/方法和可恢复计算选项。
+仓库根`D:/BBNC/LF_calibration_v2`，Python使用`C:/Users/Admin/.conda/envs/soap/python.exe`。所有输出都在`runs/calibration/20261009_natural_texture_e38/`；脚本`--help`列出选批/方法和可恢复计算选项。
 
 ```powershell
 & C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/natural_texture_joint.py --self-test

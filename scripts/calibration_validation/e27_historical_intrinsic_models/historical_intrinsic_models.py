@@ -8,6 +8,8 @@ The stored calibration and the raw images are never changed.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import json
 import sys
@@ -23,7 +25,7 @@ from scripts.calibration_validation.common.compare_extrinsic_objectives import l
 from scripts.calibration_validation.common.validate_pnp_sl_reference import dump, evaluate, project
 
 ROOT = Path(__file__).resolve().parents[3]
-CACHE = ROOT / 'tmp/calibration/20260930_all_sl'
+CACHE = RUNS_ROOT / 'calibration/20260930_all_sl'
 VARIANTS = ('radial2_anchor', 'pinhole', 'radial2_tangent', 'radial2_center_pp')
 CONFLICTS = {'20241025', '20241126', '20250414', 'legacy_tmp'}
 
@@ -250,7 +252,7 @@ def finish(out, results, grouped):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--datasets', nargs='*')
-    ap.add_argument('--out', type=Path, default=ROOT/'tmp/calibration/20261009_historical_intrinsic_models')
+    ap.add_argument('--out', type=Path, default=RUNS_ROOT / 'calibration/20261009_historical_intrinsic_models')
     args = ap.parse_args()
     cv2.setNumThreads(1)
     args.out.mkdir(parents=True, exist_ok=True)

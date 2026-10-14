@@ -59,7 +59,7 @@
 ```bash
 C:/Users/Admin/.conda/envs/soap/python.exe scripts/calibration_validation/common/residual_structure_4family.py
 # 复审补算（视角均值口径离散度，2026-10-08）：
-C:/Users/Admin/.conda/envs/soap/python.exe tmp/calibration/20261008_e20_addendum/view_averaged_dispersion.py
+C:/Users/Admin/.conda/envs/soap/python.exe runs/calibration/20261008_e20_addendum/view_averaged_dispersion.py
 ```
 
 产物：`summary.json`（逐视角均值/离散、折半相关分布、方差拆分、帧级回归、放大系数表、帧级明细）、`four_family_panels.png`、`view_averaged_dispersion.json`（复审补算，逐视角与视角均值两种口径的胞内离散度；per-view锚与summary.json逐值一致）。

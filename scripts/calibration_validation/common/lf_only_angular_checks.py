@@ -5,6 +5,8 @@
 reported there. No source image/parameter is modified; no depth sensor is used.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import csv
 import json
@@ -20,7 +22,7 @@ from scipy.stats import spearmanr
 import tifffile
 
 REPO=Path(__file__).resolve().parents[3]
-OUT=REPO/"tmp/calibration/20261009_lf_only_angular_checks"
+OUT=RUNS_ROOT / 'calibration/20261009_lf_only_angular_checks'
 NATIVE=Path("D:/BBNC/Dataset")
 UV=np.array([[-2,0],[-1,0],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,0],[2,0]],float)
 PAGE169=((UV[:,0]+6)*13+UV[:,1]+6).astype(int)

@@ -7,6 +7,8 @@ that observed delta. A side-image query is therefore center + D*uv + field.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -21,7 +23,7 @@ import torch.nn.functional as F
 from scipy.stats import wilcoxon
 
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_OUT = REPO / "tmp/calibration/20261009_texture_sl_e37"
+DEFAULT_OUT = RUNS_ROOT / 'calibration/20261009_texture_sl_e37'
 
 
 def field_query(field, xy, shape_hw):

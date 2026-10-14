@@ -6,6 +6,8 @@ are native zero-based raw sensor YX in the exported full grids.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -26,7 +28,7 @@ REPO=Path(__file__).resolve().parents[3]
 from configs.contracts import load_config
 from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 
-OUT=REPO/"tmp/calibration/20261010_mla_refinement_e40/local"
+OUT=RUNS_ROOT / 'calibration/20261010_mla_refinement_e40/local'
 DATES=("20251222","20260319","20260524","20260526","20260526_2")
 ANGLES=np.arange(48)*2*np.pi/48
 DIRECTIONS=np.c_[np.cos(ANGLES),np.sin(ANGLES)]
@@ -392,7 +394,7 @@ def evaluate_grid(coeff,kind,shape):
 
 
 def selected_exposures(date):
-    prior=REPO/"tmp/calibration/20261010_flatfield_lattice_e39/white"/date
+    prior=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/white'/date
     source=json.loads((prior.parent/(date+"_summary.json")).read_text())
     a=np.load(prior/"sampled_input.npz",allow_pickle=False)
     center=(a["y_raw"][:,a["sampler_raw_pixel_index"][40]]*a["sampler_weights"][40]).sum(-1)

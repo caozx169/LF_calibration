@@ -5,6 +5,10 @@ the separate E44 experiment directory; no production parameter is replaced.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import json
 from pathlib import Path
@@ -20,7 +24,7 @@ import scripts.calibration_validation.common.mla_refine_eval_e40 as engine
 import scripts.calibration_validation.common.mla_refine_synthesis_e40 as audit
 from scripts.calibration_validation.common.mla_components_synthesis_e41 import compare_frames, paired
 
-ROOT = REPO / "tmp/calibration/20261010_mla_local_joint_e44"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_local_joint_e44'
 NAMES = ("ideal_current", "local_half_current", "local_full_current")
 DATASETS = engine.DATASETS
 
@@ -40,14 +44,14 @@ def register(root):
         if [r["name"] for r in losses] != list(NAMES):
             raise ValueError("White prior losses must describe the same three candidates")
         ideal = np.load(assets["mla_centers_ideal"], mmap_mode="r")
-        source_ideal = np.load(record["baseline"]["grid_yx0_path"], mmap_mode="r")
+        source_ideal = np.load(resolve_runtime_path(record["baseline"]["grid_yx0_path"]), mmap_mode="r")
         if not np.array_equal(ideal, source_ideal):
             raise ValueError("White source and scene lattice identity differ")
         fixed = [dict(name=NAMES[0], alpha=0., grid_yx0_path=str(assets["mla_centers_ideal"]),
                       nan_fill="reject", role="baseline")]
         for name, alpha in zip(NAMES[1:], (.5, 1.)):
             row = candidates[name]
-            a = np.load(row["grid_yx0_path"], mmap_mode="r")
+            a = np.load(resolve_runtime_path(row["grid_yx0_path"]), mmap_mode="r")
             if a.shape != ideal.shape or not np.isfinite(a).all():
                 raise ValueError("Local candidate must preserve the full finite source index grid")
             fixed.append(dict(row, alpha=alpha, nan_fill="reject", role="candidate"))

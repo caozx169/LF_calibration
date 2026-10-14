@@ -1,4 +1,6 @@
 """Build reviewable dataset tables from explicit finished SL/extrinsic outputs."""
+
+from configs.contracts import resolve_runtime_path
 import argparse
 import json
 import shutil
@@ -72,7 +74,7 @@ def main():
     entries={d['dataset']:d for d in observations['datasets']}
     table=[];records=[]
     for status in statuses:
-        dataset=status['dataset'];out=Path(status['output']);summary=out/'summary.json'
+        dataset=status['dataset'];out=Path(resolve_runtime_path(status['output']));summary=out/'summary.json'
         if not status['status'].startswith('complete') or not summary.exists():
             records.append(dict(dataset=dataset,status=status['status'],reason=status.get('reason'),details=status))
             continue

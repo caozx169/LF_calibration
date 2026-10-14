@@ -74,23 +74,23 @@ FAMILIES = {
     # detection-source families (E23): no production field_calibration.mat;
     # observer rows come from traceable re-detection mats (E22/E23 anchors).
     "20260319": dict(
-        detect_mat=r"D:\BBNC\LF_calibration_v2\tmp\calibration\20261007_0319_detect_anchor\detect\e22_detect_raw.mat",
+        detect_mat='D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261007_0319_detect_anchor\\detect\\e22_detect_raw.mat',
         family_label="small-format (0319/0524 line), detection anchor",
         depth_gate=(1000.0, 2000.0),  # SL z span 1126..1831 mm
         expected_mae=2.975,           # all-SL extrinsic table frame-equal Z MAE
         img_w=609, img_h=407,
     ),
     "20250903": dict(
-        detect_mat=r"D:\BBNC\LF_calibration_v2\tmp\calibration\20261008_0903_detect_anchor\detect\e23_detect_raw.mat",
+        detect_mat='D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261008_0903_detect_anchor\\detect\\e23_detect_raw.mat',
         family_label="65MP 9x9 (2025 September H/D line), detection anchor",
         depth_gate=(1450.0, 2700.0),  # SL z span 1484..2677 mm
         expected_mae=5.21,
         img_w=3111, img_h=2328,
     ),
 }
-MODELS = r"tmp\calibration\20260930_all_sl\{ds}\extrinsic_verified\models.json"
-OBS = r"tmp\calibration\20260930_all_sl\camera_observations.json"
-SL_DIR = r"tmp\calibration\20260930_all_sl\{ds}\sl_native"
+MODELS = 'runs\\calibration\\20260930_all_sl\\{ds}\\extrinsic_verified\\models.json'
+OBS = 'runs\\calibration\\20260930_all_sl\\camera_observations.json'
+SL_DIR = 'runs\\calibration\\20260930_all_sl\\{ds}\\sl_native'
 MATCH_TOL_PX = 0.75
 GRID_NX, GRID_NY = 4, 3
 
@@ -268,7 +268,7 @@ def main():
     args = ap.parse_args()
     ds = args.dataset
     cfg = FAMILIES[ds]
-    outdir = Path(args.out or rf"tmp\calibration\20261007_{ds}_corner_field")
+    outdir = Path(args.out or rf"'runs\\calibration\\20261007_'{ds}_corner_field")
     outdir.mkdir(parents=True, exist_ok=True)
 
     C.DATASET = ds

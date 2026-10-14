@@ -5,6 +5,10 @@ grid is replaced, and alpha=0 is a direct reference to the existing ideal NPY.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -25,8 +29,8 @@ from configs.contracts import load_config,raw_asset_paths
 from scripts.calibration_validation.common.texture_sl_corner_bridge import _bilinear_basis
 from algorithms.robust_linear import robust_linear
 
-OUT=REPO/"tmp/calibration/20261010_mla_local_joint_e44/white"
-SOURCE=REPO/"tmp/calibration/20261010_mla_phase_e42/white"
+OUT=RUNS_ROOT / 'calibration/20261010_mla_local_joint_e44/white'
+SOURCE=RUNS_ROOT / 'calibration/20261010_mla_phase_e42/white'
 DATES=("20251222","20260319","20260524","20260526","20260526_2")
 NAMES={0.:"ideal_current",.5:"local_half_current",1.:"local_full_current"}
 GRID_HW=(5,7)
@@ -261,7 +265,7 @@ def finish_metadata(metadata):
     dc0=np.diff(ideal64,axis=1);dr0=np.diff(ideal64,axis=0)
     checks=[]
     for c in m["candidates"]:
-        grid=np.load(c["grid_yx0_path"])
+        grid=np.load(resolve_runtime_path(c["grid_yx0_path"]))
         distance=np.linalg.norm(grid.astype(float)-ideal64,axis=-1)
         c["displacement_from_savedideal_raw_px"]=q(distance)
         dc=np.diff(grid.astype(float),axis=1);dr=np.diff(grid.astype(float),axis=0)

@@ -1,7 +1,7 @@
 param(
     [string[]]$Dataset = @(),
     [int]$MaxSamples = 0,
-    [string]$OutputRoot = "tmp\agy_real_center_visual_qa",
+    [string]$OutputRoot = "scratch\agy_real_center_visual_qa",
     [string]$CenterViewRoot = "",
     [int]$CenterFrameIndex = 40,
     [string]$PrintTimeout = "8m",

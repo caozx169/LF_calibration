@@ -6,6 +6,8 @@ renormalized before the fixed DN qualification. All samples/failures are kept.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import json
@@ -22,7 +24,7 @@ REPO = Path(__file__).resolve().parents[3]
 from configs.contracts import load_config
 from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 
-OUT = REPO / "tmp/calibration/20261010_flatfield_lattice_e39/lattice"
+OUT = RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/lattice'
 DATASETS = ["20251222", "20260319", "20260524", "20260526", "20260526_2"]
 METHODS = ["circle11", "paraboloid7"]
 PROTOCOL = dict(

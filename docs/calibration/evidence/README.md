@@ -10,3 +10,9 @@
 - **未包括**：登记 `results.yaml` 取数规则读取的源文件仍指向 `tmp/`，那是另一个依赖闭包，尚未迁移。原始图、稠密预测、缓存与拟合中间包不进库。
 
 新实验沿用此规则：报告引用的小表、summary和图复制到这里，大型产物留在 `tmp/`。
+
+## 2026-10-13 工作目录映射
+
+本次整理只移动磁盘工作目录：`tmp/calibration/<路径>` 对应 `runs/calibration/<路径>`，`tmp/mer3_7x7_<目录>/<路径>` 对应 `runs/mer3_7x7_<目录>/<路径>`；其余原仓库 `tmp/<路径>` 对应 `scratch/<路径>`。新实验的中间产物使用 `runs/calibration/`。
+
+以上原路径说明、[MANIFEST.json](MANIFEST.json) 的 original path 字段、E33 asset manifest、登记中的历史路径与选择器保留原值。证据快照的字节和 SHA256 不变。`registry_check.py` 在读取磁盘文件时解析旧路径映射；生成视图仍由它生成。本节是工作目录说明，不改写历史记录。

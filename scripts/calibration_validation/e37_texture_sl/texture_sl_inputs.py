@@ -8,6 +8,8 @@ converted with the source realign/imwriteTFmeta row/column angular contract.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import json
 import re
@@ -21,9 +23,9 @@ from scipy.ndimage import gaussian_filter
 from scipy.optimize import linear_sum_assignment
 
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_OUT = REPO / "tmp/calibration/20261009_texture_sl_e37/inputs"
+DEFAULT_OUT = RUNS_ROOT / 'calibration/20261009_texture_sl_e37/inputs'
 SOURCE_ROOT = Path("D:/BBNC/Dataset")
-OBSERVATIONS = REPO / "tmp/calibration/20260930_all_sl/camera_observations.json"
+OBSERVATIONS = RUNS_ROOT / 'calibration/20260930_all_sl/camera_observations.json'
 DATES = ("20241013", "20241111", "20241126")
 LEGACY = Path("D:/BBNC/LF_calibration")
 # These are asset-version facts established by actual selected-page image

@@ -6,6 +6,10 @@ validation never rewrites a registered array or consumes scene scores.
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import gc
 import hashlib
@@ -27,9 +31,9 @@ from algorithms.raw_calib.mla_grid_components import (
 from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 from scripts.calibration_validation.common.mla_local_refine_e40 import sample_grid,selected_exposures,read_image,render_integrated,dump,csvwrite,q
 
-BASE=REPO/"tmp/calibration/20261010_mla_components_e41/exposure"
+BASE=RUNS_ROOT / 'calibration/20261010_mla_components_e41/exposure'
 OUT=BASE/"v2_nms9"
-GRID=REPO/"tmp/calibration/20261010_mla_refinement_e40/grid"
+GRID=RUNS_ROOT / 'calibration/20261010_mla_refinement_e40/grid'
 DATES=("20251222","20260319","20260524","20260526","20260526_2")
 NAMES=("exposure_robust_affine_current","exposure_robust_spectral_current")
 PROTOCOL=dict(
@@ -192,7 +196,7 @@ def validate(date):
     anchors=[]
     config=load_config("configs.dataset_"+date);ideal=np.load(raw_asset_paths(config)["mla_centers_ideal"])
     for name,model in meta["models"].items():
-        path=Path(model["grid_yx0_path"]);h=hashlib.sha256(path.read_bytes()).hexdigest()
+        path=Path(resolve_runtime_path(model["grid_yx0_path"]));h=hashlib.sha256(path.read_bytes()).hexdigest()
         if h!=model["sha256"]:raise ValueError("Frozen arraychanged")
         c=np.asarray(model["coeff_xy"]);grid=np.load(path)
         if grid.shape!=ideal.shape or not np.isfinite(grid).all():raise ValueError("Grid contractbroken")

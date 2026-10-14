@@ -8,6 +8,8 @@ explicit. Source/public/raw/calibration files are never written.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import csv
 import gc
@@ -25,8 +27,8 @@ import tifffile
 REPO=Path(__file__).resolve().parents[3]
 from configs.contracts import load_config,raw_asset_paths
 
-OUT=REPO/"tmp/calibration/20261010_flatfield_lattice_e39/sources"
-E38=REPO/"tmp/calibration/20261009_natural_texture_e38/inputs/manifest.json"
+OUT=RUNS_ROOT / 'calibration/20261010_flatfield_lattice_e39/sources'
+E38=RUNS_ROOT / 'calibration/20261009_natural_texture_e38/inputs/manifest.json'
 RELOCATION=REPO/"docs/calibration/audits/20260925/hdrive_inventory/f_to_h_candidates.csv"
 
 

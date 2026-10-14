@@ -47,8 +47,8 @@ FAMILIES = {
 }
 N_EPI_STACKS = 3
 AUDIT_JSON = r"docs\calibration_audit_20260925\family_evidence\mla_white_checks.json"
-HELDOUT = r"tmp\photometric_candidates_fixed_field_heldout\{ds}_summary.json"
-MODELS = r"tmp\calibration\20260930_all_sl\{ds}\extrinsic_verified\models.json"
+HELDOUT = 'scratch\\photometric_candidates_fixed_field_heldout\\{ds}_summary.json'
+MODELS = 'runs\\calibration\\20260930_all_sl\\{ds}\\extrinsic_verified\\models.json'
 
 
 def q(x):
@@ -185,7 +185,7 @@ def epi_section(ds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=r"tmp\calibration\20261007_frontend_line")
+    ap.add_argument("--out", default='runs\\calibration\\20261007_frontend_line')
     args = ap.parse_args()
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)

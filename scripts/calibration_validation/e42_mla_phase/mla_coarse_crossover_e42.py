@@ -5,6 +5,8 @@ Writes research diagnostics only. No scene scores, depth, or grid refitting.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import json
 import os
@@ -22,8 +24,8 @@ REPO=Path(__file__).resolve().parents[3]
 from algorithms.raw_calib.mla_calibration import fit_circle_algebraic
 from algorithms.raw_calib.mla_grid_components import ncc_map
 
-SOURCE=REPO/'tmp/calibration/20261010_mla_components_e41/exposure/v2_nms9'
-OUT=REPO/'tmp/calibration/20261010_mla_phase_e42/crossover'
+SOURCE=RUNS_ROOT / 'calibration/20261010_mla_components_e41/exposure/v2_nms9'
+OUT=RUNS_ROOT / 'calibration/20261010_mla_phase_e42/crossover'
 DATASETS=['20251222','20260319','20260524','20260526','20260526_2']
 PAIRS=[(0,1),(1,2)]
 PROTOCOL=dict(

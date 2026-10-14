@@ -7,6 +7,10 @@ and the same >=3-training-frame spatial support mask. Unknown boards stay unknow
 """
 from __future__ import annotations
 
+from configs.contracts import resolve_runtime_path
+
+from configs.contracts import RUNS_ROOT
+
 import argparse
 import hashlib
 import json
@@ -26,7 +30,7 @@ from scipy.stats import spearmanr, wilcoxon
 import scripts.calibration_validation.common.sl_sampling_residual_attribution as B
 
 ROOT = Path(__file__).resolve().parents[3]
-SLROOT = ROOT / "tmp/calibration/20260930_all_sl"
+SLROOT = RUNS_ROOT / 'calibration/20260930_all_sl'
 DUPS = ROOT / "docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"
 MIN_GROUP_FRAMES = 8
 MIN_SUPPORT_FRAMES = 3
@@ -115,7 +119,7 @@ def collect():
             g["status_counts"][status] += 1
             if not eligible(s):
                 continue
-            path = Path(s["output_npz"])
+            path = Path(resolve_runtime_path(s["output_npz"]))
             if not path.exists():
                 g["status_counts"]["eligible_npz_missing"] += 1
                 continue
@@ -526,7 +530,7 @@ def trend(v, x):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=ROOT / "tmp/calibration/20261009_sl_native_residual_all_history")
+    ap.add_argument("--out", type=Path, default=RUNS_ROOT / 'calibration/20261009_sl_native_residual_all_history')
     args = ap.parse_args()
     out = args.out
     out.mkdir(parents=True, exist_ok=True)

@@ -61,7 +61,7 @@ from scripts.calibration_validation.common.model_2x2_column import bilinear_samp
 from scripts.calibration_validation.common.image_domain_field_eval import MIN_VIEWS_CORNER  # noqa: E402
 from scripts.calibration_validation.common.image_domain_field_stacks import SOURCE81  # noqa: E402
 
-E13 = Path("tmp/calibration/20261004_pointboard_independent")
+E13 = Path('runs/calibration/20261004_pointboard_independent')
 CB_RAW = Path(r"D:\BBNC\Dataset\20251222\checkboard_remap")
 PB_RAW = Path(r"D:\BBNC\Dataset\20251222\pointboard_remap")
 ARCHIVE = Path("archive/pointboard_probe").resolve()

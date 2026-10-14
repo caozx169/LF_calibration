@@ -5,6 +5,8 @@ Forward polynomial predictions stay defined when a quadratic inverse is not
 single-valued; those points must not disappear from the model assessment.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import json
 import math
 import sys
@@ -18,7 +20,7 @@ import scripts.calibration_validation.common.historical_corner_expansion as H
 from scripts.calibration_validation.common.validate_pnp_sl_reference import dump
 
 ROOT=Path(__file__).resolve().parents[3]
-OUT=ROOT/'tmp/calibration/20261009_historical_forward_curve_check'
+OUT=RUNS_ROOT / 'calibration/20261009_historical_forward_curve_check'
 CONFLICTS={'20241025','20241126','20250414','legacy_tmp'}
 
 

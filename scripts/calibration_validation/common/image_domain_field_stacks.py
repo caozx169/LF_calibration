@@ -43,7 +43,7 @@ from scripts.calibration_validation.common.corner_2x2_half_table import (  # noq
     corner_disparity, fit_trainfold_field, load_observer, load_references,
 )
 
-OUT = Path("tmp/calibration/20261004_image_domain_field")
+OUT = Path('runs/calibration/20261004_image_domain_field')
 PILOT_FRAMES = ["00005", "00018", "00046"]  # near / sign-flip / far depth samples
 # V6's 9-view cross (config_base.yaml viewspos), [v,u] with v = image-row offset
 MODEL_VIEWS9 = [[-2, 0], [-1, 0], [0, -2], [0, -1], [0, 0], [0, 1], [0, 2], [1, 0], [2, 0]]

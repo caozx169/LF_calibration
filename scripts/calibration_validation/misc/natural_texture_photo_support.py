@@ -5,6 +5,8 @@ No new optimization; drops only pixels outside any method/view, reports loss,
 and evaluates every method on that one common domain.
 """
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import csv
 import json
 from pathlib import Path
@@ -13,7 +15,7 @@ import torch
 from scripts.calibration_validation.common.natural_texture_experiment import prepare_data,load_fits
 from scripts.calibration_validation.common.texture_sl_experiment import sampled_images,photo_scores
 
-ROOT=Path(__file__).resolve().parents[3]/"tmp/calibration/20261009_natural_texture_e38"
+ROOT=RUNS_ROOT / 'calibration/20261009_natural_texture_e38'
 
 
 def main():

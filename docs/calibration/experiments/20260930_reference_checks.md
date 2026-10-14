@@ -76,7 +76,7 @@ radial2逐帧平均Z差绝对值的P95为13.546 mm；深处偏差总体更负。
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/check_sl_native_geometry.py
 & 'C:\Program Files\MATLAB\R2024a\bin\matlab.exe' -batch "addpath('D:/BBNC/LF_calibration_v2/scripts/calibration_validation'); export_sl_corner_fallback"
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/check_sl_native_geometry.py
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/validate_pnp_sl_reference.py --observations tmp/calibration/20260930_reference_checks/camera_observations.json --sl-dir tmp/calibration/20260930_reference_checks/sl_native --output tmp/calibration/20260930_reference_checks/pnp_sl_cv_repeat
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/validate_pnp_sl_reference.py --observations runs/calibration/20260930_reference_checks/camera_observations.json --sl-dir runs/calibration/20260930_reference_checks/sl_native --output runs/calibration/20260930_reference_checks/pnp_sl_cv_repeat
 ```
 
 PnP验证必须使用新的空输出目录；SL补检流程有意读写同一隔离目录。可重用数值观测与逐点NPZ留在`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_reference_checks`；主报告采用`pnp_sl_cv_v3`（v3仅收紧协议说明，主数值不变）。小证据随本报告保存：[汇总](20260930_reference_checks/summary.json)、[每折参数与训练测试名单](20260930_reference_checks/models.json)、[逐帧表](20260930_reference_checks/per_frame.csv)、[SL来源和检测记录](20260930_reference_checks/sl_native_summary.json)。

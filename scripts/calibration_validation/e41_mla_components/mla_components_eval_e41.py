@@ -1,5 +1,7 @@
 """Reuse E40's verified RAW observer/evaluator with E41 grids and solver."""
 from __future__ import annotations
+
+from configs.contracts import RUNS_ROOT
 import argparse
 import json
 import sys
@@ -11,7 +13,7 @@ REPO = Path(__file__).resolve().parents[3]
 import scripts.calibration_validation.common.mla_refine_eval_e40 as engine
 from algorithms.robust_linear import fast_robust_linear
 
-ROOT = REPO / "tmp/calibration/20261010_mla_components_e41"
+ROOT = RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 
 
 def intrinsic_provenance(root, datasets):

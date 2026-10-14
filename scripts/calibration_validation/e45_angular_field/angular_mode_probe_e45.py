@@ -6,6 +6,8 @@ diagnostic's new output folder is written; test scores never choose a model.
 """
 from __future__ import annotations
 
+from configs.contracts import RUNS_ROOT
+
 import csv
 import itertools
 import json
@@ -25,9 +27,9 @@ from scripts.calibration_validation.common.texture_sl_corner_bridge import sampl
 from configs.contracts import load_config,field_asset_paths,load_field_calibration
 from pipelines.run_apply_fieldoffset import build_field_shifts
 
-OUT=REPO/"tmp/calibration/20261011_angular_field_e45/modes"
-E43=REPO/"tmp/calibration/20261010_mla_holdouts_e43"
-E41=REPO/"tmp/calibration/20261010_mla_components_e41"
+OUT=RUNS_ROOT / 'calibration/20261011_angular_field_e45/modes'
+E43=RUNS_ROOT / 'calibration/20261010_mla_holdouts_e43'
+E41=RUNS_ROOT / 'calibration/20261010_mla_components_e41'
 DATES=("20251031","20251222","20260524","20260526","20260526_2")
 SCHEMES=("index5","depth3","fov3")
 MODES=("linear","quadratic_added","remaining")
