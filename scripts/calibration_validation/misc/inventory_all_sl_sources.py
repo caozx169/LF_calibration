@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT=Path(r'D:\BBNC\LF_calibration_v2')
-_ap=argparse.ArgumentParser(description=__doc__);_ap.add_argument('--output-root',type=Path,default=ROOT/'tmp/calibration/20260930_all_sl');_ap.add_argument('--audit-root',type=Path,default=ROOT/'docs/calibration_audit_20260925');_args=_ap.parse_args()
+_ap=argparse.ArgumentParser(description=__doc__);_ap.add_argument('--output-root',type=Path,default=ROOT/'tmp/calibration/20260930_all_sl');_ap.add_argument('--audit-root',type=Path,default=ROOT/'docs/calibration/audits/20260925');_args=_ap.parse_args()
 BASE=_args.output_root
 AUDIT=_args.audit_root
 

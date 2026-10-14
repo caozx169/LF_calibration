@@ -41,6 +41,7 @@ NUM = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?"
 def resolve_recorded_path(path):
     """Resolve relocated files without changing stored historical/KI values."""
     mapping = {
+        "docs/dataset_inventory.md": "docs/pipeline/dataset_inventory.md",
         "scripts/calibration_validation/validate_historical_delivery.py":
             "scripts/calibration_validation/misc/validate_historical_delivery.py",
     }

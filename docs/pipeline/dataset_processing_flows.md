@@ -315,7 +315,7 @@ E:\rawdata\20251203\sum
   -> D:\BBNC\Dataset\white_compare\20251203_sum
        slope_map-like comparison assets
        centers / masks used by white comparison probes
-  -> docs/mirror_analysis.md and docs/dataset_inventory.md conclusions
+  -> docs/pipeline/mirror_analysis.md and docs/pipeline/dataset_inventory.md conclusions
 ```
 
 For simplification:
@@ -694,7 +694,7 @@ photometric_field_refine_summary.json
   -> run freshness checks
   -> loss and sample-source audit
 
-docs/dataset_inventory.md + docs/mirror_analysis.md
+docs/pipeline/dataset_inventory.md + docs/pipeline/mirror_analysis.md
   -> human-readable hardware/data interpretation
 ```
 
@@ -718,4 +718,3 @@ Do not simplify away these distinctions without replacing them explicitly:
 - `20251109` as `20251031.real2`
 - `20251203` as white-reference analysis, not a full dataset
 - `20260604` as a probe/partial dataset
-

@@ -29,7 +29,7 @@ from scipy.io import whosmat
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / 'tmp/calibration/20261009_unclassified_reconciliation'
-INV = ROOT / 'docs/calibration_audit_20260925'
+INV = ROOT / 'docs/calibration/audits/20260925'
 PATTERNS = [(11, 8), (8, 11), (8, 5), (5, 8), (19, 13), (13, 19),
             (26, 17), (17, 26), (14, 11), (11, 14), (9, 6), (6, 9)]
 IM_EXT = {'.tif', '.tiff', '.png', '.jpg', '.jpeg', '.bmp', '.avi'}

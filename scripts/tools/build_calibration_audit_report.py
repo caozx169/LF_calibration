@@ -1,7 +1,7 @@
 """Package a read-only calibration inventory and generate navigable summaries.
 
 Reads an existing audit; never opens a camera or changes source calibration data.
-The authored interpretation lives in docs/calibration_audit_20260925/*.md.
+The authored interpretation lives in docs/calibration/audits/20260925/*.md.
 """
 from __future__ import annotations
 

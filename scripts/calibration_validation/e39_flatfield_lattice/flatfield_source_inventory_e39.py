@@ -27,7 +27,7 @@ from configs.contracts import load_config,raw_asset_paths
 
 OUT=REPO/"tmp/calibration/20261010_flatfield_lattice_e39/sources"
 E38=REPO/"tmp/calibration/20261009_natural_texture_e38/inputs/manifest.json"
-RELOCATION=REPO/"docs/calibration_audit_20260925/hdrive_inventory/f_to_h_candidates.csv"
+RELOCATION=REPO/"docs/calibration/audits/20260925/hdrive_inventory/f_to_h_candidates.csv"
 
 
 def write_json(path,value):
@@ -133,7 +133,7 @@ def inventory(out=OUT):
         operation="bounded configuration/archived relocation lookup; headers only here; source files read-only",
         frames=records,groups=groups,configs=[config_summary(c) for c in configs.values()],
         independent_observations="Files are processing-source identities; exact/raw scan duplicates or physical pose independence not inferred from directory count",
-        previous_source_identity_evidence=str(REPO/"docs/calibration_audit_20260925/hdrive_evidence/source_identity_checks.json"))
+        previous_source_identity_evidence=str(REPO/"docs/calibration/audits/20260925/hdrive_evidence/source_identity_checks.json"))
     write_json(out/"manifest.json",manifest);write_csv(out/"source_mapping.csv",records);write_csv(out/"group_coverage.csv",groups)
     print(json.dumps(dict(files=len(records),resolved=sum(r["source_raw_path"] is not None for r in records),groups=groups),indent=2))
     return manifest

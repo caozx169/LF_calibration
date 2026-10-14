@@ -31,12 +31,12 @@ from configs.contracts import (load_config, resolve_viewidxs, viewidxs_to_uvs,
     build_center_grid_viewidxs, build_center_circle_viewidxs)
 
 INVENTORIES = [
-    REPO / "docs/calibration_audit_20260925/inventory/assets.json",
-    REPO / "docs/calibration_audit_20260925/hdrive_inventory/assets.json",
+    REPO / "docs/calibration/audits/20260925/inventory/assets.json",
+    REPO / "docs/calibration/audits/20260925/hdrive_inventory/assets.json",
 ]
 ROOT_INVENTORIES = [
-    REPO / "docs/calibration_audit_20260925/inventory/root_inventory.csv",
-    REPO / "docs/calibration_audit_20260925/hdrive_inventory/root_inventory.csv",
+    REPO / "docs/calibration/audits/20260925/inventory/root_inventory.csv",
+    REPO / "docs/calibration/audits/20260925/hdrive_inventory/root_inventory.csv",
 ]
 RAW_NAMES = ["slope_map.tif", "bias_map.tif", "fits_map.tif",
              "mla_centers_ideal.npy", "mla_centers_local.npy",

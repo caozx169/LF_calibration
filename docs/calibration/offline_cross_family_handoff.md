@@ -15,7 +15,7 @@
 - [家族登记](families.md)、[覆盖矩阵](coverage_matrix.md)及其JSON：硬件、焦点、镜头、参考模态、板身份以登记和原始资产为依据。
 - [资格清单](experiments/20260930_qualification_inventory.md)：优先复用现有分层与观测族映射，确认后续修订；不能把副本和参数版本算独立样本。
 - [全SL实验](experiments/20260930_all_sl_datasets.md)：已有各批参考观测及T目标结果，轻量横向分析从这里开始。
-- [研究地图](../calibration_audit_20260925/research_map.md)：White/MLA/EPI/棋盘内部光度/edge/field/PSF/扫描等已有实现与负结果。
+- [研究地图](audits/20260925/research_map.md)：White/MLA/EPI/棋盘内部光度/edge/field/PSF/扫描等已有实现与负结果。
 - [持续结论](conclusions.md)和E09—E16最新修订报告：复用修正后的协议，旧数字不混用。
 - 可复用代码在`scripts/calibration_validation/`；全SL中间产物在`tmp/calibration/20260930_all_sl/`。其余中间目录由各实验报告定位。
 

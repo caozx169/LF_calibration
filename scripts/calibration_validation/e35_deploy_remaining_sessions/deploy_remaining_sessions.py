@@ -122,7 +122,7 @@ def fetch(out):
             if (suf=='.json' and f['bytes']<5_000_000) or (suf=='.csv' and f['bytes']<3_000_000) or any(
                     v['name']=='impts2d_valid' for v in f.get('variables',[])):
                 wanted.append(f['path'])
-    fam=json.loads((REPO/'docs/calibration_audit_20260925/family_evidence/deploy_families.json').read_text(encoding='utf-8'))
+    fam=json.loads((REPO/'docs/calibration/audits/20260925/family_evidence/deploy_families.json').read_text(encoding='utf-8'))
     names={s['session_id'] for s in inv['sessions'] if not s['covered_e28']}
     for f in fam['families']:
         if f['session'] not in names:continue

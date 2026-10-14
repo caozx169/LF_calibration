@@ -112,7 +112,7 @@ def disparity(points, uv, order="vu"):
 def candidate_paths():
     paths = {}
     for name in ("inventory", "hdrive_inventory"):
-        inventory = ROOT / "docs/calibration_audit_20260925" / name / "assets.json"
+        inventory = ROOT / "docs/calibration/audits/20260925" / name / "assets.json"
         for item in json.loads(inventory.read_text(encoding="utf-8")):
             filename = item.get("name", "").lower()
             if "field_calibration" in filename and filename.endswith(".mat"):

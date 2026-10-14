@@ -6,7 +6,7 @@
 
 证据区分为：**用户确认**、**用户带保留的回忆**、**本轮文件/图像核对**、**历史配置或叙述**、**待确认冲突**。相同像素焦距、相同coef、相同文件路径都不单独构成“同一光学状态”的证明。
 
-09/30用户已澄清：**0526、0526_2是6500万相机，只换镜头；主要硬件为6500万9×9与13×13两条主线。户外主要13×13，镜头为尼康70–200变焦、目标200mm，实际位置可能有偏差。** 小面阵0319/0524仍保留为历史实验支线；0524→0526不再当作同机重装前后对照，也不再追问0526的大/小相机身份。H盘新增数据、120组原始路径找回和板对象尺度核验见[09/30补充报告](../calibration_audit_20260925/hdrive_supplement_20260930.md)。
+09/30用户已澄清：**0526、0526_2是6500万相机，只换镜头；主要硬件为6500万9×9与13×13两条主线。户外主要13×13，镜头为尼康70–200变焦、目标200mm，实际位置可能有偏差。** 小面阵0319/0524仍保留为历史实验支线；0524→0526不再当作同机重装前后对照，也不再追问0526的大/小相机身份。H盘新增数据、120组原始路径找回和板对象尺度核验见[09/30补充报告](audits/20260925/hdrive_supplement_20260930.md)。
 
 2026-10-10 [E42硬件/White/格坐标核对](experiments/20261010_mla_phase_e42.md)：0526/0526_2同6500万相机MLA的802125格最近索引全部对应，同索引raw位移最大0.206px（格距约9.017px），支持逐格比较；同亮度带、共同支持下White四角/中心响应却明显不同，不能因格没动自动复用平场。0524小面阵raw左下异常与大面阵用户回忆分列；raw左下/输出左下按flip映射，不能以0524→0526解释同机重装。配置标称105/25/50mm与用户确认的设备关系分开，不当独立有效焦距测量；0604焦点继续未知。
 
@@ -62,19 +62,19 @@
 - `D:/BBNC/Dataset/20251031/checkboard/chosenviews/01.tif`有9个选中角域页面，每页2328×3111；空间尺寸符合6984/9×3、9333/9×3。
 - 现役`noscan3/checkboard_remap/00001.tif`是81×768×1024，`NoScan.process`取该目录第一张BMP。因此“non-scan派生”与“原采集有空间扫描”可以同时成立。
 
-结论只覆盖代码与核对样本，不宣称1031每个set都完整扫描。12×9方格与11×8内角点也分开：1031代表中心页实际检测到88内角点。旧代码`pixelpitch=3.4µm`与现役3.2µm冲突，仅登记为遗留常数，不拿它改物理像元身份。[早期证据](../calibration_audit_20260925/family_evidence/early_families.md)
+结论只覆盖代码与核对样本，不宣称1031每个set都完整扫描。12×9方格与11×8内角点也分开：1031代表中心页实际检测到88内角点。旧代码`pixelpitch=3.4µm`与现役3.2µm冲突，仅登记为遗留常数，不拿它改物理像元身份。[早期证据](audits/20260925/family_evidence/early_families.md)
 
 ## 4. 安装问题与左下异常：本次实际看到了什么
 
 直接读取四批保存的slope与local/ideal centers，没有重标MLA。下面每个小图按自身p99显示，只比较亮斑形态；全都使用**原始sensor坐标**，没有flip/crop。不能把这里的左下无条件等同于最终显示图的左下。
 
-![中心、右上、左下White局部](../calibration_audit_20260925/family_evidence/mla_corner_comparison.png)
+![中心、右上、左下White局部](audits/20260925/family_evidence/mla_corner_comparison.png)
 
-0524的右上和左下区域亮斑边界明显比中心模糊；这与旧`dataset_inventory.md`把小面阵左下/右上记为异常区域相符。0526_2对应区域仍有边缘形变，但并不呈现完全相同的局部外观。完整四批对照见 [raw/格点面板](../calibration_audit_20260925/family_evidence/mla_white_raw_panels.png) 和 [White子视角](../calibration_audit_20260925/family_evidence/mla_white_subviews.png)。
+0524的右上和左下区域亮斑边界明显比中心模糊；这与旧`dataset_inventory.md`把小面阵左下/右上记为异常区域相符。0526_2对应区域仍有边缘形变，但并不呈现完全相同的局部外观。完整四批对照见 [raw/格点面板](audits/20260925/family_evidence/mla_white_raw_panels.png) 和 [White子视角](audits/20260925/family_evidence/mla_white_subviews.png)。
 
 这一检查支持“存在空间不均一”，**不能单独区分机械倾斜、MLA基底、离焦/像差、照明及拟合代理的贡献**。local−ideal的周期纹样还可能含采样/拟合相位效应；其P95从0.40到0.54 raw px不应直接命名为物理光轴误差。格点在图像平面内的微小转角也不是MLA相对sensor的三维倾斜。
 
-09/30已澄清硬件归属：0524为5496×3672小面阵支线，0526用户确认是6500万大相机；两组差异不能当成同机重装改善。09/26文档中的硬件冲突现在关闭，旧证据保留为追溯记录；具体重装事件和异常原因仍未由本轮图像验证。[OC-06/07历史核对](../calibration_audit_20260925/family_evidence/local_optical_continuity.md)
+09/30已澄清硬件归属：0524为5496×3672小面阵支线，0526用户确认是6500万大相机；两组差异不能当成同机重装改善。09/26文档中的硬件冲突现在关闭，旧证据保留为追溯记录；具体重装事件和异常原因仍未由本轮图像验证。[OC-06/07历史核对](audits/20260925/family_evidence/local_optical_continuity.md)
 
 ## 5. 0526_2与0604：为什么还不能判未调焦
 
@@ -82,7 +82,7 @@
 
 0526_2同一批数据的两个拟合版本，a本身已有约2.385%差异。这个反例说明“coef不同”不唯一意味着光学改变。相反，共用coef也可能只是没有重估。0604的PSF视差在约一米附近过零，但它是prefield亮斑、不同视角数量与度量定义，不能当等口径coef。
 
-当前结论是：**同一前端资产、成像尺度接近；是否动焦未知**。要进一步离线验证，需要同一观测器/角域/field规范，在共同Z范围比较两批原观测；这是后续实验，不是本轮已完成的判断。[完整数值与来源](../calibration_audit_20260925/family_evidence/local_optical_continuity.md)
+当前结论是：**同一前端资产、成像尺度接近；是否动焦未知**。要进一步离线验证，需要同一观测器/角域/field规范，在共同Z范围比较两批原观测；这是后续实验，不是本轮已完成的判断。[完整数值与来源](audits/20260925/family_evidence/local_optical_continuity.md)
 
 ## 6. Deploy：标定事件与焦点状态分别记
 
@@ -93,7 +93,7 @@
 
 更直接的反例是同一批0703原图：历史20→25mm板尺度纠正令a约从2707.35变为3384.19（×1.25），没有新增采集或调焦。另有同12张0824原图仅field开关不同而a/c改变的结果。比较coef前必须先固定板尺度、角域步长、prefield/postfield和拟合版本；`-A/C`是该规范下的零视差参考，也不等同独立测得的镜头对焦距离。
 
-先按session的source/derived_from/provided-or-estimated字段区分事件，再用同定义K/coef及观测残差辅助判断。完整逐session来源见 [deploy补充](../calibration_audit_20260925/family_evidence/deploy_families.md)。
+先按session的source/derived_from/provided-or-estimated字段区分事件，再用同定义K/coef及观测残差辅助判断。完整逐session来源见 [deploy补充](audits/20260925/family_evidence/deploy_families.md)。
 
 ## 7. 板子实体登记与早期图像补证
 
@@ -109,16 +109,16 @@
 
 0709保存的是旧Piper支线、算法记录20mm；不能直接套当前Flexiv的15mm LF板与25mm RealSense板分类。0916的21/21、0703的155/155、0704的100/100 raw metadata均无机器人字段；0709的100/100有Piper位姿。这是采集流程的证据，仍不构成板尺寸的独立计量。
 
-0916可辨标识：[中心图](../calibration_audit_20260925/family_evidence/0916_center.png)。0703例：[图](../calibration_audit_20260925/family_evidence/0703_077_center.png)。0709例：[图](../calibration_audit_20260925/family_evidence/0709_center.png)。单帧未见机器人不证明任何画外情况；这里用来避免把所有25mm标签归为一个实体。
+0916可辨标识：[中心图](audits/20260925/family_evidence/0916_center.png)。0703例：[图](audits/20260925/family_evidence/0703_077_center.png)。0709例：[图](audits/20260925/family_evidence/0709_center.png)。单帧未见机器人不证明任何画外情况；这里用来避免把所有25mm标签归为一个实体。
 
 早期代表图补充（显示时修正浮点强度范围，不改原图）：
 
-![早期目标对照](../calibration_audit_20260925/family_evidence/early_board_contact_sheet.jpg)
+![早期目标对照](audits/20260925/family_evidence/early_board_contact_sheet.jpg)
 
-- **20240511**：[图](../calibration_audit_20260925/family_evidence/20240511_historical_board.png) 底部清晰印有`www.calib.io | 18x27 | Checker Size: 11 mm`。这是名义打印标注，不证明打印实际1:1，也不能用它给整个2024批次统一定格距。
-- **20250317**：[图](../calibration_audit_20260925/family_evidence/20250317_historical_board.png) 为密集普通棋盘；正确浮点显示后能辨目标，但物理尺寸与相机仍未知。此前简单uint8截断后的检测失败不再用于目标判断。
-- **20250820**：[图](../calibration_audit_20260925/family_evidence/20250820_historical_board.png) 为带十字标记的棋盘和USAF背景，和后期普通12×9目标不能直接归一。旧脚本10mm是否真实尺寸仍未知。
-- **20251021**：[图](../calibration_audit_20260925/family_evidence/20251021_historical_board.png) 为户外大棋盘，支持单列用途；实际格距及200mm镜头仍需确认，不能只凭代码165断定。
+- **20240511**：[图](audits/20260925/family_evidence/20240511_historical_board.png) 底部清晰印有`www.calib.io | 18x27 | Checker Size: 11 mm`。这是名义打印标注，不证明打印实际1:1，也不能用它给整个2024批次统一定格距。
+- **20250317**：[图](audits/20260925/family_evidence/20250317_historical_board.png) 为密集普通棋盘；正确浮点显示后能辨目标，但物理尺寸与相机仍未知。此前简单uint8截断后的检测失败不再用于目标判断。
+- **20250820**：[图](audits/20260925/family_evidence/20250820_historical_board.png) 为带十字标记的棋盘和USAF背景，和后期普通12×9目标不能直接归一。旧脚本10mm是否真实尺寸仍未知。
+- **20251021**：[图](audits/20260925/family_evidence/20251021_historical_board.png) 为户外大棋盘，支持单列用途；实际格距及200mm镜头仍需确认，不能只凭代码165断定。
 
 ## 8. 还需要用户补充的最小信息
 
