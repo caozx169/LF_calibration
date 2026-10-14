@@ -2,6 +2,8 @@
 
 [返回研究大本营](../README.md)
 
+**路径对照：** 2026-10-13起，报告中记录的`tmp/calibration/…`、`tmp/mer3_7x7_…`产物位于`runs/`下同名路径，其余`tmp/…`临时目录位于`scratch/`。报告原文保留记录时的路径；脚本通过`configs.contracts.resolve_runtime_path`自动换算。
+
 | 实验 | 日期 | 报告 | 主题 |
 | --- | --- | --- | --- |
 | E01 | 2026-09-30 | [报告](20260930_reference_checks.md) | 首轮真实参考链验证：44帧LF、70帧SL |

@@ -102,7 +102,7 @@
 - [D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:89](D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:89)
 - [D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:347](D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:347)
 - [D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:523](D:/BBNC/LF_calibration_v2/algorithms/raw_calib/mla_calibration.py:523)
-- [D:/BBNC/LF_calibration_v2/project_contracts.py:194](D:/BBNC/LF_calibration_v2/project_contracts.py:194)
+- [D:/BBNC/LF_calibration_v2/configs/contracts.py:213](D:/BBNC/LF_calibration_v2/configs/contracts.py:213)
 
 ### FE-04｜circle与paraboloid以及rect/robust/poly是否做过？
 
@@ -242,7 +242,7 @@
 - [D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:58](D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:58)
 - [D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:317](D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:317)
 - [D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:376](D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:376)
-- [D:/BBNC/LF_calibration_v2/project_contracts.py:257](D:/BBNC/LF_calibration_v2/project_contracts.py:257)
+- [D:/BBNC/LF_calibration_v2/configs/contracts.py:276](D:/BBNC/LF_calibration_v2/configs/contracts.py:276)
 
 ### FE-11｜历史white scale优化改善了什么？
 
@@ -423,7 +423,7 @@
 - [D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m:138](D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m:138)
 - [D:/BBNC/LF_calibration_v2/pipelines/run_center_calib.py:116](D:/BBNC/LF_calibration_v2/pipelines/run_center_calib.py:116)
 - [D:/BBNC/LF_calibration_v2/algorithms/depth_projection/project_depth.py:74](D:/BBNC/LF_calibration_v2/algorithms/depth_projection/project_depth.py:74)
-- [D:/BBNC/LF_calibration_v2/project_contracts.py:520](D:/BBNC/LF_calibration_v2/project_contracts.py:520)
+- [D:/BBNC/LF_calibration_v2/configs/contracts.py:539](D:/BBNC/LF_calibration_v2/configs/contracts.py:539)
 
 ### FE-20｜中心标定与实际投影的畸变口径是否一致？
 
@@ -462,7 +462,7 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt:12](D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt:12)
+- [D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/camparams_compare.txt:12](D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/camparams_compare.txt:12)
 - [D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m:157](D:/BBNC/LF_calibration_v2/algorithms/center_calib_matlab/run_center_calibration.m:157)
 - [D:/BBNC/Dataset/20251222/center_calib_assets/iniCamPose.mat [K/T/pcCoord/camCoord]](D:/BBNC/Dataset/20251222/center_calib_assets/iniCamPose.mat)
 
@@ -482,10 +482,10 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt:1](D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/camparams_compare.txt:1)
-- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/compare_square20_square25_summary.md:63](D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/compare_square20_square25_summary.md:63)
-- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square20/iniCamPose.mat [K/T]](D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square20/iniCamPose.mat)
-- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square25/iniCamPose.mat [K/T]](D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square25/iniCamPose.mat)
+- [D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/camparams_compare.txt:1](D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/camparams_compare.txt:1)
+- [D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/compare_square20_square25_summary.md:63](D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/compare_square20_square25_summary.md:63)
+- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square20/iniCamPose.mat [K/T]](D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/square20/iniCamPose.mat)
+- [D:/BBNC/LF_calibration_v2/tmp/center_calib_ab_20251222/square25/iniCamPose.mat [K/T]](D:/BBNC/LF_calibration_v2/scratch/center_calib_ab_20251222/square25/iniCamPose.mat)
 
 ### FE-23｜1031借1222内参与field迁移目前是什么状态？
 
@@ -505,8 +505,8 @@
 
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py:4](D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py:4)
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py:48](D:/BBNC/LF_calibration_v2/configs/dataset_20251031.py:48)
-- [D:/BBNC/LF_calibration_v2/scripts/recalib_1031_with_1222_intrinsics.py:3](D:/BBNC/LF_calibration_v2/scripts/recalib_1031_with_1222_intrinsics.py:3)
-- [D:/BBNC/LF_calibration_v2/scripts/transfer_field_calib_1222_to_1031.py:1](D:/BBNC/LF_calibration_v2/scripts/transfer_field_calib_1222_to_1031.py:1)
+- [D:/BBNC/LF_calibration_v2/scripts/tools/recalib_1031_with_1222_intrinsics.py:3](D:/BBNC/LF_calibration_v2/scripts/tools/recalib_1031_with_1222_intrinsics.py:3)
+- [D:/BBNC/LF_calibration_v2/scripts/tools/transfer_field_calib_1222_to_1031.py:1](D:/BBNC/LF_calibration_v2/scripts/tools/transfer_field_calib_1222_to_1031.py:1)
 - [D:/BBNC/Dataset/20251031/noscan3/center_calib_assets/iniCamPose.mat [K/reproj_error]](D:/BBNC/Dataset/20251031/noscan3/center_calib_assets/iniCamPose.mat)
 
 ### FE-24｜20260319能否按现役768×1024线继续处理？
@@ -588,9 +588,9 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:18](D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:18)
-- [D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:78](D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:78)
-- [D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:245](D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:245)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:18](D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:18)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:78](D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:78)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:245](D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:245)
 
 ### FE-28｜当前前端资产差异能否由小文件复核？
 
@@ -608,7 +608,7 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/project_contracts.py:149](D:/BBNC/LF_calibration_v2/project_contracts.py:149)
+- [D:/BBNC/LF_calibration_v2/configs/contracts.py:168](D:/BBNC/LF_calibration_v2/configs/contracts.py:168)
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py:3](D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py:3)
 - [D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat [K/T/pcCoord/camCoord]](D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat)
 
@@ -630,8 +630,8 @@
 
 - [D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt:6](D:/BBNC/LF_calibration_v2/archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt:6)
 - [D:/BBNC/Dataset/20251222/raw_calib_assets/bad_pixel_mask_summary.txt:15](D:/BBNC/Dataset/20251222/raw_calib_assets/bad_pixel_mask_summary.txt:15)
-- [D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:251](D:/BBNC/LF_calibration_v2/docs/mirror_analysis.md:251)
-- [D:/BBNC/LF_calibration_v2/diagnostics/slope_remap_20260526/summary.txt:14](D:/BBNC/LF_calibration_v2/diagnostics/slope_remap_20260526/summary.txt:14)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:251](D:/BBNC/LF_calibration_v2/docs/pipeline/mirror_analysis.md:251)
+- [D:/BBNC/LF_calibration_v2/archive/diagnostics_202605/slope_remap_20260526/summary.txt:14](D:/BBNC/LF_calibration_v2/archive/diagnostics_202605/slope_remap_20260526/summary.txt:14)
 
 ### FE-30｜有哪些前端精度结论目前仍没有证据？
 

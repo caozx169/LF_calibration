@@ -6,10 +6,10 @@ import json
 import sys
 from pathlib import Path
 
-REPO=Path(__file__).resolve().parents[3]
+from configs.contracts import RUNS_ROOT
 from scripts.calibration_validation.common.historical_validation import previous,paired_statistics
 
-ROOT=REPO/"tmp/calibration/20261010_mla_local_joint_e44"
+ROOT=RUNS_ROOT/"calibration/20261010_mla_local_joint_e44"
 NAMES=("ideal_current","local_half_current","local_full_current")
 
 

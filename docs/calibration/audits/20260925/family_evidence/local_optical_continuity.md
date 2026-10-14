@@ -32,8 +32,8 @@
 来源：
 
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py:5](D:/BBNC/LF_calibration_v2/configs/dataset_20260604.py:5)
-- [D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md:647](D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md:647)
-- [D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md:667](D:/BBNC/LF_calibration_v2/docs/dataset_processing_flows.md:667)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_processing_flows.md:647](D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_processing_flows.md:647)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_processing_flows.md:667](D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_processing_flows.md:667)
 - [D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat [K/T]](D:/BBNC/Dataset/20260604/center_calib_assets/iniCamPose.mat)
 
 ### OC-02 K与D能否证明未调焦？
@@ -82,10 +82,10 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:1](D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:1)
-- [D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:21](D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:21)
-- [D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_view_tracks.csv:1](D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/psf_view_tracks.csv:1)
-- [D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/summary.txt:19](D:/BBNC/LF_calibration_v2/tmp/psf_depth_shape_analysis/summary.txt:19)
+- [D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:1](D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:1)
+- [D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:21](D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_disparity_shape_metrics.csv:21)
+- [D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_view_tracks.csv:1](D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/psf_view_tracks.csv:1)
+- [D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/summary.txt:19](D:/BBNC/LF_calibration_v2/scratch/psf_depth_shape_analysis/summary.txt:19)
 
 ### OC-06 用户同camera/MLA时间线与旧文档是否冲突？
 
@@ -95,9 +95,9 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:6](D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:6)
-- [D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:19](D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:19)
-- [D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:41](D:/BBNC/LF_calibration_v2/docs/dataset_inventory.md:41)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:6](D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:6)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:19](D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:19)
+- [D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:41](D:/BBNC/LF_calibration_v2/docs/pipeline/dataset_inventory.md:41)
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20260524.py:79](D:/BBNC/LF_calibration_v2/configs/dataset_20260524.py:79)
 - [D:/BBNC/LF_calibration_v2/configs/dataset_20260526.py:49](D:/BBNC/LF_calibration_v2/configs/dataset_20260526.py:49)
 
@@ -109,8 +109,8 @@
 
 来源：
 
-- [D:/BBNC/LF_calibration_v2/avi2tif.py:24](D:/BBNC/LF_calibration_v2/avi2tif.py:24)
-- [D:/BBNC/LF_calibration_v2/avi2tif.py:41](D:/BBNC/LF_calibration_v2/avi2tif.py:41)
+- [D:/BBNC/LF_calibration_v2/scripts/tools/avi2tif.py:24](D:/BBNC/LF_calibration_v2/scripts/tools/avi2tif.py:24)
+- [D:/BBNC/LF_calibration_v2/scripts/tools/avi2tif.py:41](D:/BBNC/LF_calibration_v2/scripts/tools/avi2tif.py:41)
 - [D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:89](D:/BBNC/LF_calibration_v2/algorithms/preprocess/no_scan_preprocess.py:89)
 - [D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py:82](D:/BBNC/LF_calibration_v2/algorithms/preprocess/view_sampling.py:82)
 
