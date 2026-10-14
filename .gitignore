@@ -2,7 +2,6 @@
 *.png
 *.jpg
 *.pyc
-*.txt
 *.npy
 
 # Runtime / local working artifacts.
@@ -40,3 +39,20 @@ debug/**/
 # Figures that research docs keep next to themselves (report folders, audit evidence).
 !docs/**/*.png
 !docs/**/*.jpg
+
+# Local scratch and expensive research runs.
+scratch/
+runs/
+
+# Existing text outputs; dependency manifests remain visible.
+/debug/slope_remap_20260524/relative_to_center_mean_grid_masked.txt
+/debug/slope_remap_20260524/relative_to_center_p50_grid_masked.txt
+/debug/slope_remap_20260524/summary.txt
+/debug/slope_remap_20260524/view_mean_grid.txt
+/debug/slope_remap_20260524/view_std_grid.txt
+/diagnostics/slope_remap_20260526/summary.txt
+/diagnostics/slope_remap_20260526/view_mean_grid.txt
+/diagnostics/slope_remap_20260526/view_std_grid.txt
+/diagnostics/slope_remap_20260526_2/summary.txt
+/diagnostics/slope_remap_20260526_2/view_mean_grid.txt
+/diagnostics/slope_remap_20260526_2/view_std_grid.txt

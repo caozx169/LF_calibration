@@ -1,0 +1,636 @@
+{
+  "schema_version": "semantic_mask_pilot_summary.v1",
+  "samples": [
+    {
+      "sample_key": "1222_real1",
+      "sample_id": "00022",
+      "sample_dir": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022",
+      "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/center.png",
+      "prompt_plan_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/prompt_plan.json",
+      "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/semantic_mask.png",
+      "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/overlay.png",
+      "mask_meta_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/mask_meta.json",
+      "agy_review_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/agy_review.json",
+      "plan_status": "agy",
+      "review_status": "ok",
+      "stats": {
+        "shape": [
+          768,
+          1024
+        ],
+        "counts": {
+          "background": 336853,
+          "floor_or_tabletop": 37099,
+          "foreground_object": 402876,
+          "uncertain": 9604
+        },
+        "fractions": {
+          "background": 0.4283307393391927,
+          "floor_or_tabletop": 0.04717381795247396,
+          "foreground_object": 0.5122833251953125,
+          "uncertain": 0.012212117513020834
+        }
+      },
+      "agy_review": {
+        "schema_version": "semantic_mask_agy_review.v1",
+        "dataset": "20251222",
+        "dataset_label": "1222",
+        "set": "real1",
+        "sample_key": "1222_real1",
+        "sample_id": "00022",
+        "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/center.png",
+        "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/overlay.png",
+        "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/semantic_mask.png",
+        "can_view_overlay": true,
+        "verdict": "reject",
+        "foreground_quality": "bad",
+        "surface_quality": "partial",
+        "background_quality": "bad",
+        "major_errors": [
+          "Foreground (red) mask bleeds massively into the background wall. The concrete wall behind and between the figurines is almost entirely labeled as foreground_object instead of background.",
+          "The three figurines (actual foreground objects) are mostly uncolored/dark in the overlay, meaning they are largely missed by the foreground mask or absorbed into background.",
+          "Foreground-background inversion: the wall is labeled foreground while the actual objects are not properly captured.",
+          "Raw semantic mask is nearly all-black with only tiny white slivers at the bottom, indicating almost everything was assigned to background in the indexed mask, contradicting the overlay where red dominates — possible mask-index vs overlay color mismatch or generation bug."
+        ],
+        "retry_hints": {
+          "foreground_positive_points_norm": [
+            [
+              0.12,
+              0.55
+            ],
+            [
+              0.45,
+              0.45
+            ],
+            [
+              0.7,
+              0.55
+            ],
+            [
+              0.12,
+              0.4
+            ],
+            [
+              0.45,
+              0.25
+            ],
+            [
+              0.7,
+              0.4
+            ]
+          ],
+          "foreground_boxes_norm": [
+            [
+              0.03,
+              0.18,
+              0.22,
+              0.96
+            ],
+            [
+              0.34,
+              0.04,
+              0.55,
+              0.96
+            ],
+            [
+              0.58,
+              0.22,
+              0.82,
+              0.96
+            ]
+          ],
+          "surface_positive_points_norm": [
+            [
+              0.28,
+              0.92
+            ],
+            [
+              0.5,
+              0.94
+            ],
+            [
+              0.85,
+              0.9
+            ],
+            [
+              0.05,
+              0.96
+            ]
+          ],
+          "background_positive_points_norm": [
+            [
+              0.85,
+              0.15
+            ],
+            [
+              0.25,
+              0.1
+            ],
+            [
+              0.5,
+              0.06
+            ],
+            [
+              0.95,
+              0.4
+            ],
+            [
+              0.03,
+              0.1
+            ],
+            [
+              0.75,
+              0.1
+            ]
+          ]
+        },
+        "confidence": 0.92,
+        "notes": "Reject. The foreground mask is catastrophically wrong: the red overlay covers most of the concrete wall (background) while the three figurines (left decorative figure, center cat statue, right ornament) are largely uncovered by the foreground label. The green floor/tabletop region at the bottom is partially correct but incomplete. The raw semantic mask PNG is nearly all-black, suggesting a possible mismatch between the indexed mask values and the overlay rendering, or the mask generator failed to segment the objects and instead captured wall texture. Retry should use tighter bounding boxes around each figurine and add more negative points on the wall to suppress background leakage. Adding extra foreground positive points at the vertical centers of each figurine may help anchor segmentation to the actual objects."
+      },
+      "retry_1": {
+        "prompt_plan_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/prompt_plan.json",
+        "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/semantic_mask.png",
+        "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/overlay.png",
+        "mask_meta_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/mask_meta.json",
+        "agy_review_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/agy_review.json",
+        "review_status": "ok",
+        "stats": {
+          "shape": [
+            768,
+            1024
+          ],
+          "counts": {
+            "background": 591431,
+            "floor_or_tabletop": 41711,
+            "foreground_object": 153250,
+            "uncertain": 40
+          },
+          "fractions": {
+            "background": 0.7520434061686198,
+            "floor_or_tabletop": 0.05303827921549479,
+            "foreground_object": 0.1948674519856771,
+            "uncertain": 5.0862630208333336e-05
+          }
+        },
+        "agy_review": {
+          "schema_version": "semantic_mask_agy_review.v1",
+          "dataset": "20251222",
+          "dataset_label": "1222",
+          "set": "real1",
+          "sample_key": "1222_real1",
+          "sample_id": "00022",
+          "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/center.png",
+          "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/overlay.png",
+          "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1222_real1__00022/retry_1/semantic_mask.png",
+          "can_view_overlay": true,
+          "verdict": "needs_retry",
+          "foreground_quality": "bad",
+          "surface_quality": "partial",
+          "background_quality": "bad",
+          "major_errors": [
+            "Large region of background wall (upper-right quadrant) is mislabeled as foreground (red). This is the dominant failure.",
+            "Left figurine is almost entirely missed by the foreground mask.",
+            "Right figurine is almost entirely missed by the foreground mask.",
+            "Cat statue body (lower half) has poor foreground coverage; only the head and upper portion are labeled."
+          ],
+          "retry_hints": {
+            "foreground_positive_points_norm": [
+              [
+                0.12,
+                0.5
+              ],
+              [
+                0.12,
+                0.7
+              ],
+              [
+                0.7,
+                0.5
+              ],
+              [
+                0.7,
+                0.7
+              ],
+              [
+                0.45,
+                0.35
+              ],
+              [
+                0.45,
+                0.65
+              ]
+            ],
+            "foreground_boxes_norm": [
+              [
+                0.03,
+                0.25,
+                0.22,
+                0.92
+              ],
+              [
+                0.34,
+                0.08,
+                0.56,
+                0.92
+              ],
+              [
+                0.58,
+                0.28,
+                0.82,
+                0.92
+              ]
+            ],
+            "surface_positive_points_norm": [
+              [
+                0.28,
+                0.93
+              ],
+              [
+                0.5,
+                0.95
+              ],
+              [
+                0.85,
+                0.92
+              ],
+              [
+                0.05,
+                0.97
+              ],
+              [
+                0.6,
+                0.93
+              ]
+            ],
+            "background_positive_points_norm": [
+              [
+                0.85,
+                0.15
+              ],
+              [
+                0.25,
+                0.1
+              ],
+              [
+                0.5,
+                0.06
+              ],
+              [
+                0.95,
+                0.3
+              ],
+              [
+                0.03,
+                0.1
+              ],
+              [
+                0.75,
+                0.1
+              ],
+              [
+                0.7,
+                0.15
+              ],
+              [
+                0.9,
+                0.25
+              ],
+              [
+                0.8,
+                0.3
+              ],
+              [
+                0.65,
+                0.1
+              ]
+            ]
+          },
+          "confidence": 0.9,
+          "notes": "Retry 1 failed. The foreground mask bleeds heavily onto the background wall (upper-right quadrant is almost entirely red). Two of three foreground objects (left figurine, right figurine) are nearly unmasked. The table surface has partial green coverage but is too narrow. Next retry should: (1) add strong background positive points in the upper-right wall area to suppress the foreground bleed, (2) tighten foreground boxes around each figurine, (3) add more foreground positive points on the left and right figurines' bodies."
+        }
+      }
+    },
+    {
+      "sample_key": "1031_real1",
+      "sample_id": "00001",
+      "sample_dir": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001",
+      "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/center.png",
+      "prompt_plan_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/prompt_plan.json",
+      "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/semantic_mask.png",
+      "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/overlay.png",
+      "mask_meta_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/mask_meta.json",
+      "agy_review_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/agy_review.json",
+      "plan_status": "agy",
+      "review_status": "ok",
+      "stats": {
+        "shape": [
+          768,
+          1024
+        ],
+        "counts": {
+          "background": 97044,
+          "floor_or_tabletop": 481613,
+          "foreground_object": 207242,
+          "uncertain": 533
+        },
+        "fractions": {
+          "background": 0.1233978271484375,
+          "floor_or_tabletop": 0.612402598063151,
+          "foreground_object": 0.26352183024088544,
+          "uncertain": 0.0006777445475260416
+        }
+      },
+      "agy_review": {
+        "schema_version": "semantic_mask_agy_review.v1",
+        "dataset": "20251031",
+        "dataset_label": "1031",
+        "set": "real1",
+        "sample_key": "1031_real1",
+        "sample_id": "00001",
+        "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/center.png",
+        "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/overlay.png",
+        "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/semantic_mask.png",
+        "can_view_overlay": true,
+        "verdict": "reject",
+        "foreground_quality": "partial",
+        "surface_quality": "bad",
+        "background_quality": "bad",
+        "major_errors": [
+          "floor_or_tabletop mask covers the marble wall background instead of the thin tabletop strip at the bottom; majority of green overlay is on the wall",
+          "center bearded-man bust is mostly unlabeled (classified as background); only the pirate and lion busts are covered by the foreground mask",
+          "marble wall background is mislabeled as floor_or_tabletop (green), so background class is largely absent from its correct region"
+        ],
+        "retry_hints": {
+          "foreground_positive_points_norm": [
+            [
+              0.46,
+              0.55
+            ],
+            [
+              0.46,
+              0.65
+            ],
+            [
+              0.42,
+              0.72
+            ]
+          ],
+          "foreground_boxes_norm": [
+            [
+              0.35,
+              0.3,
+              0.57,
+              0.9
+            ]
+          ],
+          "surface_positive_points_norm": [
+            [
+              0.1,
+              0.98
+            ],
+            [
+              0.5,
+              0.99
+            ],
+            [
+              0.9,
+              0.97
+            ],
+            [
+              0.7,
+              0.96
+            ]
+          ],
+          "background_positive_points_norm": [
+            [
+              0.5,
+              0.08
+            ],
+            [
+              0.1,
+              0.12
+            ],
+            [
+              0.9,
+              0.05
+            ],
+            [
+              0.3,
+              0.2
+            ],
+            [
+              0.7,
+              0.15
+            ],
+            [
+              0.5,
+              0.3
+            ]
+          ]
+        },
+        "confidence": 0.92,
+        "notes": "Rejected: two major failures. (1) The floor_or_tabletop mask erroneously covers the marble wall (upper ~60% of image) instead of the narrow tabletop strip at the very bottom. This is likely caused by SAM expanding the surface mask upward from the bottom-edge points into the visually similar marble texture. The surface positive points should remain at y>0.95 and strong negative points should be added on the wall at y<0.85. (2) The center bearded-man bust is almost entirely missing from the foreground mask — only a tiny cap of red appears on its head. An additional bounding box [0.35,0.30,0.57,0.90] and positive points on the bust's torso should recover it. The pirate and lion busts are well-segmented. Retry should prioritize fixing the surface-vs-background confusion first, then add the missing center bust to foreground."
+      },
+      "retry_1": {
+        "prompt_plan_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/prompt_plan.json",
+        "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/semantic_mask.png",
+        "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/overlay.png",
+        "mask_meta_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/mask_meta.json",
+        "agy_review_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/agy_review.json",
+        "review_status": "ok",
+        "stats": {
+          "shape": [
+            768,
+            1024
+          ],
+          "counts": {
+            "background": 704010,
+            "floor_or_tabletop": 11693,
+            "foreground_object": 70729,
+            "uncertain": 0
+          },
+          "fractions": {
+            "background": 0.8951950073242188,
+            "floor_or_tabletop": 0.014868418375651041,
+            "foreground_object": 0.0899365743001302,
+            "uncertain": 0.0
+          }
+        },
+        "agy_review": {
+          "schema_version": "semantic_mask_agy_review.v1",
+          "dataset": "20251031",
+          "dataset_label": "1031",
+          "set": "real1",
+          "sample_key": "1031_real1",
+          "sample_id": "00001",
+          "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/center.png",
+          "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/overlay.png",
+          "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1031_real1__00001/retry_1/semantic_mask.png",
+          "can_view_overlay": true,
+          "verdict": "needs_retry",
+          "foreground_quality": "bad",
+          "surface_quality": "partial",
+          "background_quality": "partial",
+          "major_errors": [
+            "Pirate bust (left, ~x 0.05-0.35) completely unlabeled — treated as background instead of foreground",
+            "Lion bust (right, ~x 0.60-0.95) completely unlabeled — treated as background instead of foreground",
+            "Foreground mask bleeds upward into marble background wall above center bust (~x 0.35-0.55, y 0.05-0.35)",
+            "Surface/tabletop labeled only as a thin bottom strip; actual surface between and beneath busts is mostly unlabeled"
+          ],
+          "retry_hints": {
+            "foreground_positive_points_norm": [
+              [
+                0.15,
+                0.55
+              ],
+              [
+                0.2,
+                0.45
+              ],
+              [
+                0.12,
+                0.6
+              ],
+              [
+                0.78,
+                0.45
+              ],
+              [
+                0.75,
+                0.55
+              ],
+              [
+                0.8,
+                0.65
+              ],
+              [
+                0.46,
+                0.6
+              ]
+            ],
+            "foreground_boxes_norm": [
+              [
+                0.02,
+                0.25,
+                0.38,
+                0.95
+              ],
+              [
+                0.55,
+                0.15,
+                0.98,
+                0.92
+              ]
+            ],
+            "surface_positive_points_norm": [
+              [
+                0.1,
+                0.95
+              ],
+              [
+                0.5,
+                0.96
+              ],
+              [
+                0.9,
+                0.94
+              ],
+              [
+                0.45,
+                0.93
+              ],
+              [
+                0.7,
+                0.92
+              ]
+            ],
+            "background_positive_points_norm": [
+              [
+                0.5,
+                0.08
+              ],
+              [
+                0.1,
+                0.1
+              ],
+              [
+                0.9,
+                0.05
+              ],
+              [
+                0.3,
+                0.18
+              ],
+              [
+                0.7,
+                0.12
+              ],
+              [
+                0.45,
+                0.2
+              ]
+            ]
+          },
+          "confidence": 0.88,
+          "notes": "retry_1 still fails: only the center-back bearded bust is captured as foreground, while the pirate bust (left) and lion bust (right) are entirely missed. The foreground mask also bleeds upward into the marble wall behind the center bust. Surface is only a thin bottom-edge strip. Retry hints add bounding boxes and positive points for the two missing busts, more surface points across the bottom band, and explicit background points on the upper marble wall to suppress bleed."
+        }
+      }
+    },
+    {
+      "sample_key": "1109_real2",
+      "sample_id": "00027",
+      "sample_dir": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027",
+      "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/center.png",
+      "prompt_plan_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/prompt_plan.json",
+      "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/semantic_mask.png",
+      "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/overlay.png",
+      "mask_meta_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/mask_meta.json",
+      "agy_review_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/agy_review.json",
+      "plan_status": "agy",
+      "review_status": "ok",
+      "stats": {
+        "shape": [
+          768,
+          1024
+        ],
+        "counts": {
+          "background": 411062,
+          "floor_or_tabletop": 64661,
+          "foreground_object": 310709,
+          "uncertain": 0
+        },
+        "fractions": {
+          "background": 0.5226923624674479,
+          "floor_or_tabletop": 0.08222071329752605,
+          "foreground_object": 0.39508692423502606,
+          "uncertain": 0.0
+        }
+      },
+      "agy_review": {
+        "schema_version": "semantic_mask_agy_review.v1",
+        "dataset": "20251031",
+        "dataset_label": "1109",
+        "set": "real2",
+        "sample_key": "1109_real2",
+        "sample_id": "00027",
+        "center_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/center.png",
+        "overlay_image_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/overlay.png",
+        "semantic_mask_path": "D:/BBNC/LF_calibration_v2/tmp/semantic_mask_pilot/1109_real2__00027/semantic_mask.png",
+        "can_view_overlay": true,
+        "verdict": "pass",
+        "foreground_quality": "good",
+        "surface_quality": "good",
+        "background_quality": "good",
+        "major_errors": [],
+        "retry_hints": {
+          "foreground_positive_points_norm": [],
+          "foreground_boxes_norm": [],
+          "surface_positive_points_norm": [],
+          "background_positive_points_norm": []
+        },
+        "confidence": 0.88,
+        "notes": "All three figurines (Egyptian cat, pirate bust, lion head) are solidly covered by the foreground mask with reasonable coarse boundaries. The cardboard-box pedestals are correctly labeled as support surface (green). The dark curtain background is correctly uncolored. Minor boundary imprecision exists at figurine-pedestal junctions and around fine details (hat tip, mane edges), but well within acceptable tolerance for a coarse semantic mask. No foreground missed, no surface mislabeled, no background leaking into foreground."
+      }
+    }
+  ]
+}
