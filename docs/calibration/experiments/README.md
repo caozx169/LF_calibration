@@ -62,6 +62,9 @@
 | M07 | 2026-10-12 | [报告](20261012_mer3_pupil_mask_sweep.md) | MER3 卡片横向扫动角度响应 |
 | M08 | 2026-10-12 | [报告](20261012_mer3_centers_geometry_validation.md) | MER3 小光圈中心核对与中心十字几何检查 |
 | M09 | 2026-10-12 | [报告](20261012_mer3_disparity_theory_comparison.md) | MER3 中心十字视差与名义理论曲线 |
+| M10 | 2026-10-15 | [报告](20261015_mer3_stopped_checkerboards.md) | MER3 F2–F2.8新棋盘：逆距离规律与理论幅度检查 |
+| M11 | 2026-10-15 | [报告](20261015_mer3_foam_and_batch2.md) | MER3 近F2.8：两档泡沫微像、24张棋盘与三格点对照 |
+| M12 | 2026-10-15 | [报告](20261015_mer3_angular_mixing.md) | MER3 角域混合：49视角实际入瞳位置、单视角模糊≈全孔径、局部/无色差/随视场变化 |
 
 ## 原大本营导航表
 
