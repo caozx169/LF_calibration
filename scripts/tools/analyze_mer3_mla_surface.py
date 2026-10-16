@@ -297,6 +297,43 @@ def separable(profile, nb=96):
     return g[None, :] + g[:, None]
 
 
+def slice_check(profile, g=F_MLA, n=NQ):
+    """Instrument slice only: symmetrised, ~0.7 um-smoothed folded profile vs the ideal lenslet, slope by zone and
+    1D landing position of on-axis light (ray bends in the slice plane only)."""
+    bc = np.array(profile['bins'])
+    med = np.array([np.nan if v is None else v for v in profile['median']])
+    ok = np.isfinite(med)
+    xs = np.linspace(-P / 2 + 0.05, P / 2 - 0.05, 800)
+    h = np.interp(xs, bc, np.interp(bc, bc[ok], med[ok]))
+    h = (h + h[::-1]) / 2
+    h = np.convolve(np.pad(h, 15, mode='edge'), np.ones(31) / 31, mode='same')[15:-15]
+    h -= h.max()
+    hid = (-(n - 1) * F_MLA + np.sqrt(((n - 1) * F_MLA) ** 2 + (n * n - 1) * xs ** 2)) / (n * n - 1)
+    hid = -hid
+
+    def land(hh):
+        dh = np.gradient(hh, xs)
+        th = np.arctan(dh)
+        s = n * np.sin(np.abs(th))
+        tir = s > 1
+        dev = (np.arcsin(np.clip(s, 0, 1)) - np.abs(th)) * np.sign(dh)
+        return xs + np.tan(dev) * (g - hh), tir, np.degrees(np.abs(th))
+    xl, tir, sl = land(h)
+    xli, tiri, sli = land(hid)
+    good = (~tir) & (np.abs(xl) < PIX)
+    zones = {}
+    for lo, hi in [(0, 3), (3, 5), (5, 6.5), (6.5, P / 2)]:
+        m = (np.abs(xs) >= lo) & (np.abs(xs) < hi)
+        zones[f'{lo}-{hi:.2f}'] = {'slope_deg_measured': float(np.median(sl[m])), 'slope_deg_ideal': float(np.median(sli[m])),
+                                   'landing_um_median': float(np.median(np.abs(xl[m][~tir[m]]))) if (~tir[m]).any() else None,
+                                   'tir_fraction': float(tir[m].mean()), 'within_1px_fraction': float(good[m].mean())}
+    return {'zones': zones, 'row_within_1px': float(good.mean()),
+            'row_within_1px_ideal': float(((~tiri) & (np.abs(xli) < PIX)).mean()),
+            'row_fraction_slope_error_gt10deg': float(np.mean(np.abs(sl - sli) > 10)),
+            'x_um': xs[::4].tolist(), 'h_um': h[::4].tolist(), 'h_ideal_um': hid[::4].tolist(),
+            'slope_deg': sl[::4].tolist(), 'slope_ideal_deg': sli[::4].tolist()}
+
+
 def measured(case, m12):
     G = m12['cases'][case]['colors']['G']
     B = np.abs(np.array(G['beff_mm']).reshape(7, 7, 2))
@@ -361,6 +398,24 @@ def main():
             res['onaxis_by_gap'][f'{sname}|{g}'] = {'within_r_1px': float(np.mean(r < PIX) * (1 - tir.mean())), 'tir': float(tir.mean())}
         print(sname, 'on-axis within r<1px over gaps', [round(res['onaxis_by_gap'][f'{sname}|{g}']['within_r_1px'], 2) for g in [15, 20, 26.85, 30, 35, 40, 45, 55]],
               'TIR', round(res['onaxis_by_gap'][f'{sname}|26.85']['tir'], 2), flush=True)
+    # 2026-10-15 correction: what the instrument slice alone supports, kept apart from the colour-rebuilt 2D map
+    res['slice_only'] = {name: slice_check(res['profiles'][name]) for name in SHOTS}
+    for name in SHOTS:
+        print(name, 'slice-only zones', {k: (round(v['slope_deg_measured'], 1), round(v['slope_deg_ideal'], 1)) for k, v in res['slice_only'][name]['zones'].items()},
+              'row within 1px', round(res['slice_only'][name]['row_within_1px'], 2), flush=True)
+    res['trace_separable_design_gap'] = {}
+    for sname in ['MLA1', 'MLA2']:
+        S = Surface(separable(res['profiles'][sname]))
+        for c in ['b2', 'b1', 'o12']:
+            res['trace_separable_design_gap'][f'{sname}|{c}'] = observables(S, NB[c], F_MLA)
+    share = {}
+    idl, cam = res['trace'][f'ideal|{F_MLA}|b2'], res['measured_camera']['b2']
+    for sname, o in [('MLA1_separable', res['trace_separable_design_gap']['MLA1|b2']), ('MLA1_map', res['trace'][f'MLA1_map|{F_MLA}|b2'])]:
+        share[sname] = {'baseline_pm1': (idl['B_steps_mm'][0] - o['B_steps_mm'][0]) / (idl['B_steps_mm'][0] - cam['B_steps_mm'][0]),
+                        'footprint': (o['footprint_ratio'] - idl['footprint_ratio']) / (cam['footprint_ratio'] - idl['footprint_ratio']),
+                        'modulation': (idl['m1'] - o['m1']) / (idl['m1'] - cam['m1'])}
+    res['explained_share_F2p56_design_gap'] = share
+    print('explained share (F2.56, design gap)', {k: {q: round(v, 2) for q, v in d.items()} for k, d in share.items()}, flush=True)
     mis = {}
     for g in [26.85, 30, 32.5, 35, 37.5, 40]:
         t = 0
@@ -442,6 +497,25 @@ def figures(out, res, profiles, cell, holes):
             ax.set(xlabel='MLA-sensor air gap (um)', title=f"{lab} - {m12_label(c)}")
             ax.legend(fontsize=7, frameon=False)
     fig.savefig(out / 'fig3_observables_vs_gap.png', dpi=150)
+    plt.close(fig)
+    # 4. instrument slice only: true-aspect profile and slope vs the ideal lenslet
+    fig, axs = plt.subplots(2, 2, figsize=(12, 6.5), constrained_layout=True, gridspec_kw={'height_ratios': [1, 1.6]})
+    for j, name in enumerate(['MLA1', 'MLA2']):
+        sc = res['slice_only'][name]
+        x = np.array(sc['x_um'])
+        axs[0, j].plot(x, sc['h_ideal_um'], 'k--', lw=1.5, label=f'ideal f={F_MLA} um quartz lenslet')
+        axs[0, j].plot(x, sc['h_um'], color=col[name], lw=2, label='instrument slice (folded, symmetrised)')
+        axs[0, j].set(aspect='equal', title=f'{name}: height at true aspect ratio', xlabel='x (um)', ylabel='height (um)')
+        axs[0, j].legend(fontsize=7, frameon=False, loc='lower center')
+        axs[1, j].plot(x, sc['slope_ideal_deg'], 'k--', lw=1.5, label='ideal |slope|')
+        axs[1, j].plot(x, sc['slope_deg'], color=col[name], lw=2, label='measured |slope|')
+        axs[1, j].axhline(43.2, color='#e34948', lw=1, ls=':', label='total internal reflection (43.2 deg)')
+        for edge in (-5, 5):
+            axs[1, j].axvline(edge, color=ink2, lw=.6, ls=':')
+        axs[1, j].set(xlabel='x from lenslet centre (um)', ylabel='|surface slope| (deg)',
+                      title=f"{name} slope: {sc['row_within_1px']:.0%} of the row lands within 1 px")
+        axs[1, j].legend(fontsize=7, frameon=False, loc='upper center')
+    fig.savefig(out / 'fig4_slice_slope_check.png', dpi=150)
     plt.close(fig)
 
 
