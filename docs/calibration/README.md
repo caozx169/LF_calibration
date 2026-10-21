@@ -12,7 +12,7 @@
 
 日期更新段落与逐批记录见[研究日志](changelog.md)；结构化结论、计数复核与跨硬件视图见[知识登记](registry/README.md)。
 
-[持续结论](conclusions.md) · [知识登记](registry/README.md) · [覆盖矩阵](coverage_matrix.md) · [数据家族](families.md) · [研究日志](changelog.md) · [后续实验](next_experiments.md) · [实验索引](experiments/README.md)
+[光场成像理论](imaging_framework.md) · [持续结论](conclusions.md) · [知识登记](registry/README.md) · [覆盖矩阵](coverage_matrix.md) · [数据家族](families.md) · [研究日志](changelog.md) · [后续实验](next_experiments.md) · [实验索引](experiments/README.md)
 
 ## 当前共识
 
