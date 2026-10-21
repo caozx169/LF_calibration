@@ -1,0 +1,118 @@
+{
+  "results": [
+    {
+      "set_type": "checker",
+      "variant": "F28_circle_affine",
+      "frames": 43,
+      "requested_points": 3784,
+      "common_all9_points": 3772,
+      "common_energy_fraction": 0.5518878777771742,
+      "detected_shift_vector_rms_px": 0.11434321354631197,
+      "relative_disparity_vector_rms_px": 0.1179553991610924,
+      "relative_per_step_vector_rms_px": 0.09010551871028821
+    },
+    {
+      "set_type": "checker",
+      "variant": "F4_circle_affine",
+      "frames": 43,
+      "requested_points": 3784,
+      "common_all9_points": 3769,
+      "common_energy_fraction": 0.8149485806613697,
+      "detected_shift_vector_rms_px": 0.22972220198687543,
+      "relative_disparity_vector_rms_px": 0.1309564824235278,
+      "relative_per_step_vector_rms_px": 0.0987307663302962
+    },
+    {
+      "set_type": "checker",
+      "variant": "F4_pupil_affine",
+      "frames": 43,
+      "requested_points": 3784,
+      "common_all9_points": 3773,
+      "common_energy_fraction": 0.614307976216219,
+      "detected_shift_vector_rms_px": 0.11755769680786197,
+      "relative_disparity_vector_rms_px": 0.09868064399357145,
+      "relative_per_step_vector_rms_px": 0.07435872567908254
+    },
+    {
+      "set_type": "checker",
+      "variant": "F56_pupil_affine",
+      "frames": 43,
+      "requested_points": 3784,
+      "common_all9_points": 3774,
+      "common_energy_fraction": 0.6254143736640672,
+      "detected_shift_vector_rms_px": 0.12310223287971045,
+      "relative_disparity_vector_rms_px": 0.11202690096892068,
+      "relative_per_step_vector_rms_px": 0.08456253752945851
+    },
+    {
+      "set_type": "checker",
+      "variant": "F4_pupil_local",
+      "frames": 43,
+      "requested_points": 3784,
+      "common_all9_points": 3773,
+      "common_energy_fraction": 0.6728107873684515,
+      "detected_shift_vector_rms_px": 0.14904289556558978,
+      "relative_disparity_vector_rms_px": 0.12140502547905956,
+      "relative_per_step_vector_rms_px": 0.0958635933094822
+    },
+    {
+      "set_type": "real",
+      "variant": "F28_circle_affine",
+      "frames": 107,
+      "requested_points": 70040,
+      "common_all9_points": 57660,
+      "common_energy_fraction": 0.7828385996948668,
+      "detected_shift_vector_rms_px": 0.07679014856902142,
+      "relative_disparity_vector_rms_px": 0.0418728557680145,
+      "relative_per_step_vector_rms_px": 0.03559762152362118
+    },
+    {
+      "set_type": "real",
+      "variant": "F4_circle_affine",
+      "frames": 107,
+      "requested_points": 70040,
+      "common_all9_points": 57586,
+      "common_energy_fraction": 0.9070422595768277,
+      "detected_shift_vector_rms_px": 0.18544671504528068,
+      "relative_disparity_vector_rms_px": 0.06584310853497598,
+      "relative_per_step_vector_rms_px": 0.044727271539887876
+    },
+    {
+      "set_type": "real",
+      "variant": "F4_pupil_affine",
+      "frames": 107,
+      "requested_points": 70040,
+      "common_all9_points": 57650,
+      "common_energy_fraction": 0.8103847221128856,
+      "detected_shift_vector_rms_px": 0.09261749302394594,
+      "relative_disparity_vector_rms_px": 0.047003821816731566,
+      "relative_per_step_vector_rms_px": 0.02688191438135163
+    },
+    {
+      "set_type": "real",
+      "variant": "F56_pupil_affine",
+      "frames": 107,
+      "requested_points": 70040,
+      "common_all9_points": 57651,
+      "common_energy_fraction": 0.7708072013216707,
+      "detected_shift_vector_rms_px": 0.09755407469740217,
+      "relative_disparity_vector_rms_px": 0.05399258063088998,
+      "relative_per_step_vector_rms_px": 0.037623727798139196
+    },
+    {
+      "set_type": "real",
+      "variant": "F4_pupil_local",
+      "frames": 107,
+      "requested_points": 70040,
+      "common_all9_points": 57605,
+      "common_energy_fraction": 0.8718137727117141,
+      "detected_shift_vector_rms_px": 0.14139623725033373,
+      "relative_disparity_vector_rms_px": 0.05854128479771489,
+      "relative_per_step_vector_rms_px": 0.038006451384292095
+    }
+  ],
+  "units": "Decoded native LF image pixels, not raw sensor pixels; vector RMS, not component RMS.",
+  "support": "Each candidate and current both valid in all nine views; pair-specific physical point sets.",
+  "estimator": "Pooled point energy of nine-view mean shift / total detection-shift energy; orthogonal decomposition checked.",
+  "interpretation": "Common shifts cancel algebraically in side-center disparity. This does not prove remaining shifts are optical error or absorbed by field."
+}

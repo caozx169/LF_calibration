@@ -1,0 +1,53 @@
+{
+  "schema": "E40_lattice_candidates_v1",
+  "experiment": "five_aperture_center_study",
+  "coordinate_order": "YX",
+  "coordinate_base": 0,
+  "datasets": [
+    {
+      "dataset": "20251222",
+      "white_source": "20261015_1",
+      "baseline": "ideal_current",
+      "candidates": [
+        {
+          "name": "ideal_current",
+          "grid_yx0_path": "D:\\BBNC\\Dataset\\20251222\\raw_calib_assets\\mla_centers_ideal.npy",
+          "role": "baseline",
+          "nan_fill": "reject"
+        },
+        {
+          "name": "F28_circle_affine",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261015_aperture_centers\\white\\F28_circle_affine.npy",
+          "role": "candidate",
+          "nan_fill": "reject"
+        },
+        {
+          "name": "F4_circle_affine",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261015_aperture_centers\\white\\F4_circle_affine.npy",
+          "role": "candidate",
+          "nan_fill": "reject"
+        },
+        {
+          "name": "F4_pupil_affine",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261015_aperture_centers\\white\\F4_pupil_affine.npy",
+          "role": "candidate",
+          "nan_fill": "reject"
+        },
+        {
+          "name": "F56_pupil_affine",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261015_aperture_centers\\white\\F56_pupil_affine.npy",
+          "role": "candidate",
+          "nan_fill": "reject"
+        },
+        {
+          "name": "F4_pupil_local",
+          "grid_yx0_path": "D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261015_aperture_centers\\white\\F4_pupil_local.npy",
+          "role": "candidate",
+          "nan_fill": "reject"
+        }
+      ]
+    }
+  ],
+  "scene_scores_used": false,
+  "candidate_selection": "white_only_before_scene_evaluation"
+}

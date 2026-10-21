@@ -1,0 +1,441 @@
+{
+  "rows": [
+    {
+      "variant": "F28_circle_affine",
+      "metric": "z_mae_mm",
+      "frames": 43,
+      "baseline_frame_mean": 7.338593132512563,
+      "candidate_frame_mean": 7.64806668540489,
+      "candidate_minus_baseline": 0.30947355289232636,
+      "candidate_minus_baseline_ci95": [
+        0.15516365361331702,
+        0.45806125067799147
+      ],
+      "candidate_minus_baseline_ci99": [
+        0.11153246805567833,
+        0.5101723539496146
+      ],
+      "relative_improvement_fraction": -0.042170692298125895,
+      "relative_improvement_ci95": [
+        -0.05642104765404368,
+        -0.024426505702067974
+      ],
+      "relative_improvement_ci99": [
+        -0.061572979012063676,
+        -0.018819023880515713
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 13,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F28_circle_affine",
+      "metric": "pnp_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.24074917615594738,
+      "candidate_frame_mean": 0.2425115996946579,
+      "candidate_minus_baseline": 0.0017624235387105442,
+      "candidate_minus_baseline_ci95": [
+        -0.0014424572840486816,
+        0.006770849006101847
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.00183481743275001,
+        0.008765265364797561
+      ],
+      "relative_improvement_fraction": -0.007320579728874787,
+      "relative_improvement_ci95": [
+        -0.02494553705788636,
+        0.006850884902910436
+      ],
+      "relative_improvement_ci99": [
+        -0.03081640556772516,
+        0.009342255432977247
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 25,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F28_circle_affine",
+      "metric": "sl_to_lf_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.5064504804983608,
+      "candidate_frame_mean": 0.5525967162196971,
+      "candidate_minus_baseline": 0.04614623572133619,
+      "candidate_minus_baseline_ci95": [
+        0.030102029713709344,
+        0.06293429272313199
+      ],
+      "candidate_minus_baseline_ci99": [
+        0.024887927946572425,
+        0.068249214961134
+      ],
+      "relative_improvement_fraction": -0.09111697490330568,
+      "relative_improvement_ci95": [
+        -0.12365530108833735,
+        -0.060979375849905544
+      ],
+      "relative_improvement_ci99": [
+        -0.13463324010263017,
+        -0.05166373004982431
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 9,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_circle_affine",
+      "metric": "z_mae_mm",
+      "frames": 43,
+      "baseline_frame_mean": 7.338593132512563,
+      "candidate_frame_mean": 6.910489662749372,
+      "candidate_minus_baseline": -0.4281034697631923,
+      "candidate_minus_baseline_ci95": [
+        -0.9815374000536536,
+        0.12184122615687695
+      ],
+      "candidate_minus_baseline_ci99": [
+        -1.181773578815331,
+        0.24764153123773894
+      ],
+      "relative_improvement_fraction": 0.05833590472083012,
+      "relative_improvement_ci95": [
+        -0.01865824175613426,
+        0.11867164026940462
+      ],
+      "relative_improvement_ci99": [
+        -0.03960159810225342,
+        0.1387268541550197
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 26,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_circle_affine",
+      "metric": "pnp_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.24074917615594738,
+      "candidate_frame_mean": 0.2376598324226378,
+      "candidate_minus_baseline": -0.0030893437333095685,
+      "candidate_minus_baseline_ci95": [
+        -0.007101363626191329,
+        0.0013357148877605788
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.008418204177274445,
+        0.0025443313170124054
+      ],
+      "relative_improvement_fraction": 0.012832208951396057,
+      "relative_improvement_ci95": [
+        -0.0055698679585216215,
+        0.03183889930144344
+      ],
+      "relative_improvement_ci99": [
+        -0.010069515462506059,
+        0.037630071320434895
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 34,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_circle_affine",
+      "metric": "sl_to_lf_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.5064504804983608,
+      "candidate_frame_mean": 0.39275660525840317,
+      "candidate_minus_baseline": -0.11369387523995753,
+      "candidate_minus_baseline_ci95": [
+        -0.152089556992138,
+        -0.07857055448126649
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.16558520904028246,
+        -0.06833381662115734
+      ],
+      "relative_improvement_fraction": 0.22449159319205275,
+      "relative_improvement_ci95": [
+        0.16655947513050884,
+        0.2877879237573892
+      ],
+      "relative_improvement_ci99": [
+        0.15018123377980439,
+        0.31478684650893873
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 40,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_affine",
+      "metric": "z_mae_mm",
+      "frames": 43,
+      "baseline_frame_mean": 7.338593132512563,
+      "candidate_frame_mean": 7.44090145440103,
+      "candidate_minus_baseline": 0.10230832188846636,
+      "candidate_minus_baseline_ci95": [
+        -0.002436166989300048,
+        0.21276080490284485
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.03328211515590007,
+        0.24669005149781295
+      ],
+      "relative_improvement_fraction": -0.013941135588401104,
+      "relative_improvement_ci95": [
+        -0.02734679823169876,
+        0.00033621273475950477
+      ],
+      "relative_improvement_ci99": [
+        -0.03088123796499891,
+        0.004960934689372982
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 22,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_affine",
+      "metric": "pnp_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.24074917615594738,
+      "candidate_frame_mean": 0.24001114728263231,
+      "candidate_minus_baseline": -0.0007380288733149769,
+      "candidate_minus_baseline_ci95": [
+        -0.003493908097432486,
+        0.002510228882368507
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.004305953500622442,
+        0.0035465266154704827
+      ],
+      "relative_improvement_fraction": 0.003065550981727955,
+      "relative_improvement_ci95": [
+        -0.008827417656435719,
+        0.018212552557534706
+      ],
+      "relative_improvement_ci99": [
+        -0.012110127075341034,
+        0.02377859819295306
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 29,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_affine",
+      "metric": "sl_to_lf_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.5064504804983608,
+      "candidate_frame_mean": 0.5374311153386979,
+      "candidate_minus_baseline": 0.03098063484033711,
+      "candidate_minus_baseline_ci95": [
+        0.019572712244242237,
+        0.0430652843188208
+      ],
+      "candidate_minus_baseline_ci99": [
+        0.01597479105446502,
+        0.04730832152934068
+      ],
+      "relative_improvement_fraction": -0.06117209092160661,
+      "relative_improvement_ci95": [
+        -0.0841143302683091,
+        -0.03948599840723577
+      ],
+      "relative_improvement_ci99": [
+        -0.0907380843749829,
+        -0.033899849236235124
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 11,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F56_pupil_affine",
+      "metric": "z_mae_mm",
+      "frames": 43,
+      "baseline_frame_mean": 7.338593132512563,
+      "candidate_frame_mean": 7.317120472458644,
+      "candidate_minus_baseline": -0.021472660053920206,
+      "candidate_minus_baseline_ci95": [
+        -0.10046659637149986,
+        0.06016373517176867
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.12548562699434748,
+        0.08058399916851737
+      ],
+      "relative_improvement_fraction": 0.002925991353681642,
+      "relative_improvement_ci95": [
+        -0.007971407254940568,
+        0.013804671683762867
+      ],
+      "relative_improvement_ci99": [
+        -0.01116907628726576,
+        0.017322658252424187
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 26,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F56_pupil_affine",
+      "metric": "pnp_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.24074917615594738,
+      "candidate_frame_mean": 0.23894749048097613,
+      "candidate_minus_baseline": -0.001801685674971235,
+      "candidate_minus_baseline_ci95": [
+        -0.004186131039188649,
+        0.0006004635459590105
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.00500951899502282,
+        0.0014171577856876148
+      ],
+      "relative_improvement_fraction": 0.007483662888234289,
+      "relative_improvement_ci95": [
+        -0.0023049750492309296,
+        0.02001871647240854
+      ],
+      "relative_improvement_ci99": [
+        -0.005473402801238234,
+        0.024902105960348708
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 31,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F56_pupil_affine",
+      "metric": "sl_to_lf_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.5064504804983608,
+      "candidate_frame_mean": 0.5180426698521348,
+      "candidate_minus_baseline": 0.011592189353773947,
+      "candidate_minus_baseline_ci95": [
+        0.004693490047673002,
+        0.018736907736417587
+      ],
+      "candidate_minus_baseline_ci99": [
+        0.002551627735099763,
+        0.021669827008917265
+      ],
+      "relative_improvement_fraction": -0.022889087482683212,
+      "relative_improvement_ci95": [
+        -0.03746108518295981,
+        -0.009396450052229055
+      ],
+      "relative_improvement_ci99": [
+        -0.04352899042570846,
+        -0.005192304776332593
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 15,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_local",
+      "metric": "z_mae_mm",
+      "frames": 43,
+      "baseline_frame_mean": 7.338593132512563,
+      "candidate_frame_mean": 6.549239889122754,
+      "candidate_minus_baseline": -0.7893532433898078,
+      "candidate_minus_baseline_ci95": [
+        -1.1428914341155054,
+        -0.4225384692589468
+      ],
+      "candidate_minus_baseline_ci99": [
+        -1.2590863727502242,
+        -0.3174816670120176
+      ],
+      "relative_improvement_fraction": 0.10756193035047752,
+      "relative_improvement_ci95": [
+        0.06645704805689602,
+        0.13747725817618245
+      ],
+      "relative_improvement_ci99": [
+        0.053165792685795195,
+        0.14467217773618118
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 29,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_local",
+      "metric": "pnp_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.24074917615594738,
+      "candidate_frame_mean": 0.23628638993554182,
+      "candidate_minus_baseline": -0.004462786220405509,
+      "candidate_minus_baseline_ci95": [
+        -0.008679456268166054,
+        0.0001297924218118479
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.009971317406120525,
+        0.001921220044578426
+      ],
+      "relative_improvement_fraction": 0.018537077848668287,
+      "relative_improvement_ci95": [
+        -0.000488021490191211,
+        0.04092757683977788
+      ],
+      "relative_improvement_ci99": [
+        -0.006470048982340311,
+        0.04879456594361364
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 32,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    },
+    {
+      "variant": "F4_pupil_local",
+      "metric": "sl_to_lf_reprojection_rms_px",
+      "frames": 43,
+      "baseline_frame_mean": 0.5064504804983608,
+      "candidate_frame_mean": 0.44135152700664815,
+      "candidate_minus_baseline": -0.06509895349171274,
+      "candidate_minus_baseline_ci95": [
+        -0.09710069003035125,
+        -0.03149191594181817
+      ],
+      "candidate_minus_baseline_ci99": [
+        -0.10579678321796064,
+        -0.01975790557539118
+      ],
+      "relative_improvement_fraction": 0.12853962232922272,
+      "relative_improvement_ci95": [
+        0.06272488909245721,
+        0.18778777832466773
+      ],
+      "relative_improvement_ci99": [
+        0.04145650197986064,
+        0.20543102718757342
+      ],
+      "relative_bootstraps_valid": 5000,
+      "candidate_wins": 33,
+      "ties": 0,
+      "boundary": "Separate train-fold reference-chain consistency; does not measure disparity-derived depth accuracy."
+    }
+  ],
+  "selection": "No candidate selected; all five reported",
+  "interval_scope": "Frame paired bootstrap, 5000 draws; conditional on shared trained models and reference chain."
+}

@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "failure_count": 0,
+  "failures": [],
+  "dataset": "20251222",
+  "counts": {
+    "index5": {
+      "frames": 150,
+      "score_rows": 6600,
+      "fit_models": 60,
+      "maximum_production_replay_dn": 0.0,
+      "maximum_production_replay_mae_dn": 0.0,
+      "train_test_frame_overlaps": 0
+    },
+    "depth3": {
+      "frames": 43,
+      "score_rows": 1892,
+      "fit_models": 36,
+      "maximum_production_replay_dn": 0.0,
+      "maximum_production_replay_mae_dn": 0.0,
+      "train_test_frame_overlaps": 0
+    }
+  },
+  "numerical_max_abs_difference": {
+    "fit_info_A": 0.0,
+    "fit_info_C": 0.0,
+    "predicted_depth_mm": 2.9103830456733704e-11,
+    "D_per_view": 3.552713678800501e-15,
+    "n_observation_points": 0.0,
+    "n_depth_points": 0.0,
+    "n_common": 0.0,
+    "mae_mm": 4.263256414560601e-14,
+    "bias_mm": 2.842170943040401e-14,
+    "forward_component_rms_native_px": 2.220446049250313e-16,
+    "forward_component_rms_px_per_step": 1.1102230246251565e-16,
+    "transverse_rms_px_per_step": 5.551115123125783e-17,
+    "median_view_MAD_px_per_step": 4.440892098500626e-16,
+    "low_clip_fraction": 0.0,
+    "high_clip_fraction": 0.0,
+    "absolute_depth_error_p95_mm": 1.4921397450962104e-13,
+    "absolute_depth_error_p99_mm": 1.9895196601282805e-13,
+    "absolute_depth_error_max_mm": 0.0,
+    "positive_prediction_max_mm": 4.547473508864641e-13
+  },
+  "baseline_anchors": {
+    "status": "passed",
+    "checks": [
+      {
+        "dataset": "20251222",
+        "key": "checkerboard/00002",
+        "generic_vs_real_E39_Decoder_max_abs_float": 0.0,
+        "generic_vs_public_core9_max_abs_dn": 0,
+        "passed": true
+      }
+    ],
+    "scope": "One explicitly bound real RAW per dataset; exact all81 White normalization/current bad-fill/encoding path; does not certify candidate quality"
+  },
+  "candidate_selection_attestation": {
+    "scene_scores_used": false,
+    "candidate_selection": "white_only_before_scene_evaluation",
+    "limitation": "Explicit provenance attestation; historical selection intent is not numerically identifiable from output arrays"
+  },
+  "reference_boundary": "Fixed historical SL-derived Z/K/T and nominal board; conditional observer comparison, not independently measured physical optical centers or truth.",
+  "statistical_boundary": "Percentile bootstrap of paired whole-frame rows, without model refitting; shared/overlapping training models, acquisition correlations and reference uncertainty are not resampled. Intervals are exploratory, unadjusted for multiple candidates/metrics. The 99% pointwise intervals are a conservative sensitivity check, not a simultaneous/family-wise coverage proof for five candidates. Nonsignificance is not equivalence.",
+  "validation_scope": "No refit/RAW decode: independent field interpolation, forward/inverse formula, primary metrics, masks/counts, physical source IDs/Z, frozen split identities and encoded production replay"
+}
