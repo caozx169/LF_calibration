@@ -1,0 +1,101 @@
+{
+  "experiment": "13x13 MLA re-analysis with the manufacturing record: transparent inter-lens area vs angle-free floor (imaging_framework.md §3.5 correction)",
+  "date": "2026-10-22",
+  "script": "scripts/tools/mla13_reanalysis/ (run order in its README.md)",
+  "inputs": [
+    "runs/20261021_13x13_white_mixing/white_microimage_*.npy (P10 pooled micro-images)",
+    "runs/20261019_circle_disparity/source_white/*.raw and validated_inner_disk/mla_centers_ideal.npy",
+    "runs/20261020_recalibration/source_raw/ (172 RAW), white/centers_ideal_yx.npy, exposure_20261020T112016Z/manifest.json",
+    "evidence/20261021_circle_centroid_longrange/longrange_results.json (archived per-frame circle position)"
+  ],
+  "notes": [
+    "angular169_summary.json was written earlier the same day by scripts/tools/audit_13x13_existing_evidence.py (not versioned at copy time); its cross9 slopes reproduce P11 to 1.07e-14.",
+    "Large outputs (edge-spread profiles, pooled micro-images, per-model logs) stay in runs/20261022_13x13_mla_reanalysis/."
+  ],
+  "files": [
+    {
+      "path": "REPORT.md",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\REPORT.md",
+      "bytes": 16409,
+      "sha256": "3263e21a87f1905ee8207bd55cbd3f78910d766f093659a8c4d89b26f87d8e4d"
+    },
+    {
+      "path": "family_kappa.png",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\family_kappa.png",
+      "bytes": 95435,
+      "sha256": "639c3796ed66856f29a738dafaba2ea0ebdc810395156fbba349eecb7db75b37"
+    },
+    {
+      "path": "lsf_models.png",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\lsf_models.png",
+      "bytes": 193814,
+      "sha256": "8fdda2c999636180d9b967cebefc3a3f60c3514ed4bda67a7b6b867000dd9002"
+    },
+    {
+      "path": "white_metrics.json",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\white_metrics.json",
+      "bytes": 974,
+      "sha256": "e8d3bd6e8b152e25aabd983ec98e40cdd4ec6436b2e4006f44943446e917ca49"
+    },
+    {
+      "path": "family_white_microimage_MC.json",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\family_white_microimage_MC.json",
+      "bytes": 858517,
+      "sha256": "1c7119fb1038cb524a43db1167e65071fb6b4e0d51f49376231754af39c7e683"
+    },
+    {
+      "path": "lsf_forward_fits.json",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\lsf_forward_fits.json",
+      "bytes": 13609,
+      "sha256": "e0f5ce0ff410c29d2bc5ee2cfec63b396b669e3df540f3292e3c43a1b5609655"
+    },
+    {
+      "path": "dark_check.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\dark_check.txt",
+      "bytes": 983,
+      "sha256": "b2d1b11b44903e8e9e7560662f27fc0d033f569b56ddf72c65376575c5f9bd75"
+    },
+    {
+      "path": "components.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\components.txt",
+      "bytes": 2134,
+      "sha256": "10a76345384544b387fb94e7e8ae9ce0fbb3a64531e772ecbcba8364273c2570"
+    },
+    {
+      "path": "gap_scan.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\gap_scan.txt",
+      "bytes": 1194,
+      "sha256": "6fa63e6429df1a29c64443343be465f749779c5761c8b0df15f04af005df3a52"
+    },
+    {
+      "path": "two_component_near_zero.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\two_component_near_zero.txt",
+      "bytes": 6682,
+      "sha256": "f30e3077cbffdbae116873b6a07b2dd8856f11ee56a396fd966eb1436c332af1"
+    },
+    {
+      "path": "two_component_both_sides.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\two_component_both_sides.txt",
+      "bytes": 3772,
+      "sha256": "830ee295ad4f053577f59b6596d249a12d2b4141cae46fe0c031f82293073f14"
+    },
+    {
+      "path": "lsf_first_moments.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\lsf_first_moments.txt",
+      "bytes": 998,
+      "sha256": "8da6bced004ccd140b91e931aa6e82a93c749a57f14f08f673153082c7dfed40"
+    },
+    {
+      "path": "ray_check.txt",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_mla_reanalysis\\ray_check.txt",
+      "bytes": 1069,
+      "sha256": "c9f8856fa4840d2227ffc897e50c8cc8f4eeefc34a3797445a5272800b8981ab"
+    },
+    {
+      "path": "angular169_summary.json",
+      "source": "D:\\BBNC\\LF_calibration_v2\\runs\\20261022_13x13_evidence_audit\\angular169_summary.json",
+      "bytes": 92868,
+      "sha256": "674e8ff309c7e1832b1e6f0f5ecad39550e02eeb8f932dd93bb996f720797455"
+    }
+  ]
+}

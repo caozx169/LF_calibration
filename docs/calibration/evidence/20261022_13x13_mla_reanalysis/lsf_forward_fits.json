@@ -1,0 +1,715 @@
+{
+ "purpose": "13x13 view line-spread-function test: angle-free floor vs transparent-gap readings of the white corner light",
+ "residual": "resid_frac = rms(model - measured) / rms(measured) over views -4..4 and |shift| <= 6 sub-view px",
+ "geometric_joint_kernel": [
+  {
+   "model": "T0 transparent, design focus g=f, N2.8",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare.log",
+   "kappa_u1_4": [
+    0.451,
+    0.572,
+    0.638,
+    0.684
+   ],
+   "lens_share_view0": 0.888,
+   "zero_x": {
+    "S": -0.499,
+    "sigma_m": 0.112,
+    "d0": 0.039,
+    "resid_frac": 0.221
+   },
+   "zero_y": {
+    "S": -0.477,
+    "sigma_m": 0.135,
+    "d0": 0.014,
+    "resid_frac": 0.2073
+   },
+   "near_x": {
+    "S": 2.507,
+    "sigma_m": 0.795,
+    "d0": 0.047,
+    "resid_frac": 0.1406
+   },
+   "near_y": {
+    "S": 2.642,
+    "sigma_m": 0.689,
+    "d0": -0.005,
+    "resid_frac": 0.1294
+   }
+  },
+  {
+   "model": "T1 transparent, g140 N3.0 blur1.2 (white fit, no floor)",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare.log",
+   "kappa_u1_4": [
+    0.396,
+    0.411,
+    0.423,
+    0.372
+   ],
+   "lens_share_view0": 0.753,
+   "zero_x": {
+    "S": -0.573,
+    "sigma_m": 0.023,
+    "d0": 0.043,
+    "resid_frac": 0.1283
+   },
+   "zero_y": {
+    "S": -0.558,
+    "sigma_m": 0.102,
+    "d0": 0.021,
+    "resid_frac": 0.1328
+   },
+   "near_x": {
+    "S": 2.83,
+    "sigma_m": 0.316,
+    "d0": 0.055,
+    "resid_frac": 0.1186
+   },
+   "near_y": {
+    "S": 2.91,
+    "sigma_m": 0.092,
+    "d0": -0.001,
+    "resid_frac": 0.1227
+   }
+  },
+  {
+   "model": "T2 transparent, g128 N2.8 blur1.2 floor0.16 (best white fit)",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare.log",
+   "kappa_u1_4": [
+    0.375,
+    0.395,
+    0.417,
+    0.383
+   ],
+   "lens_share_view0": 0.653,
+   "zero_x": {
+    "S": -0.594,
+    "sigma_m": 0.046,
+    "d0": 0.031,
+    "resid_frac": 0.1778
+   },
+   "zero_y": {
+    "S": -0.584,
+    "sigma_m": 0.012,
+    "d0": 0.015,
+    "resid_frac": 0.1637
+   },
+   "near_x": {
+    "S": 2.8,
+    "sigma_m": 0.37,
+    "d0": 0.017,
+    "resid_frac": 0.1278
+   },
+   "near_y": {
+    "S": 2.867,
+    "sigma_m": 0.133,
+    "d0": 0.001,
+    "resid_frac": 0.1187
+   }
+  },
+  {
+   "model": "O1 chrome, g140 N3.0 blur0.8 floor0.40 (white fit)",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare.log",
+   "kappa_u1_4": [
+    0.528,
+    0.523,
+    0.506,
+    0.45
+   ],
+   "lens_share_view0": 0.624,
+   "zero_x": {
+    "S": -0.66,
+    "sigma_m": 0.111,
+    "d0": 0.038,
+    "resid_frac": 0.2377
+   },
+   "zero_y": {
+    "S": -0.642,
+    "sigma_m": 0.145,
+    "d0": 0.02,
+    "resid_frac": 0.23
+   },
+   "near_x": {
+    "S": 2.611,
+    "sigma_m": 0.508,
+    "d0": 0.006,
+    "resid_frac": 0.1468
+   },
+   "near_y": {
+    "S": 2.765,
+    "sigma_m": 0.303,
+    "d0": 0.0,
+    "resid_frac": 0.1447
+   }
+  },
+  {
+   "model": "O2 chrome, g152 N3.2 blur1.2 floor0.11 (white fit)",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare2.log",
+   "kappa_u1_4": [
+    0.682,
+    0.659,
+    0.597,
+    0.447
+   ],
+   "lens_share_view0": 0.895,
+   "zero_x": {
+    "S": -0.546,
+    "sigma_m": 0.212,
+    "d0": 0.037,
+    "resid_frac": 0.2605
+   },
+   "zero_y": {
+    "S": -0.503,
+    "sigma_m": 0.238,
+    "d0": 0.017,
+    "resid_frac": 0.2481
+   },
+   "near_x": {
+    "S": 2.583,
+    "sigma_m": 0.529,
+    "d0": 0.005,
+    "resid_frac": 0.1447
+   },
+   "near_y": {
+    "S": 2.689,
+    "sigma_m": 0.356,
+    "d0": -0.001,
+    "resid_frac": 0.1569
+   }
+  },
+  {
+   "model": "P10 chrome, g=f N2.8, angle-free floor (view-0 share ~0.62)",
+   "zero_groups": "17,18",
+   "near_group": "11",
+   "source_log": "lsf_compare2.log",
+   "kappa_u1_4": [
+    0.423,
+    0.431,
+    0.43,
+    0.429
+   ],
+   "lens_share_view0": 0.428,
+   "zero_x": {
+    "S": -0.639,
+    "sigma_m": 0.044,
+    "d0": 0.034,
+    "resid_frac": 0.2869
+   },
+   "zero_y": {
+    "S": -0.639,
+    "sigma_m": 0.0,
+    "d0": 0.016,
+    "resid_frac": 0.2676
+   },
+   "near_x": {
+    "S": 2.482,
+    "sigma_m": 0.551,
+    "d0": 0.045,
+    "resid_frac": 0.1633
+   },
+   "near_y": {
+    "S": 2.583,
+    "sigma_m": 0.432,
+    "d0": -0.001,
+    "resid_frac": 0.1579
+   }
+  },
+  {
+   "model": "T1 transparent, g140 N3.0 blur1.2 (white fit, no floor)",
+   "zero_groups": "16",
+   "near_group": "10",
+   "source_log": "robust_16_10.log",
+   "kappa_u1_4": [
+    0.391,
+    0.406,
+    0.434,
+    0.368
+   ],
+   "lens_share_view0": 0.753,
+   "zero_x": {
+    "S": -0.385,
+    "sigma_m": 0.115,
+    "d0": 0.02,
+    "resid_frac": 0.1235
+   },
+   "zero_y": {
+    "S": -0.368,
+    "sigma_m": 0.109,
+    "d0": 0.013,
+    "resid_frac": 0.1403
+   },
+   "near_x": {
+    "S": 2.507,
+    "sigma_m": 0.285,
+    "d0": 0.057,
+    "resid_frac": 0.1141
+   },
+   "near_y": {
+    "S": 2.56,
+    "sigma_m": 0.116,
+    "d0": 0.001,
+    "resid_frac": 0.1052
+   }
+  },
+  {
+   "model": "O1 chrome, g140 N3.0 blur0.8 floor0.40 (white fit)",
+   "zero_groups": "16",
+   "near_group": "10",
+   "source_log": "robust_16_10.log",
+   "kappa_u1_4": [
+    0.516,
+    0.524,
+    0.516,
+    0.452
+   ],
+   "lens_share_view0": 0.621,
+   "zero_x": {
+    "S": -0.376,
+    "sigma_m": 0.231,
+    "d0": 0.018,
+    "resid_frac": 0.2233
+   },
+   "zero_y": {
+    "S": -0.326,
+    "sigma_m": 0.221,
+    "d0": 0.013,
+    "resid_frac": 0.2287
+   },
+   "near_x": {
+    "S": 2.291,
+    "sigma_m": 0.463,
+    "d0": 0.04,
+    "resid_frac": 0.1427
+   },
+   "near_y": {
+    "S": 2.38,
+    "sigma_m": 0.316,
+    "d0": 0.008,
+    "resid_frac": 0.1321
+   }
+  },
+  {
+   "model": "P10 chrome, g=f N2.8, angle-free floor (view-0 share ~0.62)",
+   "zero_groups": "16",
+   "near_group": "10",
+   "source_log": "robust_16_10.log",
+   "kappa_u1_4": [
+    0.441,
+    0.439,
+    0.433,
+    0.431
+   ],
+   "lens_share_view0": 0.436,
+   "zero_x": {
+    "S": -0.439,
+    "sigma_m": 0.177,
+    "d0": 0.017,
+    "resid_frac": 0.2359
+   },
+   "zero_y": {
+    "S": -0.363,
+    "sigma_m": 0.19,
+    "d0": 0.012,
+    "resid_frac": 0.2447
+   },
+   "near_x": {
+    "S": 2.182,
+    "sigma_m": 0.509,
+    "d0": 0.043,
+    "resid_frac": 0.1668
+   },
+   "near_y": {
+    "S": 2.26,
+    "sigma_m": 0.412,
+    "d0": 0.007,
+    "resid_frac": 0.1522
+   }
+  },
+  {
+   "model": "T1 transparent, g140 N3.0 blur1.2 (white fit, no floor)",
+   "zero_groups": "16",
+   "near_group": "09",
+   "source_log": "robust_16_09.log",
+   "kappa_u1_4": [
+    0.391,
+    0.406,
+    0.434,
+    0.368
+   ],
+   "lens_share_view0": 0.753,
+   "zero_x": {
+    "S": -0.385,
+    "sigma_m": 0.115,
+    "d0": 0.02,
+    "resid_frac": 0.1235
+   },
+   "zero_y": {
+    "S": -0.368,
+    "sigma_m": 0.109,
+    "d0": 0.013,
+    "resid_frac": 0.1403
+   },
+   "near_x": {
+    "S": 2.237,
+    "sigma_m": 0.255,
+    "d0": 0.01,
+    "resid_frac": 0.1136
+   },
+   "near_y": {
+    "S": 2.304,
+    "sigma_m": 0.1,
+    "d0": -0.0,
+    "resid_frac": 0.1216
+   }
+  },
+  {
+   "model": "O1 chrome, g140 N3.0 blur0.8 floor0.40 (white fit)",
+   "zero_groups": "16",
+   "near_group": "09",
+   "source_log": "robust_16_09.log",
+   "kappa_u1_4": [
+    0.516,
+    0.524,
+    0.516,
+    0.452
+   ],
+   "lens_share_view0": 0.621,
+   "zero_x": {
+    "S": -0.376,
+    "sigma_m": 0.231,
+    "d0": 0.018,
+    "resid_frac": 0.2233
+   },
+   "zero_y": {
+    "S": -0.326,
+    "sigma_m": 0.221,
+    "d0": 0.013,
+    "resid_frac": 0.2287
+   },
+   "near_x": {
+    "S": 1.985,
+    "sigma_m": 0.426,
+    "d0": 0.006,
+    "resid_frac": 0.1407
+   },
+   "near_y": {
+    "S": 2.091,
+    "sigma_m": 0.296,
+    "d0": -0.0,
+    "resid_frac": 0.1452
+   }
+  },
+  {
+   "model": "P10 chrome, g=f N2.8, angle-free floor (view-0 share ~0.62)",
+   "zero_groups": "16",
+   "near_group": "09",
+   "source_log": "robust_16_09.log",
+   "kappa_u1_4": [
+    0.441,
+    0.439,
+    0.433,
+    0.431
+   ],
+   "lens_share_view0": 0.436,
+   "zero_x": {
+    "S": -0.439,
+    "sigma_m": 0.177,
+    "d0": 0.017,
+    "resid_frac": 0.2359
+   },
+   "zero_y": {
+    "S": -0.363,
+    "sigma_m": 0.19,
+    "d0": 0.012,
+    "resid_frac": 0.2447
+   },
+   "near_x": {
+    "S": 1.879,
+    "sigma_m": 0.476,
+    "d0": 0.006,
+    "resid_frac": 0.1729
+   },
+   "near_y": {
+    "S": 1.99,
+    "sigma_m": 0.383,
+    "d0": 0.0,
+    "resid_frac": 0.1716
+   }
+  }
+ ],
+ "wave_angular_kernel_group11": {
+  "T0 transparent g=f N2.8": {
+   "kappa_u1_4": [
+    -0.653,
+    -0.649,
+    -0.656,
+    -0.669
+   ],
+   "floor_share_view0": 0.0,
+   "x": {
+    "S": -2.403,
+    "sigma_sp": 0.822,
+    "d0": 0.045,
+    "resid_frac": 0.1431,
+    "per_view": {
+     "-4": 0.197,
+     "-3": 0.14,
+     "-2": 0.106,
+     "-1": 0.078,
+     "0": 0.078,
+     "1": 0.107,
+     "2": 0.139,
+     "3": 0.173,
+     "4": 0.22
+    }
+   },
+   "y": {
+    "S": -2.557,
+    "sigma_sp": 0.713,
+    "d0": -0.002,
+    "resid_frac": 0.1371,
+    "per_view": {
+     "-4": 0.163,
+     "-3": 0.142,
+     "-2": 0.111,
+     "-1": 0.069,
+     "0": 0.062,
+     "1": 0.096,
+     "2": 0.141,
+     "3": 0.175,
+     "4": 0.227
+    }
+   }
+  },
+  "T1 transparent g140 N3.0 blur1.2": {
+   "kappa_u1_4": [
+    -0.439,
+    -0.442,
+    -0.423,
+    -0.356
+   ],
+   "floor_share_view0": 0.0,
+   "x": {
+    "S": -2.671,
+    "sigma_sp": 0.571,
+    "d0": 0.012,
+    "resid_frac": 0.1666,
+    "per_view": {
+     "-4": 0.285,
+     "-3": 0.192,
+     "-2": 0.144,
+     "-1": 0.111,
+     "0": 0.092,
+     "1": 0.103,
+     "2": 0.13,
+     "3": 0.165,
+     "4": 0.216
+    }
+   },
+   "y": {
+    "S": -2.831,
+    "sigma_sp": 0.392,
+    "d0": -0.0,
+    "resid_frac": 0.1641,
+    "per_view": {
+     "-4": 0.244,
+     "-3": 0.174,
+     "-2": 0.132,
+     "-1": 0.098,
+     "0": 0.082,
+     "1": 0.099,
+     "2": 0.145,
+     "3": 0.186,
+     "4": 0.254
+    }
+   }
+  },
+  "T2 transparent g128 N2.8 blur1.2 floor.16": {
+   "kappa_u1_4": [
+    -0.418,
+    -0.427,
+    -0.422,
+    -0.374
+   ],
+   "floor_share_view0": 0.166,
+   "x": {
+    "S": -2.657,
+    "sigma_sp": 0.527,
+    "d0": 0.02,
+    "resid_frac": 0.1688,
+    "per_view": {
+     "-4": 0.279,
+     "-3": 0.199,
+     "-2": 0.158,
+     "-1": 0.13,
+     "0": 0.11,
+     "1": 0.116,
+     "2": 0.138,
+     "3": 0.162,
+     "4": 0.19
+    }
+   },
+   "y": {
+    "S": -2.776,
+    "sigma_sp": 0.357,
+    "d0": 0.0,
+    "resid_frac": 0.1649,
+    "per_view": {
+     "-4": 0.229,
+     "-3": 0.175,
+     "-2": 0.146,
+     "-1": 0.121,
+     "0": 0.103,
+     "1": 0.11,
+     "2": 0.149,
+     "3": 0.184,
+     "4": 0.236
+    }
+   }
+  },
+  "O1 chrome g140 N3.0 blur0.8 floor.40": {
+   "kappa_u1_4": [
+    -0.473,
+    -0.465,
+    -0.444,
+    -0.385
+   ],
+   "floor_share_view0": 0.405,
+   "x": {
+    "S": -2.613,
+    "sigma_sp": 0.587,
+    "d0": 0.014,
+    "resid_frac": 0.1656,
+    "per_view": {
+     "-4": 0.279,
+     "-3": 0.19,
+     "-2": 0.145,
+     "-1": 0.121,
+     "0": 0.109,
+     "1": 0.115,
+     "2": 0.135,
+     "3": 0.163,
+     "4": 0.192
+    }
+   },
+   "y": {
+    "S": -2.796,
+    "sigma_sp": 0.417,
+    "d0": -0.0,
+    "resid_frac": 0.161,
+    "per_view": {
+     "-4": 0.216,
+     "-3": 0.16,
+     "-2": 0.136,
+     "-1": 0.118,
+     "0": 0.105,
+     "1": 0.108,
+     "2": 0.143,
+     "3": 0.182,
+     "4": 0.249
+    }
+   }
+  },
+  "O2 chrome g152 N3.2 blur1.2 floor.11": {
+   "kappa_u1_4": [
+    -0.616,
+    -0.586,
+    -0.519,
+    -0.403
+   ],
+   "floor_share_view0": 0.114,
+   "x": {
+    "S": -2.503,
+    "sigma_sp": 0.692,
+    "d0": 0.013,
+    "resid_frac": 0.167,
+    "per_view": {
+     "-4": 0.283,
+     "-3": 0.173,
+     "-2": 0.114,
+     "-1": 0.075,
+     "0": 0.08,
+     "1": 0.111,
+     "2": 0.148,
+     "3": 0.192,
+     "4": 0.24
+    }
+   },
+   "y": {
+    "S": -2.699,
+    "sigma_sp": 0.525,
+    "d0": -0.0,
+    "resid_frac": 0.1781,
+    "per_view": {
+     "-4": 0.257,
+     "-3": 0.185,
+     "-2": 0.139,
+     "-1": 0.088,
+     "0": 0.071,
+     "1": 0.1,
+     "2": 0.157,
+     "3": 0.213,
+     "4": 0.3
+    }
+   }
+  },
+  "P10 chrome g=f N2.8 blur0.3 floor share .62": {
+   "kappa_u1_4": [
+    -0.325,
+    -0.321,
+    -0.319,
+    -0.315
+   ],
+   "floor_share_view0": 0.67,
+   "x": {
+    "S": -2.453,
+    "sigma_sp": 0.501,
+    "d0": 0.038,
+    "resid_frac": 0.2072,
+    "per_view": {
+     "-4": 0.306,
+     "-3": 0.249,
+     "-2": 0.204,
+     "-1": 0.182,
+     "0": 0.164,
+     "1": 0.167,
+     "2": 0.191,
+     "3": 0.21,
+     "4": 0.17
+    }
+   },
+   "y": {
+    "S": -2.584,
+    "sigma_sp": 0.377,
+    "d0": 0.0,
+    "resid_frac": 0.2146,
+    "per_view": {
+     "-4": 0.264,
+     "-3": 0.234,
+     "-2": 0.221,
+     "-1": 0.206,
+     "0": 0.186,
+     "1": 0.171,
+     "2": 0.187,
+     "3": 0.214,
+     "4": 0.238
+    }
+   }
+  }
+ },
+ "notes": [
+  "Geometric fits are Monte Carlo (8e6 rays); kappa values there carry about +/-0.03 sampling noise.",
+  "lsf_compare.log stopped at O2 (convolution kernel longer than the window); O2 and P10 were rerun after the sigma clip as lsf_compare2.log.",
+  "Wave-kernel kappa signs follow the incidence-angle convention (negative = same side as the lensed core); magnitudes are comparable."
+ ]
+}
