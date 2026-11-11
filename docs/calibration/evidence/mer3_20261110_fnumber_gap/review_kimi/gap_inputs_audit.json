@@ -1,0 +1,65 @@
+{
+  "white_shape_dtype": [
+    [
+      49,
+      638,
+      639
+    ],
+    "float32"
+  ],
+  "white_center_row_normalized": [
+    0.33871161937713623,
+    0.5651881694793701,
+    0.8747216463088989,
+    1.0,
+    0.8845118880271912,
+    0.5488525032997131,
+    0.3493024408817291
+  ],
+  "white_corners_normalized": [
+    0.26592937111854553,
+    0.27519354224205017,
+    0.27392610907554626,
+    0.2791196405887604
+  ],
+  "hardcoded_table_max_abs_difference": 0.061572816371917694,
+  "regional_3x3_center_dn_min_max": [
+    57.993045806884766,
+    97.05310821533203
+  ],
+  "regional_3x3_horizontal_u_plus_3_min_max": [
+    0.29994523525238037,
+    0.38960567116737366
+  ],
+  "regional_3x3_horizontal_u_minus_3_min_max": [
+    0.29314863681793213,
+    0.4330364763736725
+  ],
+  "regional_3x3_corner00_min_max": [
+    0.23736295104026794,
+    0.304023802280426
+  ],
+  "effective_baseline_per_step_mm": {
+    "horizontal_pm1_pm2_pm3": [
+      2.474167041557648,
+      1.310340493734232,
+      0.11711485394050837
+    ],
+    "vertical_pm1_pm2_pm3": [
+      2.482561729940192,
+      1.3937597488620428,
+      0.18623985075296515
+    ],
+    "endpoint_pm1_pm2_pm3_using_mean_xy_per_step": [
+      2.47836438574892,
+      2.704100242596275,
+      0.4550320570402103
+    ]
+  },
+  "paraxial_no_floor_gap_from_pm1": {
+    "formula": "b = L * pixel_pitch / B_per_step; ignores lenslet aberration and all angular dilution",
+    "using_L_25mm_um": 27.639196396578487,
+    "using_L_from_fx_and_19.18um_pitch_um": 28.767158538448992,
+    "L_from_fx_mm": 26.020255912731724
+  }
+}
