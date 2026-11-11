@@ -2,13 +2,15 @@
 
 **固定仓库：`D:\BBNC\LF_calibration_v2`。固定入口：本文件。**
 
-最后更新：2026-10-13。本页用统一测量框架组织历史标定资产，记录各环节精度、可靠结论与未决问题，服务模型深度、实时应用和球面比较。新任务从本页恢复上下文，再进入对应来源。
+最后更新：2026-11-10（补充MER3重装与固定提取入口）。本页用统一测量框架组织历史标定资产，记录各环节精度、可靠结论与未决问题，服务模型深度、实时应用和球面比较。新任务从本页恢复上下文，再进入对应来源。
 
 **当前主线：在所有可用历史数据家族上做离线横向验证，不拍新数据。** 方法起点是1222；E17独立测量是未来选项，不是前置条件。先读[历史综合讨论](historical_synthesis.md)，再用[覆盖矩阵](coverage_matrix.md)确定每个家族实际支持的子集。[旧执行交接](offline_cross_family_handoff.md)记录原目标与方法，任务状态以本页为准。
 
 **空间标定是光场标定链的关键步骤（2026-10-09修订）：跨批次、双观察器和独立场景都显示收益。0319/0524是安装、成像和观察器各有问题的旧小面阵，单列为实现诊断，不是空间标定的反例。** 分块D残差、纹理图像＋SL稠密深度的二维光度细化、White平场是三类独立证据，分别记账。输入归一化属于兼容性排障；光度主线是平场及其增益、噪声与角域取舍。
 
 **MER3 7×7新硬件支线（至2026-10-12）：解码和角点检测已通；视差随逆距离线性变化，但距离系数远小于名义理论，原因未定位。** P16Gen2 `MER3-2020-42U3DC` / `MAE26070011`。RAW按7×7格点解码可用（[白场初始化](experiments/20261010_mer3_7x7_white_initial.md)、[多曝光与暗场](experiments/20261010_mer3_7x7_foam_exposure_dark.md)）；20张棋盘（20 ms、0 dB、20 mm格距）中心及抽查9视角180/180组均检出88内角点（[试拍](experiments/20261010_mer3_7x7_checkerboard_trial.md)、[批次](experiments/20261012_mer3_7x7_checkerboard_batch.md)）。中心十字视差与逆距离线性相关（cross 3×3 R²约0.87–0.91），距离系数实测约1.0–1.2 px·m，条件化名义理论约6.6–7.0 px·m（[视差与名义理论](experiments/20261012_mer3_disparity_theory_comparison.md)）。小光圈孔径像中心与白场相位格点是两种定义（全场P95差2.83 px），换用前者不改善棋盘相对几何（[中心核对](experiments/20261012_mer3_centers_geometry_validation.md)、[收光圈](experiments/20261012_mer3_aperture_sweep.md)）；卡片遮挡显示水平方向的角度选择，纵向未测（[遮挡扫动](experiments/20261012_mer3_pupil_mask_sweep.md)）；平场不是表观位移的主要来源（[装配检查](experiments/20261012_mer3_assembly_check_protocol.md)）。K/D、fieldoffset与公制深度还没求。下一步：当前对焦状态的White和倾斜姿态，然后做中心5视角标定。
+
+**MER3重装支线（2026-11-10）：** 新白场已生成当前638×639的 `centers ideal`。固定提取保持float中心，复用 `algorithms/preprocess/view_sampling.py` 的格点方向maps与 `cv2.remap(INTER_LINEAR)`；整数native-green仅为早期诊断，不作为当前入口。[本轮中心与入口](experiments/20261110_mer3_centers_ideal_and_remap.md)。[新23张棋盘标定与视差深度](experiments/20261110_mer3_checkerboard_disparity.md)已完成：22张×49视角完整检出，中心RMS0.142 px，PnP 0.689–1.231 m；中心±1横/纵R²0.9948/0.9958，每步有效基线2.474/2.483 mm，±3明显退化。当前优先中心五视角；没有覆盖生产或继承旧装配几何。
 
 日期更新段落与逐批记录见[研究日志](changelog.md)；结构化结论、计数复核与跨硬件视图见[知识登记](registry/README.md)。
 
