@@ -23,28 +23,43 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import http.server
 import json
-import os
 import pathlib
 import shutil
-import socketserver
 import sys
 import threading
 import time
 import traceback
 from typing import Any
-from urllib.parse import urlparse
 
 import cv2
 import numpy as np
 
-SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-import lf_turbulence_core as core
-from lf_turbulence_viewer import (
+import lf_turbulence_core as core  # noqa: E402
+from lf_common.io import (  # noqa: E402
+    write_capture_note,
+    write_json_atomic,
+    write_tiff_u16_atomic,
+)
+from lf_common.rig import read_motors_readonly  # noqa: E402
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    make_placeholder_jpg,
+    send_html,
+    send_json,
+    stream_mjpg,
+)
+from lf_turbulence_viewer import (  # noqa: E402
     DEFAULT_ASSETS,
     PREVIEW_H,
     PREVIEW_W,
@@ -53,18 +68,12 @@ from lf_turbulence_viewer import (
     _find_best_dark,
 )
 
-ZWO_DIR = r"C:\Users\Thinkpad\zwo_eaf_sdk"
-if os.path.isdir(ZWO_DIR) and ZWO_DIR not in sys.path:
-    sys.path.insert(0, ZWO_DIR)
-
 
 # =============================================================================
 # 1. LiDAR Adapter (Real Titan M1-R via lf_lidar_viewer.LidarWorker or Mock)
 # =============================================================================
 def _placeholder_jpg(w: int, h: int, text: str) -> bytes:
-    img = np.full((h, w, 3), 24, dtype=np.uint8)
-    cv2.putText(img, text, (18, h // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (210, 220, 235), 1, cv2.LINE_AA)
-    return _encode_jpg(img, quality=80)
+    return make_placeholder_jpg(w, h, text)
 
 
 class MockLidarWorker:
@@ -234,21 +243,30 @@ class RealLidarAdapter:
 
 def read_motors_snapshot(mock: bool = False) -> dict[str, Any]:
     if mock:
+        res = read_motors_readonly(mock=True)
+        if res.get("ok"):
+            m = res.get("motors") or {}
+            zm = m.get("zoom") or {}
+            fm = m.get("focus") or {}
+            return {
+                "zoom_pos": zm.get("pos", 23900),
+                "focus_pos": fm.get("pos", 32850),
+                "zoom_temp_c": zm.get("temp_c", 24.4),
+                "focus_temp_c": fm.get("temp_c", 26.6),
+            }
         return {"zoom_pos": 23900, "focus_pos": 32850, "zoom_temp_c": 24.4, "focus_temp_c": 26.6}
-    try:
-        import rig_control as rc  # type: ignore
-
-        rig = rc.DualRigController()
-        snap = {
-            "zoom_pos": rig.get_pos("zoom"),
-            "focus_pos": rig.get_pos("focus"),
-            "zoom_temp_c": rig.get_temp("zoom"),
-            "focus_temp_c": rig.get_temp("focus"),
-        }
-        rig.close()
-        return snap
-    except Exception:
+    res = read_motors_readonly(mock=False)
+    if not res.get("ok"):
         return {}
+    m = res.get("motors") or {}
+    zm = m.get("zoom") or {}
+    fm = m.get("focus") or {}
+    return {
+        "zoom_pos": zm.get("pos"),
+        "focus_pos": fm.get("pos"),
+        "zoom_temp_c": zm.get("temp_c"),
+        "focus_temp_c": fm.get("temp_c"),
+    }
 
 
 # =============================================================================
@@ -302,7 +320,7 @@ class FastStationApp:
 
         # Live preview state
         self._jpg_cond = threading.Condition()
-        self._live_jpg: bytes | None = None
+        self._live_jpg: bytes | None = make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting camera...")
         self._jpg_seq = 0
         self._far_sat_now = 0
         self._near_sat_now = 0
@@ -454,7 +472,7 @@ class FastStationApp:
                     cv2.putText(disp, f"NEAR {x1-x0}x{y1-y0} max={near_max}", (int(x0 * sx) + 3, max(16, int(y0 * sy) - 6)),
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.48, col, 2, cv2.LINE_AA)
 
-                jpg = _encode_jpg(disp, quality=84)
+                jpg = encode_jpg(disp, quality=84)
                 with self._jpg_cond:
                     self._live_jpg = jpg
                     self._far_sat_now = far_sat
@@ -524,7 +542,8 @@ class FastStationApp:
                 white_src = self.white_src
                 dark_src = self.dark_src
                 lidar_n = self.lidar_frames_n
-            assert lat is not None and far_roi is not None
+            if lat is None or far_roi is None:
+                raise RuntimeError("Lattice or Far ROI is not initialized")
 
             cam_st = self.cam.status()
             raw_hw = tuple(int(v) for v in cam_st["raw_hw"])
@@ -605,7 +624,7 @@ class FastStationApp:
 
             # 1. Write 3 full 65MP reference TIFFs (start / mid / end)
             for i, rf in enumerate(ref_fulls):
-                core.write_tiff_u16_atomic(tmp_dir / f"ref_full_{i:02d}.tiff", rf)
+                write_tiff_u16_atomic(tmp_dir / f"ref_full_{i:02d}.tiff", rf)
 
             # 2. Write lossless 16-bit Far & Near ROI stacks
             t_arr = np.asarray(t_list, dtype=np.float64)
@@ -687,14 +706,10 @@ class FastStationApp:
                 "dark_src": dark_src,
                 "mock": self.mock,
             }
-            (tmp_dir / "station_meta.json").write_text(
-                json.dumps(meta, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8",
-            )
+            write_json_atomic(tmp_dir / "station_meta.json", meta, allow_nan=False)
             note_lines = [
                 f"Station: {sid} ({final_name})",
-                f"Created: {meta['created_at']} | Note: {clean_note or 'none'}",
-                f"Camera: {lat.profile.name} (SN={lat.profile.sn}, Mono12, flip180={lat.profile.flip180})",
-                f"Exposure: {meta['exposure_ms']} ms | Gain: 0.0 dB | BlackLevel: 80.0 | ReverseXY: False",
+                f"Note: {clean_note or 'none'} | flip180={lat.profile.flip180} | ReverseXY: False",
                 f"SensorTemp: {temp_list[0]} -> {temp_list[-1]} C",
                 f"Motors: {motors}",
                 f"LF Burst: {len(far_crops)} frames in {dur_actual} s (3 full ref TIFFs + lossless uint16 Far/Near ROI)",
@@ -703,7 +718,19 @@ class FastStationApp:
                 f"LiDAR: {len(lframes)} frames, APD2 valid pts={lidar_apd2_total}, err={lidar_box['err'] or 'none'}",
                 f"Assets: lattice={lat.source_label}, white={white_src}, dark={dark_src}",
             ]
-            (tmp_dir / "capture_note.txt").write_text("\n".join(note_lines) + "\n", encoding="utf-8")
+            write_capture_note(
+                tmp_dir / "capture_note.txt",
+                session=final_name,
+                camera_model=lat.profile.name,
+                camera_sn=lat.profile.sn,
+                pixel_format="Mono12",
+                exposure_ms=float(meta["exposure_ms"]),
+                gain_db=0.0,
+                black_level_sdk_units=80.0,
+                lens_mla_moved="unchanged",
+                extra_lines=note_lines,
+                timestamp_local=meta["created_at"],
+            )
 
             # Atomic publish
             tmp_dir.rename(final_dir)
@@ -1068,78 +1095,90 @@ poll();
 
 
 # =============================================================================
-# 4. Threaded HTTP Server
+# 4. Threaded HTTP Server (via lf_common.viewer)
 # =============================================================================
-class _ThreadedHTTP(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
+def create_http_server(
+    app: FastStationApp,
+    host: str = "127.0.0.1",
+    port: int = 8769,
+) -> ThreadingHTTPServer:
+    disabled_lid_jpg = make_placeholder_jpg(480, 240, "LiDAR disabled")
 
-
-def make_handler(app: FastStationApp, srv_ref: list[Any]):
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, fmt: str, *args: Any) -> None:
+    def _stream_lidar(h) -> None:
+        if app.lidar is None:
+            stream_mjpg(h, app._jpg_cond, lambda: 1, lambda: disabled_lid_jpg, app.stop_event)
             return
+        if isinstance(app.lidar, MockLidarWorker):
+            stream_mjpg(
+                h,
+                app.lidar.map_cond,
+                lambda: app.lidar.map_seq,
+                lambda: app.lidar.latest_map_jpg,
+                app.stop_event,
+            )
+            return
+        stream_mjpg(
+            h,
+            app.lidar._w.map_cond,
+            lambda: app.lidar._w.map_seq,
+            lambda: app.lidar._w.latest_map_jpg,
+            app.stop_event,
+        )
 
-        def _send_json(self, obj: Any, code: int = 200) -> None:
-            data = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8")
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(data)
+    def _post_roi(h, body: dict[str, Any]) -> None:
+        res = app.set_roi(str(body.get("which", "")), body.get("box"))
+        code = 409 if (not res.get("ok") and app.cap_state != "idle") else 200
+        send_json(h, res, code=code)
 
-        def _read_json(self) -> dict[str, Any]:
-            n = int(self.headers.get("Content-Length", "0") or "0")
-            return json.loads(self.rfile.read(n).decode("utf-8")) if n > 0 else {}
+    def _post_config(h, body: dict[str, Any]) -> None:
+        try:
+            res = app.set_config(body)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        code = 409 if (not res.get("ok") and app.cap_state != "idle") else 200
+        send_json(h, res, code=code)
 
-        def do_GET(self) -> None:
-            path = urlparse(self.path).path
-            if path in ("/", "/index.html"):
-                data = INDEX_HTML.encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
-                return
-            if path == "/api/status":
-                self._send_json(app.status_payload())
-                return
-            if path in ("/stream/live.mjpg", "/stream/lidar.mjpg"):
-                self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                it = app.iter_live_mjpeg() if "live" in path else app.iter_lidar_mjpeg()
-                try:
-                    for jpg in it:
-                        hdr = f"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {len(jpg)}\r\n\r\n".encode("ascii")
-                        self.wfile.write(hdr + jpg + b"\r\n")
-                        self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-                    return
-                return
-            self.send_error(404)
+    def _post_capture(h, body: dict[str, Any]) -> None:
+        try:
+            dur = body.get("duration_s")
+            note = str(body.get("note", ""))
+            res = app.start_capture(duration_s=dur, note=note)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        code = 409 if (not res.get("ok") and app.cap_state != "idle") else 200
+        send_json(h, res, code=code)
 
-        def do_POST(self) -> None:
-            path = urlparse(self.path).path
-            body = self._read_json()
-            if path == "/api/roi":
-                self._send_json(app.set_roi(str(body.get("which", "")), body.get("box")))
-            elif path == "/api/config":
-                self._send_json(app.set_config(body))
-            elif path == "/api/capture":
-                self._send_json(app.start_capture(duration_s=body.get("duration_s"), note=str(body.get("note", ""))))
-            elif path == "/api/undo":
-                self._send_json(app.undo_last())
-            elif path == "/api/shutdown":
-                self._send_json({"ok": True})
-                threading.Thread(target=lambda: (time.sleep(0.2), srv_ref[0].shutdown()), daemon=True).start()
-            else:
-                self.send_error(404)
+    def _post_undo(h, _body: dict[str, Any]) -> None:
+        res = app.undo_last()
+        code = 409 if (not res.get("ok") and app.cap_state != "idle") else 200
+        send_json(h, res, code=code)
 
-    return Handler
+    get_routes = {
+        "/": lambda h: send_html(h, INDEX_HTML),
+        "/index.html": lambda h: send_html(h, INDEX_HTML),
+        "/api/status": lambda h: send_json(h, app.status_payload()),
+        "/stream/live.mjpg": lambda h: stream_mjpg(
+            h, app._jpg_cond, lambda: app._jpg_seq, lambda: app._live_jpg, app.stop_event
+        ),
+        "/stream/lidar.mjpg": _stream_lidar,
+    }
+    post_routes = {
+        "/api/roi": _post_roi,
+        "/api/config": _post_config,
+        "/api/capture": _post_capture,
+        "/api/undo": _post_undo,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.shutdown,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def _parse_box(s: str | None) -> tuple[int, int, int, int] | None:
@@ -1177,9 +1216,7 @@ def main() -> None:
         init_far_roi=_parse_box(args.far_roi),
         init_near_roi=_parse_box(args.near_roi),
     )
-    srv_ref: list[Any] = []
-    srv = _ThreadedHTTP((args.host, args.port), make_handler(app, srv_ref))
-    srv_ref.append(srv)
+    srv = create_http_server(app, args.host, int(args.port))
     print(f"LF_FAST_STATION_VIEWER_READY http://{args.host}:{args.port} out_dir={app.out_root} mock={args.mock}", flush=True)
     try:
         srv.serve_forever()

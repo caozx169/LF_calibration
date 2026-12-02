@@ -18,8 +18,16 @@ from typing import Any
 
 import numpy as np
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
 import b1_9x9_core as core  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
 
 
 ESTIMATORS = ("D_2d_ecc", "D_esf_cent", "D_lsf_peak", "D_disk_cent")
@@ -199,7 +207,7 @@ def main() -> None:
     }
 
     out_path = pathlib.Path(args.out) if args.out else (sdir / "calib_9x9_b1_frozen.json")
-    out_path.write_text(json.dumps(calib_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(out_path, calib_obj, allow_nan=True)
     print(f"\nFROZEN CALIB SAVED: {out_path} (estimator={best_est}, LODO_RMSE={chosen['lodo_rmse_m']:.3f} m)")
 
     if args.reload_url:

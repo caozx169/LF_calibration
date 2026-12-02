@@ -22,16 +22,25 @@ from __future__ import annotations
 import concurrent.futures
 import csv
 import dataclasses
-import hashlib
 import json
 import math
 import os
 import pathlib
-import struct
+import sys
 from typing import Any
 
 import cv2
 import numpy as np
+
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.io import write_tiff_u16_atomic as _write_tiff_u16_atomic  # noqa: E402
 
 
 # =============================================================================
@@ -1277,48 +1286,11 @@ def _plot_6panel_report(
 
 
 # =============================================================================
-# 6. Atomic Mono12 TIFF Writer (same convention as mars_white_timeseries_viewer)
+# 6. Atomic Mono12 TIFF Writer (delegated to lf_common.io)
 # =============================================================================
 def write_tiff_u16_atomic(path: pathlib.Path, arr: np.ndarray) -> tuple[int, str]:
-    arr = np.ascontiguousarray(arr, dtype="<u2")
-    h, w = arr.shape
-    raw_bytes = arr.tobytes()
-    nbytes = len(raw_bytes)
-    data_offset = 256
-    entries = [
-        (256, 4, 1, w),
-        (257, 4, 1, h),
-        (258, 3, 1, 16),
-        (259, 3, 1, 1),
-        (262, 3, 1, 1),
-        (273, 4, 1, data_offset),
-        (277, 3, 1, 1),
-        (278, 4, 1, h),
-        (279, 4, 1, nbytes),
-        (339, 3, 1, 1),
-    ]
-    buf = bytearray()
-    buf += struct.pack("<2sHI", b"II", 42, 8)
-    buf += struct.pack("<H", len(entries))
-    for tag, typ, cnt, val in entries:
-        if typ == 3:
-            buf += struct.pack("<HHIHH", tag, typ, cnt, val, 0)
-        else:
-            buf += struct.pack("<HHII", tag, typ, cnt, val)
-    buf += struct.pack("<I", 0)
-    buf += b"\x00" * (data_offset - len(buf))
-
-    hasher = hashlib.sha256()
-    hasher.update(buf)
-    hasher.update(raw_bytes)
-    sha256_hex = hasher.hexdigest()
-
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    with open(tmp_path, "wb") as f:
-        f.write(buf)
-        f.write(raw_bytes)
-    tmp_path.replace(path)
-    return len(buf) + nbytes, sha256_hex
+    nbytes, sha256_hex = _write_tiff_u16_atomic(path, arr, compute_sha256=True)
+    return nbytes, sha256_hex or ""
 
 
 # =============================================================================

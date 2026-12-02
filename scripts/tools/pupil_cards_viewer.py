@@ -16,37 +16,46 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import hashlib
-import http.server
 import json
-import math
-import os
 import pathlib
-import socketserver
-import struct
 import sys
 import threading
 import time
-import types
-from urllib.parse import urlparse
+from typing import Any, Callable
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None
-
-ZWO_DIR = r"C:\Users\Thinkpad\zwo_eaf_sdk"
-if ZWO_DIR not in sys.path:
-    sys.path.insert(0, ZWO_DIR)
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    CameraStreamWorker,
+    MockCameraBackend,
+    read_camera_temps as _read_camera_temps,
+)
+from lf_common.io import (  # noqa: E402
+    compute_u16_histogram_stats,
+    write_capture_note,
+    write_json_atomic as _write_json_atomic,
+    write_tiff_u16_atomic as _write_tiff_u16_atomic,
+)
+from lf_common.rig import read_motors_readonly as _read_motors_readonly  # noqa: E402
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    make_placeholder_jpg,
+    send_html,
+    send_jpg,
+    send_json,
+)
 
 
 CARDS = [
@@ -152,136 +161,59 @@ def utc_now_iso() -> str:
 
 
 def write_tiff_u16_atomic(path: pathlib.Path, arr: np.ndarray) -> tuple[int, str]:
-    arr = np.ascontiguousarray(arr, dtype="<u2")
-    h, w = arr.shape
-    raw_bytes = arr.tobytes()
-    nbytes = len(raw_bytes)
-    data_offset = 256
-    entries = [
-        (256, 4, 1, w),
-        (257, 4, 1, h),
-        (258, 3, 1, 16),
-        (259, 3, 1, 1),
-        (262, 3, 1, 1),
-        (273, 4, 1, data_offset),
-        (277, 3, 1, 1),
-        (278, 4, 1, h),
-        (279, 4, 1, nbytes),
-        (339, 3, 1, 1),
-    ]
-    buf = bytearray()
-    buf += struct.pack("<2sHI", b"II", 42, 8)
-    buf += struct.pack("<H", len(entries))
-    for tag, typ, cnt, val in entries:
-        if typ == 3:
-            buf += struct.pack("<HHIHH", tag, typ, cnt, val, 0)
-        else:
-            buf += struct.pack("<HHII", tag, typ, cnt, val)
-    buf += struct.pack("<I", 0)
-    buf += b"\x00" * (data_offset - len(buf))
-
-    hasher = hashlib.sha256()
-    hasher.update(buf)
-    hasher.update(raw_bytes)
-    sha = hasher.hexdigest()
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    with open(tmp, "wb") as f:
-        f.write(buf)
-        f.write(raw_bytes)
-    os.replace(tmp, path)
-    return data_offset + nbytes, sha
+    nbytes, sha = _write_tiff_u16_atomic(path, arr, compute_sha256=True)
+    return nbytes, sha or ""
 
 
 def write_json_atomic(path: pathlib.Path, obj: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
+    _write_json_atomic(path, obj, allow_nan=True)
 
 
-def read_camera_temps(cam) -> dict:
-    out: dict = {"sensor_temp_c": None, "tec_enable": None, "tec_target_c": None}
-    try:
-        if hasattr(cam, "DeviceTemperatureSelector") and cam.DeviceTemperatureSelector.is_implemented():
-            cam.DeviceTemperatureSelector.set(1)
-            if cam.DeviceTemperature.is_implemented() and cam.DeviceTemperature.is_readable():
-                out["sensor_temp_c"] = round(float(cam.DeviceTemperature.get()), 2)
-    except Exception:
-        pass
-    try:
-        dev_handle = getattr(cam, "_Device__dev_handle", None)
-        if dev_handle is not None and hasattr(gx, "BoolFeature") and hasattr(gx.GxFeatureID, "BOOL_TEC_ENABLE"):
-            true_tec = gx.BoolFeature(dev_handle, gx.GxFeatureID.BOOL_TEC_ENABLE)
-            if true_tec.is_implemented() and true_tec.is_readable():
-                out["tec_enable"] = bool(true_tec.get())
-    except Exception:
-        pass
-    try:
-        if hasattr(cam, "TecTargetTemperature") and cam.TecTargetTemperature.is_implemented():
-            out["tec_target_c"] = round(float(cam.TecTargetTemperature.get()), 2)
-    except Exception:
-        pass
-    return out
+def read_camera_temps(cam: Any) -> dict:
+    return _read_camera_temps(cam)
 
 
-def read_motors_readonly() -> dict:
-    try:
-        import rig_control  # type: ignore
-
-        rig = rig_control.DualRigController()
-        try:
-            return {"ok": True, "motors": rig.status()}
-        finally:
-            rig.close()
-    except Exception as e:
-        return {"ok": False, "error": str(e), "motors": {}}
+def read_motors_readonly(*, mock: bool = False) -> dict:
+    return _read_motors_readonly(mock=mock)
 
 
 def fast_frame_stats(arr: np.ndarray) -> dict:
-    total = int(arr.size)
-    min_v = int(arr.min())
-    max_v = int(arr.max())
-    sat4090 = int(np.count_nonzero(arr >= 4090))
-    n_zero = int(np.count_nonzero(arr == 0))
-    if max_v <= 4095:
-        hist = np.bincount(arr.ravel(), minlength=4096)
-        csum = np.cumsum(hist)
-        vals = np.arange(4096, dtype=np.float64)
-        mean_v = float(np.dot(hist, vals) / total)
-        p50 = int(np.searchsorted(csum, int(math.ceil(0.50 * total))))
-        p99 = int(np.searchsorted(csum, int(math.ceil(0.99 * total))))
-        p999 = int(np.searchsorted(csum, int(math.ceil(0.999 * total))))
-    else:
-        mean_v = float(arr.mean())
-        p50, p99, p999 = [float(x) for x in np.percentile(arr, [50, 99, 99.9])]
+    arr_np = np.asarray(arr)
+    st = compute_u16_histogram_stats(
+        arr_np,
+        sat_threshold=4090,
+        clip_to_4095=True,
+        include_p999=True,
+        include_dual_sat=True,
+    )
+    mean_v = float(arr_np.mean()) if st["max_adu"] > 4095 else float(st["mean_adu"])
     return {
-        "min": min_v,
-        "p50": p50,
+        "min": st["min_adu"],
+        "p50": st["p50_adu"],
         "mean": round(mean_v, 2),
-        "p99": p99,
-        "p999": p999,
-        "max": max_v,
-        "sat4090": sat4090,
-        "n_zero": n_zero,
+        "p99": st["p99_adu"],
+        "p999": st["p999_adu"],
+        "max": st["max_adu"],
+        "sat4090": st["sat4090_cnt"],
+        "n_zero": st["zero_cnt"],
     }
 
 
 def zone_9_means(img: np.ndarray, box: int = 1000) -> dict:
     h, w = img.shape
+    eff = max(2, min(int(box), h, w))
     cy, cx = h // 2, w // 2
-    hb = box // 2
+    hb = eff // 2
     rois = {
         "center": img[cy - hb : cy + hb, cx - hb : cx + hb],
-        "top": img[:box, cx - hb : cx + hb],
-        "bottom": img[-box:, cx - hb : cx + hb],
-        "left": img[cy - hb : cy + hb, :box],
-        "right": img[cy - hb : cy + hb, -box:],
-        "TL": img[:box, :box],
-        "TR": img[:box, -box:],
-        "BL": img[-box:, :box],
-        "BR": img[-box:, -box:],
+        "top": img[:eff, cx - hb : cx + hb],
+        "bottom": img[h - eff :, cx - hb : cx + hb],
+        "left": img[cy - hb : cy + hb, :eff],
+        "right": img[cy - hb : cy + hb, w - eff :],
+        "TL": img[:eff, :eff],
+        "TR": img[:eff, w - eff :],
+        "BL": img[h - eff :, :eff],
+        "BR": img[h - eff :, w - eff :],
     }
     return {k: round(float(v.mean()), 2) for k, v in rois.items()}
 
@@ -294,10 +226,11 @@ def compute_folded_cell(
 ) -> tuple[dict, np.ndarray]:
     h, w = master.shape
     cy, cx = h // 2, w // 2
-    sz = 900
-    net = np.maximum(master[cy - sz // 2 : cy + sz // 2, cx - sz // 2 : cx + sz // 2].astype(np.float32) - dark_pedestal, 0.0)
+    sz = min(900, h, w)
+    half_sz = sz // 2
+    net = np.maximum(master[cy - half_sz : cy + half_sz, cx - half_sz : cx + half_sz].astype(np.float32) - dark_pedestal, 0.0)
     ref_sub = (
-        np.maximum(ref_centers_img[cy - sz // 2 : cy + sz // 2, cx - sz // 2 : cx + sz // 2].astype(np.float32) - dark_pedestal, 0.0)
+        np.maximum(ref_centers_img[cy - half_sz : cy + half_sz, cx - half_sz : cx + half_sz].astype(np.float32) - dark_pedestal, 0.0)
         if ref_centers_img is not None
         else net
     )
@@ -386,165 +319,151 @@ def render_live_jpg(arr: np.ndarray, exp_ms: float, stats: dict, zones: dict, te
         cv2.LINE_AA,
     )
     cv2.putText(comb, "Center 90x90 (1:1 Micro-Images)", (496, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 1, cv2.LINE_AA)
-    ok, jpg = cv2.imencode(".jpg", comb, [int(cv2.IMWRITE_JPEG_QUALITY), 84])
-    return jpg.tobytes() if ok else b""
+    return encode_jpg(comb, quality=84)
 
 
 class PupilViewerApp:
-    def __init__(self, out_root: pathlib.Path, port: int, black_level: float = 80.0, preview_exp_ms: float = 30.0, frames: int = 5, pitch_nom: int = 9):
-        self.out_root = out_root
-        self.port = port
-        self.black_level = black_level
-        self.preview_exp_ms = preview_exp_ms
-        self.frames_per_exp = frames
-        self.pitch_nom = pitch_nom
+    def __init__(
+        self,
+        out_root: pathlib.Path,
+        port: int = 8767,
+        black_level: float = 80.0,
+        preview_exp_ms: float = 30.0,
+        frames: int = 5,
+        pitch_nom: int = 9,
+        *,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
+        serial: str | None = None,
+        force_ip: str = "192.168.102.12",
+    ):
+        self.out_root = pathlib.Path(out_root)
+        self.port = int(port)
+        self.black_level = float(black_level)
+        self.preview_exp_ms = float(preview_exp_ms)
+        self.frames_per_exp = int(frames)
+        self.pitch_nom = int(pitch_nom)
         self.dark_pedestal = 94.0
+        self.mock = bool(mock)
 
         self.lock = threading.Lock()
-        self.cam = None
-        self.dm = None
-        self.sn = "UNKNOWN"
+        self.cap_lock = threading.Lock()
+        self.sn = str(serial).strip() if serial else ("MOCK-MARS6500" if self.mock else "UNKNOWN")
         self.model = "MARS-6500"
-        self.streaming = False
         self.busy_card: str | None = None
         self.last_error: str | None = None
         self.last_msg: str = "初始化中..."
-        self.stop_event = threading.Event()
 
         self.latest_jpg: bytes = b""
         self.latest_stats: dict = {}
         self.latest_zones: dict = {}
         self.latest_temps: dict = {}
-        self.motors: dict = read_motors_readonly()
+        self.motors: dict = read_motors_readonly(mock=self.mock)
         self.open_ref_master: np.ndarray | None = None
         self.completed: dict[str, dict] = {}
 
-        self._connect_camera()
+        has_sn = bool(serial is not None and str(serial).strip() != "")
+        sn_clean = str(serial).strip() if has_sn else ""
+        if backend_factory is None and self.mock:
+            mock_sn = sn_clean or "MOCK-MARS6500"
+            backend_factory = lambda: MockCameraBackend(
+                devices=[{"index": 1, "sn": mock_sn, "model_name": "MARS-6500-18GTM-TF (MOCK)"}],
+                pixel_format="Mono12",
+                shape=(1080, 1440),
+                frame_delay_s=0.04,
+            )
+
+        self.cam = CameraStreamWorker(
+            backend_factory=backend_factory,
+            mock=self.mock,
+            serial=sn_clean or None,
+            model_contains=None,
+            allow_index_fallback=not has_sn,
+            force_ip=force_ip or None,
+            exp_ms=self.preview_exp_ms,
+            black_level=self.black_level,
+            gain_db=0.0,
+            reverse_xy=False,
+            newest_only=True,
+            buffer_count=2,
+            disable_frame_rate_limit=True,
+            preview_builder=self._on_preview_frame,
+            placeholders={"main": make_placeholder_jpg(846, 360, "Connecting MARS-6500...")},
+            poll_temps=True,
+            temp_poll_interval_s=1.5,
+            reconnect=False,
+            auto_start=True,
+        )
+
+        deadline = time.monotonic() + (4.0 if self.mock else 8.0)
+        while time.monotonic() < deadline:
+            if self.cam.connected or self.cam.last_error:
+                break
+            time.sleep(0.02)
+        if self.cam.connected:
+            self.sn = self.cam.serial_number or self.sn
+            self.model = self.cam.model_name or self.model
+            self.latest_temps = dict(self.cam.temp_info)
+        elif self.cam.last_error:
+            self.last_error = self.cam.last_error
+
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.session_dir = self.out_root / f"pupil_white_9x9_{ts}_{self.sn}"
         self.session_dir.mkdir(parents=True, exist_ok=True)
         self.last_msg = f"就绪 · 会话目录 {self.session_dir}"
-        self.preview_thread = threading.Thread(target=self._preview_loop, daemon=True)
-        self.preview_thread.start()
 
-    def _connect_camera(self) -> None:
-        if gx is None:
-            raise RuntimeError("gxipy not available")
-        self.dm = gx.DeviceManager()
-        n, lst = self.dm.update_device_list(timeout=2000)
-        if n == 0:
-            n_all, lst_all = self.dm.update_all_device_list(timeout=2000)
-            if n_all == 0:
-                raise RuntimeError("No Galaxy camera detected")
-            chosen = lst_all[0]
-            if not str(chosen.get("ip", "")).startswith("192.168.102."):
-                self.dm.gige_force_ip(chosen["mac"], "192.168.102.12", "255.255.255.0", "0.0.0.0")
-                time.sleep(1.0)
-            n, lst = self.dm.update_device_list(timeout=2000)
-            if n == 0:
-                raise RuntimeError("Camera unreachable after gige_force_ip")
-        info = lst[0]
-        self.sn = str(info.get("sn", "UNKNOWN"))
-        self.model = str(info.get("model_name", "MARS-6500"))
-        self.cam = self.dm.open_device_by_sn(self.sn)
-        self.cam.TriggerMode.set(gx.GxSwitchEntry.OFF)
-        if self.cam.ExposureAuto.is_implemented():
-            self.cam.ExposureAuto.set(gx.GxAutoEntry.OFF)
-        if self.cam.GainAuto.is_implemented():
-            self.cam.GainAuto.set(gx.GxAutoEntry.OFF)
-        if self.cam.BlackLevelAuto.is_implemented():
-            self.cam.BlackLevelAuto.set(gx.GxAutoEntry.OFF)
-        if hasattr(self.cam, "AcquisitionFrameRateMode") and self.cam.AcquisitionFrameRateMode.is_implemented():
-            try:
-                self.cam.AcquisitionFrameRateMode.set(gx.GxSwitchEntry.OFF)
-            except Exception:
-                pass
-        self.cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-        self.cam.Gain.set(0.0)
-        self.cam.BlackLevel.set(float(self.black_level))
-        if self.cam.ReverseX.is_implemented():
-            self.cam.ReverseX.set(False)
-        if self.cam.ReverseY.is_implemented():
-            self.cam.ReverseY.set(False)
-        self.cam.ExposureTime.set(self.preview_exp_ms * 1000.0)
-        self.latest_temps = read_camera_temps(self.cam)
-        self.cam.stream_on()
-        self.streaming = True
-
-    def _preview_loop(self) -> None:
-        while not self.stop_event.is_set():
-            acquired = self.lock.acquire(timeout=0.2)
-            if not acquired:
-                time.sleep(0.1)
-                continue
-            try:
-                if self.cam is not None and self.streaming and self.busy_card is None:
-                    raw = self.cam.data_stream[0].get_image(timeout=1500)
-                    if raw is not None and raw.get_status() == gx.GxFrameStatusList.SUCCESS:
-                        arr = raw.get_numpy_array()
-                        if arr is not None:
-                            st = fast_frame_stats(arr)
-                            zs = zone_9_means(arr)
-                            temps = read_camera_temps(self.cam)
-                            jpg = render_live_jpg(arr, self.preview_exp_ms, st, zs, temps.get("sensor_temp_c"), self.dark_pedestal)
-                            self.latest_stats = st
-                            self.latest_zones = zs
-                            self.latest_temps = temps
-                            if jpg:
-                                self.latest_jpg = jpg
-            except Exception as e:
-                self.last_error = f"preview: {e}"
-            finally:
-                self.lock.release()
-            time.sleep(0.45)
+    def _on_preview_frame(self, arr: np.ndarray, worker: CameraStreamWorker) -> dict[str, bytes] | None:
+        if self.busy_card is not None:
+            return None
+        st = fast_frame_stats(arr)
+        zs = zone_9_means(arr)
+        temps = dict(worker.temp_info)
+        jpg = render_live_jpg(arr, worker.exp_ms, st, zs, temps.get("sensor_temp_c"), self.dark_pedestal)
+        with self.lock:
+            self.sn = worker.serial_number or self.sn
+            self.model = worker.model_name or self.model
+            self.latest_stats = st
+            self.latest_zones = zs
+            self.latest_temps = temps
+            if jpg:
+                self.latest_jpg = jpg
+        return {"main": jpg} if jpg else None
 
     def _grab_clean(self, exp_ms: float, n_frames: int) -> tuple[list[np.ndarray], float]:
-        if self.streaming:
-            self.cam.stream_off()
-            self.streaming = False
-        self.cam.ExposureTime.set(exp_ms * 1000.0)
-        exp_rb = round(float(self.cam.ExposureTime.get()) / 1000.0, 3)
-        if hasattr(self.cam.data_stream[0], "flush_queue"):
-            try:
-                self.cam.data_stream[0].flush_queue()
-            except Exception:
-                pass
-        self.cam.stream_on()
-        self.streaming = True
-        timeout_ms = max(5000, int(exp_ms * 4 + 4000))
-        frames = []
-        for _ in range(2):
-            _ = self.cam.data_stream[0].get_image(timeout=timeout_ms)
-        for fi in range(n_frames):
-            raw = self.cam.data_stream[0].get_image(timeout=timeout_ms)
-            if raw is None or raw.get_status() != gx.GxFrameStatusList.SUCCESS:
-                raise RuntimeError(f"Grab failed exp={exp_ms}ms #{fi}")
-            frames.append(np.ascontiguousarray(raw.get_numpy_array(), dtype=np.uint16))
-        self.cam.stream_off()
-        self.streaming = False
+        with self.cam.lock:
+            self.cam.pending_exp_ms = float(exp_ms)
+        deadline = time.monotonic() + 8.0
+        while time.monotonic() < deadline:
+            with self.cam.lock:
+                if self.cam.pending_exp_ms is None:
+                    break
+                err = self.cam.last_error
+            if not self.cam.connected:
+                raise RuntimeError(err or "Camera disconnected during exposure change")
+            time.sleep(0.01)
+        else:
+            raise TimeoutError(f"Timed out switching exposure to {exp_ms} ms")
+
+        self.cam.wait_fresh_frames(n_discard=2, min_delay_s=0.0, timeout_s=max(6.0, exp_ms * 0.01 + 4.0))
+        res = self.cam.grab_raw_burst(
+            n_frames=n_frames,
+            timeout=max(12.0, n_frames * (exp_ms / 1000.0 + 1.5) + 5.0),
+        )
+        if not res["ok"]:
+            raise RuntimeError(res.get("error") or f"Grab failed exp={exp_ms}ms")
+        exp_rb = round(float(res["exp_ms_per_frame"][0]), 3) if res.get("exp_ms_per_frame") else round(float(self.cam.exp_ms), 3)
+        frames = [np.ascontiguousarray(f, dtype=np.uint16) for f in res["frames"]]
         return frames, exp_rb
 
     def _restore_preview_stream(self) -> None:
-        if self.cam is None:
-            return
-        if self.streaming:
-            self.cam.stream_off()
-            self.streaming = False
-        self.cam.ExposureTime.set(self.preview_exp_ms * 1000.0)
-        if hasattr(self.cam.data_stream[0], "flush_queue"):
-            try:
-                self.cam.data_stream[0].flush_queue()
-            except Exception:
-                pass
-        self.cam.stream_on()
-        self.streaming = True
+        self.cam.request_exposure(self.preview_exp_ms)
 
     def capture_card(self, card_id: str) -> dict:
         spec = next((c for c in CARDS if c["id"] == card_id), None)
         if spec is None:
             raise ValueError(f"Unknown card id: {card_id}")
 
-        with self.lock:
+        with self.cap_lock:
             self.busy_card = card_id
             self.last_error = None
             self.last_msg = f"正在采集 {spec['title']}..."
@@ -552,9 +471,9 @@ class PupilViewerApp:
                 exp_results = []
                 for exp_ms in spec["exposures"]:
                     t0 = local_now_str()
-                    temps_b = read_camera_temps(self.cam)
+                    temps_b = self.cam.read_temps_fresh()
                     frames, exp_rb = self._grab_clean(exp_ms, self.frames_per_exp)
-                    temps_a = read_camera_temps(self.cam)
+                    temps_a = self.cam.read_temps_fresh()
 
                     exp_tag = f"{int(round(exp_rb)):04d}ms"
                     sub_dir = self.session_dir / f"{card_id}_{exp_tag}"
@@ -688,9 +607,25 @@ class PupilViewerApp:
                 f"T={c['temps_after'].get('sensor_temp_c')}C | p50={st['p50']} p999={st['p999']} max={st['max']} sat={st['sat4090']} | "
                 f"L/R={cm['L_over_R']:.2f} T/B={cm['T_over_B']:.2f} cent={cm['centroid_yx_px']}"
             )
-        (self.session_dir / "capture_note.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_capture_note(
+            self.session_dir / "capture_note.txt",
+            session=self.session_dir.name,
+            camera_model=self.model,
+            camera_sn=self.sn,
+            pixel_format="Mono12",
+            exposure_ms=self.preview_exp_ms,
+            gain_db=0.0,
+            black_level_sdk_units=self.black_level,
+            measured_dark_mean_dn=self.dark_pedestal,
+            lens_mla_moved="unchanged",
+            extra_lines=lines,
+        )
 
     def status_dict(self) -> dict:
+        with self.lock:
+            temps = dict(self.latest_temps) if self.latest_temps else dict(self.cam.temp_info)
+            stats = dict(self.latest_stats)
+            zones = dict(self.latest_zones)
         return {
             "ok": True,
             "camera_model": self.model,
@@ -700,9 +635,9 @@ class PupilViewerApp:
             "busy_card": self.busy_card,
             "last_msg": self.last_msg,
             "last_error": self.last_error,
-            "temps": self.latest_temps,
-            "stats": self.latest_stats,
-            "zones": self.latest_zones,
+            "temps": temps,
+            "stats": stats,
+            "zones": zones,
             "motors": self.motors.get("motors", {}),
             "done_count": len(self.completed),
             "total_count": len(CARDS),
@@ -711,20 +646,7 @@ class PupilViewerApp:
         }
 
     def close(self) -> None:
-        self.stop_event.set()
-        with self.lock:
-            if self.cam is not None:
-                try:
-                    if self.streaming:
-                        self.cam.stream_off()
-                        self.streaming = False
-                except Exception:
-                    pass
-                try:
-                    self.cam.close_device()
-                except Exception:
-                    pass
-                self.cam = None
+        self.cam.shutdown()
 
 
 def build_html() -> str:
@@ -964,67 +886,50 @@ refreshStatus();
 """
 
 
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-
-def make_handler(app: PupilViewerApp, server_ref: list):
+def create_http_server(
+    app: PupilViewerApp,
+    host: str = "0.0.0.0",
+    port: int = 8767,
+) -> ThreadingHTTPServer:
     html_bytes = build_html().encode("utf-8")
 
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, fmt, *args):
-            pass
+    def _get_live_jpg(h) -> None:
+        with app.lock:
+            jpg = app.latest_jpg
+        if not jpg:
+            _, jpg = app.cam.get_preview("main")
+        send_jpg(h, jpg)
 
-        def _send(self, code: int, ctype: str, body: bytes):
-            self.send_response(code)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+    def _post_capture(h, payload: dict) -> None:
+        if app.cap_lock.locked() or app.busy_card is not None:
+            send_json(h, {"ok": False, "error": "Camera busy"}, code=409)
+            return
+        try:
+            res = app.capture_card(str(payload.get("card_id", "")))
+            send_json(h, res, code=200 if res.get("ok") else 500)
+        except ValueError as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+        except Exception as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
 
-        def do_GET(self):
-            p = urlparse(self.path).path
-            if p in ("/", "/index.html"):
-                self._send(200, "text/html; charset=utf-8", html_bytes)
-            elif p == "/api/status":
-                self._send(200, "application/json; charset=utf-8", json.dumps(app.status_dict(), ensure_ascii=False).encode("utf-8"))
-            elif p == "/snap/live.jpg":
-                jpg = app.latest_jpg
-                if jpg:
-                    self._send(200, "image/jpeg", jpg)
-                else:
-                    self._send(503, "text/plain", b"Waiting for first frame...")
-            else:
-                self._send(404, "text/plain", b"Not found")
-
-        def do_POST(self):
-            p = urlparse(self.path).path
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length) if length > 0 else b"{}"
-            if p == "/api/capture":
-                if app.busy_card is not None:
-                    self._send(409, "application/json; charset=utf-8", json.dumps({"ok": False, "error": "Camera busy"}).encode("utf-8"))
-                    return
-                try:
-                    req = json.loads(raw.decode("utf-8"))
-                    res = app.capture_card(str(req.get("card_id", "")))
-                    self._send(200 if res.get("ok") else 500, "application/json; charset=utf-8", json.dumps(res, ensure_ascii=False).encode("utf-8"))
-                except Exception as e:
-                    self._send(400, "application/json; charset=utf-8", json.dumps({"ok": False, "error": str(e)}).encode("utf-8"))
-            elif p == "/api/shutdown":
-                self._send(200, "application/json; charset=utf-8", b'{"ok":true}')
-                def _stop():
-                    time.sleep(0.2)
-                    app.close()
-                    if server_ref:
-                        server_ref[0].shutdown()
-                threading.Thread(target=_stop, daemon=True).start()
-            else:
-                self._send(404, "text/plain", b"Not found")
-
-    return Handler
+    get_routes = {
+        "/": lambda h: send_html(h, html_bytes),
+        "/index.html": lambda h: send_html(h, html_bytes),
+        "/api/status": lambda h: send_json(h, app.status_dict()),
+        "/snap/live.jpg": _get_live_jpg,
+    }
+    post_routes = {
+        "/api/capture": _post_capture,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.close,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def main() -> None:
@@ -1035,6 +940,9 @@ def main() -> None:
     parser.add_argument("--preview-exp-ms", type=float, default=30.0)
     parser.add_argument("--frames", type=int, default=5)
     parser.add_argument("--mla-pitch", type=int, default=9)
+    parser.add_argument("--sn", type=str, default="", help="Optional target camera SN")
+    parser.add_argument("--force-ip", type=str, default="192.168.102.12")
+    parser.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/rig")
     args = parser.parse_args()
 
     app = PupilViewerApp(
@@ -1044,10 +952,11 @@ def main() -> None:
         preview_exp_ms=args.preview_exp_ms,
         frames=args.frames,
         pitch_nom=args.mla_pitch,
+        mock=args.mock,
+        serial=args.sn or None,
+        force_ip=args.force_ip,
     )
-    server_ref: list = []
-    httpd = ThreadingHTTPServer(("0.0.0.0", args.port), make_handler(app, server_ref))
-    server_ref.append(httpd)
+    httpd = create_http_server(app, "0.0.0.0", args.port)
     print(f"[viewer] Running at http://127.0.0.1:{args.port} | session={app.session_dir}", flush=True)
     try:
         httpd.serve_forever()

@@ -25,31 +25,39 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import http.server
-import json
-import os
 import pathlib
-import socketserver
 import sys
 import threading
 import time
-import types
-from typing import Any
-from urllib.parse import urlparse
+from typing import Any, Callable
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
-
-THIS_DIR = str(pathlib.Path(__file__).resolve().parent)
-if THIS_DIR not in sys.path:
-    sys.path.insert(0, THIS_DIR)
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
 import capture_rgb_pupil_white as crw  # noqa: E402
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    CameraStreamWorker,
+    MockCameraBackend,
+)
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    make_placeholder_jpg,
+    parse_query_params,
+    send_html,
+    send_jpg,
+    send_json,
+)
 
 COLOR_SPECS = {
     "BLUE": {"hex": "#0000FF", "label": "纯蓝 #0000FF (~455 nm)", "init_ms": 60.0},
@@ -141,8 +149,7 @@ def render_live_jpg(arr: np.ndarray, exp_ms: float, color: str, stats: dict[str,
     cv2.putText(comb, header, (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (0, 0, 0), 3, cv2.LINE_AA)
     cv2.putText(comb, header, (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (255, 255, 255), 1, cv2.LINE_AA)
     cv2.putText(comb, "Center 90x90 (1:1 Micro-Images)", (496, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (255, 255, 255), 1, cv2.LINE_AA)
-    ok, jpg = cv2.imencode(".jpg", comb, [int(cv2.IMWRITE_JPEG_QUALITY), 84])
-    return jpg.tobytes() if ok else b""
+    return encode_jpg(comb, quality=84)
 
 
 class RGBPupilViewerApp:
@@ -155,17 +162,21 @@ class RGBPupilViewerApp:
         pitch_nom: int = 9,
         target_sn: str = "CFR24070002",
         force_ip: str = "192.168.102.12",
+        *,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
     ):
-        self.out_root = out_root
-        self.port = port
-        self.black_level = black_level
-        self.preview_exp_ms = preview_exp_ms
-        self.pitch_nom = pitch_nom
+        self.out_root = pathlib.Path(out_root)
+        self.port = int(port)
+        self.black_level = float(black_level)
+        self.preview_exp_ms = float(preview_exp_ms)
+        self.pitch_nom = int(pitch_nom)
         self.dark_pedestal = 95.0
+        self.mock = bool(mock)
 
-        self.cam_lock = threading.Lock()
+        self.lock = threading.Lock()
+        self.cap_lock = threading.Lock()
         self.screen_lock = threading.Lock()
-        self.stop_event = threading.Event()
 
         # Synced MacBook screen state
         self.screen_color = "BLUE"
@@ -183,15 +194,53 @@ class RGBPupilViewerApp:
         self.latest_stats: dict[str, Any] = {}
         self.latest_zones: dict[str, float] = {}
         self.latest_temps: dict[str, Any] = {}
-        self.motors: dict[str, Any] = crw.read_motors_readonly()
-        self.streaming = False
+        self.motors: dict[str, Any] = crw.read_motors_readonly(mock=self.mock)
 
-        self.dm, self.cam, dev_info = crw.open_camera_auto(force_ip=force_ip, target_sn=target_sn or None)
-        self.sn = str(dev_info.get("sn", "UNKNOWN"))
-        self.model = str(dev_info.get("model_name", "MARS-6500"))
-        crw.configure_camera(self.cam, black_level=self.black_level)
-        self.cam.ExposureTime.set(self.preview_exp_ms * 1000.0)
-        self.latest_temps = crw.read_camera_temps(self.cam)
+        sn_clean = str(target_sn or "").strip()
+        if backend_factory is None and self.mock:
+            mock_sn = sn_clean or "MOCK-MARS6500"
+            backend_factory = lambda: MockCameraBackend(
+                devices=[{"index": 1, "sn": mock_sn, "model_name": "MARS-6500-18GTM-TF (MOCK)"}],
+                pixel_format="Mono12",
+                shape=(1080, 1440),
+                frame_delay_s=0.04,
+            )
+
+        self.sn = sn_clean or ("MOCK-MARS6500" if self.mock else "UNKNOWN")
+        self.model = "MARS-6500"
+        self.cam = CameraStreamWorker(
+            backend_factory=backend_factory,
+            mock=self.mock,
+            serial=sn_clean or None,
+            model_contains=None,
+            allow_index_fallback=not bool(sn_clean),
+            force_ip=force_ip or None,
+            exp_ms=self.preview_exp_ms,
+            black_level=self.black_level,
+            gain_db=0.0,
+            reverse_xy=False,
+            newest_only=True,
+            buffer_count=2,
+            disable_frame_rate_limit=True,
+            preview_builder=self._on_preview_frame,
+            placeholders={"main": make_placeholder_jpg(846, 360, "Connecting MARS-6500...")},
+            poll_temps=True,
+            temp_poll_interval_s=1.5,
+            reconnect=False,
+            auto_start=True,
+        )
+
+        deadline = time.monotonic() + (4.0 if self.mock else 8.0)
+        while time.monotonic() < deadline:
+            if self.cam.connected or self.cam.last_error:
+                break
+            time.sleep(0.02)
+        if self.cam.connected:
+            self.sn = self.cam.serial_number or self.sn
+            self.model = self.cam.model_name or self.model
+            self.latest_temps = dict(self.cam.temp_info)
+        elif self.cam.last_error:
+            self.last_error = self.cam.last_error
 
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.session_dir = self.out_root / f"expA_rgb_white_9x9_{ts}_{self.sn}"
@@ -207,12 +256,107 @@ class RGBPupilViewerApp:
             "reverse_xy": False,
             "motors_readonly": self.motors.get("motors", {}),
         }
-
-        self.cam.stream_on()
-        self.streaming = True
         self.progress_msg = f"就绪 · 目录 {self.session_dir}"
-        self.preview_thread = threading.Thread(target=self._preview_loop, daemon=True)
-        self.preview_thread.start()
+
+    def _on_preview_frame(self, arr: np.ndarray, worker: CameraStreamWorker) -> dict[str, bytes] | None:
+        if self.busy_action is not None:
+            return None
+        st = crw.fast_frame_stats(arr)
+        zs = crw.zone_9_means(arr)
+        temps = dict(worker.temp_info)
+        jpg = render_live_jpg(arr, worker.exp_ms, self.screen_color, st, zs, temps.get("sensor_temp_c"), self.dark_pedestal)
+        with self.lock:
+            self.sn = worker.serial_number or self.sn
+            self.model = worker.model_name or self.model
+            self.latest_stats = st
+            self.latest_zones = zs
+            self.latest_temps = temps
+            if jpg:
+                self.latest_jpg = jpg
+        return {"main": jpg} if jpg else None
+
+    def _grab_clean_via_worker(
+        self,
+        exp_ms: float,
+        n_frames: int,
+        flush_frames: int = 2,
+    ) -> tuple[list[np.ndarray], float, list[dict[str, Any]]]:
+        with self.cam.lock:
+            self.cam.pending_exp_ms = float(exp_ms)
+        deadline = time.monotonic() + 8.0
+        while time.monotonic() < deadline:
+            with self.cam.lock:
+                if self.cam.pending_exp_ms is None:
+                    break
+                err = self.cam.last_error
+            if not self.cam.connected:
+                raise RuntimeError(err or "Camera disconnected during exposure switch")
+            time.sleep(0.01)
+        else:
+            raise TimeoutError(f"Timed out switching exposure to {exp_ms} ms")
+
+        self.cam.wait_fresh_frames(
+            n_discard=max(1, int(flush_frames)),
+            min_delay_s=0.0,
+            timeout_s=max(6.0, exp_ms * 0.01 + 4.0),
+        )
+        res = self.cam.grab_raw_burst(
+            n_frames=n_frames,
+            timeout=max(12.0, n_frames * (exp_ms / 1000.0 + 1.5) + 5.0),
+        )
+        if not res["ok"]:
+            raise RuntimeError(res.get("error") or f"Grab failed at exp={exp_ms}ms")
+        exp_rb = round(float(res["exp_ms_per_frame"][0]), 3) if res.get("exp_ms_per_frame") else round(float(self.cam.exp_ms), 3)
+        frames = [np.ascontiguousarray(f, dtype=np.uint16) for f in res["frames"]]
+        ts_list = res.get("ts_list") or []
+        fids = res.get("frame_ids") or []
+        fmeta: list[dict[str, Any]] = []
+        for fi in range(len(frames)):
+            dt_ms = round((ts_list[fi] - ts_list[fi - 1]) * 1000.0, 2) if fi > 0 and fi < len(ts_list) else None
+            fid = int(fids[fi]) if fi < len(fids) and fids[fi] is not None else fi
+            fmeta.append({"index": fi, "dt_wall_ms": dt_ms, "frame_id": fid})
+        return frames, exp_rb, fmeta
+
+    def _auto_pick_open_exposure_worker(
+        self,
+        init_ms: float = 40.0,
+        target_center_net: float = 2050.0,
+        max_p999_raw: float = 3250.0,
+        hot_px_tol: int = 20,
+    ) -> tuple[float, dict[str, Any], float]:
+        exp_try = crw.round_clean_exposure_ms(init_ms)
+        for _ in range(5):
+            frames, exp_rb, _ = self._grab_clean_via_worker(exp_try, n_frames=1, flush_frames=2)
+            arr = frames[0]
+            st = crw.fast_frame_stats(arr)
+            zs = crw.zone_9_means(arr)
+            ctr_net = max(10.0, float(zs["center"]) - self.dark_pedestal)
+            p999_net = max(10.0, float(st["p999"]) - self.dark_pedestal)
+            if st["sat4090"] > hot_px_tol or st["p999"] >= 3950:
+                exp_try = crw.round_clean_exposure_ms(exp_rb * 0.45)
+                continue
+            scale_ctr = target_center_net / ctr_net
+            scale_p999 = (max_p999_raw - self.dark_pedestal) / p999_net
+            scale = min(scale_ctr, scale_p999)
+            if 1750.0 <= ctr_net <= 2350.0 and st["p999"] <= max_p999_raw and st["sat4090"] <= hot_px_tol:
+                return exp_rb, st, ctr_net
+            cand = crw.round_clean_exposure_ms(exp_rb * max(0.25, min(4.0, scale)))
+            if abs(cand - exp_rb) < 1.0:
+                return exp_rb, st, ctr_net
+            exp_try = cand
+        frames, exp_rb, _ = self._grab_clean_via_worker(exp_try, n_frames=1, flush_frames=2)
+        arr = frames[0]
+        st = crw.fast_frame_stats(arr)
+        zs = crw.zone_9_means(arr)
+        ctr_net = float(zs["center"]) - self.dark_pedestal
+        if st["sat4090"] > hot_px_tol and exp_rb > 2.0:
+            exp_rb = crw.round_clean_exposure_ms(exp_rb * 0.75)
+            frames, exp_rb, _ = self._grab_clean_via_worker(exp_rb, n_frames=1, flush_frames=2)
+            arr = frames[0]
+            st = crw.fast_frame_stats(arr)
+            zs = crw.zone_9_means(arr)
+            ctr_net = float(zs["center"]) - self.dark_pedestal
+        return exp_rb, st, ctr_net
 
     def screen_state(self) -> dict[str, Any]:
         with self.screen_lock:
@@ -278,63 +422,18 @@ class RGBPupilViewerApp:
         time.sleep(settle_s)
         return True
 
-    def _stop_stream_if_on(self) -> None:
-        if self.streaming and self.cam is not None:
-            self.cam.stream_off()
-            self.streaming = False
-
     def _restore_preview_stream(self) -> None:
-        if self.cam is None:
-            return
-        self._stop_stream_if_on()
         cur_col = self.screen_color
         exp_p = float(self.state.get("locked_exp_ms", {}).get(cur_col, self.preview_exp_ms))
         self.preview_exp_ms = exp_p
-        self.cam.ExposureTime.set(exp_p * 1000.0)
-        if hasattr(self.cam.data_stream[0], "flush_queue"):
-            try:
-                self.cam.data_stream[0].flush_queue()
-            except Exception:
-                pass
-        self.cam.stream_on()
-        self.streaming = True
-
-    def _preview_loop(self) -> None:
-        while not self.stop_event.is_set():
-            acquired = self.cam_lock.acquire(timeout=0.15)
-            if not acquired:
-                time.sleep(0.1)
-                continue
-            try:
-                if self.cam is not None and self.streaming and self.busy_action is None:
-                    raw = self.cam.data_stream[0].get_image(timeout=1500)
-                    if raw is not None and raw.get_status() == crw.gx.GxFrameStatusList.SUCCESS:
-                        arr = raw.get_numpy_array()
-                        if arr is not None:
-                            st = crw.fast_frame_stats(arr)
-                            zs = crw.zone_9_means(arr)
-                            temps = crw.read_camera_temps(self.cam)
-                            jpg = render_live_jpg(arr, self.preview_exp_ms, self.screen_color, st, zs, temps.get("sensor_temp_c"), self.dark_pedestal)
-                            self.latest_stats = st
-                            self.latest_zones = zs
-                            self.latest_temps = temps
-                            if jpg:
-                                self.latest_jpg = jpg
-            except Exception as e:
-                self.last_error = f"preview: {e}"
-            finally:
-                self.cam_lock.release()
-            time.sleep(0.45)
+        self.cam.request_exposure(exp_p)
 
     def _capture_one_color_card(self, color: str, card: str, n_frames: int, auto_exp: bool) -> dict[str, Any]:
-        self._stop_stream_if_on()
         if auto_exp:
             self.progress_msg = f"[{card}] {color} 自动寻曝光..."
             init_ms = float(self.state.get("locked_exp_ms", {}).get(color, COLOR_SPECS[color]["init_ms"]))
-            exp_ms, st_p, ctr_net = crw.auto_pick_open_exposure(
-                self.cam,
+            exp_ms, st_p, ctr_net = self._auto_pick_open_exposure_worker(
                 init_ms=init_ms,
-                dark_pedestal=self.dark_pedestal,
                 target_center_net=2050.0,
                 max_p999_raw=3250.0,
             )
@@ -346,9 +445,9 @@ class RGBPupilViewerApp:
 
         self.progress_msg = f"[{card}] {color} @ {exp_ms:.0f} ms 采集 {n_frames} 帧..."
         t0 = crw.local_now_str()
-        temps_b = crw.read_camera_temps(self.cam)
-        frames, exp_rb, fmeta = crw.grab_frames_clean(self.cam, exp_ms, n_frames=n_frames, flush_frames=2)
-        temps_a = crw.read_camera_temps(self.cam)
+        temps_b = self.cam.read_temps_fresh()
+        frames, exp_rb, fmeta = self._grab_clean_via_worker(exp_ms, n_frames=n_frames, flush_frames=2)
+        temps_a = self.cam.read_temps_fresh()
 
         exp_tag = f"{int(round(exp_rb)):04d}ms"
         sub_dir = self.session_dir / f"{color}_{card}_{exp_tag}"
@@ -433,15 +532,14 @@ class RGBPupilViewerApp:
         if spec is None:
             raise ValueError(f"Unknown card_id: {card_id}")
 
-        with self.cam_lock:
+        with self.cap_lock:
             self.busy_action = card_id
             self.last_error = None
             try:
                 if card_id == "DARK":
                     # Best-effort switch MBA to BLACK if connected
                     self.set_screen_color_and_wait("BLACK", require_ack=False)
-                    time.sleep(0.5)
-                    self._stop_stream_if_on()
+                    time.sleep(0.5 if not self.mock else 0.05)
                     exp_list = sorted({float(v) for v in self.state.get("locked_exp_ms", {}).values()})
                     if not exp_list:
                         raise RuntimeError("尚未锁定任何颜色曝光，请先拍 OPEN")
@@ -449,9 +547,9 @@ class RGBPupilViewerApp:
                     for exp_ms in exp_list:
                         self.progress_msg = f"[DARK] {exp_ms:.0f} ms 采集 10 帧暗场..."
                         t0 = crw.local_now_str()
-                        temps_b = crw.read_camera_temps(self.cam)
-                        frames, exp_rb, fmeta = crw.grab_frames_clean(self.cam, exp_ms, n_frames=10, flush_frames=2)
-                        temps_a = crw.read_camera_temps(self.cam)
+                        temps_b = self.cam.read_temps_fresh()
+                        frames, exp_rb, fmeta = self._grab_clean_via_worker(exp_ms, n_frames=10, flush_frames=2)
+                        temps_a = self.cam.read_temps_fresh()
                         exp_tag = f"{int(round(exp_rb)):04d}ms"
                         sub_dir = self.session_dir / f"DARK_{exp_tag}"
                         sub_dir.mkdir(parents=True, exist_ok=True)
@@ -532,7 +630,7 @@ class RGBPupilViewerApp:
         spec = next((c for c in CARD_STEPS if c["id"] == card_id and card_id != "DARK"), None)
         if spec is None or color not in RGB_ORDER:
             raise ValueError(f"Invalid manual request: {color} / {card_id}")
-        with self.cam_lock:
+        with self.cap_lock:
             self.busy_action = f"{color}_{card_id}"
             self.last_error = None
             try:
@@ -553,6 +651,10 @@ class RGBPupilViewerApp:
                 self.busy_action = None
 
     def status_dict(self) -> dict[str, Any]:
+        with self.lock:
+            temps = dict(self.latest_temps) if self.latest_temps else dict(self.cam.temp_info)
+            stats = dict(self.latest_stats)
+            zones = dict(self.latest_zones)
         # Build per-(color, card) detailed summary map for the 3x3 matrix UI
         pair_info: dict[str, dict[str, Any]] = {}
         for c in self.state.get("captures", []):
@@ -585,9 +687,9 @@ class RGBPupilViewerApp:
             "busy_action": self.busy_action,
             "progress_msg": self.progress_msg,
             "last_error": self.last_error,
-            "temps": self.latest_temps,
-            "stats": self.latest_stats,
-            "zones": self.latest_zones,
+            "temps": temps,
+            "stats": stats,
+            "zones": zones,
             "motors": self.motors.get("motors", {}),
             "screen": self.screen_state(),
             "locked_exp_ms": self.state.get("locked_exp_ms", {}),
@@ -599,18 +701,7 @@ class RGBPupilViewerApp:
         }
 
     def close(self) -> None:
-        self.stop_event.set()
-        with self.cam_lock:
-            if self.cam is not None:
-                try:
-                    self._stop_stream_if_on()
-                except Exception:
-                    pass
-                try:
-                    self.cam.close_device()
-                except Exception:
-                    pass
-                self.cam = None
+        self.cam.shutdown()
 
 
 def build_control_html() -> str:
@@ -991,92 +1082,88 @@ setInterval(poll, 180);
 """
 
 
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-
-def make_handler(app: RGBPupilViewerApp, server_ref: list[Any]):
+def create_http_server(
+    app: RGBPupilViewerApp,
+    host: str = "0.0.0.0",
+    port: int = 8768,
+) -> ThreadingHTTPServer:
     ctrl_bytes = build_control_html().encode("utf-8")
     scr_bytes = build_screen_html().encode("utf-8")
 
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, fmt, *args):
+    def _get_api_screen(h) -> None:
+        qs = parse_query_params(h)
+        fs_vals = qs.get("fs", [])
+        fs = True if "1" in fs_vals else (False if "0" in fs_vals else None)
+        send_json(h, app.record_screen_poll(fs))
+
+    def _get_live_jpg(h) -> None:
+        with app.lock:
+            jpg = app.latest_jpg
+        if not jpg:
+            _, jpg = app.cam.get_preview("main")
+        send_jpg(h, jpg)
+
+    def _post_screen_ack(h, req: dict[str, Any]) -> None:
+        try:
+            seq = int(req.get("seq", 0))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
+        app.record_screen_ack(seq, str(req.get("color", "")), req.get("fullscreen"))
+        send_json(h, {"ok": True})
 
-        def _send(self, code: int, ctype: str, body: bytes) -> None:
-            self.send_response(code)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+    def _post_set_screen(h, req: dict[str, Any]) -> None:
+        col = str(req.get("color", "BLUE")).upper()
+        try:
+            app.set_screen_color_and_wait(col, require_ack=False)
+            send_json(h, {"ok": True})
+        except Exception as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
 
-        def do_GET(self):
-            parsed = urlparse(self.path)
-            p = parsed.path
-            if p in ("/", "/index.html"):
-                self._send(200, "text/html; charset=utf-8", ctrl_bytes)
-            elif p in ("/screen", "/screen.html"):
-                self._send(200, "text/html; charset=utf-8", scr_bytes)
-            elif p == "/api/screen":
-                fs = True if "fs=1" in parsed.query else (False if "fs=0" in parsed.query else None)
-                self._send(200, "application/json; charset=utf-8", json.dumps(app.record_screen_poll(fs), ensure_ascii=False).encode("utf-8"))
-            elif p == "/api/status":
-                self._send(200, "application/json; charset=utf-8", json.dumps(app.status_dict(), ensure_ascii=False).encode("utf-8"))
-            elif p == "/snap/live.jpg":
-                if app.latest_jpg:
-                    self._send(200, "image/jpeg", app.latest_jpg)
-                else:
-                    self._send(503, "text/plain", b"Waiting for frame...")
-            else:
-                self._send(404, "text/plain", b"Not found")
+    def _post_capture_card(h, req: dict[str, Any]) -> None:
+        if app.cap_lock.locked() or app.busy_action is not None:
+            send_json(h, {"ok": False, "error": "Camera busy"}, code=409)
+            return
+        try:
+            res = app.run_card_rgb_auto(str(req.get("card_id", "")))
+            send_json(h, res, code=200 if res.get("ok") else 400)
+        except ValueError as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
 
-        def do_POST(self):
-            p = urlparse(self.path).path
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length) if length > 0 else b"{}"
-            try:
-                req = json.loads(raw.decode("utf-8")) if raw else {}
-            except Exception:
-                req = {}
+    def _post_capture_manual(h, req: dict[str, Any]) -> None:
+        if app.cap_lock.locked() or app.busy_action is not None:
+            send_json(h, {"ok": False, "error": "Camera busy"}, code=409)
+            return
+        try:
+            res = app.run_manual_single(str(req.get("color", "")).upper(), str(req.get("card_id", "")))
+            send_json(h, res, code=200 if res.get("ok") else 400)
+        except ValueError as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
 
-            if p == "/api/screen_ack":
-                app.record_screen_ack(int(req.get("seq", 0)), str(req.get("color", "")), req.get("fullscreen"))
-                self._send(200, "application/json; charset=utf-8", b'{"ok":true}')
-            elif p == "/api/set_screen":
-                col = str(req.get("color", "BLUE")).upper()
-                try:
-                    app.set_screen_color_and_wait(col, require_ack=False)
-                    self._send(200, "application/json; charset=utf-8", b'{"ok":true}')
-                except Exception as e:
-                    self._send(400, "application/json; charset=utf-8", json.dumps({"ok": False, "error": str(e)}).encode("utf-8"))
-            elif p == "/api/capture_card":
-                if app.busy_action is not None:
-                    self._send(409, "application/json; charset=utf-8", json.dumps({"ok": False, "error": "Camera busy"}).encode("utf-8"))
-                    return
-                res = app.run_card_rgb_auto(str(req.get("card_id", "")))
-                self._send(200 if res.get("ok") else 400, "application/json; charset=utf-8", json.dumps(res, ensure_ascii=False).encode("utf-8"))
-            elif p == "/api/capture_manual":
-                if app.busy_action is not None:
-                    self._send(409, "application/json; charset=utf-8", json.dumps({"ok": False, "error": "Camera busy"}).encode("utf-8"))
-                    return
-                res = app.run_manual_single(str(req.get("color", "")).upper(), str(req.get("card_id", "")))
-                self._send(200 if res.get("ok") else 400, "application/json; charset=utf-8", json.dumps(res, ensure_ascii=False).encode("utf-8"))
-            elif p == "/api/shutdown":
-                self._send(200, "application/json; charset=utf-8", b'{"ok":true}')
-
-                def _stop():
-                    time.sleep(0.2)
-                    app.close()
-                    if server_ref:
-                        server_ref[0].shutdown()
-
-                threading.Thread(target=_stop, daemon=True).start()
-            else:
-                self._send(404, "text/plain", b"Not found")
-
-    return Handler
+    get_routes = {
+        "/": lambda h: send_html(h, ctrl_bytes),
+        "/index.html": lambda h: send_html(h, ctrl_bytes),
+        "/screen": lambda h: send_html(h, scr_bytes),
+        "/screen.html": lambda h: send_html(h, scr_bytes),
+        "/api/screen": _get_api_screen,
+        "/api/status": lambda h: send_json(h, app.status_dict()),
+        "/snap/live.jpg": _get_live_jpg,
+    }
+    post_routes = {
+        "/api/screen_ack": _post_screen_ack,
+        "/api/set_screen": _post_set_screen,
+        "/api/capture_card": _post_capture_card,
+        "/api/capture_manual": _post_capture_manual,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.close,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def main() -> int:
@@ -1088,6 +1175,7 @@ def main() -> int:
     parser.add_argument("--mla-pitch", type=int, default=9)
     parser.add_argument("--target-sn", type=str, default="CFR24070002")
     parser.add_argument("--force-ip", type=str, default="192.168.102.12")
+    parser.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/rig")
     args = parser.parse_args()
 
     app = RGBPupilViewerApp(
@@ -1098,10 +1186,9 @@ def main() -> int:
         pitch_nom=args.mla_pitch,
         target_sn=args.target_sn,
         force_ip=args.force_ip,
+        mock=args.mock,
     )
-    server_ref: list[Any] = []
-    httpd = ThreadingHTTPServer(("0.0.0.0", args.port), make_handler(app, server_ref))
-    server_ref.append(httpd)
+    httpd = create_http_server(app, "0.0.0.0", args.port)
     print(f"[rgb-viewer] Control: http://127.0.0.1:{args.port}/ | MBA screen: http://100.114.231.7:{args.port}/screen | session={app.session_dir}", flush=True)
     try:
         httpd.serve_forever()

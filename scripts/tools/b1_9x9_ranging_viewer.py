@@ -16,48 +16,52 @@ from __future__ import annotations
 
 import argparse
 import csv
-import dataclasses
 import datetime
 import hashlib
-import http.server
-import io
 import json
 import math
 import os
 import pathlib
 import shutil
-import socketserver
 import sys
 import threading
 import time
 import traceback
-import types
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import urlparse
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
-
-for _p in (
-    r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python",
-    r"C:\Users\Thinkpad\lidar_tools",
-    r"C:\Users\Thinkpad\zwo_eaf_sdk",
-    str(pathlib.Path(__file__).resolve().parent),
-):
-    if _p not in sys.path and os.path.isdir(_p):
-        sys.path.insert(0, _p)
-
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
 import b1_9x9_core as core  # noqa: E402
 import lf_lidar_viewer as llv  # noqa: E402
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    CameraStreamWorker,
+    MockCameraBackend,
+)
+from lf_common.io import (  # noqa: E402
+    write_capture_note,
+    write_json_atomic,
+)
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    send_bytes,
+    send_html,
+    send_jpg,
+    send_json,
+    stream_mjpg,
+)
 
 CAM_SN = "CFR24070002"
 CAM_IP = "192.168.102.12"
@@ -78,14 +82,11 @@ def _sha256_file(path: pathlib.Path) -> str:
 
 
 def _atomic_write_json(path: pathlib.Path, obj: Any) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    tmp.replace(path)
+    write_json_atomic(path, obj, allow_nan=False)
 
 
 def _encode_jpg(bgr: np.ndarray, quality: int = 86) -> bytes:
-    ok, buf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)])
-    return buf.tobytes() if ok else b""
+    return encode_jpg(bgr, quality=quality)
 
 
 def _find_best_dark_master(dark_dir: pathlib.Path, exp_ms: int) -> tuple[np.ndarray | float, str]:
@@ -109,205 +110,69 @@ def _find_best_dark_master(dark_dir: pathlib.Path, exp_ms: int) -> tuple[np.ndar
 # =============================================================================
 # Camera Worker (SN CFR24070002, upright 9x9, auto GigE Force IP)
 # =============================================================================
-class Camera9x9Worker:
-    def __init__(self, exp_ms: int = 30, sn: str = CAM_SN, auto_start: bool = True):
-        self.sn = str(sn)
-        self.lock = threading.Lock()
-        self.cond = threading.Condition()
-        self.cap_req_lock = threading.Lock()
-        self.stop_event = threading.Event()
+class Camera9x9Worker(CameraStreamWorker):
+    def __init__(
+        self,
+        exp_ms: int = 30,
+        sn: str = CAM_SN,
+        auto_start: bool = True,
+        *,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
+        force_ip: str | None = CAM_IP,
+        reconnect: bool = False,
+    ):
+        sn_clean = str(sn or "").strip()
+        if backend_factory is None and mock:
+            mock_sn = sn_clean or CAM_SN
+            backend_factory = lambda: MockCameraBackend(
+                devices=[{"index": 1, "sn": mock_sn, "model_name": "MARS-6500-18GTM-TF (MOCK)"}],
+                pixel_format="Mono12",
+                shape=(540, 720),
+                frame_delay_s=0.03,
+            )
+        super().__init__(
+            backend_factory=backend_factory,
+            mock=mock,
+            serial=sn_clean or None,
+            model_contains=None,
+            allow_index_fallback=not bool(sn_clean),
+            force_ip=force_ip,
+            exp_ms=float(exp_ms),
+            black_level=80.0,
+            gain_db=0.0,
+            reverse_xy=False,
+            newest_only=True,
+            buffer_count=2,
+            disable_frame_rate_limit=True,
+            flush_after_exp_change=1,
+            preview_builder=self._build_b1_preview,
+            placeholders={"main": llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting 9x9...")},
+            poll_temps=True,
+            temp_poll_interval_s=5.0,
+            reconnect=reconnect,
+            auto_start=auto_start,
+        )
 
-        self.exp_ms = int(exp_ms)
-        self.pending_exp_ms: int | None = None
-        self._active_req: llv._CameraCaptureReq | None = None
-        self._req_counter = 0
+    def _build_b1_preview(self, arr: np.ndarray, _worker: CameraStreamWorker) -> bytes:
+        sub = arr[4::9, 4::9]
+        u8 = np.clip((sub.astype(np.int32) - 80) >> 4, 0, 255).astype(np.uint8)
+        bgr = cv2.cvtColor(cv2.resize(u8, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
 
-        self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting 9x9...")
-        self.frame_seq = 0
-        self.raw_frame_seq = 0
-        self.last_frame_unix = 0.0
-        self.fps = 0.0
-        self.sensor_temp_c: float | None = None
-        self.connected = False
-        self.last_error = ""
-
-        self.thread: threading.Thread | None = None
-        if auto_start:
-            self.thread = threading.Thread(target=self._loop, daemon=True, name="cam9x9")
-            self.thread.start()
-
-    def _ingest_raw_frame(self, arr: np.ndarray, applied_exp_ms: int) -> int:
-        ts = time.time()
-        now_mono = time.monotonic()
-        with self.lock:
-            self.raw_frame_seq += 1
-            raw_seq = self.raw_frame_seq
-            self.last_frame_unix = ts
-        with self.cap_req_lock:
-            req = self._active_req
-            if req is not None:
-                if req.cancelled or now_mono > req.deadline_mono:
-                    req.cancelled = True
-                    self._active_req = None
-                    req.done_event.set()
-                else:
-                    min_iv = float(getattr(req, "min_interval_s", 0.0))
-                    last_m = float(getattr(req, "last_accept_mono", -1e9))
-                    if min_iv > 0.0 and len(req.frames) > 0 and (now_mono - last_m) < min_iv:
-                        return raw_seq
-                    req.last_accept_mono = now_mono
-                    req.frames.append(arr.copy())
-                    req.ts_list.append(ts)
-                    req.seqs.append(raw_seq)
-                    req.exp_ms_list.append(int(applied_exp_ms))
-                    if len(req.frames) >= req.target_n:
-                        self._active_req = None
-                        req.done_event.set()
-        return raw_seq
-
-    def _open_camera_with_ip_recovery(self):
-        if gx is None:
-            raise RuntimeError("gxipy SDK not installed")
-        dm = gx.DeviceManager()
-        self._dm = dm  # Keep DeviceManager alive so __del__ does not call gx_close_lib()
-        _, dev_list = dm.update_all_device_list(1500)
-        info = next((d for d in dev_list if d.get("sn") == self.sn), None)
-        if info is None:
-            raise RuntimeError(f"Camera {self.sn} not found")
-        if not str(info.get("ip", "")).startswith("192.168.102."):
-            dm.gige_force_ip(info["mac"], CAM_IP, CAM_MASK, "0.0.0.0")
-            time.sleep(0.8)
-            dm.update_all_device_list(1500)
-        cam = dm.open_device_by_sn(self.sn)
-        cam.TriggerMode.set(gx.GxSwitchEntry.OFF)
-        cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-        cam.BlackLevelAuto.set(gx.GxAutoEntry.OFF)
-        cam.BlackLevel.set(80.0)
-        cam.GainAuto.set(gx.GxAutoEntry.OFF)
-        cam.Gain.set(0.0)
-        cam.ExposureAuto.set(gx.GxAutoEntry.OFF)
-        if cam.ReverseX.is_writable():
-            cam.ReverseX.set(False)
-        if cam.ReverseY.is_writable():
-            cam.ReverseY.set(False)
-        cam.ExposureTime.set(float(self.exp_ms * 1000))
-        try:
-            ds = cam.data_stream[0]
-            ds.set_acquisition_buffer_number(2)
-            if hasattr(ds, "StreamBufferHandlingMode"):
-                ds.StreamBufferHandlingMode.set(gx.GxStreamBufferHandlingModeEntry.NEWEST_ONLY)
-        except Exception:
-            pass
-        return cam
-
-    def _loop(self) -> None:
-        cam = None
-        try:
-            cam = self._open_camera_with_ip_recovery()
-            cam.stream_on()
-            with self.lock:
-                self.connected = True
-                self.last_error = ""
-
-            t_last = time.perf_counter()
-            t_temp = 0.0
-            ema_fps = 0.0
-            while not self.stop_event.is_set():
-                if self.pending_exp_ms is not None:
-                    new_exp = int(self.pending_exp_ms)
-                    cam.stream_off()
-                    cam.ExposureTime.set(float(new_exp * 1000))
-                    cam.stream_on()
-                    # Flush 1 frame so stale exposure never leaks into bursts
-                    cam.data_stream[0].get_image(timeout=2000)
-                    with self.lock:
-                        self.exp_ms = new_exp
-                        if self.pending_exp_ms == new_exp:
-                            self.pending_exp_ms = None
-
-                with self.lock:
-                    cur_exp = int(self.exp_ms)
-
-                raw = cam.data_stream[0].get_image(timeout=2000)
-                if raw is None or raw.get_status() != gx.GxFrameStatusList.SUCCESS:
-                    continue
-                arr = raw.get_numpy_array()
-                if arr is None:
-                    continue
-
-                self._ingest_raw_frame(arr, cur_exp)
-
-                # Periodic temperature readback (~every 5 s)
-                now_m = time.monotonic()
-                if now_m - t_temp > 5.0:
-                    t_temp = now_m
-                    try:
-                        cam.DeviceTemperatureSelector.set(0)
-                        stemp = float(cam.DeviceTemperature.get())
-                        with self.lock:
-                            self.sensor_temp_c = round(stemp, 2)
-                    except Exception:
-                        pass
-
-                # Fast pitch-locked 9x9 upright preview (zero moire, ~2 ms)
-                sub = arr[4::9, 4::9]
-                u8 = np.clip((sub.astype(np.int32) - 80) >> 4, 0, 255).astype(np.uint8)
-                bgr = cv2.cvtColor(cv2.resize(u8, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
-
-                # Minimal center crosshair & gentle target alignment box (no text clutter)
-                cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
-                cv2.line(bgr, (cx - 28, cy), (cx + 28, cy), (34, 197, 94), 1, cv2.LINE_AA)
-                cv2.line(bgr, (cx, cy - 28), (cx, cy + 28), (34, 197, 94), 1, cv2.LINE_AA)
-                cv2.rectangle(bgr, (cx - 64, cy - 64), (cx + 64, cy + 64), (34, 197, 94), 1)
-
-                jpg = _encode_jpg(bgr, quality=78)
-                now = time.perf_counter()
-                inst_fps = 1.0 / max(now - t_last, 1e-4)
-                t_last = now
-                ema_fps = inst_fps if ema_fps == 0.0 else (0.8 * ema_fps + 0.2 * inst_fps)
-                with self.lock:
-                    self.fps = round(ema_fps, 1)
-                if jpg:
-                    with self.cond:
-                        self.latest_jpg = jpg
-                        self.frame_seq += 1
-                        self.cond.notify_all()
-            cam.stream_off()
-        except Exception as e:
-            self.cancel_active_capture()
-            with self.lock:
-                self.connected = False
-                self.fps = 0.0
-                self.last_error = str(e)
-            with self.cond:
-                self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, f"Camera error: {e}")
-                self.frame_seq += 1
-                self.cond.notify_all()
-        finally:
-            if cam is not None:
-                try:
-                    cam.close_device()
-                except Exception:
-                    pass
-            self._dm = None
+        cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
+        cv2.line(bgr, (cx - 28, cy), (cx + 28, cy), (34, 197, 94), 1, cv2.LINE_AA)
+        cv2.line(bgr, (cx, cy - 28), (cx, cy + 28), (34, 197, 94), 1, cv2.LINE_AA)
+        cv2.rectangle(bgr, (cx - 64, cy - 64), (cx + 64, cy + 64), (34, 197, 94), 1)
+        return _encode_jpg(bgr, quality=78)
 
     def set_exposure_ms(self, exp_ms: int) -> None:
-        exp_ms = max(5, min(500, int(exp_ms)))
-        with self.lock:
-            if exp_ms != self.exp_ms:
-                self.pending_exp_ms = exp_ms
+        exp_val = max(5, min(500, int(exp_ms)))
+        if int(round(self.exp_ms)) != exp_val:
+            self.request_exposure(float(exp_val))
 
     def has_pending_cmd(self) -> bool:
         with self.lock:
             return self.pending_exp_ms is not None
-
-    def cancel_active_capture(self) -> None:
-        with self.cap_req_lock:
-            req = self._active_req
-            if req is not None:
-                req.cancelled = True
-                self._active_req = None
-                req.done_event.set()
 
     def capture_progress(self) -> tuple[int, int]:
         with self.cap_req_lock:
@@ -322,52 +187,30 @@ class Camera9x9Worker:
         timeout: float | None = None,
         min_interval_s: float = 0.0,
     ) -> dict:
-        n_req = max(1, int(n_frames))
-        est_span = n_req * max(0.35, float(min_interval_s))
-        total_timeout = float(timeout) if timeout is not None else max(8.0, est_span + 8.0)
-        deadline = time.monotonic() + total_timeout
-        with self.cap_req_lock:
-            if self._active_req is not None and not self._active_req.cancelled:
-                return {"ok": False, "error": "Capture already active", "frames": []}
-            self._req_counter += 1
-            req = llv._CameraCaptureReq(req_id=self._req_counter, target_n=n_req, deadline_mono=deadline)
-            req.min_interval_s = float(min_interval_s)
-            req.last_accept_mono = -1e9
-            self._active_req = req
-        req.done_event.wait(timeout=total_timeout)
-        with self.cap_req_lock:
-            if self._active_req is req:
-                req.cancelled = True
-                self._active_req = None
-            frames = list(req.frames)
-            ts_list = list(req.ts_list)
-            exp_list = list(req.exp_ms_list)
-        if len(frames) != n_req:
-            return {"ok": False, "error": f"Incomplete burst ({len(frames)}/{n_req})", "frames": frames}
-        if len(set(exp_list)) > 1:
-            return {"ok": False, "error": f"Exposure changed mid-burst: {exp_list}", "frames": frames}
-        return {"ok": True, "frames": frames, "t_frames_unix": ts_list, "exp_ms": exp_list[0], "error": ""}
+        res = super().grab_raw_burst(n_frames=n_frames, timeout=timeout, min_interval_s=min_interval_s)
+        if not res["ok"]:
+            return {"ok": False, "error": res["error"], "frames": res["frames"]}
+        exp_val = int(round(res["exp_ms_per_frame"][0])) if res.get("exp_ms_per_frame") else int(round(self.exp_ms))
+        return {
+            "ok": True,
+            "frames": res["frames"],
+            "t_frames_unix": res["ts_list"],
+            "exp_ms": exp_val,
+            "error": "",
+        }
 
     def status(self) -> dict:
-        with self.lock:
-            age = round(max(0.0, time.time() - self.last_frame_unix), 2) if self.last_frame_unix > 0 else None
-            return {
-                "connected": self.connected,
-                "fresh": bool(self.connected and age is not None and age < 3.0),
-                "exp_ms": self.exp_ms,
-                "exp_pending": self.pending_exp_ms is not None,
-                "fps": self.fps,
-                "sensor_temp_c": self.sensor_temp_c,
-                "error": self.last_error,
-            }
-
-    def shutdown(self) -> None:
-        self.stop_event.set()
-        self.cancel_active_capture()
-        with self.cond:
-            self.cond.notify_all()
-        if self.thread is not None:
-            self.thread.join(timeout=4.0)
+        st = super().status()
+        age = st["frame_age_s"]
+        return {
+            "connected": st["connected"],
+            "fresh": bool(st["connected"] and age is not None and age < 3.0),
+            "exp_ms": int(round(st["exp_ms"])),
+            "exp_pending": st["exp_pending"],
+            "fps": st["fps"],
+            "sensor_temp_c": st["temps"].get("sensor_temp_c"),
+            "error": st["error"],
+        }
 
 
 # =============================================================================
@@ -387,6 +230,8 @@ class B1RangingApp:
         calib_path: pathlib.Path | None = None,
         eval_mode: bool = False,
         use_lidar: bool = True,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
     ):
         self.out_dir = pathlib.Path(out_dir)
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -394,6 +239,7 @@ class B1RangingApp:
         self.lidar_frames = int(lidar_frames)
         self.eval_mode = bool(eval_mode)
         self.use_lidar = bool(use_lidar)
+        self.mock = bool(mock)
 
         self.lock = threading.Lock()
         self.cap_lock = threading.Lock()
@@ -434,14 +280,20 @@ class B1RangingApp:
         else:
             self._load_optical_assets(exp_ms)
 
-        self.motors_info = llv.read_motors_readonly()
+        self.motors_info = llv.read_motors_readonly(mock=self.mock)
         self.records: list[dict[str, Any]] = []
         self._load_existing_records()
         self._write_capture_note()
 
-        self.cam = Camera9x9Worker(exp_ms=exp_ms, sn=CAM_SN, auto_start=True)
+        self.cam = Camera9x9Worker(
+            exp_ms=exp_ms,
+            sn=CAM_SN,
+            auto_start=True,
+            mock=self.mock,
+            backend_factory=backend_factory,
+        )
         self.lidar = (
-            llv.LidarWorker(init_power=lidar_power, depth_max_m=125.0, auto_start=True)
+            llv.LidarWorker(init_power=lidar_power, depth_max_m=125.0, auto_start=True, mock=self.mock)
             if self.use_lidar
             else None
         )
@@ -527,14 +379,12 @@ class B1RangingApp:
                     "lidar_pts": l.get("n_pts_apd2"),
                     "occluded": r.get("occluded"),
                 })
-        tmp.replace(csv_path)
+        os.replace(tmp, csv_path)
 
     def _write_capture_note(self) -> None:
         m = self.motors_info.get("motors") or {}
-        lines = [
-            f"Session: {self.out_dir.name}",
-            f"Updated: {datetime.datetime.now().isoformat(timespec='seconds')}",
-            f"Camera: MARS-6500-18GTM-TF SN={CAM_SN} (9x9 MLA, chrome=true, Mono12, BlackLevel=80, Gain=0dB, flip180=False)",
+        extra = [
+            "MLA: 9x9 (chrome=true, flip180=False)",
             "Lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (EM diaphragm locked open F2.8, VR unpowered)",
             f"Motors_start: {json.dumps(m, ensure_ascii=False)}",
             f"Dark_ref: {self.dark_src}",
@@ -542,7 +392,17 @@ class B1RangingApp:
             f"Centers_ref: {self.centers_path}",
             f"Frozen_calib: {self.calib_path} (sha256={self.calib_sha256[:16]})" if self.calib_path else "Frozen_calib: none (calibration-collection mode)",
         ]
-        (self.out_dir / "capture_note.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_capture_note(
+            self.out_dir / "capture_note.txt",
+            session=self.out_dir.name,
+            camera_model="MARS-6500-18GTM-TF",
+            camera_sn=CAM_SN,
+            pixel_format="Mono12",
+            gain_db=0.0,
+            black_level_sdk_units=80.0,
+            lens_mla_moved="unchanged",
+            extra_lines=extra,
+        )
 
     def _next_station_id(self) -> str:
         mx = 0
@@ -631,7 +491,7 @@ class B1RangingApp:
                 "sat_4095_total": sat_cnt,
                 "p999_adu": round(p999, 1),
                 "dark_src": dark_src,
-                "motors": llv.read_motors_readonly().get("motors"),
+                "motors": llv.read_motors_readonly(mock=self.mock).get("motors"),
                 "sensor_temp_c": self.cam.status().get("sensor_temp_c"),
                 "lattice_shift": shift_info,
             }
@@ -718,7 +578,7 @@ class B1RangingApp:
             dark_f32, dark_src = _find_best_dark_master(self.dark_dir, exp_ms)
             if white_net is None:
                 # Allow collection even before white field, using uniform flat=1000 fallback (flagged in meta)
-                white_use = np.full((7000, 9344), 1000.0, dtype=np.float32)
+                white_use = np.full(raw_frames[0].shape, 1000.0, dtype=np.float32)
                 white_real = False
             else:
                 white_use = white_net
@@ -1260,157 +1120,119 @@ setInterval(poll, 700);
 
 
 # =============================================================================
-# Threaded HTTP Server
+# Threaded HTTP Server (via lf_common.viewer)
 # =============================================================================
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
+def create_http_server(
+    app: B1RangingApp,
+    host: str = "127.0.0.1",
+    port: int = 8768,
+) -> ThreadingHTTPServer:
+    def _get_csv(h) -> None:
+        p = app.out_dir / "measurements.csv"
+        b = p.read_bytes() if p.is_file() else b"id,time_local,z_lf_m,z_ref_m,error_m\n"
+        send_bytes(h, 200, "text/csv; charset=utf-8", b)
 
+    def _get_live_jpg(h) -> None:
+        _, jpg = app.cam.get_preview("main")
+        send_jpg(h, jpg)
 
-def make_handler(app: B1RangingApp, server_ref: list):
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, fmt: str, *args: Any) -> None:
+    def _get_shot(h) -> None:
+        path = urlparse(h.path).path
+        if not path.endswith(".jpg"):
+            h.send_error(404)
             return
+        st_id = path[len("/shot/") : -len(".jpg")]
+        if not st_id or "/" in st_id or "\\" in st_id or ".." in st_id:
+            h.send_error(400)
+            return
+        jp = app.out_dir / st_id / "shot_overlay.jpg"
+        if not jp.is_file():
+            h.send_error(404)
+            return
+        send_jpg(h, jp.read_bytes())
 
-        def _send_json(self, obj: Any, code: int = 200) -> None:
-            data = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8")
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+    def _post_capture(h, body: dict[str, Any]) -> None:
+        try:
+            mref = body.get("manual_ref_m")
+            mref_val = float(mref) if mref is not None else None
+            mode = str(body.get("mode", "steady5"))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.capture_and_measure(manual_ref_m=mref_val, mode=mode)
+        send_json(h, res, code=200 if res.get("ok") else 409)
 
-        def _read_json(self) -> dict[str, Any]:
-            n = int(self.headers.get("Content-Length", "0") or "0")
-            if n <= 0:
-                return {}
-            return json.loads(self.rfile.read(n).decode("utf-8"))
+    def _post_turb_bench(h, body: dict[str, Any]) -> None:
+        try:
+            nf = int(body.get("n_frames", 40))
+            iv = float(body.get("min_interval_s", 0.45))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.run_turb_bench(n_frames=nf, min_interval_s=iv)
+        send_json(h, res, code=200 if res.get("ok") else 409)
 
-        def do_GET(self) -> None:
-            path = self.path.split("?", 1)[0]
-            if path in ("/", "/index.html"):
-                b = HTML_PAGE.encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(b)))
-                self.end_headers()
-                self.wfile.write(b)
-                return
-            if path == "/api/status":
-                self._send_json(app.status())
-                return
-            if path == "/measurements.csv":
-                p = app.out_dir / "measurements.csv"
-                b = p.read_bytes() if p.is_file() else b"id,time_local,z_lf_m,z_ref_m,error_m\n"
-                self.send_response(200)
-                self.send_header("Content-Type", "text/csv; charset=utf-8")
-                self.send_header("Content-Length", str(len(b)))
-                self.end_headers()
-                self.wfile.write(b)
-                return
-            if path == "/snap/live.jpg":
-                with app.cam.cond:
-                    jpg = app.cam.latest_jpg
-                self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
-                self.send_header("Content-Length", str(len(jpg)))
-                self.end_headers()
-                self.wfile.write(jpg)
-                return
-            if path == "/stream/live.mjpg":
-                self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-                self.send_header("Cache-Control", "no-cache")
-                self.end_headers()
-                last_seq = -1
-                try:
-                    while not app.cam.stop_event.is_set():
-                        with app.cam.cond:
-                            app.cam.cond.wait_for(lambda: app.cam.frame_seq != last_seq or app.cam.stop_event.is_set(), timeout=1.5)
-                            if app.cam.stop_event.is_set():
-                                break
-                            jpg = app.cam.latest_jpg
-                            last_seq = app.cam.frame_seq
-                        self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n")
-                        self.wfile.write(jpg)
-                        self.wfile.write(b"\r\n")
-                except (BrokenPipeError, ConnectionResetError, OSError):
-                    pass
-                return
-            if path.startswith("/shot/") and path.endswith(".jpg"):
-                st_id = path[len("/shot/") : -len(".jpg")]
-                if "/" in st_id or "\\" in st_id or ".." in st_id:
-                    self.send_error(400)
-                    return
-                jp = app.out_dir / st_id / "shot_overlay.jpg"
-                if not jp.is_file():
-                    self.send_error(404)
-                    return
-                b = jp.read_bytes()
-                self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
-                self.send_header("Content-Length", str(len(b)))
-                self.end_headers()
-                self.wfile.write(b)
-                return
-            self.send_error(404)
+    def _post_capture_white(h, body: dict[str, Any]) -> None:
+        try:
+            n_f = int(body.get("n_frames", 5))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.capture_white_field(n_frames=n_f)
+        send_json(h, res, code=200 if res.get("ok") else 409)
 
-        def do_POST(self) -> None:
-            path = self.path.split("?", 1)[0]
-            try:
-                body = self._read_json()
-            except Exception:
-                self._send_json({"ok": False, "error": "invalid json"}, 400)
-                return
+    def _post_undo(h, _body: dict[str, Any]) -> None:
+        res = app.undo_last()
+        send_json(h, res, code=200 if res.get("ok") else 409)
 
-            if path == "/api/capture":
-                mref = body.get("manual_ref_m")
-                mode = str(body.get("mode", "steady5"))
-                res = app.capture_and_measure(manual_ref_m=float(mref) if mref is not None else None, mode=mode)
-                self._send_json(res, 200 if res.get("ok") else 409)
-                return
-            if path == "/api/turb_bench":
-                nf = int(body.get("n_frames", 40))
-                iv = float(body.get("min_interval_s", 0.45))
-                res = app.run_turb_bench(n_frames=nf, min_interval_s=iv)
-                self._send_json(res, 200 if res.get("ok") else 409)
-                return
-            if path == "/api/capture_white":
-                n_f = int(body.get("n_frames", 5))
-                res = app.capture_white_field(n_frames=n_f)
-                self._send_json(res, 200 if res.get("ok") else 409)
-                return
-            if path == "/api/undo":
-                res = app.undo_last()
-                self._send_json(res, 200 if res.get("ok") else 409)
-                return
-            if path == "/api/exposure":
-                if app.busy:
-                    self._send_json({"ok": False, "error": "busy"}, 409)
-                    return
-                app.cam.set_exposure_ms(int(body.get("exp_ms", 30)))
-                self._send_json({"ok": True})
-                return
-            if path == "/api/reload_calib":
-                cp = body.get("calib_path")
-                if not cp or not pathlib.Path(cp).is_file():
-                    self._send_json({"ok": False, "error": "calib file not found"}, 400)
-                    return
-                res = app.load_calib_file(pathlib.Path(cp))
-                self._send_json(res)
-                return
-            if path == "/api/shutdown":
-                self._send_json({"ok": True})
-                def _stop():
-                    time.sleep(0.25)
-                    app.shutdown()
-                    if server_ref:
-                        server_ref[0].shutdown()
-                threading.Thread(target=_stop, daemon=True).start()
-                return
-            self.send_error(404)
+    def _post_exposure(h, body: dict[str, Any]) -> None:
+        if app.busy or app.cap_lock.locked():
+            send_json(h, {"ok": False, "error": "busy"}, code=409)
+            return
+        try:
+            exp_ms = int(body.get("exp_ms", 30))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        app.cam.set_exposure_ms(exp_ms)
+        send_json(h, {"ok": True})
 
-    return Handler
+    def _post_reload_calib(h, body: dict[str, Any]) -> None:
+        cp = body.get("calib_path")
+        if not cp or not pathlib.Path(cp).is_file():
+            send_json(h, {"ok": False, "error": "calib file not found"}, code=400)
+            return
+        res = app.load_calib_file(pathlib.Path(cp))
+        send_json(h, res)
+
+    get_routes = {
+        "/": lambda h: send_html(h, HTML_PAGE),
+        "/index.html": lambda h: send_html(h, HTML_PAGE),
+        "/api/status": lambda h: send_json(h, app.status()),
+        "/measurements.csv": _get_csv,
+        "/snap/live.jpg": _get_live_jpg,
+        "/stream/live.mjpg": lambda h: stream_mjpg(
+            h, app.cam.cond, lambda: app.cam.frame_seq, lambda: app.cam.latest_jpg, app.cam.stop_event
+        ),
+        "/shot/": _get_shot,
+    }
+    post_routes = {
+        "/api/capture": _post_capture,
+        "/api/turb_bench": _post_turb_bench,
+        "/api/capture_white": _post_capture_white,
+        "/api/undo": _post_undo,
+        "/api/exposure": _post_exposure,
+        "/api/reload_calib": _post_reload_calib,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.shutdown,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def main() -> None:
@@ -1427,6 +1249,7 @@ def main() -> None:
     ap.add_argument("--calib", type=str, default="")
     ap.add_argument("--eval-mode", action="store_true", help="Hide setup controls (exposure & white-field) for clean recording")
     ap.add_argument("--no-lidar", action="store_true")
+    ap.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/LiDAR/rig")
     args = ap.parse_args()
 
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else DEFAULT_OUT_DIR
@@ -1443,11 +1266,10 @@ def main() -> None:
         calib_path=pathlib.Path(args.calib) if args.calib else None,
         eval_mode=args.eval_mode,
         use_lidar=not args.no_lidar,
+        mock=args.mock,
     )
 
-    server_ref: list = []
-    srv = ThreadingHTTPServer(("127.0.0.1", int(args.port)), make_handler(app, server_ref))
-    server_ref.append(srv)
+    srv = create_http_server(app, "127.0.0.1", int(args.port))
     print(f"B1_9X9_VIEWER_READY http://127.0.0.1:{args.port} out_dir={out_dir}", flush=True)
     try:
         srv.serve_forever()

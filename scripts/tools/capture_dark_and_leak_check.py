@@ -13,33 +13,37 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import hashlib
 import json
 import math
-import os
 import pathlib
-import struct
 import sys
 import time
-import types
+from typing import Any
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None
-
-ZWO_DIR = r"C:\Users\Thinkpad\zwo_eaf_sdk"
-if ZWO_DIR not in sys.path:
-    sys.path.insert(0, ZWO_DIR)
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    DahengCameraBackend,
+    configure_mars_mono12,
+    read_camera_temps as _read_camera_temps,
+)
+from lf_common.io import (  # noqa: E402
+    compute_u16_histogram_stats,
+    write_capture_note,
+    write_json_atomic as _write_json_atomic,
+    write_tiff_u16_atomic as _write_tiff_u16_atomic,
+)
+from lf_common.rig import read_motors_readonly as _read_motors_readonly  # noqa: E402
 
 
 def local_now_str() -> str:
@@ -52,189 +56,64 @@ def utc_now_iso() -> str:
 
 def write_tiff_u16_atomic(path: pathlib.Path, arr: np.ndarray) -> tuple[int, str]:
     """Atomically write uncompressed 16-bit little-endian grayscale Baseline TIFF 6.0."""
-    arr = np.ascontiguousarray(arr, dtype="<u2")
-    h, w = arr.shape
-    raw_bytes = arr.tobytes()
-    nbytes = len(raw_bytes)
-    data_offset = 256
-    entries = [
-        (256, 4, 1, w),
-        (257, 4, 1, h),
-        (258, 3, 1, 16),
-        (259, 3, 1, 1),
-        (262, 3, 1, 1),
-        (273, 4, 1, data_offset),
-        (277, 3, 1, 1),
-        (278, 4, 1, h),
-        (279, 4, 1, nbytes),
-        (339, 3, 1, 1),
-    ]
-    buf = bytearray()
-    buf += struct.pack("<2sHI", b"II", 42, 8)
-    buf += struct.pack("<H", len(entries))
-    for tag, typ, cnt, val in entries:
-        if typ == 3:
-            buf += struct.pack("<HHIHH", tag, typ, cnt, val, 0)
-        else:
-            buf += struct.pack("<HHII", tag, typ, cnt, val)
-    buf += struct.pack("<I", 0)
-    buf += b"\x00" * (data_offset - len(buf))
-
-    hasher = hashlib.sha256()
-    hasher.update(buf)
-    hasher.update(raw_bytes)
-    sha256_hex = hasher.hexdigest()
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    with open(tmp_path, "wb") as f:
-        f.write(buf)
-        f.write(raw_bytes)
-    os.replace(tmp_path, path)
-    return data_offset + nbytes, sha256_hex
+    nbytes, sha256_hex = _write_tiff_u16_atomic(path, arr, compute_sha256=True)
+    return nbytes, sha256_hex or ""
 
 
 def write_json_atomic(path: pathlib.Path, obj: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
+    _write_json_atomic(path, obj, allow_nan=True)
 
 
-def read_camera_temps(cam) -> dict:
-    """Safely read SDK temperatures and TRUE BOOL_TEC_ENABLE (works around gxipy Device.py bug)."""
-    out: dict = {
-        "sensor_temp_c": None,
-        "mainboard_temp_c": None,
-        "temperatures": {},
-        "tec_enable": None,
-        "tec_target_c": None,
-    }
-    try:
-        if hasattr(cam, "DeviceTemperatureSelector") and cam.DeviceTemperatureSelector.is_implemented():
-            rng = cam.DeviceTemperatureSelector.get_range()
-            entries: list[tuple[str, int]] = []
-            if isinstance(rng, dict):
-                for k, v in rng.items():
-                    if isinstance(v, int):
-                        entries.append((str(k), v))
-                    elif isinstance(k, int):
-                        entries.append((str(v), k))
-            if not entries:
-                entries = [("Sensor", 1), ("Mainboard", 2)]
-            for name, code in entries:
-                try:
-                    cam.DeviceTemperatureSelector.set(code)
-                    if cam.DeviceTemperature.is_implemented() and cam.DeviceTemperature.is_readable():
-                        val = round(float(cam.DeviceTemperature.get()), 3)
-                        out["temperatures"][name] = val
-                        low = name.lower()
-                        if "sensor" in low or code == 1:
-                            out["sensor_temp_c"] = val
-                        elif "mainboard" in low or "board" in low or code == 2:
-                            out["mainboard_temp_c"] = val
-                except Exception:
-                    pass
-    except Exception:
-        pass
-
-    try:
-        dev_handle = getattr(cam, "_Device__dev_handle", None)
-        if dev_handle is not None and hasattr(gx, "BoolFeature") and hasattr(gx.GxFeatureID, "BOOL_TEC_ENABLE"):
-            true_tec = gx.BoolFeature(dev_handle, gx.GxFeatureID.BOOL_TEC_ENABLE)
-            if true_tec.is_implemented() and true_tec.is_readable():
-                out["tec_enable"] = bool(true_tec.get())
-    except Exception:
-        pass
-
-    try:
-        if hasattr(cam, "TecTargetTemperature") and cam.TecTargetTemperature.is_implemented():
-            out["tec_target_c"] = round(float(cam.TecTargetTemperature.get()), 3)
-    except Exception:
-        pass
-    return out
+def read_camera_temps(cam: Any) -> dict:
+    """Safely read SDK temperatures and TRUE BOOL_TEC_ENABLE."""
+    return _read_camera_temps(cam)
 
 
-def read_motors_readonly() -> dict:
-    try:
-        import rig_control  # type: ignore
-
-        rig = rig_control.DualRigController()
-        try:
-            return {"ok": True, "motors": rig.status()}
-        finally:
-            rig.close()
-    except Exception as e:
-        return {"ok": False, "error": str(e), "motors": {}}
+def read_motors_readonly(*, mock: bool = False) -> dict:
+    return _read_motors_readonly(mock=mock)
 
 
-def open_camera_auto(force_ip: str = "192.168.102.12", target_sn: str | None = None):
-    if gx is None:
-        raise RuntimeError("gxipy not available")
-    dm = gx.DeviceManager()
-    n, lst = dm.update_device_list(timeout=2000)
-    if n == 0 or (target_sn and not any(d.get("sn") == target_sn for d in lst)):
-        n_all, lst_all = dm.update_all_device_list(timeout=2000)
-        if n_all == 0:
-            raise RuntimeError("No Galaxy camera detected via update_all_device_list")
-        chosen = None
-        if target_sn:
-            for d in lst_all:
-                if d.get("sn") == target_sn:
-                    chosen = d
-                    break
-        if chosen is None:
-            chosen = lst_all[0]
-        if not str(chosen.get("ip", "")).startswith("192.168.102."):
-            print(f"[cam] Forcing IP {force_ip} on SN={chosen['sn']} MAC={chosen['mac']} (was {chosen['ip']})")
-            dm.gige_force_ip(chosen["mac"], force_ip, "255.255.255.0", "0.0.0.0")
-            time.sleep(1.0)
-        n, lst = dm.update_device_list(timeout=2000)
-        if n == 0:
-            raise RuntimeError("Camera still not reachable after gige_force_ip")
-
-    chosen = None
-    if target_sn:
-        for d in lst:
-            if d.get("sn") == target_sn:
-                chosen = d
-                break
-    if chosen is None:
-        chosen = lst[0]
-    cam = dm.open_device_by_sn(chosen["sn"])
-    return dm, cam, chosen
+def open_camera_auto(
+    force_ip: str = "192.168.102.12",
+    target_sn: str | None = None,
+    *,
+    backend: CameraBackend | None = None,
+) -> tuple[Any, CameraBackend, dict[str, Any]]:
+    cam = backend if backend is not None else DahengCameraBackend()
+    has_sn = bool(target_sn is not None and str(target_sn).strip() != "")
+    info = cam.open(
+        serial=str(target_sn).strip() if has_sn else None,
+        allow_index_fallback=not has_sn,
+        force_ip=force_ip or None,
+    )
+    return getattr(cam, "_dm", None), cam, info
 
 
 def frame_u16_stats(arr: np.ndarray) -> dict:
-    total = int(arr.size)
-    min_v = int(arr.min())
-    max_v = int(arr.max())
-    n_zero = int(np.count_nonzero(arr == 0))
-    n_sat = int(np.count_nonzero(arr >= 4095))
-    if max_v <= 4095:
-        hist = np.bincount(arr.ravel(), minlength=4096)
-        csum = np.cumsum(hist)
+    arr_np = np.asarray(arr)
+    st = compute_u16_histogram_stats(arr_np, sat_threshold=4095, clip_to_4095=True)
+    max_v = int(st["max_adu"])
+    total = int(arr_np.size)
+    if total == 0:
+        std_v = 0.0
+    elif max_v <= 4095 and np.issubdtype(arr_np.dtype, np.integer):
+        hist = np.bincount(arr_np.ravel(), minlength=4096)
         vals = np.arange(4096, dtype=np.float64)
         mean_v = float(np.dot(hist, vals) / total)
         var_v = float(np.dot(hist, (vals - mean_v) ** 2) / total)
         std_v = math.sqrt(max(0.0, var_v))
-        p01 = int(np.searchsorted(csum, int(math.ceil(0.01 * total))))
-        p50 = int(np.searchsorted(csum, int(math.ceil(0.50 * total))))
-        p99 = int(np.searchsorted(csum, int(math.ceil(0.99 * total))))
     else:
-        mean_v = float(arr.mean())
-        std_v = float(arr.std())
-        p01, p50, p99 = [float(x) for x in np.percentile(arr, [1, 50, 99])]
+        std_v = float(arr_np.std())
     return {
-        "min": min_v,
-        "p01": p01,
-        "median": p50,
-        "mean": round(mean_v, 4),
+        "min": st["min_adu"],
+        "p01": st["p01_adu"],
+        "median": st["p50_adu"],
+        "mean": round(float(arr_np.mean()) if max_v > 4095 else float(st["mean_adu"]), 4),
         "std": round(std_v, 4),
-        "p99": p99,
+        "p99": st["p99_adu"],
         "max": max_v,
-        "n_zero": n_zero,
-        "n_sat4095": n_sat,
+        "n_zero": st["zero_cnt"],
+        "n_sat4095": st["sat_cnt"],
     }
 
 
@@ -698,44 +577,36 @@ def main() -> None:
     print(f"[session] Output dir: {out_dir}")
 
     try:
-        # Configure camera explicitly
-        cam.TriggerMode.set(gx.GxSwitchEntry.OFF)
-        if cam.ExposureAuto.is_implemented():
-            cam.ExposureAuto.set(gx.GxAutoEntry.OFF)
-        if cam.GainAuto.is_implemented():
-            cam.GainAuto.set(gx.GxAutoEntry.OFF)
-        if cam.BlackLevelAuto.is_implemented():
-            cam.BlackLevelAuto.set(gx.GxAutoEntry.OFF)
-        if hasattr(cam, "AcquisitionFrameRateMode") and cam.AcquisitionFrameRateMode.is_implemented():
-            try:
-                cam.AcquisitionFrameRateMode.set(gx.GxSwitchEntry.OFF)
-            except Exception:
-                pass
-        cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-        cam.Gain.set(0.0)
-        cam.BlackLevel.set(float(args.black_level))
-        if cam.ReverseX.is_implemented():
-            cam.ReverseX.set(False)
-        if cam.ReverseY.is_implemented():
-            cam.ReverseY.set(False)
+        configure_mars_mono12(
+            cam,
+            exp_ms=50.0,
+            black_level=float(args.black_level),
+            gain_db=0.0,
+            reverse_xy=False,
+            disable_frame_rate_limit=True,
+        )
 
-        width = int(cam.Width.get())
-        height = int(cam.Height.get())
+        width = int(cam.get_feature("Width"))
+        height = int(cam.get_feature("Height"))
         temps_init = read_camera_temps(cam)
-        print(f"[cam] {model} SN={sn} {width}x{height} Mono12 BL={cam.BlackLevel.get()} Gain={cam.Gain.get()} Temps={temps_init}")
+        bl_rb = cam.get_feature("BlackLevel")
+        gain_rb = cam.get_feature("Gain")
+        print(f"[cam] {model} SN={sn} {width}x{height} Mono12 BL={bl_rb} Gain={gain_rb} Temps={temps_init}")
 
         # Pre-stream warmup to settle initial readout bias transient
         if args.warmup_sec > 0:
             print(f"[warmup] Streaming at 50 ms for {args.warmup_sec:.1f} s...")
-            cam.ExposureTime.set(50000.0)
+            cam.set_feature("ExposureTime", 50000.0)
             cam.stream_on()
             t0 = time.perf_counter()
             n_warm = 0
-            while time.perf_counter() - t0 < args.warmup_sec:
-                im = cam.data_stream[0].get_image(timeout=2000)
-                if im is not None and im.get_status() == gx.GxFrameStatusList.SUCCESS:
-                    n_warm += 1
-            cam.stream_off()
+            try:
+                while time.perf_counter() - t0 < args.warmup_sec:
+                    im = cam.get_image(timeout_ms=2000)
+                    if not im.is_timeout and not im.is_incomplete and im.data is not None:
+                        n_warm += 1
+            finally:
+                cam.stream_off()
             print(f"[warmup] Discarded {n_warm} frames in {time.perf_counter() - t0:.1f} s, temps={read_camera_temps(cam)}")
 
         step_summaries = []
@@ -745,18 +616,14 @@ def main() -> None:
 
         for tag, exp_ms in schedule:
             exp_us_target = exp_ms * 1000.0
-            cam.ExposureTime.set(exp_us_target)
-            exp_us_rb = float(cam.ExposureTime.get())
-            if hasattr(cam.data_stream[0], "flush_queue"):
-                try:
-                    cam.data_stream[0].flush_queue()
-                except Exception:
-                    pass
+            cam.set_feature("ExposureTime", exp_us_target)
+            exp_us_rb = float(cam.get_feature("ExposureTime"))
+            cam.flush_queue()
             cam.stream_on()
             timeout_ms = max(5000, int(exp_ms * 4 + 4000))
             try:
                 for _ in range(args.flush_frames):
-                    _ = cam.data_stream[0].get_image(timeout=timeout_ms)
+                    _ = cam.get_image(timeout_ms=timeout_ms)
 
                 temps_before = read_camera_temps(cam)
                 step_dir = out_dir / "raw_tif" / f"exp_{tag}"
@@ -770,16 +637,16 @@ def main() -> None:
                 ts_prev = None
 
                 for fi in range(args.frames):
-                    raw = cam.data_stream[0].get_image(timeout=timeout_ms)
+                    raw = cam.get_image(timeout_ms=timeout_ms)
                     t_now = time.perf_counter()
-                    if raw is None or raw.get_status() != gx.GxFrameStatusList.SUCCESS:
-                        raise RuntimeError(f"Frame grab failed at {tag} #{fi}: status={None if raw is None else raw.get_status()}")
-                    arr = raw.get_numpy_array()
-                    if arr is None or arr.shape != (height, width):
+                    if raw.is_timeout or raw.is_incomplete or raw.data is None:
+                        raise RuntimeError(f"Frame grab failed at {tag} #{fi}: status={raw.status}, timeout={raw.is_timeout}")
+                    arr = raw.data
+                    if arr.shape != (height, width):
                         raise RuntimeError(f"Invalid numpy array at {tag} #{fi}")
                     arr_u16 = np.ascontiguousarray(arr, dtype=np.uint16)
-                    sdk_ts = int(raw.get_timestamp()) if hasattr(raw, "get_timestamp") else 0
-                    sdk_fid = int(raw.get_frame_id()) if hasattr(raw, "get_frame_id") else fi
+                    sdk_ts = int(raw.device_ticks) if raw.device_ticks is not None else 0
+                    sdk_fid = int(raw.frame_id) if raw.frame_id is not None else fi
                     dt_wall_ms = round((t_now - t_prev) * 1000.0, 2) if t_prev is not None else None
                     dt_sdk_ms = round((sdk_ts - ts_prev) / 1e6, 2) if (ts_prev is not None and sdk_ts > 0) else None
                     t_prev = t_now
@@ -863,7 +730,7 @@ def main() -> None:
                 f"T_sen={rec['temp_sensor_c']} T_mb={rec['temp_mainboard_c']}"
             )
     finally:
-        cam.close_device()
+        cam.close()
 
     # Save hot pixel mask at 50ms and 1000ms
     for htag in ["0050ms", "1000ms"]:
@@ -1059,7 +926,22 @@ def main() -> None:
         f"drift_ctrl_5ms_end_minus_start: trimmed_mean={dctrl.get('trimmed_mean_p01_p99')} ADU",
         f"mla_lockin_1000ms_center: L_mla={mla_c.get('L_mla_adu')} +/- {mla_c.get('L_mla_se_adu')} ADU (z={mla_c.get('L_mla_z')}), white_ref={white_path}",
     ]
-    (out_dir / "capture_note.txt").write_text("\n".join(note_lines) + "\n", encoding="utf-8")
+    write_capture_note(
+        out_dir / "capture_note.txt",
+        session=out_dir.name,
+        camera_model=model,
+        camera_sn=sn,
+        pixel_format="Mono12",
+        resolution=f"{width}x{height}",
+        exposure_ms=None,
+        gain_db=0.0,
+        black_level_sdk_units=float(args.black_level),
+        measured_dark_mean_dn=float(step_summaries[0]["master_trimmed_mean"]),
+        aperture_note=args.note_cap,
+        lens_mla_moved="unchanged",
+        extra_lines=note_lines,
+        timestamp_local=t_session_end,
+    )
     print("[done] All raw frames, master darks, dark_summary.json, capture_note.txt, and QA PNGs written.")
 
 

@@ -18,43 +18,49 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime
-import http.server
 import json
 import math
-import os
 import pathlib
-import socketserver
 import sys
 import threading
 import time
 import traceback
-import types
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
-
-for _p in (
-    r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python",
-    r"C:\Users\Thinkpad\lidar_tools",
-    r"C:\Users\Thinkpad\zwo_eaf_sdk",
-    str(pathlib.Path(__file__).resolve().parent),
-):
-    if _p not in sys.path and os.path.isdir(_p):
-        sys.path.insert(0, _p)
-
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
 import lf_turbulence_core as core  # noqa: E402
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    DahengCameraBackend,
+    configure_mars_mono12,
+    read_camera_temps as _lf_read_camera_temps,
+)
+from lf_common.io import (  # noqa: E402
+    write_capture_note,
+    write_json_atomic,
+)
+from lf_common.rig import read_motors_readonly  # noqa: E402
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    make_placeholder_jpg,
+    send_bytes,
+    send_html,
+    send_json,
+    stream_mjpg,
+)
 
 PREVIEW_W, PREVIEW_H = 828, 620
 DEFAULT_PORT = 8769
@@ -85,8 +91,7 @@ DEFAULT_ASSETS = {
 
 
 def _encode_jpg(bgr: np.ndarray, quality: int = 86) -> bytes:
-    ok, buf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)])
-    return buf.tobytes() if ok else b""
+    return encode_jpg(bgr, quality=quality)
 
 
 def _find_best_dark(dark_dir: pathlib.Path | None, exp_ms: int, fallback: float) -> tuple[np.ndarray | float, str]:
@@ -108,30 +113,7 @@ def _find_best_dark(dark_dir: pathlib.Path | None, exp_ms: int, fallback: float)
 
 
 def _read_camera_temps(cam: Any) -> dict[str, Any]:
-    out: dict[str, Any] = {"sensor_temp_c": None, "mainboard_temp_c": None, "tec_enable": None}
-    if cam is None or gx is None:
-        return out
-    try:
-        sel = cam.DeviceTemperatureSelector
-        val = cam.DeviceTemperature
-        for key, entry in (("sensor_temp_c", "Sensor"), ("mainboard_temp_c", "Mainboard")):
-            try:
-                enum_val = getattr(gx.GxDeviceTemperatureSelectorEntry, entry.upper(), None)
-                if enum_val is not None:
-                    sel.set(enum_val)
-                    out[key] = round(float(val.get()), 2)
-            except Exception:
-                pass
-    except Exception:
-        pass
-    try:
-        # Workaround for Daheng gxipy Device.py TecEnable bug: query enum / bool directly if safe
-        feat_ctrl = getattr(cam, "_Device__remote_device_feature_control", None)
-        if feat_ctrl is not None and feat_ctrl.is_implemented("TecEnable"):
-            out["tec_enable"] = bool(feat_ctrl.get_bool_feature("TecEnable").get())
-    except Exception:
-        pass
-    return out
+    return _lf_read_camera_temps(cam)
 
 
 # =============================================================================
@@ -146,11 +128,15 @@ class TurbulenceSourceWorker:
         target_sn: str = "",
         mock: bool = False,
         mock_mode: str = "turbulence",
+        backend_factory: Callable[[], CameraBackend] | None = None,
     ):
         self.exp_ms = int(exp_ms)
         self.target_sn = target_sn.strip()
         self.mock = bool(mock)
         self.mock_mode = str(mock_mode)
+        self._backend_factory: Callable[[], CameraBackend] = (
+            backend_factory if backend_factory is not None else (lambda: DahengCameraBackend())
+        )
 
         self.lock = threading.Lock()
         self.cond = threading.Condition(self.lock)
@@ -240,7 +226,8 @@ class TurbulenceSourceWorker:
         if self.mock:
             while not self.stop_event.is_set():
                 t0 = time.time()
-                assert self.mock_gen is not None
+                if self.mock_gen is None:
+                    raise RuntimeError("SyntheticTurbulenceGenerator is not initialized in mock mode")
                 arr, _ = self.mock_gen.next_frame()
                 ts = time.time()
                 with self.cond:
@@ -254,46 +241,27 @@ class TurbulenceSourceWorker:
                 self.stop_event.wait(sleep_s)
             return
 
-        if gx is None:
-            with self.lock:
-                self.error_msg = "gxipy SDK not installed"
-            return
-
-        dm = gx.DeviceManager()
         while not self.stop_event.is_set():
-            cam = None
+            backend: CameraBackend | None = None
             try:
-                n, info = dm.update_all_device_list()
-                if n <= 0:
-                    with self.lock:
-                        self.connected = False
-                        self.error_msg = "未检测到 MARS-6500 相机"
-                    self.stop_event.wait(1.5)
-                    continue
-
-                chosen = None
-                if self.target_sn:
-                    for item in info:
-                        if str(item.get("sn", "")).strip().upper() == self.target_sn.upper():
-                            chosen = item
-                            break
-                if chosen is None:
-                    chosen = info[0]
-
-                sn = str(chosen.get("sn", "")).strip()
-                cam = dm.open_device_by_sn(sn)
-                cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-                cam.ExposureAuto.set(gx.GxAutoEntry.OFF)
-                cam.GainAuto.set(gx.GxAutoEntry.OFF)
-                cam.BlackLevelAuto.set(gx.GxAutoEntry.OFF)
-                cam.Gain.set(0.0)
-                cam.BlackLevel.set(80.0)
-                cam.ExposureTime.set(float(self.exp_ms) * 1000.0)
-                try:
-                    cam.AcquisitionFrameRateMode.set(gx.GxSwitchEntry.OFF)
-                except Exception:
-                    pass
-                cam.stream_on()
+                backend = self._backend_factory()
+                has_sn = bool(self.target_sn)
+                info = backend.open(
+                    serial=self.target_sn if has_sn else None,
+                    allow_index_fallback=not has_sn,
+                )
+                sn = str(info.get("sn", "")).strip()
+                configure_mars_mono12(
+                    backend,
+                    exp_ms=float(self.exp_ms),
+                    black_level=80.0,
+                    gain_db=0.0,
+                    reverse_xy=False,
+                    newest_only=True,
+                    buffer_count=2,
+                    disable_frame_rate_limit=True,
+                )
+                backend.stream_on()
 
                 prof = core.profile_for_sn(sn)
                 with self.lock:
@@ -303,12 +271,13 @@ class TurbulenceSourceWorker:
                     self.error_msg = ""
 
                 last_temp_t = 0.0
+                consecutive_misses = 0
                 while not self.stop_event.is_set():
                     with self.lock:
                         req_e = self._exp_req
                     if req_e is not None:
                         try:
-                            cam.ExposureTime.set(float(req_e) * 1000.0)
+                            backend.set_feature("ExposureTime", float(req_e) * 1000.0)
                             with self.lock:
                                 self.exp_ms = int(req_e)
                                 self._exp_req = None
@@ -317,20 +286,21 @@ class TurbulenceSourceWorker:
                                 self.error_msg = f"曝光设置失败: {ex}"
                                 self._exp_req = None
 
-                    raw_img = cam.data_stream[0].get_image(timeout=2500)
-                    if raw_img is None:
+                    frame = backend.get_image(timeout_ms=2500)
+                    if frame.is_timeout or frame.is_incomplete or frame.data is None:
+                        consecutive_misses += 1
+                        if consecutive_misses >= 5:
+                            raise RuntimeError("Camera stream timed out (5 consecutive missed frames)")
                         continue
-                    arr = raw_img.get_numpy_array()
-                    if arr is None:
-                        continue
-                    arr_c = np.ascontiguousarray(arr, dtype=np.uint16)
-                    ts = time.time()
+                    consecutive_misses = 0
+                    arr_c = np.ascontiguousarray(frame.data, dtype=np.uint16)
+                    ts = frame.host_wall_s
 
                     if ts - last_temp_t > 5.0:
-                        td = _read_camera_temps(cam)
+                        td = backend.read_temps()
                         last_temp_t = ts
                         with self.lock:
-                            self.sensor_temp_c = td["sensor_temp_c"]
+                            self.sensor_temp_c = td.get("sensor_temp_c")
 
                     with self.cond:
                         self._latest_raw = arr_c
@@ -345,13 +315,9 @@ class TurbulenceSourceWorker:
                     self.error_msg = f"相机连接异常: {ex}"
                 self.stop_event.wait(1.5)
             finally:
-                if cam is not None:
+                if backend is not None:
                     try:
-                        cam.stream_off()
-                    except Exception:
-                        pass
-                    try:
-                        cam.close_device()
+                        backend.close()
                     except Exception:
                         pass
 
@@ -401,8 +367,8 @@ class TurbulenceObserverApp:
         self._need_ref_reset = True
 
         # Live MJPEG JPEG buffers
-        self._live_jpg: bytes = b""
-        self._diff_jpg: bytes = b""
+        self._live_jpg: bytes = make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting camera...")
+        self._diff_jpg: bytes = make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Waiting for diff...")
         self._jpg_cond = threading.Condition(self.lock)
         self._jpg_seq = 0
 
@@ -697,7 +663,8 @@ class TurbulenceObserverApp:
                 dark_src = self.dark_src
                 white_f32 = self.white_net_f32
                 white_src = self.white_src
-            assert lat is not None and far_roi is not None
+            if lat is None or far_roi is None:
+                raise RuntimeError("Lattice or Far ROI is not initialized")
 
             cam_st = self.cam.status()
             raw_hw = tuple(int(v) for v in cam_st["raw_hw"])
@@ -766,18 +733,17 @@ class TurbulenceObserverApp:
             # Read motor steps best-effort (never fail recording if motors disconnected)
             motors_snap: dict[str, Any] = {}
             if not self.cam.mock:
-                try:
-                    import rig_control as rc  # type: ignore
-                    rig = rc.DualRigController()
+                mres = read_motors_readonly(mock=False)
+                if mres.get("ok"):
+                    m_dict = mres.get("motors") or {}
+                    zm = m_dict.get("zoom") or {}
+                    fm = m_dict.get("focus") or {}
                     motors_snap = {
-                        "zoom_pos": rig.get_pos("zoom"),
-                        "focus_pos": rig.get_pos("focus"),
-                        "zoom_temp_c": rig.get_temp("zoom"),
-                        "focus_temp_c": rig.get_temp("focus"),
+                        "zoom_pos": zm.get("pos"),
+                        "focus_pos": fm.get("pos"),
+                        "zoom_temp_c": zm.get("temp_c"),
+                        "focus_temp_c": fm.get("temp_c"),
                     }
-                    rig.close()
-                except Exception:
-                    pass
 
             meta = {
                 "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -804,24 +770,31 @@ class TurbulenceObserverApp:
                 "mock": self.cam.mock,
                 "mock_mode": self.cam.mock_mode if self.cam.mock else None,
             }
-            (sdir / "session_meta.json").write_text(
-                json.dumps(meta, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8",
-            )
+            write_json_atomic(sdir / "session_meta.json", meta, allow_nan=False)
 
             # Write AGENTS.md-compliant capture_note.txt
             note_lines = [
-                f"Session: {sdir.name}",
-                f"Created: {meta['created_at']}",
                 f"Tag: {clean_tag or 'none'} | Estimated Z: {z_est_m if z_est_m else 'unspecified'} m",
-                f"Camera: {lat.profile.name} (SN={lat.profile.sn}, Mono12, flip180={lat.profile.flip180})",
-                f"Exposure: {meta['exposure_ms']} ms | Gain: 0.0 dB | BlackLevel: 80.0 | ReverseXY: False",
+                f"flip180={lat.profile.flip180} | ReverseXY: False",
                 f"SensorTemp: {temp_list[0]} -> {temp_list[-1]} C",
                 f"Lens/Motors: Nikon AF-S 70-200mm f/2.8E locked F2.8 (VR unpowered) | motors={motors_snap}",
                 f"Frames: {len(far_crops)} in {meta['duration_s']} s (3 full ref TIFFs + lossless uint16 Far/Near ROI crops)",
                 f"Far ROI (ml y0,y1,x0,x1): {far_roi} | Near ROI: {near_roi}",
                 f"Assets: lattice={lat.source_label}, white={white_src}, dark={dark_src}",
             ]
-            (sdir / "capture_note.txt").write_text("\n".join(note_lines) + "\n", encoding="utf-8")
+            write_capture_note(
+                sdir / "capture_note.txt",
+                session=sdir.name,
+                camera_model=lat.profile.name,
+                camera_sn=lat.profile.sn,
+                pixel_format="Mono12",
+                exposure_ms=float(meta["exposure_ms"]),
+                gain_db=0.0,
+                black_level_sdk_units=80.0,
+                lens_mla_moved="unchanged",
+                extra_lines=note_lines,
+                timestamp_local=meta["created_at"],
+            )
 
             # Run full-pupil analysis & 6-panel figure
             summary = core.analyze_turbulence_session(sdir, lat, dark_f32=dark_f32, white_net_f32=white_f32)
@@ -1276,110 +1249,77 @@ poll();
 """
 
 
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
+def create_http_server(
+    app: TurbulenceObserverApp,
+    host: str = "127.0.0.1",
+    port: int = DEFAULT_PORT,
+) -> ThreadingHTTPServer:
+    def _get_session_file(h) -> None:
+        path = urlparse(h.path).path
+        parts = path.strip("/").split("/")
+        if len(parts) == 3 and parts[2] in ("turbulence_report.png", "summary.json", "timeseries.csv"):
+            sid = pathlib.Path(parts[1]).name
+            fpath = app.out_root / sid / parts[2]
+            if fpath.is_file():
+                data = fpath.read_bytes()
+                ctype = "image/png" if parts[2].endswith(".png") else ("application/json" if parts[2].endswith(".json") else "text/csv")
+                send_bytes(h, 200, ctype, data)
+                return
+        h.send_error(404)
 
+    def _post_roi(h, body: dict[str, Any]) -> None:
+        res = app.set_roi(str(body.get("which", "")), body.get("box"))
+        code = 409 if (not res.get("ok") and app.rec_state != "idle") else 200
+        send_json(h, res, code=code)
 
-def make_handler(app: TurbulenceObserverApp, server_ref: list):
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, fmt: str, *args: Any) -> None:
+    def _post_config(h, body: dict[str, Any]) -> None:
+        try:
+            res = app.set_config(body)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
+        code = 409 if (not res.get("ok") and app.rec_state != "idle") else 200
+        send_json(h, res, code=code)
 
-        def _send_json(self, obj: Any, code: int = 200) -> None:
-            data = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8")
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(data)
+    def _post_record(h, body: dict[str, Any]) -> None:
+        try:
+            dur = float(body.get("duration_s", 60.0))
+            tag = str(body.get("tag", ""))
+            z_est_m = body.get("z_est_m")
+            res = app.start_recording(duration_s=dur, tag=tag, z_est_m=z_est_m)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        code = 409 if (not res.get("ok") and app.rec_state != "idle") else 200
+        send_json(h, res, code=code)
 
-        def _read_json(self) -> dict[str, Any]:
-            n = int(self.headers.get("Content-Length", "0") or "0")
-            if n <= 0:
-                return {}
-            return json.loads(self.rfile.read(n).decode("utf-8"))
-
-        def do_GET(self) -> None:
-            path = urlparse(self.path).path
-            if path in ("/", "/index.html"):
-                data = INDEX_HTML.encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
-                return
-            if path == "/api/status":
-                self._send_json(app.status_payload())
-                return
-            if path in ("/stream/live.mjpg", "/stream/diff.mjpg"):
-                kind = "live" if "live" in path else "diff"
-                self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                try:
-                    for jpg in app.iter_mjpeg(kind):
-                        hdr = f"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {len(jpg)}\r\n\r\n".encode("ascii")
-                        self.wfile.write(hdr)
-                        self.wfile.write(jpg)
-                        self.wfile.write(b"\r\n")
-                        self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-                    return
-                return
-            if path.startswith("/session/"):
-                parts = path.strip("/").split("/")
-                if len(parts) == 3 and parts[2] in ("turbulence_report.png", "summary.json", "timeseries.csv"):
-                    sid = pathlib.Path(parts[1]).name
-                    fpath = app.out_root / sid / parts[2]
-                    if fpath.is_file():
-                        data = fpath.read_bytes()
-                        ctype = "image/png" if parts[2].endswith(".png") else ("application/json" if parts[2].endswith(".json") else "text/csv")
-                        self.send_response(200)
-                        self.send_header("Content-Type", ctype)
-                        self.send_header("Content-Length", str(len(data)))
-                        self.send_header("Cache-Control", "no-store")
-                        self.end_headers()
-                        self.wfile.write(data)
-                        return
-                self.send_error(404)
-                return
-            self.send_error(404)
-
-        def do_POST(self) -> None:
-            path = urlparse(self.path).path
-            body = self._read_json()
-            if path == "/api/roi":
-                self._send_json(app.set_roi(str(body.get("which", "")), body.get("box")))
-                return
-            if path == "/api/reset_ref":
-                self._send_json(app.reset_reference())
-                return
-            if path == "/api/config":
-                self._send_json(app.set_config(body))
-                return
-            if path == "/api/record":
-                self._send_json(app.start_recording(
-                    duration_s=float(body.get("duration_s", 60.0)),
-                    tag=str(body.get("tag", "")),
-                    z_est_m=body.get("z_est_m"),
-                ))
-                return
-            if path == "/api/shutdown":
-                self._send_json({"ok": True})
-                def _stop():
-                    time.sleep(0.25)
-                    app.shutdown()
-                    if server_ref:
-                        server_ref[0].shutdown()
-                threading.Thread(target=_stop, daemon=True).start()
-                return
-            self.send_error(404)
-
-    return Handler
+    get_routes = {
+        "/": lambda h: send_html(h, INDEX_HTML),
+        "/index.html": lambda h: send_html(h, INDEX_HTML),
+        "/api/status": lambda h: send_json(h, app.status_payload()),
+        "/stream/live.mjpg": lambda h: stream_mjpg(
+            h, app._jpg_cond, lambda: app._jpg_seq, lambda: app._live_jpg, app.stop_event
+        ),
+        "/stream/diff.mjpg": lambda h: stream_mjpg(
+            h, app._jpg_cond, lambda: app._jpg_seq, lambda: app._diff_jpg, app.stop_event
+        ),
+        "/session/": _get_session_file,
+    }
+    post_routes = {
+        "/api/roi": _post_roi,
+        "/api/reset_ref": lambda h, _body: send_json(h, app.reset_reference()),
+        "/api/config": _post_config,
+        "/api/record": _post_record,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.shutdown,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def main() -> None:
@@ -1407,9 +1347,7 @@ def main() -> None:
         mock=args.mock,
         mock_mode=args.mock_mode,
     )
-    server_ref: list = []
-    srv = ThreadingHTTPServer(("127.0.0.1", int(args.port)), make_handler(app, server_ref))
-    server_ref.append(srv)
+    srv = create_http_server(app, "127.0.0.1", int(args.port))
     print(f"LF_TURBULENCE_VIEWER_READY http://127.0.0.1:{args.port} out_dir={out_dir} mock={args.mock}", flush=True)
     try:
         srv.serve_forever()

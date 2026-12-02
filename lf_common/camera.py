@@ -1159,6 +1159,7 @@ class CameraStreamWorker:
         newest_only: bool = True,
         buffer_count: int = 2,
         disable_frame_rate_limit: bool = False,
+        flush_after_exp_change: int = 0,
         configure_fn: Callable[[CameraBackend, CameraStreamWorker], dict[str, Any]] | None = None,
         preview_builder: Callable[[np.ndarray, CameraStreamWorker], Any] | None = None,
         placeholders: dict[str, bytes] | None = None,
@@ -1188,6 +1189,7 @@ class CameraStreamWorker:
         self.newest_only = bool(newest_only)
         self.buffer_count = int(buffer_count)
         self.disable_frame_rate_limit = bool(disable_frame_rate_limit)
+        self.flush_after_exp_change = max(0, int(flush_after_exp_change))
 
         if backend_factory is not None:
             self._backend_factory = backend_factory
@@ -1440,6 +1442,10 @@ class CameraStreamWorker:
                                 if self.pending_exp_ms == p_exp:
                                     self.pending_exp_ms = None
                             backend.stream_on()
+                        for _ in range(self.flush_after_exp_change):
+                            if self.stop_event.is_set():
+                                break
+                            backend.get_image(timeout_ms=2000)
 
                     if p_tec is not None:
                         ok_tec, err_tec = backend.set_tec(p_tec[0], p_tec[1])
