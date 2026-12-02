@@ -1,0 +1,391 @@
+{
+  "audit": "self_check_12sessions_sat_and_bl_sensitivity",
+  "13x13": {
+    "camera": "13x13",
+    "mla_n": 13,
+    "sessions_telemetry": {
+      "white_matrix": {
+        "n_stations": 74,
+        "exposure_ms": 20.0,
+        "duration_sec": 665.6,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": -0.201,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": null,
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board3_main": {
+        "n_stations": 55,
+        "exposure_ms": 30.0,
+        "duration_sec": 419.7,
+        "pre_scan_zoom_slip_steps": 2.94,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.188,
+          2.093
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board3_rot90": {
+        "n_stations": 13,
+        "exposure_ms": 30.0,
+        "duration_sec": 83.1,
+        "pre_scan_zoom_slip_steps": 0.0,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.254,
+          1.345
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board2_quad": {
+        "n_stations": 32,
+        "exposure_ms": 30.0,
+        "duration_sec": 245.7,
+        "pre_scan_zoom_slip_steps": 0.0,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.242,
+          1.635
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board2_fov_lidar": {
+        "n_stations": 4,
+        "exposure_ms": 30.0,
+        "duration_sec": null,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.083,
+          1.221
+        ],
+        "total_passerby_retries": 4,
+        "motor_non_e0_count": 0
+      },
+      "corridor_range_45m": {
+        "n_stations": 5,
+        "exposure_ms": 30.0,
+        "duration_sec": null,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          0.0,
+          0.0
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.045,
+          1.201
+        ],
+        "total_passerby_retries": 19,
+        "motor_non_e0_count": 0
+      }
+    },
+    "board_interior_saturation_audit": {
+      "board3_main": {
+        "33738": {
+          "n_stations": 34,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2683.2
+        },
+        "34455": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2573.0
+        },
+        "35172": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2586.4
+        },
+        "36247": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 403,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2765.2
+        }
+      },
+      "board3_rot90": {
+        "33738": {
+          "n_stations": 13,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2779.0
+        }
+      },
+      "board2_quad": {
+        "33738": {
+          "n_stations": 18,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2694.2
+        },
+        "35172": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2728.4
+        },
+        "36247": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 394,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2820.1
+        }
+      },
+      "corridor_range_45m": {
+        "max_roi_sat4090_raw_px": 0,
+        "max_inside_board1_sat_view_px": 0,
+        "max_inside_board1_raw_adu": 2232.5
+      }
+    },
+    "board2_center_raw_dark_bright_adu": [
+      157.26,
+      1952.08
+    ],
+    "dark_1125_bl60_plus20_stats": null,
+    "bl_sensitivity": {
+      "BL_78": {
+        "white_corner_over_center": 0.63703,
+        "white_edge_over_center": 1.19303,
+        "b2_200_D_cent_slope_e3": -0.95073,
+        "b2_200_D_peak_slope_e3": -1.98684,
+        "b2_200_cent_over_peak_ratio": 0.47851
+      },
+      "BL_80": {
+        "white_corner_over_center": 0.63668,
+        "white_edge_over_center": 1.19322,
+        "b2_200_D_cent_slope_e3": -0.95072,
+        "b2_200_D_peak_slope_e3": -1.98684,
+        "b2_200_cent_over_peak_ratio": 0.47851
+      },
+      "BL_82": {
+        "white_corner_over_center": 0.63632,
+        "white_edge_over_center": 1.19341,
+        "b2_200_D_cent_slope_e3": -0.95072,
+        "b2_200_D_peak_slope_e3": -1.98684,
+        "b2_200_cent_over_peak_ratio": 0.47851
+      }
+    }
+  },
+  "9x9": {
+    "camera": "9x9",
+    "mla_n": 9,
+    "sessions_telemetry": {
+      "white_matrix": {
+        "n_stations": 74,
+        "exposure_ms": 30.0,
+        "duration_sec": 657.0,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": -0.148,
+        "sensor_temp_min_max_c": [
+          3.5,
+          3.7
+        ],
+        "inter_frame_mad_med_max_dn": null,
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board3_main": {
+        "n_stations": 55,
+        "exposure_ms": 50.0,
+        "duration_sec": 421.2,
+        "pre_scan_zoom_slip_steps": 0.0,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          3.5,
+          3.5
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.452,
+          1.642
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board3_rot90": {
+        "n_stations": 13,
+        "exposure_ms": 50.0,
+        "duration_sec": 85.3,
+        "pre_scan_zoom_slip_steps": 0.0,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          3.5,
+          3.5
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.46,
+          1.615
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board2_quad": {
+        "n_stations": 32,
+        "exposure_ms": 50.0,
+        "duration_sec": 246.6,
+        "pre_scan_zoom_slip_steps": 0.31,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          3.4,
+          3.5
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.513,
+          1.667
+        ],
+        "total_passerby_retries": 0,
+        "motor_non_e0_count": 0
+      },
+      "board2_fov_lidar": {
+        "n_stations": 3,
+        "exposure_ms": 50.0,
+        "duration_sec": null,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          3.5,
+          3.6
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.486,
+          1.591
+        ],
+        "total_passerby_retries": 4,
+        "motor_non_e0_count": 0
+      },
+      "corridor_range_45m": {
+        "n_stations": 5,
+        "exposure_ms": 50.0,
+        "duration_sec": null,
+        "pre_scan_zoom_slip_steps": null,
+        "anchor_drift_pct": null,
+        "sensor_temp_min_max_c": [
+          3.5,
+          3.8
+        ],
+        "inter_frame_mad_med_max_dn": [
+          1.383,
+          1.538
+        ],
+        "total_passerby_retries": 11,
+        "motor_non_e0_count": 0
+      }
+    },
+    "board_interior_saturation_audit": {
+      "board3_main": {
+        "23900": {
+          "n_stations": 34,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2573.8
+        },
+        "24612": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2355.4
+        },
+        "25325": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2465.6
+        },
+        "26394": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2521.3
+        }
+      },
+      "board3_rot90": {
+        "23900": {
+          "n_stations": 13,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2640.6
+        }
+      },
+      "board2_quad": {
+        "23900": {
+          "n_stations": 18,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2611.8
+        },
+        "25325": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 0,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2842.3
+        },
+        "26394": {
+          "n_stations": 7,
+          "max_roi_sat4090_raw_px": 454,
+          "max_inside_board_sat_view_px": 0,
+          "max_inside_board_raw_adu": 2838.0
+        }
+      },
+      "corridor_range_45m": {
+        "max_roi_sat4090_raw_px": 0,
+        "max_inside_board1_sat_view_px": 0,
+        "max_inside_board1_raw_adu": 2093.4
+      }
+    },
+    "board2_center_raw_dark_bright_adu": [
+      211.05,
+      2115.49
+    ],
+    "dark_1125_bl60_plus20_stats": null,
+    "bl_sensitivity": {
+      "BL_78": {
+        "white_corner_over_center": 0.28264,
+        "white_edge_over_center": 1.02242,
+        "b2_200_D_cent_slope_e3": -2.60401,
+        "b2_200_D_peak_slope_e3": -3.32851,
+        "b2_200_cent_over_peak_ratio": 0.78233
+      },
+      "BL_80": {
+        "white_corner_over_center": 0.2819,
+        "white_edge_over_center": 1.02244,
+        "b2_200_D_cent_slope_e3": -2.60403,
+        "b2_200_D_peak_slope_e3": -3.32826,
+        "b2_200_cent_over_peak_ratio": 0.7824
+      },
+      "BL_82": {
+        "white_corner_over_center": 0.28116,
+        "white_edge_over_center": 1.02247,
+        "b2_200_D_cent_slope_e3": -2.60405,
+        "b2_200_D_peak_slope_e3": -3.32799,
+        "b2_200_cent_over_peak_ratio": 0.78247
+      }
+    }
+  }
+}

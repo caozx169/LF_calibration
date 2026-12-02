@@ -1,0 +1,227 @@
+{
+  "axis_convention_note": "Track A names edges by line orientation: 'vert_edge' (vertical line, horizontal x-normal displacement) corresponds to Track B 'H' (native sensor x displacement); Track A 'horiz_edge' (horizontal line, vertical y-normal displacement) corresponds to Track B 'V' (native sensor y displacement).",
+  "cameras": {
+    "13x13": {
+      "stations": {
+        "left": {
+          "track_b_key": "left_195",
+          "lidar_z_plane_m": 31.20799,
+          "fov_xy": [
+            -0.6747,
+            0.0457
+          ],
+          "x_disp_horiz_normal": {
+            "track_a_Vedge_peak_loc2": 32817.015,
+            "track_b_H_peak_root": 32825.685,
+            "diff_peak_A_minus_B_steps": -8.671,
+            "track_a_Vedge_cent_loc2": 32841.241,
+            "track_b_H_cent_root": 32839.036,
+            "diff_cent_A_minus_B_steps": 2.205
+          },
+          "y_disp_vert_normal": {
+            "track_a_Hedge_peak_loc2": 32833.652,
+            "track_b_V_peak_root": 32829.534,
+            "diff_peak_A_minus_B_steps": 4.118,
+            "track_a_Hedge_cent_loc2": 32852.824,
+            "track_b_V_cent_root": 32845.194,
+            "diff_cent_A_minus_B_steps": 7.63
+          }
+        },
+        "right": {
+          "track_b_key": "right_195",
+          "lidar_z_plane_m": 31.25021,
+          "fov_xy": [
+            0.6754,
+            0.0437
+          ],
+          "x_disp_horiz_normal": {
+            "track_a_Vedge_peak_loc2": 32836.633,
+            "track_b_H_peak_root": 32833.487,
+            "diff_peak_A_minus_B_steps": 3.146,
+            "track_a_Vedge_cent_loc2": 32854.92,
+            "track_b_H_cent_root": 32852.745,
+            "diff_cent_A_minus_B_steps": 2.175
+          },
+          "y_disp_vert_normal": {
+            "track_a_Hedge_peak_loc2": 32836.017,
+            "track_b_V_peak_root": 32833.299,
+            "diff_peak_A_minus_B_steps": 2.717,
+            "track_a_Hedge_cent_loc2": 32851.328,
+            "track_b_V_cent_root": 32845.495,
+            "diff_cent_A_minus_B_steps": 5.833
+          }
+        }
+      },
+      "center_onaxis_ref": {
+        "source_track_a": "board2_quad 200mm full-sweep zero crossing",
+        "track_a_x_disp_Vedge_peak_cent": [
+          32823.33,
+          32874.41
+        ],
+        "track_a_y_disp_Hedge_peak_cent": [
+          32824.05,
+          32872.43
+        ],
+        "track_b_H_xdisp_peak_cent": [
+          32826.268,
+          32870.888
+        ],
+        "track_b_V_ydisp_peak_cent": [
+          32827.722,
+          32875.192
+        ]
+      },
+      "right_minus_left_local_zero_tilt": {
+        "lidar_dZ_R_minus_L_mm": 42.22,
+        "lidar_dv_img_um_nominal_f30": -1.56,
+        "df_lidar_equiv_steps_ecc_scale": -0.3388,
+        "raw_delta_steps_x_disp_peak_cent": [
+          19.618,
+          13.678
+        ],
+        "raw_delta_steps_y_disp_peak_cent": [
+          2.364,
+          -1.496
+        ],
+        "raw_delta_steps_mean_peak_cent": [
+          10.991,
+          6.091
+        ],
+        "proxy_um_per_step_ecc_and_pk": [
+          4.604,
+          3.15
+        ],
+        "sensor_span_mm": 20.18,
+        "net_um_and_equiv_tilt_deg_cent_ecc_scale": [
+          29.6,
+          0.0841
+        ],
+        "net_um_and_equiv_tilt_deg_peak_ecc_scale": [
+          52.16,
+          0.1481
+        ],
+        "net_um_and_equiv_tilt_deg_peak_pk_scale": [
+          36.18,
+          0.1027
+        ],
+        "scale_assumption_caveat": "Equivalent plane tilt uses proxy dz_img/step derived from nominal target size and corridor 1/Z slope; physical cause (mount tilt vs VR sag vs field curvature/sampling) is unseparated."
+      }
+    },
+    "9x9": {
+      "stations": {
+        "pos_01": {
+          "track_b_key": "pos_01_195",
+          "lidar_z_plane_m": 30.62215,
+          "fov_xy": [
+            -0.6788,
+            0.062
+          ],
+          "x_disp_horiz_normal": {
+            "track_a_Vedge_peak_loc2": 32869.478,
+            "track_b_H_peak_root": 32869.425,
+            "diff_peak_A_minus_B_steps": 0.053,
+            "track_a_Vedge_cent_loc2": 32872.643,
+            "track_b_H_cent_root": 32871.58,
+            "diff_cent_A_minus_B_steps": 1.064
+          },
+          "y_disp_vert_normal": {
+            "track_a_Hedge_peak_loc2": 32873.129,
+            "track_b_V_peak_root": 32867.095,
+            "diff_peak_A_minus_B_steps": 6.034,
+            "track_a_Hedge_cent_loc2": 32878.683,
+            "track_b_V_cent_root": 32873.88,
+            "diff_cent_A_minus_B_steps": 4.802
+          }
+        },
+        "pos_100": {
+          "track_b_key": "pos_100_195",
+          "lidar_z_plane_m": 30.67867,
+          "fov_xy": [
+            0.672,
+            0.0623
+          ],
+          "x_disp_horiz_normal": {
+            "track_a_Vedge_peak_loc2": 32943.928,
+            "track_b_H_peak_root": 32939.457,
+            "diff_peak_A_minus_B_steps": 4.47,
+            "track_a_Vedge_cent_loc2": 32944.228,
+            "track_b_H_cent_root": 32941.849,
+            "diff_cent_A_minus_B_steps": 2.379
+          },
+          "y_disp_vert_normal": {
+            "track_a_Hedge_peak_loc2": 32927.373,
+            "track_b_V_peak_root": 32924.743,
+            "diff_peak_A_minus_B_steps": 2.63,
+            "track_a_Hedge_cent_loc2": 32930.498,
+            "track_b_V_cent_root": 32927.899,
+            "diff_cent_A_minus_B_steps": 2.599
+          }
+        }
+      },
+      "center_onaxis_ref": {
+        "source_track_a": "board2_quad 200mm full-sweep zero crossing",
+        "track_a_x_disp_Vedge_peak_cent": [
+          32908.68,
+          32912.76
+        ],
+        "track_a_y_disp_Hedge_peak_cent": [
+          32904.36,
+          32909.58
+        ],
+        "track_b_H_xdisp_peak_cent": [
+          32908.681,
+          32907.514
+        ],
+        "track_b_V_ydisp_peak_cent": [
+          32904.193,
+          32907.222
+        ]
+      },
+      "right_minus_left_local_zero_tilt": {
+        "lidar_dZ_R_minus_L_mm": 56.52,
+        "lidar_dv_img_um_nominal_f30": -1.9,
+        "df_lidar_equiv_steps_ecc_scale": -0.3867,
+        "raw_delta_steps_x_disp_peak_cent": [
+          74.45,
+          71.585
+        ],
+        "raw_delta_steps_y_disp_peak_cent": [
+          54.244,
+          51.815
+        ],
+        "raw_delta_steps_mean_peak_cent": [
+          64.347,
+          61.7
+        ],
+        "proxy_um_per_step_ecc_and_pk": [
+          4.913,
+          4.81
+        ],
+        "sensor_span_mm": 20.2,
+        "net_um_and_equiv_tilt_deg_cent_ecc_scale": [
+          305.03,
+          0.8651
+        ],
+        "net_um_and_equiv_tilt_deg_peak_ecc_scale": [
+          318.04,
+          0.902
+        ],
+        "net_um_and_equiv_tilt_deg_peak_pk_scale": [
+          311.41,
+          0.8832
+        ],
+        "scale_assumption_caveat": "Equivalent plane tilt uses proxy dz_img/step derived from nominal target size and corridor 1/Z slope; physical cause (mount tilt vs VR sag vs field curvature/sampling) is unseparated."
+      }
+    }
+  },
+  "all_16_pairs_abs_diff_steps": {
+    "n_pairs": 16,
+    "min_abs_diff_steps": 0.053,
+    "min_pair": "9x9:pos_01:x:peak",
+    "max_abs_diff_steps": 8.671,
+    "max_signed_diff_steps": -8.671,
+    "max_pair": "13x13:left:x:peak",
+    "second_max_abs_diff_steps": 7.63,
+    "second_max_pair": "13x13:left:y:cent"
+  }
+}

@@ -1,0 +1,1009 @@
+{
+  "elapsed_s": 922.2,
+  "input_bias_audit": {
+    "13x13": {
+      "focus_steps": [
+        31900,
+        32650,
+        33300,
+        34450,
+        35700,
+        36950
+      ],
+      "dark_proxy_adu": 80.278,
+      "corner_4mean_raw_no_sub": [
+        0.65391,
+        0.65173,
+        0.64822,
+        0.6353,
+        0.60677,
+        0.5627
+      ],
+      "corner_4mean_bl80": [
+        0.64081,
+        0.63849,
+        0.63477,
+        0.62101,
+        0.59054,
+        0.5433
+      ],
+      "corner_4mean_dark_proxy": [
+        0.64077,
+        0.63845,
+        0.63472,
+        0.62096,
+        0.59048,
+        0.54323
+      ],
+      "max_stop_corner_bias_raw_minus_proxy_pp": 1.947
+    },
+    "9x9": {
+      "focus_steps": [
+        32050,
+        32800,
+        33450,
+        34600,
+        35850,
+        37100
+      ],
+      "dark_1201_3x3_tile_mean_adu": 94.994,
+      "corner_4mean_raw_no_sub": [
+        0.32779,
+        0.31775,
+        0.30569,
+        0.27615,
+        0.23164,
+        0.18202
+      ],
+      "corner_4mean_bl80": [
+        0.30024,
+        0.28974,
+        0.27713,
+        0.24623,
+        0.19954,
+        0.14728
+      ],
+      "corner_4mean_dark1201_tile": [
+        0.29482,
+        0.28423,
+        0.27152,
+        0.24035,
+        0.19323,
+        0.14044
+      ],
+      "max_stop_corner_bias_raw_minus_dark1201_pp": 4.158,
+      "max_stop_corner_bias_bl80_minus_dark1201_pp": 0.684
+    }
+  },
+  "sec21_9x9_pedestal_shift_audit": {
+    "d30_center_3x3_tile_mean_adu": 94.994,
+    "d30_full_11x15_tile_mean_adu": 93.865,
+    "z200_corner_over_ctr_range_bl80": [
+      0.1455,
+      0.2983
+    ],
+    "z200_corner_over_ctr_range_dark1201": [
+      0.1387,
+      0.2929
+    ],
+    "z200_edge_over_ctr_range_bl80": [
+      0.6134,
+      1.0742
+    ],
+    "z200_edge_over_ctr_range_dark1201": [
+      0.6103,
+      1.0747
+    ],
+    "z200_outer_ring_rel_span_pct_bl80": 21.84,
+    "z200_outer_ring_rel_span_pct_dark1201": 22.02
+  },
+  "13x13_dark_proxy_80p28_models": {
+    "circular_chrome": {
+      "rms_all_views_pct": 5.23,
+      "rms_corners_pct": 4.87,
+      "params": {
+        "t_gap": 0.0,
+        "aperture_power": 2.0,
+        "g_um": 173.359,
+        "a_r_um": 16.8125,
+        "blur_px": 1.5446,
+        "N0": 3.6465,
+        "dN": 0.3,
+        "gamma": 2.5002
+      },
+      "N_img_stops": [
+        3.646,
+        3.649,
+        3.659,
+        3.701,
+        3.794,
+        3.946
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.64048,
+          0.63824,
+          0.63459,
+          0.6212,
+          0.59112,
+          0.54429
+        ],
+        "pred": [
+          0.66834,
+          0.66598,
+          0.65718,
+          0.61985,
+          0.5452,
+          0.44247
+        ]
+      },
+      "elapsed_s": 42.3
+    },
+    "circular_unchromed": {
+      "rms_all_views_pct": 2.362,
+      "rms_corners_pct": 3.126,
+      "params": {
+        "t_gap": 1.0,
+        "aperture_power": 2.0,
+        "g_um": 151.022,
+        "a_r_um": 17.1222,
+        "blur_px": 0.6044,
+        "blur_gap_px": 1.5827,
+        "N0": 3.3666,
+        "dN": 0.6799,
+        "gamma": 2.8556
+      },
+      "N_img_stops": [
+        3.367,
+        3.37,
+        3.384,
+        3.463,
+        3.668,
+        4.046
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.64048,
+          0.63824,
+          0.63459,
+          0.6212,
+          0.59112,
+          0.54429
+        ],
+        "pred": [
+          0.60245,
+          0.60187,
+          0.5991,
+          0.58648,
+          0.56767,
+          0.55209
+        ]
+      },
+      "elapsed_s": 49.8
+    },
+    "circular_free_tgap": {
+      "rms_all_views_pct": 2.705,
+      "rms_corners_pct": 2.389,
+      "params": {
+        "aperture_power": 2.0,
+        "g_um": 159.1341,
+        "a_r_um": 16.6506,
+        "t_gap": 0.8895,
+        "blur_px": 0.3872,
+        "blur_gap_px": 1.4287,
+        "N0": 3.5299,
+        "dN": 0.7448,
+        "gamma": 2.9069
+      },
+      "N_img_stops": [
+        3.53,
+        3.533,
+        3.548,
+        3.632,
+        3.856,
+        4.275
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.64048,
+          0.63824,
+          0.63459,
+          0.6212,
+          0.59112,
+          0.54429
+        ],
+        "pred": [
+          0.61262,
+          0.61197,
+          0.60874,
+          0.59347,
+          0.57015,
+          0.55237
+        ]
+      },
+      "elapsed_s": 52.1
+    },
+    "square_full_fill": {
+      "rms_all_views_pct": 6.458,
+      "rms_corners_pct": 6.4,
+      "params": {
+        "a_r_um": 20.8,
+        "t_gap": 1.0,
+        "aperture_power": 20.0,
+        "g_um": 170.2949,
+        "rim_width_um": 11.9752,
+        "rim_power_frac": 0.6438,
+        "blur_px": 2.0322,
+        "N0": 3.5007,
+        "dN": 0.3,
+        "gamma": 0.6145
+      },
+      "N_img_stops": [
+        3.501,
+        3.594,
+        3.637,
+        3.698,
+        3.753,
+        3.801
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.64048,
+          0.63824,
+          0.63459,
+          0.6212,
+          0.59112,
+          0.54429
+        ],
+        "pred": [
+          0.78229,
+          0.69309,
+          0.65493,
+          0.60514,
+          0.56365,
+          0.5297
+        ]
+      },
+      "elapsed_s": 43.4
+    },
+    "superellipse_free": {
+      "rms_all_views_pct": 3.297,
+      "rms_corners_pct": 1.604,
+      "params": {
+        "g_um": 161.2792,
+        "a_r_um": 19.2098,
+        "aperture_power": 2.2317,
+        "t_gap": 1.4844,
+        "blur_px": 0.7018,
+        "N0": 3.7106,
+        "dN": 0.7555,
+        "gamma": 2.9357
+      },
+      "N_img_stops": [
+        3.711,
+        3.713,
+        3.728,
+        3.812,
+        4.038,
+        4.466
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.64048,
+          0.63824,
+          0.63459,
+          0.6212,
+          0.59112,
+          0.54429
+        ],
+        "pred": [
+          0.62229,
+          0.62168,
+          0.61852,
+          0.60249,
+          0.57362,
+          0.5488
+        ]
+      },
+      "elapsed_s": 49.0
+    }
+  },
+  "9x9_dark1201_tile_models": {
+    "circular_chrome": {
+      "rms_all_views_pct": 3.393,
+      "rms_corners_pct": 1.97,
+      "params": {
+        "t_gap": 0.0,
+        "aperture_power": 2.0,
+        "g_um": 95.9527,
+        "a_r_um": 11.6125,
+        "blur_px": 0.9139,
+        "N0": 3.1551,
+        "dN": 0.4538,
+        "gamma": 2.1709
+      },
+      "N_img_stops": [
+        3.155,
+        3.162,
+        3.183,
+        3.258,
+        3.4,
+        3.609
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.29717,
+          0.2921,
+          0.278,
+          0.23268,
+          0.16674,
+          0.10318
+        ]
+      },
+      "elapsed_s": 44.3
+    },
+    "circular_unchromed": {
+      "rms_all_views_pct": 2.202,
+      "rms_corners_pct": 0.887,
+      "params": {
+        "t_gap": 1.0,
+        "aperture_power": 2.0,
+        "g_um": 84.9708,
+        "a_r_um": 14.4,
+        "blur_px": 0.6236,
+        "blur_gap_px": 3.8752,
+        "N0": 2.8232,
+        "dN": 0.5166,
+        "gamma": 2.3372
+      },
+      "N_img_stops": [
+        2.823,
+        2.829,
+        2.849,
+        2.928,
+        3.089,
+        3.34
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.29306,
+          0.28996,
+          0.28013,
+          0.24648,
+          0.19842,
+          0.15545
+        ]
+      },
+      "elapsed_s": 48.5
+    },
+    "circular_free_tgap": {
+      "rms_all_views_pct": 2.362,
+      "rms_corners_pct": 0.79,
+      "params": {
+        "aperture_power": 2.0,
+        "g_um": 93.0417,
+        "a_r_um": 13.2913,
+        "t_gap": 0.3236,
+        "blur_px": 0.6836,
+        "blur_gap_px": 2.1482,
+        "N0": 3.1044,
+        "dN": 0.5429,
+        "gamma": 2.2479
+      },
+      "N_img_stops": [
+        3.104,
+        3.112,
+        3.135,
+        3.221,
+        3.391,
+        3.647
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.28486,
+          0.28102,
+          0.26973,
+          0.23301,
+          0.18201,
+          0.13731
+        ]
+      },
+      "elapsed_s": 55.0
+    },
+    "square_full_fill": {
+      "rms_all_views_pct": 1.482,
+      "rms_corners_pct": 0.54,
+      "params": {
+        "a_r_um": 14.4,
+        "t_gap": 1.0,
+        "aperture_power": 20.0,
+        "g_um": 94.4655,
+        "rim_width_um": 4.5648,
+        "rim_power_frac": 0.2066,
+        "blur_px": 0.3463,
+        "N0": 3.1267,
+        "dN": 0.5127,
+        "gamma": 2.2082
+      },
+      "N_img_stops": [
+        3.127,
+        3.134,
+        3.157,
+        3.24,
+        3.4,
+        3.639
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.29034,
+          0.28665,
+          0.27613,
+          0.2424,
+          0.1943,
+          0.14752
+        ]
+      },
+      "elapsed_s": 46.6
+    },
+    "superellipse_free": {
+      "rms_all_views_pct": 2.534,
+      "rms_corners_pct": 0.864,
+      "params": {
+        "g_um": 94.8297,
+        "a_r_um": 11.5523,
+        "aperture_power": 17.2421,
+        "t_gap": 0.2412,
+        "blur_px": 0.6626,
+        "N0": 3.1647,
+        "dN": 0.5331,
+        "gamma": 2.2349
+      },
+      "N_img_stops": [
+        3.165,
+        3.172,
+        3.195,
+        3.28,
+        3.447,
+        3.698
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.28243,
+          0.27866,
+          0.26769,
+          0.23218,
+          0.1828,
+          0.13945
+        ]
+      },
+      "elapsed_s": 54.7
+    },
+    "chrome_wide_psf_1tail": {
+      "rms_all_views_pct": 1.951,
+      "rms_corners_pct": 0.81,
+      "params": {
+        "t_gap": 0.0,
+        "rim_width_um": 0.0,
+        "rim_power_frac": 1.0,
+        "tail2_frac": 0.0,
+        "tail2_sigma_px": 12.0,
+        "g_um": 93.7452,
+        "a_r_um": 14.3914,
+        "blur_px": 0.5235,
+        "tail_frac": 0.2297,
+        "tail_sigma_px": 2.54,
+        "N0": 3.1188,
+        "dN": 0.5177,
+        "gamma": 2.3229
+      },
+      "N_img_stops": [
+        3.119,
+        3.125,
+        3.145,
+        3.225,
+        3.386,
+        3.636
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.27856,
+          0.27543,
+          0.26557,
+          0.23154,
+          0.18128,
+          0.13438
+        ]
+      },
+      "elapsed_s": 24.9
+    },
+    "chrome_2tail": {
+      "rms_all_views_pct": 1.975,
+      "rms_corners_pct": 0.88,
+      "params": {
+        "t_gap": 0.0,
+        "rim_width_um": 0.0,
+        "rim_power_frac": 1.0,
+        "g_um": 92.0696,
+        "a_r_um": 13.4039,
+        "blur_px": 0.5486,
+        "tail_frac": 0.1182,
+        "tail_sigma_px": 2.4883,
+        "tail2_frac": 0.1072,
+        "tail2_sigma_px": 3.582,
+        "N0": 3.0656,
+        "dN": 0.5149,
+        "gamma": 2.2515
+      },
+      "N_img_stops": [
+        3.066,
+        3.073,
+        3.094,
+        3.176,
+        3.337,
+        3.581
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.2722,
+          0.26873,
+          0.25849,
+          0.22506,
+          0.17824,
+          0.13619
+        ]
+      },
+      "elapsed_s": 33.2
+    },
+    "chrome_1tail_rim": {
+      "rms_all_views_pct": 1.703,
+      "rms_corners_pct": 0.829,
+      "params": {
+        "t_gap": 0.0,
+        "tail2_frac": 0.0,
+        "tail2_sigma_px": 12.0,
+        "g_um": 92.2468,
+        "a_r_um": 13.517,
+        "rim_width_um": 2.675,
+        "rim_power_frac": 0.2964,
+        "blur_px": 0.438,
+        "tail_frac": 0.1796,
+        "tail_sigma_px": 3.0335,
+        "N0": 3.0766,
+        "dN": 0.5129,
+        "gamma": 2.2249
+      },
+      "N_img_stops": [
+        3.077,
+        3.084,
+        3.106,
+        3.189,
+        3.349,
+        3.589
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.29358,
+          0.28274,
+          0.26988,
+          0.23833,
+          0.19059,
+          0.13753
+        ],
+        "pred": [
+          0.28997,
+          0.28647,
+          0.27637,
+          0.24357,
+          0.19637,
+          0.15079
+        ]
+      },
+      "elapsed_s": 30.9
+    }
+  },
+  "9x9_bl80_crosscheck_models": {
+    "circular_chrome": {
+      "rms_all_views_pct": 3.441,
+      "rms_corners_pct": 1.991,
+      "params": {
+        "t_gap": 0.0,
+        "aperture_power": 2.0,
+        "g_um": 96.0337,
+        "a_r_um": 11.6277,
+        "blur_px": 0.931,
+        "N0": 3.1599,
+        "dN": 0.4513,
+        "gamma": 2.276
+      },
+      "N_img_stops": [
+        3.16,
+        3.166,
+        3.184,
+        3.255,
+        3.396,
+        3.611
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.3034,
+          0.29925,
+          0.28661,
+          0.24293,
+          0.17552,
+          0.10818
+        ]
+      },
+      "elapsed_s": 50.4
+    },
+    "circular_unchromed": {
+      "rms_all_views_pct": 1.996,
+      "rms_corners_pct": 0.849,
+      "params": {
+        "t_gap": 1.0,
+        "aperture_power": 2.0,
+        "g_um": 85.9985,
+        "a_r_um": 14.4,
+        "blur_px": 0.629,
+        "blur_gap_px": 3.7699,
+        "N0": 2.8758,
+        "dN": 0.479,
+        "gamma": 2.3083
+      },
+      "N_img_stops": [
+        2.876,
+        2.882,
+        2.901,
+        2.975,
+        3.124,
+        3.355
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.28788,
+          0.28501,
+          0.27611,
+          0.2458,
+          0.20169,
+          0.1607
+        ]
+      },
+      "elapsed_s": 48.9
+    },
+    "circular_free_tgap": {
+      "rms_all_views_pct": 2.189,
+      "rms_corners_pct": 0.663,
+      "params": {
+        "aperture_power": 2.0,
+        "g_um": 93.2521,
+        "a_r_um": 13.2497,
+        "t_gap": 0.4116,
+        "blur_px": 0.6561,
+        "blur_gap_px": 3.4069,
+        "N0": 3.0988,
+        "dN": 0.5374,
+        "gamma": 2.2875
+      },
+      "N_img_stops": [
+        3.099,
+        3.106,
+        3.127,
+        3.211,
+        3.379,
+        3.636
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.29365,
+          0.29005,
+          0.27906,
+          0.2422,
+          0.18945,
+          0.14205
+        ]
+      },
+      "elapsed_s": 56.3
+    },
+    "square_full_fill": {
+      "rms_all_views_pct": 1.552,
+      "rms_corners_pct": 0.975,
+      "params": {
+        "a_r_um": 14.4,
+        "t_gap": 1.0,
+        "aperture_power": 20.0,
+        "g_um": 94.7227,
+        "rim_width_um": 4.8456,
+        "rim_power_frac": 0.1802,
+        "blur_px": 0.2807,
+        "N0": 3.1272,
+        "dN": 0.5115,
+        "gamma": 1.8764
+      },
+      "N_img_stops": [
+        3.127,
+        3.141,
+        3.173,
+        3.269,
+        3.427,
+        3.639
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.30545,
+          0.29874,
+          0.2847,
+          0.24878,
+          0.20494,
+          0.16455
+        ]
+      },
+      "elapsed_s": 46.6
+    },
+    "superellipse_free": {
+      "rms_all_views_pct": 2.539,
+      "rms_corners_pct": 0.772,
+      "params": {
+        "g_um": 95.1758,
+        "a_r_um": 11.5506,
+        "aperture_power": 15.4153,
+        "t_gap": 0.2593,
+        "blur_px": 0.6583,
+        "N0": 3.1781,
+        "dN": 0.5349,
+        "gamma": 2.2248
+      },
+      "N_img_stops": [
+        3.178,
+        3.186,
+        3.209,
+        3.295,
+        3.462,
+        3.713
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.28923,
+          0.28543,
+          0.27445,
+          0.23913,
+          0.19012,
+          0.14691
+        ]
+      },
+      "elapsed_s": 54.9
+    },
+    "chrome_wide_psf_1tail": {
+      "rms_all_views_pct": 1.881,
+      "rms_corners_pct": 0.676,
+      "params": {
+        "t_gap": 0.0,
+        "rim_width_um": 0.0,
+        "rim_power_frac": 1.0,
+        "tail2_frac": 0.0,
+        "tail2_sigma_px": 12.0,
+        "g_um": 94.4136,
+        "a_r_um": 14.3922,
+        "blur_px": 0.4837,
+        "tail_frac": 0.2535,
+        "tail_sigma_px": 2.5407,
+        "N0": 3.1476,
+        "dN": 0.5247,
+        "gamma": 2.3836
+      },
+      "N_img_stops": [
+        3.148,
+        3.153,
+        3.172,
+        3.251,
+        3.414,
+        3.672
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.2855,
+          0.28278,
+          0.27377,
+          0.24131,
+          0.19166,
+          0.14407
+        ]
+      },
+      "elapsed_s": 23.8
+    },
+    "chrome_2tail": {
+      "rms_all_views_pct": 2.214,
+      "rms_corners_pct": 0.621,
+      "params": {
+        "t_gap": 0.0,
+        "rim_width_um": 0.0,
+        "rim_power_frac": 1.0,
+        "g_um": 92.3439,
+        "a_r_um": 13.4063,
+        "blur_px": 0.5525,
+        "tail_frac": 0.129,
+        "tail_sigma_px": 2.9775,
+        "tail2_frac": 0.0962,
+        "tail2_sigma_px": 4.7309,
+        "N0": 3.0749,
+        "dN": 0.5241,
+        "gamma": 2.2438
+      },
+      "N_img_stops": [
+        3.075,
+        3.082,
+        3.104,
+        3.188,
+        3.352,
+        3.599
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.29033,
+          0.2868,
+          0.27644,
+          0.24281,
+          0.19584,
+          0.15315
+        ]
+      },
+      "elapsed_s": 31.9
+    },
+    "chrome_1tail_rim": {
+      "rms_all_views_pct": 1.679,
+      "rms_corners_pct": 0.847,
+      "params": {
+        "t_gap": 0.0,
+        "tail2_frac": 0.0,
+        "tail2_sigma_px": 12.0,
+        "g_um": 92.3774,
+        "a_r_um": 13.4957,
+        "rim_width_um": 2.3896,
+        "rim_power_frac": 0.2507,
+        "blur_px": 0.4419,
+        "tail_frac": 0.1829,
+        "tail_sigma_px": 3.0424,
+        "N0": 3.0808,
+        "dN": 0.513,
+        "gamma": 2.2311
+      },
+      "N_img_stops": [
+        3.081,
+        3.088,
+        3.11,
+        3.192,
+        3.353,
+        3.594
+      ],
+      "corner_00_meas_vs_pred": {
+        "meas": [
+          0.299,
+          0.28826,
+          0.27551,
+          0.24423,
+          0.19693,
+          0.1444
+        ],
+        "pred": [
+          0.29461,
+          0.29121,
+          0.28131,
+          0.24904,
+          0.20237,
+          0.15693
+        ]
+      },
+      "elapsed_s": 30.9
+    }
+  }
+}
