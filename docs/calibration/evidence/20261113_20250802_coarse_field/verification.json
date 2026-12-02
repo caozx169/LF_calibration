@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "independent_serialized_recalculation_max_metric_difference": 2.5579538487363607e-13,
+  "leave_one_frame_out_folds": 53,
+  "joint_fit_rank_every_fold": 195,
+  "all8_pm1_pm2_invalid_depths": 0,
+  "test_frame_leakage_count": 0,
+  "source_target_overlap_count": 0,
+  "frozen_field_max_difference": 0,
+  "input_sha256": "f75c115147b6db3a0d74c13ddf1d5baa148e3543a934de2174d9350e46e7133e",
+  "script_sha256": "2e28c3997576519a2caefe19e2564bde1d22553c81c5b940b7f2917ffe78ecf8",
+  "production_iniCamPose_sha256": "52220a13693308784b21ac7c170e5963703c8a95ea0f17c5debc42f02a9978dd",
+  "artifact_sha256": {
+    "comparison.json": "d105170319da4645febcfdd20d453d68cb3a2bd85655e237735b6e6631b593e8",
+    "field_and_support.png": "96ec1531a1f0e3c6499d3310162bf410c344a72e079d5169b5169de5a548e2a1",
+    "fold_diagnostics.json": "dc7aac00509abf2d8e6f1a3630a462158c4b96c1b8e53774995bbf7336f0af0a",
+    "heldout_models_and_observations.npz": "34320d42f8326b5bcf772d2bc3990911a2e4db5c6d1e10f32c4bd593e94df047",
+    "holdout_comparison.png": "5cb9c05fb35537ce54b5d3f407c890506f5d406d24c49a05bbda4250fd265d6a",
+    "pair12_field.json": "a791e6496f37b0912548ea83acce7661191183f65a52147d12b9bf797098844a",
+    "pair12_field.npz": "c04e89a57ca0a0238a0687c16a78e7baf5a5a3b00a2a5b06876afe454acd1751",
+    "pair36_field.json": "72ed51a4119cf23c6ad98b3f32edba95a44ee51f0bd18230f444fdbbba5fc344",
+    "pair36_field.npz": "cffa9fc194ed0f736e1c2b4aed12d2f1aa822cac5b6ea529d3db0a0e618197bc",
+    "per_frame_metrics.csv": "2514fb03d73d12dc2cd9ff33123e25013dbe489293352bce269c5192eac3b003",
+    "per_frame_metrics.json": "28ac2a57f9d5851c75b689c4bec7e9cab6190d8773d2854b431e6ce78ee34cd8",
+    "run.log": "946b5de1aea3b18f9225f2e30e012d5c749df906bddc2b0a7122684a7a096494"
+  },
+  "independent_review_direct_numpy_lstsq": {
+    "heldout_keys": [
+      "checkboard_pose1/04",
+      "checkboard_pose6/01"
+    ],
+    "rank": [
+      195,
+      195
+    ],
+    "max_beta_difference": [
+      1.31e-13,
+      1.95e-13
+    ],
+    "max_prediction_difference_px": [
+      2.85e-14,
+      8.31e-15
+    ]
+  }
+}

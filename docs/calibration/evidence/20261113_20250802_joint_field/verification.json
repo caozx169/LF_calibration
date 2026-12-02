@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "source_input_sha256": "f75c115147b6db3a0d74c13ddf1d5baa148e3543a934de2174d9350e46e7133e",
+  "script_sha256": "2c401b3a448424a48c0d2a1fcccd53f1434d62c1f0cea4d7e3efd6ea7c511107",
+  "folds": 55,
+  "LOO_frames": 53,
+  "near_far_test_frames_each": 13,
+  "coefficient_constraints_exact": true,
+  "separate_field_and_active_target_curve_baseline_equal_to_previous": true,
+  "depth_metric_recalculations": 2844,
+  "max_depth_metric_difference": 2.5579538487363607e-13,
+  "invalid_inverse_depths": 0,
+  "production_iniCamPose_sha256": "52220a13693308784b21ac7c170e5963703c8a95ea0f17c5debc42f02a9978dd",
+  "artifact_sha256": {
+    "comparison.json": "fa110f912245fa3147b1413c3f8a2ec1a6b1ba9275a7e5b221e41f74395c2343",
+    "depth_holdout_models.npz": "e3d045be6e7d95b40604453b883d0967e292139e949b285da94a8406770600fc",
+    "fold_diagnostics.json": "00e9bde5c416cd395a9e4638d88b6197f100ac13ef8b5cef7f5f73f43db31cea",
+    "joint_common_slope_field.json": "f5c788aec1d39ba1a3e278a91cec84e129170d6a6e36ca7b5f1cb33b9d3d17fb",
+    "joint_common_slope_field.npz": "2d928ef702ad23ff819352f8d132f57b24e576237540435bc04e880083a324a2",
+    "joint_common_slope_pair_C_field.json": "516bd3e7a76b9d2187e8cdad9d2bc925eff7b1c61fec63548816af09f5117737",
+    "joint_common_slope_pair_C_field.npz": "cab07a712cc6a42795ea3ae57b9156dfcb84a2c74f58af38bfb2aae4fed32386",
+    "joint_focus_slopes_field.json": "8e8434e062117e4df1f7a5cc70f73e5c45f8a6e0c0fd10e39e49c67017891595",
+    "joint_focus_slopes_field.npz": "80d618cdabfab161c5f606eb8910287e9cd625d9a445b4a41c1121a605e4f80a",
+    "joint_free_field.json": "c63e80737a1f13a1790a754f8044a50f0a5c0c79dac79cf6a5840412555da1e9",
+    "joint_free_field.npz": "11d4c551a328d1991ad64f592def6774f422eaf25e83c7728fd5b50aaffffcfa",
+    "joint_model_comparison.png": "226f26184df7e8c34884165167e5265d2cf17a67a08e497a17473b57666b8006",
+    "loo_models_and_observations.npz": "7ae700ebb0b26955278cac0811cf8c1f413780dae735c6c965a1622014d0dda3",
+    "per_frame_metrics.csv": "e86da915b294384b015f50fe555788206eba43190ed0cb573709b1c4f8e27a15",
+    "per_frame_metrics.json": "3e7709b4b8ae284272c0fd0e73859511f3c438cf4a2ec8b17c315663093fbbc2",
+    "run.log": "0073510c0ce4b1f08a940b54b19c6d2f70a7753af2165972d38c9311fd16234c"
+  },
+  "independent_numpy_matrix_checks": {
+    "common_A_heldout_pose6_01": {
+      "rank": 196,
+      "max_beta_difference": 7.28e-14
+    },
+    "common_A_pair_C_far_holdout": {
+      "rank": 194,
+      "max_frame_MAE_difference_mm": 3.13e-11
+    }
+  }
+}

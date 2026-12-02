@@ -1,0 +1,63 @@
+{
+  "group": "continue_pose7",
+  "pic_index": 2270,
+  "sample_directory": "00055",
+  "bmp": "E:\\rawdata\\20250802\\continue_pose7\\00055\\Pic_2270.bmp",
+  "mpdat": "E:\\rawdata\\20250802\\continue_pose7\\00055\\SizectorS_DataExport.mpdat",
+  "LF_stack": "D:\\BBNC\\Dataset\\20250802\\lf\\continue_pose7\\chosenviews\\35.tif",
+  "LF_coordinate_input": "retained_center_view_with_source_verified_parity",
+  "source_parity": "y",
+  "source_parity_correlations": {
+    "none": -0.03771642057354678,
+    "y": 0.9910986425240966,
+    "x": -0.08834339677740541,
+    "xy": 0.29943973019073156
+  },
+  "mutual_descriptor_matches": 32,
+  "epipolar_inliers": 14,
+  "valid_XYZ_matches": 13,
+  "candidates": [
+    {
+      "calibration_group": "checkboard_pose7",
+      "median_px": 54.682391889312875,
+      "p75_px": 128.2351969747254,
+      "below_3px": 0,
+      "below_8px": 0,
+      "matches": 13
+    },
+    {
+      "calibration_group": "checkboard_pose6",
+      "median_px": 138.28578288721167,
+      "p75_px": 359.0907582298531,
+      "below_3px": 0,
+      "below_8px": 2,
+      "matches": 13
+    },
+    {
+      "calibration_group": "checkboard_pose2",
+      "median_px": 158.5138627975714,
+      "p75_px": 192.4296309935518,
+      "below_3px": 0,
+      "below_8px": 0,
+      "matches": 13
+    },
+    {
+      "calibration_group": "checkboard_pose3",
+      "median_px": 167.006785278935,
+      "p75_px": 265.0788259435713,
+      "below_3px": 0,
+      "below_8px": 0,
+      "matches": 13
+    },
+    {
+      "calibration_group": "checkboard_pose1",
+      "median_px": 178.0880593327168,
+      "p75_px": 185.58203621517123,
+      "below_3px": 0,
+      "below_8px": 0,
+      "matches": 13
+    }
+  ],
+  "best_calibration": "checkboard_pose7",
+  "boundary": "Sparse SIFT feature localization/occlusion/SDK XYZ can affect errors; raw-area LF input is approximate. This ranks existing K/T; no alignment or K/T refit."
+}

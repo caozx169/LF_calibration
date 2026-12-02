@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-13",
+  "scope": "E:/rawdata/20250802 capture-segment associations, not production calibration approval",
+  "user_capture_context": "Usually re-photograph a checkerboard when the LF/SL extrinsic changes, then collect the following scene segment. This is user-provided operating context, not proof of every historical boundary.",
+  "bindings": [
+    {"scene_set": "continue_pose1", "bmp_count": 73, "pic_range": [32,104], "checkerboard_candidate": "checkboard_pose1", "nominal_lens_mm": 50, "status": "strong_sequence_name_and_context_association"},
+    {"scene_set": "continue_pose2", "bmp_count": 57, "pic_range": [106,162], "checkerboard_candidate": "checkboard_pose2", "nominal_lens_mm": 50, "status": "likely_context_and_name_association_but_post_capture_checkerboard", "limit": "Scene Pic106-162 precedes checkerboard Pic175-188. Sparse scene transfer does not consistently distinguish T1 and T2. Stable relative setup across the interval remains unproven."},
+    {"scene_set": "mtf_pose3", "bmp_count": 31, "pic_range": [211,242], "checkerboard_candidate": "checkboard_pose3", "nominal_lens_mm": 50, "status": "strong_sequence_name_context_and_sample_projection_support"},
+    {"scene_set": "continue_pose3", "bmp_count": 384, "pic_range": [243,626], "checkerboard_candidate": "checkboard_pose3", "nominal_lens_mm": 50, "status": "strong_sequence_name_and_context_association"},
+    {"scene_set": "continue_pose4", "bmp_count": 890, "pic_range": [654,1543], "checkerboard_candidate": "checkboard_pose3", "nominal_lens_mm": 50, "status": "supported_inheritance_candidate", "limit": "No checkerboard_pose4 retained. Pic655 supports T3 on 42 sparse valid matches, median2.28px; this does not validate every frame."},
+    {"scene_set": "continue_pose5", "bmp_count": 627, "pic_range": [1560,2186], "checkerboard_candidate": "checkboard_pose3", "nominal_lens_mm": 50, "status": "provisional_inheritance_candidate", "limit": "No checkerboard_pose5 retained. Sparse natural-scene projection checks did not provide adequate low-error support."},
+    {"scene_set": "continue_pose6", "bmp_count": 16, "pic_range": [2200,2215], "checkerboard_candidate": "checkboard_pose6", "nominal_lens_mm": 50, "status": "strong_sequence_sample_number_context_and_sample_projection_support"},
+    {"scene_set": "continue_pose7", "bmp_count": 35, "pic_range": [2236,2270], "checkerboard_candidate": "checkboard_pose7", "nominal_lens_mm": 35, "status": "strong_sequence_sample_number_context_and_first_sample_projection_support"},
+    {"scene_set": "continue_pose8", "bmp_count": 155, "pic_range": [2271,2425], "checkerboard_candidate": "checkboard_pose7", "nominal_lens_mm": 35, "status": "provisional_inheritance_candidate", "limit": "No checkerboard_pose8 or processed LF center stacks retained. Raw-area previews are approximate. E Pic2271 differs from H original by an exact180deg rotation. T7 has not passed low-error scene validation here."},
+    {"scene_set": "continue", "bmp_count": 11, "pic_range": [2426,2436], "checkerboard_candidate": "checkboard_pose7", "nominal_lens_mm": 35, "status": "strong_continuation_of_pose8_with_provisional_pose7_calibration", "limit": "Sample00156-00166 directly follows pose8 sample00001-00155. Calibration inheritance retains pose8's uncertainty."}
+  ],
+  "global_bmp_count": 2363,
+  "scene_bmp_count_including_mtf": 2279,
+  "checkerboard_bmp_count": 84,
+  "field_offset_binding": "not_assigned_or_generated"
+}

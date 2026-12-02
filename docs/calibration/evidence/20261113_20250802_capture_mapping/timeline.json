@@ -1,0 +1,544 @@
+{
+  "operation": "Read-only raw inventory, original Pic counter timeline, raw BMP representative previews; no calibration or extraction",
+  "raw_root": "E:\\rawdata\\20250802",
+  "sequence_boundary": "Pic counter is a source sequence indicator; mtime is not used as exposure time. A missing number does not prove a missing calibration frame.",
+  "preview_method": "Native LF BMP area downsample to 1035x775; percentile display scaling and gamma; common vertical display flip for every source. These are raw-scene previews, not calibrated subview extractions.",
+  "bmp_total": 2363,
+  "unique_pic_ids": 2363,
+  "global_missing_pic_ids": [
+    31,
+    105,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    189,
+    190,
+    191,
+    192,
+    193,
+    228,
+    627,
+    628,
+    629,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    637,
+    638,
+    639,
+    640,
+    641,
+    642,
+    643,
+    644,
+    645,
+    646,
+    647,
+    648,
+    649,
+    650,
+    651,
+    652,
+    653,
+    1544,
+    1545,
+    1546,
+    1547,
+    1548,
+    1549,
+    1550,
+    1551,
+    1552,
+    1553,
+    1554,
+    1555,
+    1556,
+    1557,
+    1558,
+    1559
+  ],
+  "groups": [
+    {
+      "group": "checkboard_pose1",
+      "bmp_count": 20,
+      "mpdat_count": 20,
+      "pic_first": 11,
+      "pic_last": 30,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 11,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose1\\00001\\Pic_11.bmp"
+        },
+        {
+          "pic_index": 21,
+          "sample_directory": "00011",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose1\\00011\\Pic_21.bmp"
+        },
+        {
+          "pic_index": 30,
+          "sample_directory": "00020",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose1\\00020\\Pic_30.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose1",
+      "bmp_count": 73,
+      "mpdat_count": 71,
+      "pic_first": 32,
+      "pic_last": 104,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 32,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose1\\00001\\Pic_32.bmp"
+        },
+        {
+          "pic_index": 68,
+          "sample_directory": "00037",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose1\\00037\\Pic_68.bmp"
+        },
+        {
+          "pic_index": 104,
+          "sample_directory": "00073",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose1\\00073\\Pic_104.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose2",
+      "bmp_count": 57,
+      "mpdat_count": 51,
+      "pic_first": 106,
+      "pic_last": 162,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 106,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose2\\00001\\Pic_106.bmp"
+        },
+        {
+          "pic_index": 134,
+          "sample_directory": "00029",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose2\\00029\\Pic_134.bmp"
+        },
+        {
+          "pic_index": 162,
+          "sample_directory": "00057",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose2\\00057\\Pic_162.bmp"
+        }
+      ]
+    },
+    {
+      "group": "checkboard_pose2",
+      "bmp_count": 14,
+      "mpdat_count": 14,
+      "pic_first": 175,
+      "pic_last": 188,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 175,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose2\\00001\\Pic_175.bmp"
+        },
+        {
+          "pic_index": 182,
+          "sample_directory": "00008",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose2\\00008\\Pic_182.bmp"
+        },
+        {
+          "pic_index": 188,
+          "sample_directory": "00014",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose2\\00014\\Pic_188.bmp"
+        }
+      ]
+    },
+    {
+      "group": "checkboard_pose3",
+      "bmp_count": 17,
+      "mpdat_count": 17,
+      "pic_first": 194,
+      "pic_last": 210,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 194,
+          "sample_directory": "00006",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose3\\00006\\Pic_194.bmp"
+        },
+        {
+          "pic_index": 202,
+          "sample_directory": "00014",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose3\\00014\\Pic_202.bmp"
+        },
+        {
+          "pic_index": 210,
+          "sample_directory": "00022",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose3\\00022\\Pic_210.bmp"
+        }
+      ]
+    },
+    {
+      "group": "mtf_pose3",
+      "bmp_count": 31,
+      "mpdat_count": 31,
+      "pic_first": 211,
+      "pic_last": 242,
+      "missing_within_range": [
+        228
+      ],
+      "preview_samples": [
+        {
+          "pic_index": 211,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\mtf_pose3\\00001\\Pic_211.bmp"
+        },
+        {
+          "pic_index": 226,
+          "sample_directory": "00016",
+          "bmp": "E:\\rawdata\\20250802\\mtf_pose3\\00016\\Pic_226.bmp"
+        },
+        {
+          "pic_index": 242,
+          "sample_directory": "00032",
+          "bmp": "E:\\rawdata\\20250802\\mtf_pose3\\00032\\Pic_242.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose3",
+      "bmp_count": 384,
+      "mpdat_count": 382,
+      "pic_first": 243,
+      "pic_last": 626,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 243,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose3\\00001\\Pic_243.bmp"
+        },
+        {
+          "pic_index": 435,
+          "sample_directory": "00193",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose3\\00193\\Pic_435.bmp"
+        },
+        {
+          "pic_index": 626,
+          "sample_directory": "00384",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose3\\00384\\Pic_626.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose4",
+      "bmp_count": 890,
+      "mpdat_count": 870,
+      "pic_first": 654,
+      "pic_last": 1543,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 654,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose4\\00001\\Pic_654.bmp"
+        },
+        {
+          "pic_index": 1099,
+          "sample_directory": "00446",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose4\\00446\\Pic_1099.bmp"
+        },
+        {
+          "pic_index": 1543,
+          "sample_directory": "00890",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose4\\00890\\Pic_1543.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose5",
+      "bmp_count": 627,
+      "mpdat_count": 601,
+      "pic_first": 1560,
+      "pic_last": 2186,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 1560,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose5\\00001\\Pic_1560.bmp"
+        },
+        {
+          "pic_index": 1873,
+          "sample_directory": "00314",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose5\\00314\\Pic_1873.bmp"
+        },
+        {
+          "pic_index": 2186,
+          "sample_directory": "continue_pose5",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose5\\Pic_2186.bmp"
+        }
+      ]
+    },
+    {
+      "group": "checkboard_pose6",
+      "bmp_count": 13,
+      "mpdat_count": 13,
+      "pic_first": 2187,
+      "pic_last": 2199,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2187,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose6\\00001\\Pic_2187.bmp"
+        },
+        {
+          "pic_index": 2193,
+          "sample_directory": "00007",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose6\\00007\\Pic_2193.bmp"
+        },
+        {
+          "pic_index": 2199,
+          "sample_directory": "00013",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose6\\00013\\Pic_2199.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose6",
+      "bmp_count": 16,
+      "mpdat_count": 14,
+      "pic_first": 2200,
+      "pic_last": 2215,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2200,
+          "sample_directory": "00014",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose6\\00014\\Pic_2200.bmp"
+        },
+        {
+          "pic_index": 2208,
+          "sample_directory": "00022",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose6\\00022\\Pic_2208.bmp"
+        },
+        {
+          "pic_index": 2215,
+          "sample_directory": "00029",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose6\\00029\\Pic_2215.bmp"
+        }
+      ]
+    },
+    {
+      "group": "checkboard_pose7",
+      "bmp_count": 20,
+      "mpdat_count": 20,
+      "pic_first": 2216,
+      "pic_last": 2235,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2216,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose7\\00001\\Pic_2216.bmp"
+        },
+        {
+          "pic_index": 2226,
+          "sample_directory": "00011",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose7\\00011\\Pic_2226.bmp"
+        },
+        {
+          "pic_index": 2235,
+          "sample_directory": "00020",
+          "bmp": "E:\\rawdata\\20250802\\checkboard_pose7\\00020\\Pic_2235.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose7",
+      "bmp_count": 35,
+      "mpdat_count": 35,
+      "pic_first": 2236,
+      "pic_last": 2270,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2236,
+          "sample_directory": "00021",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose7\\00021\\Pic_2236.bmp"
+        },
+        {
+          "pic_index": 2253,
+          "sample_directory": "00038",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose7\\00038\\Pic_2253.bmp"
+        },
+        {
+          "pic_index": 2270,
+          "sample_directory": "00055",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose7\\00055\\Pic_2270.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue_pose8",
+      "bmp_count": 155,
+      "mpdat_count": 155,
+      "pic_first": 2271,
+      "pic_last": 2425,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2271,
+          "sample_directory": "00001",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose8\\00001\\Pic_2271.bmp"
+        },
+        {
+          "pic_index": 2348,
+          "sample_directory": "00078",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose8\\00078\\Pic_2348.bmp"
+        },
+        {
+          "pic_index": 2425,
+          "sample_directory": "00155",
+          "bmp": "E:\\rawdata\\20250802\\continue_pose8\\00155\\Pic_2425.bmp"
+        }
+      ]
+    },
+    {
+      "group": "continue",
+      "bmp_count": 11,
+      "mpdat_count": 11,
+      "pic_first": 2426,
+      "pic_last": 2436,
+      "missing_within_range": [],
+      "preview_samples": [
+        {
+          "pic_index": 2426,
+          "sample_directory": "00156",
+          "bmp": "E:\\rawdata\\20250802\\continue\\00156\\Pic_2426.bmp"
+        },
+        {
+          "pic_index": 2431,
+          "sample_directory": "00161",
+          "bmp": "E:\\rawdata\\20250802\\continue\\00161\\Pic_2431.bmp"
+        },
+        {
+          "pic_index": 2436,
+          "sample_directory": "00166",
+          "bmp": "E:\\rawdata\\20250802\\continue\\00166\\Pic_2436.bmp"
+        }
+      ]
+    }
+  ],
+  "source_order_segments": [
+    {
+      "group": "checkboard_pose1",
+      "first": 11,
+      "last": 30,
+      "frames": 20
+    },
+    {
+      "group": "continue_pose1",
+      "first": 32,
+      "last": 104,
+      "frames": 73
+    },
+    {
+      "group": "continue_pose2",
+      "first": 106,
+      "last": 162,
+      "frames": 57
+    },
+    {
+      "group": "checkboard_pose2",
+      "first": 175,
+      "last": 188,
+      "frames": 14
+    },
+    {
+      "group": "checkboard_pose3",
+      "first": 194,
+      "last": 210,
+      "frames": 17
+    },
+    {
+      "group": "mtf_pose3",
+      "first": 211,
+      "last": 242,
+      "frames": 31
+    },
+    {
+      "group": "continue_pose3",
+      "first": 243,
+      "last": 626,
+      "frames": 384
+    },
+    {
+      "group": "continue_pose4",
+      "first": 654,
+      "last": 1543,
+      "frames": 890
+    },
+    {
+      "group": "continue_pose5",
+      "first": 1560,
+      "last": 2186,
+      "frames": 627
+    },
+    {
+      "group": "checkboard_pose6",
+      "first": 2187,
+      "last": 2199,
+      "frames": 13
+    },
+    {
+      "group": "continue_pose6",
+      "first": 2200,
+      "last": 2215,
+      "frames": 16
+    },
+    {
+      "group": "checkboard_pose7",
+      "first": 2216,
+      "last": 2235,
+      "frames": 20
+    },
+    {
+      "group": "continue_pose7",
+      "first": 2236,
+      "last": 2270,
+      "frames": 35
+    },
+    {
+      "group": "continue_pose8",
+      "first": 2271,
+      "last": 2425,
+      "frames": 155
+    },
+    {
+      "group": "continue",
+      "first": 2426,
+      "last": 2436,
+      "frames": 11
+    }
+  ]
+}

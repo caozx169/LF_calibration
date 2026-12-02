@@ -1,0 +1,59 @@
+D:\BBNC\LF_calibration_v2\scripts\tools\fit_20250802_coarse_field.py:19: UserWarning: A NumPy version >=1.23.5 and <2.3.0 is required for this version of SciPy (detected version 2.5.4)
+  import scipy
+FULL pair12 195 condition 18.57132487009696
+FULL pair36 195 condition 27.65462248078251
+LOO 1 /53 checkboard_pose1/02 supported 82
+LOO 2 /53 checkboard_pose1/03 supported 68
+LOO 3 /53 checkboard_pose1/04 supported 82
+LOO 4 /53 checkboard_pose1/05 supported 81
+LOO 5 /53 checkboard_pose1/06 supported 84
+LOO 6 /53 checkboard_pose1/07 supported 60
+LOO 7 /53 checkboard_pose1/08 supported 87
+LOO 8 /53 checkboard_pose1/09 supported 65
+LOO 9 /53 checkboard_pose1/10 supported 88
+LOO 10 /53 checkboard_pose1/11 supported 82
+LOO 11 /53 checkboard_pose1/12 supported 86
+LOO 12 /53 checkboard_pose1/14 supported 0
+LOO 13 /53 checkboard_pose1/15 supported 56
+LOO 14 /53 checkboard_pose1/16 supported 51
+LOO 15 /53 checkboard_pose1/17 supported 88
+LOO 16 /53 checkboard_pose1/18 supported 87
+LOO 17 /53 checkboard_pose1/19 supported 87
+LOO 18 /53 checkboard_pose1/20 supported 88
+LOO 19 /53 checkboard_pose2/02 supported 76
+LOO 20 /53 checkboard_pose2/03 supported 80
+LOO 21 /53 checkboard_pose2/04 supported 85
+LOO 22 /53 checkboard_pose2/05 supported 88
+LOO 23 /53 checkboard_pose2/06 supported 88
+LOO 24 /53 checkboard_pose2/07 supported 88
+LOO 25 /53 checkboard_pose2/08 supported 13
+LOO 26 /53 checkboard_pose2/09 supported 34
+LOO 27 /53 checkboard_pose2/10 supported 36
+LOO 28 /53 checkboard_pose2/11 supported 64
+LOO 29 /53 checkboard_pose2/12 supported 88
+LOO 30 /53 checkboard_pose2/13 supported 88
+LOO 31 /53 checkboard_pose2/14 supported 77
+LOO 32 /53 checkboard_pose3/01 supported 86
+LOO 33 /53 checkboard_pose3/02 supported 83
+LOO 34 /53 checkboard_pose3/03 supported 88
+LOO 35 /53 checkboard_pose3/04 supported 87
+LOO 36 /53 checkboard_pose3/06 supported 86
+LOO 37 /53 checkboard_pose3/07 supported 88
+LOO 38 /53 checkboard_pose3/08 supported 88
+LOO 39 /53 checkboard_pose3/09 supported 88
+LOO 40 /53 checkboard_pose3/10 supported 88
+LOO 41 /53 checkboard_pose3/11 supported 88
+LOO 42 /53 checkboard_pose3/12 supported 88
+LOO 43 /53 checkboard_pose3/13 supported 88
+LOO 44 /53 checkboard_pose3/14 supported 88
+LOO 45 /53 checkboard_pose3/15 supported 88
+LOO 46 /53 checkboard_pose3/16 supported 88
+LOO 47 /53 checkboard_pose3/17 supported 86
+LOO 48 /53 checkboard_pose6/01 supported 88
+LOO 49 /53 checkboard_pose6/03 supported 74
+LOO 50 /53 checkboard_pose6/06 supported 88
+LOO 51 /53 checkboard_pose6/08 supported 83
+LOO 52 /53 checkboard_pose6/09 supported 76
+LOO 53 /53 checkboard_pose6/11 supported 82
+{"pair12": {"all_observed": {"curve_only": {"frames": 31, "corners": 2728, "along_frame_mean_rms_px": 0.07578838473182312, "perpendicular_frame_mean_rms_px": 0.021306177339601755, "XY_frame_mean_rms_px": 0.07947207486242916, "all8": {"frame_mean_MAE_mm": 85.00523360340304, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm1": {"frame_mean_MAE_mm": 88.71457175050251, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm2": {"frame_mean_MAE_mm": 82.68050715743593, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}}, "own_field": {"frames": 31, "corners": 2728, "along_frame_mean_rms_px": 0.03844465635904731, "perpendicular_frame_mean_rms_px": 0.020122671569720377, "XY_frame_mean_rms_px": 0.04410501710748679, "all8": {"frame_mean_MAE_mm": 31.80449043831324, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm1": {"frame_mean_MAE_mm": 34.88820456307249, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm2": {"frame_mean_MAE_mm": 32.128869497557005, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}}, "transferred_field": {"frames": 31, "corners": 2728, "along_frame_mean_rms_px": 0.04511281173140146, "perpendicular_frame_mean_rms_px": 0.021263755960229953, "XY_frame_mean_rms_px": 0.05051606980703922, "all8": {"frame_mean_MAE_mm": 36.756171831979806, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm1": {"frame_mean_MAE_mm": 40.92190185264912, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}, "pm2": {"frame_mean_MAE_mm": 36.503570733819146, "invalid_depths": 0, "common_valid_corners": 2728, "frames_with_valid_depth": 31}}}, "common_spatial_support": {"curve_only": {"frames": 30, "corners": 2227, "along_frame_mean_rms_px": 0.06498106126154811, "perpendicular_frame_mean_rms_px": 0.020790780704319427, "XY_frame_mean_rms_px": 0.06890512791214798, "all8": {"frame_mean_MAE_mm": 65.50062931396836, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm1": {"frame_mean_MAE_mm": 65.95472071469112, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm2": {"frame_mean_MAE_mm": 66.66864229593351, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}}, "own_field": {"frames": 30, "corners": 2227, "along_frame_mean_rms_px": 0.03358669452261012, "perpendicular_frame_mean_rms_px": 0.01986838242952116, "XY_frame_mean_rms_px": 0.03944855449144671, "all8": {"frame_mean_MAE_mm": 22.679327841325016, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm1": {"frame_mean_MAE_mm": 25.508174151966823, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm2": {"frame_mean_MAE_mm": 23.29039546073557, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}}, "transferred_field": {"frames": 30, "corners": 2227, "along_frame_mean_rms_px": 0.03819841669952104, "perpendicular_frame_mean_rms_px": 0.020109787650661997, "XY_frame_mean_rms_px": 0.04357285496749342, "all8": {"frame_mean_MAE_mm": 26.669755434275025, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm1": {"frame_mean_MAE_mm": 29.010791399081153, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}, "pm2": {"frame_mean_MAE_mm": 28.07537567961291, "invalid_depths": 0, "common_valid_corners": 2227, "frames_with_valid_depth": 30}}}}, "pair36": {"all_observed": {"curve_only": {"frames": 22, "corners": 1936, "along_frame_mean_rms_px": 0.06669825177058043, "perpendicular_frame_mean_rms_px": 0.01698214460034444, "XY_frame_mean_rms_px": 0.06910584180269669, "all8": {"frame_mean_MAE_mm": 58.43253719483366, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 59.377367477994795, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 59.79959045966991, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}}, "own_field": {"frames": 22, "corners": 1936, "along_frame_mean_rms_px": 0.03721964651727114, "perpendicular_frame_mean_rms_px": 0.0159230579485015, "XY_frame_mean_rms_px": 0.040925440660049835, "all8": {"frame_mean_MAE_mm": 17.754305630813338, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 25.646632273256476, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 13.859003505742583, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}}, "transferred_field": {"frames": 22, "corners": 1936, "along_frame_mean_rms_px": 0.03912333601390182, "perpendicular_frame_mean_rms_px": 0.016320245587155585, "XY_frame_mean_rms_px": 0.042836028069188674, "all8": {"frame_mean_MAE_mm": 22.55257257659532, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 30.3210043125473, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 18.632871981147925, "invalid_depths": 0, "common_valid_corners": 1936, "frames_with_valid_depth": 22}}}, "common_spatial_support": {"curve_only": {"frames": 22, "corners": 1887, "along_frame_mean_rms_px": 0.06577383026757379, "perpendicular_frame_mean_rms_px": 0.016839623157630282, "XY_frame_mean_rms_px": 0.06819116676899623, "all8": {"frame_mean_MAE_mm": 57.59197463597615, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 58.47094968580495, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 59.03853263382601, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}}, "own_field": {"frames": 22, "corners": 1887, "along_frame_mean_rms_px": 0.03621774407925322, "perpendicular_frame_mean_rms_px": 0.015779605820163547, "XY_frame_mean_rms_px": 0.03993519172526178, "all8": {"frame_mean_MAE_mm": 17.568638048423004, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 25.27200107447344, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 13.838982727373878, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}}, "transferred_field": {"frames": 22, "corners": 1887, "along_frame_mean_rms_px": 0.039047110593742315, "perpendicular_frame_mean_rms_px": 0.016195188732732804, "XY_frame_mean_rms_px": 0.042699108729098184, "all8": {"frame_mean_MAE_mm": 22.612827328204034, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm1": {"frame_mean_MAE_mm": 30.48161542745473, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}, "pm2": {"frame_mean_MAE_mm": 18.577286135406965, "invalid_depths": 0, "common_valid_corners": 1887, "frames_with_valid_depth": 22}}}}}
+COMPLETE D:\BBNC\LF_calibration_v2\runs\calibration\20261113_20250802_coarse_field

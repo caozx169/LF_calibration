@@ -1,0 +1,82 @@
+{
+  "group": "checkboard_pose6",
+  "primary_curve": "Cross_pm1",
+  "depth_units": "mm",
+  "disparity_definition": "D=-d, d is source angular-step normalized symmetric endpoint shift; direct checkerboard observer only, not fitted network outputs",
+  "inverse": "Z_mm=a/(D-c)-b",
+  "image_size_hw": [
+    775,
+    1035
+  ],
+  "raw_pages_1based": [
+    23,
+    32,
+    39,
+    40,
+    41,
+    42,
+    43,
+    50,
+    59
+  ],
+  "field_offset_applied": false,
+  "reference": "per-corner central PnP Z with fixed per-group K/D and40mm nominal checker squares",
+  "observed_PnP_Z_range_mm_by_curve": {
+    "H_pm1": [
+      1517.4293409295883,
+      2740.6626236718726
+    ],
+    "V_pm1": [
+      1517.4293409295883,
+      2785.035918276052
+    ],
+    "H_pm2": [
+      1517.4293409295883,
+      2785.035918276052
+    ],
+    "V_pm2": [
+      1517.4293409295883,
+      2785.035918276052
+    ],
+    "Cross_pm1": [
+      1517.4293409295883,
+      2785.035918276052
+    ],
+    "Cross_pm2": [
+      1517.4293409295883,
+      2785.035918276052
+    ]
+  },
+  "curves": {
+    "H_pm1": {
+      "a_mm": 3043.4639403874307,
+      "b_mm": 0,
+      "c": -1.3117049575089168
+    },
+    "V_pm1": {
+      "a_mm": 2981.704692278381,
+      "b_mm": 0,
+      "c": -1.2904491305181338
+    },
+    "H_pm2": {
+      "a_mm": 2935.5310256123985,
+      "b_mm": 0,
+      "c": -1.2439205134559383
+    },
+    "V_pm2": {
+      "a_mm": 2919.331370236121,
+      "b_mm": 0,
+      "c": -1.255927908285548
+    },
+    "Cross_pm1": {
+      "a_mm": 3013.9081653322323,
+      "b_mm": 0,
+      "c": -1.3014592650231243
+    },
+    "Cross_pm2": {
+      "a_mm": 2928.2570303553116,
+      "b_mm": 0,
+      "c": -1.2496594786637918
+    }
+  }
+}
