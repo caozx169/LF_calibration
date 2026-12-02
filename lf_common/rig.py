@@ -119,7 +119,9 @@ class ZwoEafDllBackend:
         eaf = self._ensure_dll()
         did = self._handles[role]
         t = ctypes.c_float(-999.0)
-        eaf.EAFGetTemp(did, ctypes.byref(t))
+        rc = int(eaf.EAFGetTemp(did, ctypes.byref(t)))
+        if rc != 0:
+            raise RuntimeError(f"EAFGetTemp({role}) failed with rc={rc}")
         return round(float(t.value), 2)
 
     def move_raw(self, role: str, target: int, timeout_s: float = 20.0) -> tuple[int, str]:

@@ -153,16 +153,7 @@ def capture(args):
 
 
 def analyze(args):
-    _viewer_root = Path(args.viewer_root)
-    if (_viewer_root / 'measure_20261020_target.py').is_file():
-        sys.path.insert(0, str(_viewer_root))
-    else:
-        _circle_archive = _HERE.parent.parent / 'archive' / 'scripts_202610_circle_v5'
-        if _circle_archive.is_dir() and str(_circle_archive) not in sys.path:
-            sys.path.insert(0, str(_circle_archive))
-        sys.path.insert(0, str(_viewer_root))
-    from measure_20261020_target import TargetMeter,read_mono8,extract_views,locate_anywhere
-    from scipy.interpolate import PchipInterpolator
+    from lf_common.circle_target import TargetMeter, extract_views, locate_anywhere, read_mono8
     cv2.setNumThreads(2)
     folder=args.run;manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
     model=TargetMeter(args.calibration/'model_mean4_x_oldwhite.json')

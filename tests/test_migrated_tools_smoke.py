@@ -201,24 +201,22 @@ def test_out_of_repo_flat_layout_delivery_and_repo_imports(tmp_path: pathlib.Pat
         flat_dir / "lf_common",
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
-    flat_scripts = [
-        "rig_control.py",
-        "calibrate_rig_limits.py",
-        "lf_lidar_viewer.py",
-        "fov_lidar_viewer.py",
-        "capture_white_matrix.py",
-        "capture_fov_lidar.py",
-        "capture_board_scan.py",
-        "mars_white_timeseries_viewer.py",
-    ]
-    for fn in flat_scripts:
-        shutil.copy2(TOOLS_DIR / fn, flat_dir / fn)
+    shutil.copytree(
+        REPO_ROOT / "configs",
+        flat_dir / "configs",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+    for ext in ("*.py", "*.html"):
+        for src_p in TOOLS_DIR.glob(ext):
+            if src_p.name == "__init__.py":
+                continue
+            shutil.copy2(src_p, flat_dir / src_p.name)
 
     clean_env = dict(os.environ)
     clean_env.pop("PYTHONPATH", None)
     clean_env["PYTHONUTF8"] = "1"
 
-    # 2a. Direct execution (--help) from flat_dir with cleared PYTHONPATH
+    # 2a. Direct execution (--help) from flat_dir with cleared PYTHONPATH (including Circle tools!)
     for fn in [
         "calibrate_rig_limits.py",
         "lf_lidar_viewer.py",
@@ -227,6 +225,8 @@ def test_out_of_repo_flat_layout_delivery_and_repo_imports(tmp_path: pathlib.Pat
         "capture_fov_lidar.py",
         "capture_board_scan.py",
         "mars_white_timeseries_viewer.py",
+        "circle_depth_viewer.py",
+        "capture_circle_exposure_sequence.py",
     ]:
         proc = subprocess.run(
             [sys.executable, fn, "--help"],
@@ -242,17 +242,22 @@ def test_out_of_repo_flat_layout_delivery_and_repo_imports(tmp_path: pathlib.Pat
     check_flat = f"""
 import pathlib
 import lf_common
+import lf_common.circle_target
 import rig_control
 import calibrate_rig_limits
 import lf_lidar_viewer
+import fov_lidar_viewer
 import capture_white_matrix
 import capture_fov_lidar
 import capture_board_scan
 import mars_white_timeseries_viewer
+import circle_depth_viewer
+import capture_circle_exposure_sequence
 
 flat = pathlib.Path({repr(str(flat_dir))}).resolve()
-for mod in (lf_common, rig_control, calibrate_rig_limits, lf_lidar_viewer,
-            capture_white_matrix, capture_fov_lidar, capture_board_scan, mars_white_timeseries_viewer):
+for mod in (lf_common, lf_common.circle_target, rig_control, calibrate_rig_limits, lf_lidar_viewer,
+            fov_lidar_viewer, capture_white_matrix, capture_fov_lidar, capture_board_scan,
+            mars_white_timeseries_viewer, circle_depth_viewer, capture_circle_exposure_sequence):
     p = pathlib.Path(mod.__file__).resolve()
     assert flat in p.parents, f"{{mod.__name__}} resolved outside flat_dir: {{p}}"
 """
@@ -266,7 +271,122 @@ for mod in (lf_common, rig_control, calibrate_rig_limits, lf_lidar_viewer,
     )
     assert proc_bare.returncode == 0, f"Flat bare import failed:\n{proc_bare.stdout}\n{proc_bare.stderr}"
 
-    # 2c. Direct mock calibration execution from flat_dir
+    # 2c. Circle depth viewer (--replay-raw) + TargetMeter + exposure sequence post-capture TargetMeter import in flat_dir!
+    cal_dir = tmp_path / "circle_cal"
+    cal_dir.mkdir()
+    centers_path = cal_dir / "centers.npy"
+    centers = np.zeros((20, 20, 2), dtype=np.float32)
+    yy_c, xx_c = np.indices((20, 20))
+    centers[..., 0] = 100.0 + yy_c * 13.0
+    centers[..., 1] = 100.0 + xx_c * 13.0
+    np.save(centers_path, centers)
+    cal_path = cal_dir / "circle_lookup_newwhite.json"
+    cal_path.write_text(
+        json.dumps(
+            {
+                "method": "circle_pchip",
+                "centers_file": str(centers_path),
+                "view_shape_hw": [20, 20],
+                "disparity_knots": [-1.0, 1.0],
+                "inverse_distance_knots": [0.02, 0.06],
+                "training_field_box_xy": [[0.1, 0.1], [0.9, 0.9]],
+            }
+        ),
+        encoding="utf-8",
+    )
+    raw_replay = cal_dir / "replay_7000x9344.raw"
+    np.zeros((7000, 9344), dtype=np.uint8).tofile(raw_replay)
+    cdv_out = tmp_path / "cdv_flat_out"
+    check_circle_flat = f"""
+import pathlib, time, types
+from fastapi.testclient import TestClient
+import circle_depth_viewer as cdv
+from lf_common.circle_target import TargetMeter, read_mono8, extract_views, locate_anywhere
+
+args = types.SimpleNamespace(
+    calibration=pathlib.Path({repr(str(cal_path))}),
+    repo=pathlib.Path({repr(str(flat_dir))}),
+    output=pathlib.Path({repr(str(cdv_out))}),
+    serial="CFR24070004",
+    port=0,
+    exposure_ms=100.0,
+    gain_db=0.0,
+    replay_raw=pathlib.Path({repr(str(raw_replay))}),
+)
+viewer = cdv.Viewer(args)
+app = cdv.create_app(viewer)
+with TestClient(app) as client:
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline:
+        st = client.get("/api/status").json()
+        if st["model_ready"] and st["camera"]["fresh"]:
+            break
+        time.sleep(0.05)
+    st = client.get("/api/status").json()
+    assert st["model_ready"] is True
+    assert st["camera"]["replay"] is True
+    assert st["camera"]["fresh"] is True
+    r_prev = client.get("/preview.jpg")
+    assert r_prev.status_code == 200 and r_prev.content.startswith(b"\\xff\\xd8")
+
+# Verify capture_circle_exposure_sequence post-capture TargetMeter import works in flat_dir
+m = TargetMeter(pathlib.Path({repr(str(cal_path))}))
+assert m.cal["method"] == "circle_pchip"
+assert callable(read_mono8) and callable(extract_views) and callable(locate_anywhere)
+"""
+    proc_circle = subprocess.run(
+        [sys.executable, "-c", check_circle_flat],
+        cwd=str(flat_dir),
+        env=clean_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_circle.returncode == 0, f"Flat circle_depth_viewer/TargetMeter failed:\n{proc_circle.stdout}\n{proc_circle.stderr}"
+
+    # 2d. Two-directory P16Gen2 split layout (zwo_eaf_sdk/ vs lidar_tools/) per motorized_rig_manual.md
+    zwo_dir = tmp_path / "zwo_eaf_sdk"
+    lidar_dir = tmp_path / "lidar_tools"
+    zwo_dir.mkdir()
+    lidar_dir.mkdir()
+    shutil.copytree(flat_dir / "lf_common", zwo_dir / "lf_common")
+    shutil.copytree(flat_dir / "lf_common", lidar_dir / "lf_common")
+    for fn in ("rig_control.py", "calibrate_rig_limits.py"):
+        shutil.copy2(TOOLS_DIR / fn, zwo_dir / fn)
+    for ext in ("*.py", "*.html"):
+        for src_p in TOOLS_DIR.glob(ext):
+            if src_p.name in ("__init__.py", "rig_control.py", "calibrate_rig_limits.py"):
+                continue
+            shutil.copy2(src_p, lidar_dir / src_p.name)
+
+    check_split = f"""
+import pathlib, sys
+sys.path.insert(0, {repr(str(zwo_dir))})
+import rig_control
+import calibrate_rig_limits
+import lf_lidar_viewer
+import fov_lidar_viewer
+import circle_depth_viewer
+
+zwo = pathlib.Path({repr(str(zwo_dir))}).resolve()
+lid = pathlib.Path({repr(str(lidar_dir))}).resolve()
+assert zwo in pathlib.Path(rig_control.__file__).resolve().parents
+assert zwo in pathlib.Path(calibrate_rig_limits.__file__).resolve().parents
+assert lid in pathlib.Path(lf_lidar_viewer.__file__).resolve().parents
+assert lid in pathlib.Path(fov_lidar_viewer.__file__).resolve().parents
+assert lid in pathlib.Path(circle_depth_viewer.__file__).resolve().parents
+"""
+    proc_split = subprocess.run(
+        [sys.executable, "-c", check_split],
+        cwd=str(lidar_dir),
+        env=clean_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_split.returncode == 0, f"Two-directory split layout failed:\n{proc_split.stdout}\n{proc_split.stderr}"
+
+    # 2e. Direct mock calibration execution from flat_dir
     rep_out = tmp_path / "flat_cal_report.json"
     proc_cal = subprocess.run(
         [sys.executable, "calibrate_rig_limits.py", "--mock", "--report", str(rep_out)],
@@ -280,7 +400,7 @@ for mod in (lf_common, rig_control, calibrate_rig_limits, lf_lidar_viewer,
     rep_data = json.loads(rep_out.read_text(encoding="utf-8"))
     assert rep_data["gate_passed"] is True
 
-    # 2d. Repo-root scripts.tools.* imports with cleared PYTHONPATH
+    # 2f. Repo-root scripts.tools.* imports with cleared PYTHONPATH
     check_repo = """
 import scripts.tools.rig_control
 import scripts.tools.calibrate_rig_limits
@@ -290,6 +410,8 @@ import scripts.tools.mars_white_timeseries_viewer
 import scripts.tools.capture_white_matrix
 import scripts.tools.capture_board_scan
 import scripts.tools.capture_fov_lidar
+import scripts.tools.circle_depth_viewer
+import scripts.tools.capture_circle_exposure_sequence
 """
     proc_repo = subprocess.run(
         [sys.executable, "-c", check_repo],
@@ -761,20 +883,20 @@ assert rc == 0
     assert (out_dir / "capture_note.txt").is_file()
 
 
-def test_circle_depth_viewer_imports_archived_target_meter_cleanly():
+def test_circle_depth_viewer_imports_lf_common_target_meter_cleanly():
     clean_env = dict(os.environ)
     clean_env.pop("PYTHONPATH", None)
     clean_env["PYTHONUTF8"] = "1"
     check_code = """
 import pathlib
+import sys
+import lf_common.circle_target as ct
 import scripts.tools.circle_depth_viewer as cdv
-import measure_20261020_target as m20
 
-expected_dir = pathlib.Path(r"{repo_root}").resolve() / "archive" / "scripts_202610_circle_v5"
-assert expected_dir in pathlib.Path(m20.__file__).resolve().parents or pathlib.Path(m20.__file__).resolve().parent == expected_dir
-assert cdv.TargetMeter is m20.TargetMeter
-assert cdv.read_mono8 is m20.read_mono8
-""".format(repo_root=str(REPO_ROOT))
+assert cdv.TargetMeter is ct.TargetMeter
+assert cdv.read_mono8 is ct.read_mono8
+assert all("scripts_202610_circle_v5" not in p for p in sys.path)
+"""
     proc = subprocess.run(
         [sys.executable, "-c", check_code],
         cwd=str(REPO_ROOT),
@@ -783,5 +905,178 @@ assert cdv.read_mono8 is m20.read_mono8
         text=True,
         check=False,
     )
-    assert proc.returncode == 0, f"Archived TargetMeter import failed:\n{proc.stdout}\n{proc.stderr}"
+    assert proc.returncode == 0, f"lf_common TargetMeter import failed:\n{proc.stdout}\n{proc.stderr}"
+
+
+def test_capture_white_matrix_open_mars6500_raw_strict_int_and_dual_sn_reversed_order(monkeypatch):
+    from scripts.tools import capture_white_matrix as cwm
+
+    class _StrictEnum:
+        def __init__(self, initial, valid):
+            self.val = initial
+            self.valid = valid
+            self.writes = []
+
+        def is_implemented(self):
+            return True
+
+        def get(self):
+            return self.val
+
+        def set(self, v):
+            self.writes.append(v)
+            if type(v) is not int:
+                raise TypeError(f"Expected enum_value type is int, not {type(v)}")
+            self.val = (v, self.valid[v])
+
+    class _SimpleFeat:
+        def __init__(self, val):
+            self.val = val
+
+        def is_implemented(self):
+            return True
+
+        def get(self):
+            return self.val
+
+        def set(self, v):
+            self.val = v
+
+    class _FakeRawCam:
+        def __init__(self, sn: str):
+            self.DeviceModelName = _SimpleFeat("MARS-6500-18GTM-TF")
+            self.DeviceSerialNumber = _SimpleFeat(sn)
+            self.Width = _SimpleFeat(9344)
+            self.Height = _SimpleFeat(7000)
+            self.PixelFormat = _StrictEnum((0x01080001, "Mono8"), {0x01080001: "Mono8", 0x01100005: "Mono12"})
+            self.BlackLevelAuto = _StrictEnum((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.BlackLevel = _SimpleFeat(0.0)
+            self.GainAuto = _StrictEnum((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.Gain = _SimpleFeat(0.0)
+            self.ExposureAuto = _StrictEnum((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.TriggerMode = _StrictEnum((1, "On"), {0: "Off", 1: "On"})
+            self.ReverseX = _SimpleFeat(True)
+            self.ReverseY = _SimpleFeat(True)
+            self.ExposureTime = _SimpleFeat(10000.0)
+
+    devs_a = [
+        {"index": 1, "sn": "CFR24070004", "model_name": "MARS-6500-18GTM-TF"},
+        {"index": 2, "sn": "CFR24070002", "model_name": "MARS-6500-18GTM-TF"},
+    ]
+    devs_b = list(reversed(devs_a))
+
+    for dev_list in (devs_a, devs_b):
+        class _FakeDm:
+            def __init__(self, devices):
+                self.devices = devices
+                self.opened_sns = []
+
+            def update_all_device_list(self, _timeout_ms=2000):
+                return len(self.devices), list(self.devices)
+
+            def open_device_by_sn(self, sn: str):
+                self.opened_sns.append(sn)
+                return _FakeRawCam(sn)
+
+        fake_gx = types.SimpleNamespace(DeviceManager=lambda: _FakeDm(dev_list))
+        monkeypatch.setattr(cwm, "load_gxipy", lambda: fake_gx)
+
+        # Ambiguous call without serial or mla_block must fail fast
+        with pytest.raises(RuntimeError, match="Multiple cameras"):
+            cwm.open_mars6500()
+
+        # --mla-block 9 selects CFR24070002 regardless of enumeration order
+        _, cam9, meta9 = cwm.open_mars6500(mla_block=9)
+        assert meta9["sn"] == "CFR24070002"
+        assert meta9["pixel_format"] == "Mono12"
+        assert cam9.PixelFormat.writes == [0x01100005]
+
+        # --mla-block 13 selects CFR24070004 regardless of enumeration order
+        _, cam13, meta13 = cwm.open_mars6500(mla_block=13)
+        assert meta13["sn"] == "CFR24070004"
+        assert meta13["pixel_format"] == "Mono12"
+        assert cam13.PixelFormat.writes == [0x01100005]
+
+
+def test_calibrate_rig_limits_and_fov_viewer_dual_mars_sn_reversed_order(tmp_path: pathlib.Path):
+    from scripts.tools import calibrate_rig_limits as crl
+    from scripts.tools import fov_lidar_viewer as flv
+    from scripts.tools import lf_lidar_viewer as llv
+
+    cfg = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    devs_a = [
+        {"index": 1, "sn": "CFR24070004", "model_name": "MARS-6500-18GTM-TF"},
+        {"index": 2, "sn": "CFR24070002", "model_name": "MARS-6500-18GTM-TF"},
+    ]
+    devs_b = list(reversed(devs_a))
+
+    for dev_list in (devs_a, devs_b):
+        # 1. calibrate_rig_limits.RealRigHardware binds exact SN for mla_block=9 and 13
+        for mla_b, expected_sn in ((9, "CFR24070002"), (13, "CFR24070004")):
+            rig_be = MockEafBackend(cfg, initial_pos={"zoom": 35000, "focus": 33000})
+            cam_be = MockCameraBackend(devices=dev_list, pixel_format="Mono12", shape=(16, 16))
+            hw = crl.RealRigHardware(
+                "60008053e069f0dc",
+                "6000c49e7e82a410",
+                mla_block=mla_b,
+                exp_ms=20.0,
+                rig_backend=rig_be,
+                cam_backend=cam_be,
+            )
+            try:
+                assert hw.cam_meta["sn"] == expected_sn
+            finally:
+                hw.close()
+
+        # 2. Ambiguous FovCameraWorker without serial fails fast on dual MARS
+        be_amb = MockCameraBackend(devices=dev_list, pixel_format="Mono12", shape=(16, 16), frame_delay_s=0.01)
+        w_amb = flv.FovCameraWorker(auto_start=True, backend_factory=lambda: be_amb)
+        try:
+            _wait_until(lambda: "Multiple cameras" in w_amb.status()["error"], timeout_s=3.0, msg="ambiguous dual MARS error")
+            assert w_amb.connected is False
+        finally:
+            w_amb.shutdown()
+
+        # 3. FovLidarViewerApp resolves expected SN for mla_block 9 vs 13
+        for mla_b, expected_sn in ((9, "CFR24070002"), (13, "CFR24070004")):
+            rig = DualRigController(cfg_path=SNAPSHOT_PATH, backend=MockEafBackend(cfg, initial_pos={"zoom": 33738, "focus": 32750}))
+            be_sel = MockCameraBackend(devices=dev_list, pixel_format="Mono12", shape=(16, 16), frame_delay_s=0.01)
+            lidar = llv.LidarWorker(init_power=35, auto_start=True, mock=True)
+            app = flv.FovLidarViewerApp(
+                session_dir=tmp_path / f"fov_sn_{mla_b}",
+                mla_block=mla_b,
+                mock=False,
+                rig=rig,
+                cam=flv.FovCameraWorker(
+                    auto_start=True,
+                    mla_block=mla_b,
+                    serial=expected_sn,
+                    backend_factory=lambda b=be_sel: b,
+                ),
+                lidar=lidar,
+            )
+            try:
+                _wait_until(lambda: app.cam.connected, timeout_s=3.0, msg="selected MARS connected")
+                assert app.camera_sn == expected_sn
+                assert app.cam.status()["sn"] == expected_sn
+            finally:
+                app.shutdown()
+
+
+def test_lf_lidar_viewer_retains_neuv_dll_directory_handle(monkeypatch):
+    from scripts.tools import lf_lidar_viewer as llv
+
+    sentinel = object()
+    monkeypatch.setattr(llv, "_NEUV_DLL_HANDLES", [])
+    monkeypatch.setattr(llv, "_NEUV_ADDED_DLL_DIRS", set())
+    monkeypatch.setattr(os, "add_dll_directory", lambda _d: sentinel)
+
+    class _FakeSdk:
+        def __getattr__(self, _name):
+            return types.SimpleNamespace(argtypes=None, restype=None)
+
+    monkeypatch.setattr(llv.ctypes, "CDLL", lambda _p: _FakeSdk())
+    w = llv.LidarWorker(auto_start=False, mock=False)
+    w._init_sdk()
+    assert sentinel in llv._NEUV_DLL_HANDLES
 

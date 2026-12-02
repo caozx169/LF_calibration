@@ -54,9 +54,13 @@ def test_wheel_build_and_out_of_repo_import(tmp_path: pathlib.Path):
     with zipfile.ZipFile(wheels[0]) as zf:
         names = set(zf.namelist())
         assert "lf_common/__init__.py" in names
+        assert "lf_common/circle_target.py" in names
         assert "lf_common/static/viewer_common.css" in names
         assert "lf_common/static/viewer_common.js" in names
         assert "configs/rig_devices.p16gen2.snapshot.json" in names
+        assert "configs/sample_lists/20251031_real1_lambertian_strict.txt" in names
+        assert "configs/sample_lists/20251031_real2_lambertian_strict.txt" in names
+        assert "configs/sample_lists/20251222_real1_lambertian_strict.txt" in names
         assert "algorithms/preprocess/__init__.py" in names
         zf.extractall(site_dir)
 
@@ -86,14 +90,22 @@ import lf_common.io
 import lf_common.rig
 import lf_common.camera
 import lf_common.viewer
+import lf_common.circle_target
 assert "gxipy" not in sys.modules
+assert hasattr(lf_common.circle_target, "TargetMeter")
 
 cfg = lf_common.rig.load_rig_config(allow_snapshot=True)
 assert cfg["motors"]["zoom"]["sn"] == "60008053e069f0dc"
 
 import algorithms.preprocess
 import configs.contracts
+import configs.dataset_20251222
 import pipelines
+
+rel_sample = pathlib.PureWindowsPath(configs.dataset_20251222.CONFIG["photometric_refine"]["sample_lists"]["real1"])
+assert rel_sample.parts[0] == "configs"
+sample_txt = importlib.resources.files("configs").joinpath(*rel_sample.parts[1:]).read_text(encoding="utf-8")
+assert len(sample_txt.strip().splitlines()) > 0
 """
     proc = subprocess.run(
         [sys.executable, "-c", check_code],

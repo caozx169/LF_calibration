@@ -42,6 +42,7 @@ from lf_common.camera import (  # noqa: E402
     CameraBackend,
     DahengCameraBackend,
     configure_mars_mono12,
+    resolve_mars_serial,
 )
 from lf_common.io import macro_upright, write_json_atomic  # noqa: E402
 from lf_common.rig import (  # noqa: E402
@@ -135,10 +136,12 @@ class RealRigHardware:
         exp_ms: float | None = None,
         dll_path: pathlib.Path = DEFAULT_DLL_PATH,
         *,
+        serial: str | None = None,
         rig_backend: EAFBackend | None = None,
         cam_backend: CameraBackend | None = None,
     ):
         self.mla_block = int(mla_block)
+        self.expected_sn = resolve_mars_serial(serial=serial, mla_block=self.mla_block)
         self._rig = _BaseRealRigHardware(
             zoom_sn=zoom_sn,
             focus_sn=focus_sn,
@@ -155,7 +158,11 @@ class RealRigHardware:
             raise
 
     def _open_camera(self, exp_ms: float | None) -> None:
-        info = self._cam.open(model_contains="MARS", allow_index_fallback=True)
+        info = self._cam.open(
+            serial=self.expected_sn,
+            model_contains="MARS" if not self.expected_sn else None,
+            allow_index_fallback=False,
+        )
         meta = configure_mars_mono12(
             self._cam,
             exp_ms=exp_ms,
@@ -718,6 +725,7 @@ def main() -> int:
     parser.add_argument("--zoom-sn", type=str, default="", help="Override zoom EAFN serial number")
     parser.add_argument("--focus-sn", type=str, default="", help="Override focus EAFN serial number")
     parser.add_argument("--mla-block", type=int, default=13, choices=[9, 13], help="MLA macro-block size (13 or 9)")
+    parser.add_argument("--sn", "--camera-sn", dest="camera_sn", type=str, default="", help="Override MARS-6500 serial number")
     parser.add_argument("--exp-ms", type=float, default=None, help="Fixed exposure in ms (omit for auto-expose)")
     parser.add_argument("--focus-only", action="store_true", help="Calibrate focus axis only (preserve zoom config)")
     parser.add_argument("--zoom-only", action="store_true", help="Calibrate zoom axis only (preserve focus config)")
@@ -732,9 +740,15 @@ def main() -> int:
     old_cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else None
     zoom_sn = args.zoom_sn or ((old_cfg or {}).get("motors", {}).get("zoom", {}).get("sn") or DEFAULT_ZOOM_SN)
     focus_sn = args.focus_sn or ((old_cfg or {}).get("motors", {}).get("focus", {}).get("sn") or DEFAULT_FOCUS_SN)
+    camera_sn = resolve_mars_serial(serial=args.camera_sn, mla_block=args.mla_block, rig_cfg=old_cfg)
 
     hw = MockRigHardware() if args.mock else RealRigHardware(
-        zoom_sn=zoom_sn, focus_sn=focus_sn, mla_block=args.mla_block, exp_ms=args.exp_ms, dll_path=pathlib.Path(args.dll)
+        zoom_sn=zoom_sn,
+        focus_sn=focus_sn,
+        mla_block=args.mla_block,
+        exp_ms=args.exp_ms,
+        dll_path=pathlib.Path(args.dll),
+        serial=camera_sn,
     )
     try:
         z_center = ensure_centered_counter(hw, "zoom") if not args.focus_only else {"skipped": True}

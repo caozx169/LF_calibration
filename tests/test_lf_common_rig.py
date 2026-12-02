@@ -268,3 +268,51 @@ with DualRigController(mock=True) as rig:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
+
+
+def test_eaf_get_temp_nonzero_rc_raises_and_never_publishes_minus_999(monkeypatch):
+    class _TempErrDll:
+        def EAFGetNum(self) -> int:
+            return 2
+
+        def EAFGetID(self, idx: int, out_id) -> int:
+            ctypes.cast(out_id, ctypes.POINTER(ctypes.c_int))[0] = 101 + idx
+            return 0
+
+        def EAFOpen(self, did: int) -> int:
+            return 0
+
+        def EAFGetSerialNumber(self, did: int, out_sn) -> int:
+            sn_hex = "60008053e069f0dc" if did == 101 else "6000c49e7e82a410"
+            raw = bytes.fromhex(sn_hex)
+            buf = (ctypes.c_ubyte * 8)(*raw)
+            ctypes.memmove(out_sn, buf, 8)
+            return 0
+
+        def EAFClose(self, did: int) -> int:
+            return 0
+
+        def EAFGetPosition(self, did: int, out_pos) -> int:
+            ctypes.cast(out_pos, ctypes.POINTER(ctypes.c_int))[0] = 35000
+            return 0
+
+        def EAFGetTemp(self, did: int, out_temp) -> int:
+            # Simulate DLL leaving -999.0 in out_temp while returning error rc=-1
+            ctypes.cast(out_temp, ctypes.POINTER(ctypes.c_float))[0] = -999.0
+            return -1
+
+    be = ZwoEafDllBackend(dll_path="unused.dll")
+    be._eaf = _TempErrDll()
+    with DualRigController(cfg_path=SNAPSHOT_PATH, backend=be) as rig:
+        with pytest.raises(RuntimeError, match="EAFGetTemp.*rc=-1"):
+            rig.get_temp("zoom")
+        with pytest.raises(RuntimeError, match="EAFGetTemp.*rc=-1"):
+            rig.status()
+
+    # Verify read_motors_readonly reports ok=False rather than publishing -999.0
+    fake_dll = _TempErrDll()
+    monkeypatch.setattr("lf_common.rig.ZwoEafDllBackend._ensure_dll", lambda self: fake_dll)
+    res = read_motors_readonly(cfg_path=SNAPSHOT_PATH, mock=False)
+    assert res["ok"] is False
+    assert res["motors"] == {}
+    assert "EAFGetTemp" in res["error"]

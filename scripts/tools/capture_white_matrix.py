@@ -34,9 +34,11 @@ if not (_HERE / "lf_common").is_dir():
         sys.path.insert(0, str(_REPO))
 
 from lf_common.camera import (  # noqa: E402
+    _select_device_from_list,
     configure_mars_mono12,
     load_gxipy,
     read_camera_temps as _read_camera_temps,
+    resolve_mars_serial,
 )
 from lf_common.io import (  # noqa: E402
     compute_u16_histogram_stats,
@@ -192,22 +194,35 @@ def make_post_qa_montage(tiles_data: list[tuple[np.ndarray, str]], out_path: pat
     canvas.save(str(out_path), quality=90)
 
 
-def open_mars6500() -> tuple[Any, Any, dict[str, Any]]:
+def open_mars6500(
+    serial: str | None = None,
+    *,
+    mla_block: int | None = None,
+    rig_cfg: dict[str, Any] | None = None,
+    model_contains: str | None = "MARS",
+    dm: Any | None = None,
+) -> tuple[Any, Any, dict[str, Any]]:
     gx = load_gxipy()
-    dm = gx.DeviceManager()
+    if dm is None:
+        dm = gx.DeviceManager()
     if hasattr(dm, "update_all_device_list"):
         dev_num, dev_infos = dm.update_all_device_list(2000)
     else:
         dev_num, dev_infos = dm.update_device_list()
-    if dev_num < 1:
+    if dev_num < 1 or not dev_infos:
         raise RuntimeError("No Daheng camera detected")
-    chosen = dev_infos[0]
-    for info in dev_infos:
-        if "MARS" in str(info.get("model_name", "")).upper():
-            chosen = info
-            break
-    sn = str(chosen.get("sn", "") or "")
-    cam = dm.open_device_by_sn(sn) if sn else dm.open_device_by_index(1)
+    target_sn = resolve_mars_serial(serial=serial, mla_block=mla_block, rig_cfg=rig_cfg)
+    chosen = _select_device_from_list(
+        list(dev_infos),
+        serial=target_sn,
+        model_contains=model_contains if not target_sn else None,
+        allow_index_fallback=False,
+    )
+    sn = str(chosen.get("sn", "") or "").strip()
+    if sn:
+        cam = dm.open_device_by_sn(sn)
+    else:
+        cam = dm.open_device_by_index(int(chosen.get("index", 1)))
     meta = configure_mars_mono12(
         cam,
         exp_ms=20.0,
@@ -217,10 +232,10 @@ def open_mars6500() -> tuple[Any, Any, dict[str, Any]]:
     )
     return dm, cam, {
         "model": meta["model"],
-        "sn": meta["sn"],
+        "sn": meta["sn"] or sn,
         "width": meta["width"],
         "height": meta["height"],
-        "pixel_format": "Mono12",
+        "pixel_format": meta["pixel_format"],
         "black_level": 80.0,
         "gain_db": 0.0,
         "reverse_xy": False,
@@ -274,6 +289,7 @@ def main() -> int:
     parser.add_argument("--run", action="store_true", help="Execute 2D white-field matrix capture")
     parser.add_argument("--compact", action="store_true", help="Capture 4 working zooms (85/120/153/195mm) x 8 focuses (~4.5 min) instead of full 9x8")
     parser.add_argument("--mla-block", type=int, default=13, choices=[9, 13], help="MLA pitch block size (13 or 9)")
+    parser.add_argument("--sn", "--camera-sn", dest="camera_sn", type=str, default="", help="Override MARS-6500 serial number")
     parser.add_argument("--no-flip180", action="store_true", help="Camera is mounted 0-deg upright (e.g. 9x9 CFR24070002)")
     parser.add_argument("--exp-ms", type=float, default=None, help="Fixed exposure in ms (omit to auto-tune at widest inf)")
     parser.add_argument("--out-dir", type=str, default="", help="Output directory on P16Gen2 D:")
@@ -290,7 +306,8 @@ def main() -> int:
     f_inf = focus_std[-1]
     f_near = focus_std[0]
 
-    dm, cam, cam_meta = open_mars6500()
+    target_sn = resolve_mars_serial(serial=args.camera_sn, mla_block=args.mla_block, rig_cfg=rig.cfg)
+    dm, cam, cam_meta = open_mars6500(serial=target_sn, mla_block=args.mla_block, rig_cfg=rig.cfg)
     try:
         temps0 = read_camera_temps(cam)
         print(f"Camera: {cam_meta['model']} SN={cam_meta['sn']} | mla={args.mla_block}x{args.mla_block} flip180={flip180} | temps={temps0}")

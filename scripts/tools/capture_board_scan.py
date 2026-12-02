@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import inspect
 import math
 import pathlib
 import sys
@@ -33,8 +34,16 @@ if not (_HERE / "lf_common").is_dir():
 
 import calibrate_rig_limits as crl  # noqa: E402
 import capture_white_matrix as cwm  # noqa: E402
+from lf_common.camera import resolve_mars_serial  # noqa: E402
 from lf_common.io import write_capture_note, write_json_atomic  # noqa: E402
 from lf_common.rig import DualRigController  # noqa: E402
+
+
+def _open_mars_for_scan(*, serial: str | None, mla_block: int, rig_cfg: dict[str, Any]) -> tuple[Any, Any, dict[str, Any]]:
+    sig = inspect.signature(cwm.open_mars6500)
+    if len(sig.parameters) == 0:
+        return cwm.open_mars6500()
+    return cwm.open_mars6500(serial=serial, mla_block=mla_block, rig_cfg=rig_cfg)
 
 
 def grab_clean_burst(
@@ -198,6 +207,7 @@ def main() -> int:
     parser.add_argument("--mode", type=str, default="board3_main", choices=["board3_main", "board3_rot90", "board2_quad", "offaxis"])
     parser.add_argument("--tag", type=str, default="", help="Optional extra tag for folder name (e.g. TL/TR/BL/BR)")
     parser.add_argument("--mla-block", type=int, default=13, choices=[9, 13], help="MLA macro-block size (13 or 9)")
+    parser.add_argument("--sn", "--camera-sn", dest="camera_sn", type=str, default="", help="Override MARS-6500 serial number")
     parser.add_argument("--no-flip180", action="store_true", help="Camera mounted 0-deg upright (e.g. 9x9 CFR24070002)")
     parser.add_argument("--exp-ms", type=float, default=30.0, help="Fixed exposure in ms (50Hz multiple recommended)")
     parser.add_argument("--f-peak", type=int, default=None, help="Estimated 200mm focus peak step (auto-detected if omitted)")
@@ -210,7 +220,8 @@ def main() -> int:
     z200 = int(rig.cfg["motors"]["zoom"]["soft_min"])
     f_lo_lim = int(rig.cfg["motors"]["focus"]["soft_min"])
     f_hi_lim = int(rig.cfg["motors"]["focus"]["soft_max"])
-    dm, cam, cam_meta = cwm.open_mars6500()
+    target_sn = resolve_mars_serial(serial=args.camera_sn, mla_block=args.mla_block, rig_cfg=rig.cfg)
+    dm, cam, cam_meta = _open_mars_for_scan(serial=target_sn, mla_block=args.mla_block, rig_cfg=rig.cfg)
     try:
         cam.ExposureTime.set(args.exp_ms * 1000.0)
         exp_ms = float(cam.ExposureTime.get()) / 1000.0

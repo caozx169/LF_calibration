@@ -45,7 +45,7 @@ import calibrate_rig_limits as crl  # noqa: E402
 import capture_fov_lidar as cfl  # noqa: E402
 import capture_white_matrix as cwm  # noqa: E402
 import lf_lidar_viewer as llv  # noqa: E402
-from lf_common.camera import CameraBackend, CameraStreamWorker  # noqa: E402
+from lf_common.camera import CameraBackend, CameraStreamWorker, resolve_mars_serial  # noqa: E402
 from lf_common.io import write_json_atomic  # noqa: E402
 from lf_common.rig import DualRigController  # noqa: E402
 from lf_common.viewer import (  # noqa: E402
@@ -69,14 +69,20 @@ class FovCameraWorker(llv.CameraWorker):
         mla_block: int = 13,
         flip180: bool = True,
         *,
+        serial: str | None = None,
         mock: bool = False,
         backend_factory: Callable[[], CameraBackend] | None = None,
     ):
         self.show_fov_guides = True
         self.mla_block = int(mla_block)
+        target_sn = str(serial).strip() if serial and str(serial).strip() else None
+        if target_sn is None and not mock and backend_factory is None:
+            target_sn = resolve_mars_serial(mla_block=self.mla_block)
         super().__init__(
             exp_ms=exp_ms,
             auto_start=False,
+            serial=target_sn,
+            allow_index_fallback=not bool(target_sn),
             mock=mock,
             backend_factory=backend_factory,
             poll_temps=True,
@@ -180,6 +186,7 @@ class FovLidarViewerApp:
         mla_block: int = 13,
         flip180: bool = True,
         default_focus_list: list[int] | None = None,
+        serial: str | None = None,
         mock: bool = False,
         rig: DualRigController | None = None,
         cam: FovCameraWorker | None = None,
@@ -218,7 +225,9 @@ class FovLidarViewerApp:
             offs = [1200, 1020, 870, 750, 640, 535, 410, 250, 0]
             self.default_focus_list = sorted({int(max(self.focus_soft_min, min(self.focus_soft_max, round(self.focus_soft_min + o * span / 5050.0)))) for o in offs}, reverse=True)
 
-        self.cam = cam if cam is not None else FovCameraWorker(exp_ms=exp_ms, auto_start=True, mla_block=self.mla_block, flip180=self.flip180, mock=self.mock)
+        explicit_sn = str(serial).strip() if serial and str(serial).strip() else None
+        self.camera_sn = explicit_sn if explicit_sn else (None if self.mock else resolve_mars_serial(mla_block=self.mla_block, rig_cfg=self.rig.cfg))
+        self.cam = cam if cam is not None else FovCameraWorker(exp_ms=exp_ms, auto_start=True, mla_block=self.mla_block, flip180=self.flip180, serial=self.camera_sn, mock=self.mock)
         self.lidar = lidar if lidar is not None else llv.LidarWorker(init_power=lidar_power, depth_max_m=depth_max_m, auto_start=True, mock=self.mock)
         self.lidar.display_mode = "depth"
 
@@ -1179,6 +1188,7 @@ def main() -> int:
     parser.add_argument("--session-dir", type=str, default="")
     parser.add_argument("--mode", type=str, default="fov", choices=["fov", "ranging"])
     parser.add_argument("--mla-block", type=int, default=13, choices=[9, 13])
+    parser.add_argument("--sn", "--camera-sn", dest="camera_sn", type=str, default="", help="Override MARS-6500 serial number")
     parser.add_argument("--no-flip180", action="store_true")
     parser.add_argument("--exp-ms", type=int, default=30)
     parser.add_argument("--lidar-power", type=int, default=35)
@@ -1212,6 +1222,7 @@ def main() -> int:
         mla_block=args.mla_block,
         flip180=(not args.no_flip180),
         default_focus_list=default_flist,
+        serial=args.camera_sn or None,
         mock=args.mock,
     )
     httpd_inst = create_http_server(app_inst, "0.0.0.0", args.port)

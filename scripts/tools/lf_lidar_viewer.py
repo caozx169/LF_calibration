@@ -27,6 +27,7 @@ import argparse
 import ctypes
 import datetime
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -68,6 +69,8 @@ from lf_common.viewer import (  # noqa: E402
 )
 
 NEUV_DIR = pathlib.Path(r"C:\Program Files (x86)\Neuvition\NeuViewer")
+_NEUV_DLL_HANDLES: list[Any] = []
+_NEUV_ADDED_DLL_DIRS: set[str] = set()
 LIDAR_IP = "192.168.1.101"
 LIDAR_PORT = 6668
 
@@ -167,6 +170,7 @@ class CameraWorker(CameraStreamWorker):
         *,
         mock: bool = False,
         backend_factory: Callable[[], CameraBackend] | None = None,
+        serial: str | None = None,
         model_contains: str | None = "MARS",
         allow_index_fallback: bool = True,
         poll_temps: bool = False,
@@ -183,6 +187,7 @@ class CameraWorker(CameraStreamWorker):
         super().__init__(
             backend_factory=backend_factory,
             mock=mock,
+            serial=serial,
             model_contains=model_contains,
             allow_index_fallback=allow_index_fallback,
             exp_ms=float(exp_ms),
@@ -399,7 +404,10 @@ class LidarWorker:
             self.raw_cond.notify_all()
 
     def _init_sdk(self):
-        os.add_dll_directory(str(NEUV_DIR))
+        neuv_str = str(NEUV_DIR)
+        if neuv_str not in _NEUV_ADDED_DLL_DIRS and hasattr(os, "add_dll_directory"):
+            _NEUV_DLL_HANDLES.append(os.add_dll_directory(neuv_str))
+            _NEUV_ADDED_DLL_DIRS.add(neuv_str)
         sdk = ctypes.CDLL(str(NEUV_DIR / "neuv_win_sdk.dll"))
         sdk.set_event_callback.argtypes = [NeuvEventCallBack]
         sdk.set_event_callback.restype = ctypes.c_void_p

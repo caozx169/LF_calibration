@@ -13,7 +13,7 @@ include = ["lf_common*", "algorithms*", "configs*", "pipelines*"]
 
 [tool.setuptools.package-data]
 lf_common = ["static/*"]
-configs = ["rig_devices.p16gen2.snapshot.json"]
+configs = ["rig_devices.p16gen2.snapshot.json", "sample_lists/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

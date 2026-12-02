@@ -19,12 +19,66 @@ _DLL_DIR_HANDLES: list[Any] = []
 _ADDED_DLL_DIRS: set[str] = set()
 _SDK_LOCK = threading.Lock()
 
+GX_PIXEL_FORMAT_MONO8 = 0x01080001
+GX_PIXEL_FORMAT_BAYER_RG8 = 0x01080009
+GX_PIXEL_FORMAT_MONO12 = 0x01100005
+GX_AUTO_OFF = 0
+GX_SWITCH_OFF = 0
+GX_SWITCH_ON = 1
+GX_TRIGGER_SOURCE_SOFTWARE = 0
+GX_ACQUISITION_MODE_CONTINUOUS = 2
+GX_DS_BUFFER_NEWEST_ONLY = 3
+
+MARS_MLA_SN_MAP: dict[int, str] = {
+    9: "CFR24070002",
+    13: "CFR24070004",
+}
+
+_PIXEL_FORMAT_NAME_TO_INT: dict[str, int] = {
+    "MONO8": GX_PIXEL_FORMAT_MONO8,
+    "BAYERRG8": GX_PIXEL_FORMAT_BAYER_RG8,
+    "BAYER_RG8": GX_PIXEL_FORMAT_BAYER_RG8,
+    "MONO12": GX_PIXEL_FORMAT_MONO12,
+}
+
 
 def scalar_value(val: Any) -> Any:
     """Return the numeric/primary value from a gxipy ``(code, name)`` tuple or scalar."""
     if isinstance(val, (tuple, list)) and len(val) > 0:
         return val[0]
     return val
+
+
+def resolve_mars_serial(
+    *,
+    serial: str | None = None,
+    mla_block: int | None = None,
+    rig_cfg: dict[str, Any] | None = None,
+) -> str | None:
+    """Resolve expected MARS-6500 serial from explicit override, MLA pitch, or rig config."""
+    if serial is not None and str(serial).strip() != "":
+        return str(serial).strip()
+
+    cam_cfg = (rig_cfg or {}).get("camera") or {}
+    cfg_sn = str(cam_cfg.get("serial") or cam_cfg.get("sn") or "").strip()
+    cfg_mla = cam_cfg.get("mla_block_p")
+
+    if mla_block is not None:
+        mla_int = int(mla_block)
+        mapped = MARS_MLA_SN_MAP.get(mla_int)
+        if cfg_sn:
+            if cfg_mla is not None and int(cfg_mla) == mla_int:
+                return cfg_sn
+            if cfg_mla is None and cfg_sn not in MARS_MLA_SN_MAP.values():
+                return cfg_sn
+        if mapped:
+            return mapped
+
+    if cfg_sn:
+        return cfg_sn
+    if cfg_mla is not None:
+        return MARS_MLA_SN_MAP.get(int(cfg_mla))
+    return None
 
 
 def load_gxipy(sdk_root: str | os.PathLike[str] | None = None) -> Any:
@@ -34,6 +88,17 @@ def load_gxipy(sdk_root: str | os.PathLike[str] | None = None) -> Any:
     """
     with _SDK_LOCK:
         root = pathlib.Path(sdk_root) if sdk_root is not None else DEFAULT_SDK_ROOT
+        if "gxipy" not in sys.modules:
+            genicam_env = os.environ.get("GALAXY_GENICAM_ROOT", "").strip()
+            if not genicam_env:
+                cand = root / "GenICam"
+                if cand.is_dir():
+                    os.environ["GALAXY_GENICAM_ROOT"] = str(cand)
+                else:
+                    raise RuntimeError(
+                        f"GALAXY_GENICAM_ROOT is not set and could not be resolved under {cand}"
+                    )
+
         dll_dirs = [
             root / "APIDll" / "Win64",
             root / "GenICam" / "bin" / "Win64_x64",
@@ -68,7 +133,7 @@ def load_gxipy(sdk_root: str | os.PathLike[str] | None = None) -> Any:
 
         try:
             import gxipy as gx  # type: ignore
-        except ImportError as exc:
+        except (ImportError, KeyError, OSError) as exc:
             raise RuntimeError(f"gxipy SDK is not installed or failed to load: {exc}") from exc
         return gx
 
@@ -139,8 +204,14 @@ def _select_device_from_list(
     if model_contains:
         needle = str(model_contains).upper()
         matches = [d for d in devices if needle in str(d.get("model_name", "") or "").upper()]
-        if matches:
+        if len(matches) == 1:
             return matches[0]
+        if len(matches) > 1:
+            sns = [str(d.get("sn", "") or d.get("index", "?")) for d in matches]
+            raise RuntimeError(
+                f"Multiple cameras ({len(matches)}) match model {model_contains!r} "
+                f"(SNs: {sns}); specify an explicit serial (--sn)"
+            )
         if not allow_index_fallback:
             raise RuntimeError(f"No camera matching model {model_contains!r} found")
 
@@ -281,7 +352,17 @@ class DahengCameraBackend:
         if hasattr(ds, "set_acquisition_buffer_number"):
             ds.set_acquisition_buffer_number(int(buffer_count))
         if newest_only and hasattr(ds, "StreamBufferHandlingMode"):
-            ds.StreamBufferHandlingMode.set(gx.GxStreamBufferHandlingModeEntry.NEWEST_ONLY)
+            feat = ds.StreamBufferHandlingMode
+            if not hasattr(feat, "is_implemented") or feat.is_implemented():
+                handling_enum = getattr(gx, "GxDSStreamBufferHandlingModeEntry", None) or getattr(
+                    gx, "GxStreamBufferHandlingModeEntry", None
+                )
+                newest_val = (
+                    int(getattr(handling_enum, "NEWEST_ONLY", GX_DS_BUFFER_NEWEST_ONLY))
+                    if handling_enum is not None
+                    else GX_DS_BUFFER_NEWEST_ONLY
+                )
+                feat.set(newest_val)
 
     def set_trigger_mode(self, mode: str = "continuous") -> None:
         if self._cam is None:
@@ -389,12 +470,7 @@ class DahengCameraBackend:
         feat = getattr(self._cam, name, None)
         if feat is None or not feat.is_implemented():
             raise RuntimeError(f"Camera feature {name!r} is not implemented")
-        if name == "PixelFormat" and isinstance(value, str) and hasattr(self._gx, "GxPixelFormatEntry"):
-            entry = getattr(self._gx.GxPixelFormatEntry, value.upper(), None)
-            if entry is not None:
-                feat.set(entry)
-                return
-        feat.set(scalar_value(value))
+        feat.set(_coerce_feature_value(name, value, feat=feat, gx_mod=self._gx))
 
     def get_feature_range(self, name: str) -> dict[str, Any] | None:
         if self._cam is None:
@@ -986,11 +1062,42 @@ def _backend_get(cam: Any, name: str) -> Any:
     return getattr(cam, name).get()
 
 
+def _coerce_feature_value(name: str, value: Any, *, feat: Any = None, gx_mod: Any = None) -> Any:
+    """Resolve enum names to integer SDK enum codes when targeting raw gxipy features."""
+    val = scalar_value(value)
+    if not isinstance(val, str):
+        return val
+    upper = val.strip().upper()
+    if name == "PixelFormat":
+        if gx_mod is not None and hasattr(gx_mod, "GxPixelFormatEntry"):
+            entry = getattr(gx_mod.GxPixelFormatEntry, upper, None)
+            if entry is not None:
+                return int(entry)
+        if upper in _PIXEL_FORMAT_NAME_TO_INT:
+            return _PIXEL_FORMAT_NAME_TO_INT[upper]
+    if feat is not None and hasattr(feat, "get_range"):
+        try:
+            rng = feat.get_range()
+            if isinstance(rng, dict):
+                for k, v in rng.items():
+                    if str(k).strip().upper() == upper and isinstance(v, int):
+                        return int(v)
+        except Exception:
+            pass
+    if upper == "OFF":
+        return GX_AUTO_OFF
+    if upper == "ON":
+        return GX_SWITCH_ON
+    return val
+
+
 def _backend_set(cam: Any, name: str, value: Any) -> None:
     if isinstance(cam, CameraBackend):
         cam.set_feature(name, value)
         return
-    getattr(cam, name).set(scalar_value(value))
+    feat = getattr(cam, name)
+    gx_mod = sys.modules.get("gxipy")
+    feat.set(_coerce_feature_value(name, value, feat=feat, gx_mod=gx_mod))
 
 
 def snapshot_settings(cam: Any, names: Sequence[str]) -> dict[str, Any]:
@@ -1033,6 +1140,22 @@ def restore_settings(
     return readback
 
 
+def _is_mono12_readback(val: Any, expected_int: int = GX_PIXEL_FORMAT_MONO12) -> bool:
+    if isinstance(val, (tuple, list)):
+        if not val:
+            return False
+        code = val[0]
+        label = str(val[1]).strip().upper() if len(val) > 1 else ""
+        if isinstance(code, int) and code != expected_int:
+            return False
+        if label and label != "MONO12":
+            return False
+        return (isinstance(code, int) and code == expected_int) or label == "MONO12"
+    if isinstance(val, int):
+        return val == expected_int
+    return str(val).strip().upper() == "MONO12"
+
+
 def configure_mars_mono12(
     cam: Any,
     *,
@@ -1046,23 +1169,47 @@ def configure_mars_mono12(
     disable_frame_rate_limit: bool = False,
 ) -> dict[str, Any]:
     """Explicitly configure a MARS-6500 camera for Mono12 capture."""
+    gx_mod = sys.modules.get("gxipy")
+    mono12_enum = (
+        int(gx_mod.GxPixelFormatEntry.MONO12)
+        if gx_mod is not None and hasattr(gx_mod, "GxPixelFormatEntry") and hasattr(gx_mod.GxPixelFormatEntry, "MONO12")
+        else GX_PIXEL_FORMAT_MONO12
+    )
+    auto_off = (
+        int(gx_mod.GxAutoEntry.OFF)
+        if gx_mod is not None and hasattr(gx_mod, "GxAutoEntry") and hasattr(gx_mod.GxAutoEntry, "OFF")
+        else GX_AUTO_OFF
+    )
+    switch_off = (
+        int(gx_mod.GxSwitchEntry.OFF)
+        if gx_mod is not None and hasattr(gx_mod, "GxSwitchEntry") and hasattr(gx_mod.GxSwitchEntry, "OFF")
+        else GX_SWITCH_OFF
+    )
+    newest_enum = (
+        int(gx_mod.GxDSStreamBufferHandlingModeEntry.NEWEST_ONLY)
+        if gx_mod is not None
+        and hasattr(gx_mod, "GxDSStreamBufferHandlingModeEntry")
+        and hasattr(gx_mod.GxDSStreamBufferHandlingModeEntry, "NEWEST_ONLY")
+        else GX_DS_BUFFER_NEWEST_ONLY
+    )
+
     if _backend_is_implemented(cam, "PixelFormat"):
-        _backend_set(cam, "PixelFormat", "MONO12")
+        _backend_set(cam, "PixelFormat", mono12_enum)
     if _backend_is_implemented(cam, "BlackLevelAuto"):
-        _backend_set(cam, "BlackLevelAuto", 0)
+        _backend_set(cam, "BlackLevelAuto", auto_off)
     if _backend_is_implemented(cam, "BlackLevel"):
         _backend_set(cam, "BlackLevel", float(black_level))
     if _backend_is_implemented(cam, "GainAuto"):
-        _backend_set(cam, "GainAuto", 0)
+        _backend_set(cam, "GainAuto", auto_off)
     if _backend_is_implemented(cam, "Gain"):
         _backend_set(cam, "Gain", float(gain_db))
     if _backend_is_implemented(cam, "ExposureAuto"):
-        _backend_set(cam, "ExposureAuto", 0)
+        _backend_set(cam, "ExposureAuto", auto_off)
     if _backend_is_implemented(cam, "TriggerMode"):
-        _backend_set(cam, "TriggerMode", 0)
+        _backend_set(cam, "TriggerMode", switch_off)
     if disable_frame_rate_limit and _backend_is_implemented(cam, "AcquisitionFrameRateMode"):
         try:
-            _backend_set(cam, "AcquisitionFrameRateMode", 0)
+            _backend_set(cam, "AcquisitionFrameRateMode", switch_off)
         except Exception:
             pass
     if _backend_is_implemented(cam, "ReverseX"):
@@ -1072,10 +1219,18 @@ def configure_mars_mono12(
 
     if isinstance(cam, CameraBackend):
         cam.configure_stream_buffers(buffer_count=buffer_count, newest_only=newest_only)
+    elif hasattr(cam, "data_stream") and cam.data_stream:
+        ds = cam.data_stream[0]
+        if hasattr(ds, "set_acquisition_buffer_number"):
+            ds.set_acquisition_buffer_number(int(buffer_count))
+        if newest_only and hasattr(ds, "StreamBufferHandlingMode"):
+            sbhm = ds.StreamBufferHandlingMode
+            if not hasattr(sbhm, "is_implemented") or sbhm.is_implemented():
+                sbhm.set(newest_enum)
 
     init_exp_ms = float(exp_ms) if exp_ms is not None else 30.0
     if _backend_is_implemented(cam, "ExposureTime"):
-        _backend_set(cam, "ExposureTime", init_exp_ms * 1000.0)
+        _backend_set(cam, "ExposureTime", float(init_exp_ms * 1000.0))
 
     if auto_expose and exp_ms is None and isinstance(cam, CameraBackend):
         for _ in range(5):
@@ -1097,7 +1252,12 @@ def configure_mars_mono12(
         cur_ms = float(cam.get_feature("ExposureTime")) / 1000.0
         if cur_ms >= 10.0:
             snapped_ms = max(10.0, round(cur_ms / 10.0) * 10.0)
-            cam.set_feature("ExposureTime", snapped_ms * 1000.0)
+            cam.set_feature("ExposureTime", float(snapped_ms * 1000.0))
+
+    if _backend_is_implemented(cam, "PixelFormat"):
+        px_readback = _backend_get(cam, "PixelFormat")
+        if not _is_mono12_readback(px_readback, mono12_enum):
+            raise RuntimeError(f"PixelFormat verification failed: expected Mono12 ({hex(mono12_enum)}), got {px_readback!r}")
 
     actual_exp_ms = (
         round(float(_backend_get(cam, "ExposureTime")) / 1000.0, 3)

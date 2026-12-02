@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import inspect
 import json
 import pathlib
 import shutil
@@ -41,8 +42,16 @@ if not (_HERE / "lf_common").is_dir():
 import calibrate_rig_limits as crl  # noqa: E402
 import capture_white_matrix as cwm  # noqa: E402
 import lf_lidar_viewer as llv  # noqa: E402
+from lf_common.camera import resolve_mars_serial  # noqa: E402
 from lf_common.io import write_json_atomic  # noqa: E402
 from lf_common.rig import DualRigController  # noqa: E402
+
+
+def _open_mars_for_fov(*, serial: str | None, mla_block: int, rig_cfg: dict[str, Any]) -> tuple[Any, Any, dict[str, Any]]:
+    sig = inspect.signature(cwm.open_mars6500)
+    if len(sig.parameters) == 0:
+        return cwm.open_mars6500()
+    return cwm.open_mars6500(serial=serial, mla_block=mla_block, rig_cfg=rig_cfg)
 
 
 DEFAULT_ZOOM_200 = 33738
@@ -384,14 +393,16 @@ def cmd_check_lidar(args: argparse.Namespace) -> int:
 
 def cmd_preview(args: argparse.Namespace) -> int:
     rig = DualRigController()
-    dm, cam, cam_meta = cwm.open_mars6500()
+    mla_block = int(getattr(args, "mla_block", 13))
+    target_sn = resolve_mars_serial(serial=getattr(args, "camera_sn", ""), mla_block=mla_block, rig_cfg=rig.cfg)
+    dm, cam, cam_meta = _open_mars_for_fov(serial=target_sn, mla_block=mla_block, rig_cfg=rig.cfg)
     try:
         cam.ExposureTime.set(args.exp_ms * 1000.0)
         exp_ms = float(cam.ExposureTime.get()) / 1000.0
         mst = rig.status()
         raws = cwm.grab_burst(cam, 1)
         arr = raws[0]
-        mac = cwm.macro_upright(arr, p=13)
+        mac = cwm.macro_upright(arr, p=mla_block)
         stats = llv.compute_exact_u16_stats(arr)
         temps = cwm.read_camera_temps(cam)
         zpos = mst.get("zoom", {}).get("pos")
@@ -425,7 +436,9 @@ def cmd_capture(args: argparse.Namespace) -> int:
     print(f"=== STARTING FOV+LIDAR CAPTURE: station={station_name} (anchor_only={args.anchor_only}) ===")
     lidar = llv.LidarWorker(init_power=args.lidar_power, depth_max_m=45.0, auto_start=True)
     rig = DualRigController()
-    dm, cam, cam_meta = cwm.open_mars6500()
+    mla_block = int(getattr(args, "mla_block", 13))
+    target_sn = resolve_mars_serial(serial=getattr(args, "camera_sn", ""), mla_block=mla_block, rig_cfg=rig.cfg)
+    dm, cam, cam_meta = _open_mars_for_fov(serial=target_sn, mla_block=mla_block, rig_cfg=rig.cfg)
     try:
         cam.ExposureTime.set(args.exp_ms * 1000.0)
         exp_ms = float(cam.ExposureTime.get()) / 1000.0
@@ -685,6 +698,8 @@ def main() -> int:
     parser.add_argument("--lidar-frames", type=int, default=3, help="Fresh post-trigger LiDAR frames per station")
     parser.add_argument("--global-mad-thresh", type=float, default=2.5, help="Full-frame trimmed MAD threshold (DN)")
     parser.add_argument("--tile-mad-thresh", type=float, default=10.0, help="Worst 4x4 tile MAD threshold (DN)")
+    parser.add_argument("--mla-block", type=int, default=13, choices=[9, 13], help="MLA pitch block size (13 or 9)")
+    parser.add_argument("--sn", "--camera-sn", dest="camera_sn", type=str, default="", help="Override MARS-6500 serial number")
     parser.add_argument("--out", type=str, default="", help="Output QA JPEG path for --check-lidar or --preview")
     args = parser.parse_args()
 

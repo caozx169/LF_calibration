@@ -30,14 +30,11 @@ if not (_HERE / "lf_common").is_dir():
     _REPO = _HERE.parent.parent
     if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
         sys.path.insert(0, str(_REPO))
-    _CIRCLE_ARCHIVE = _REPO / "archive" / "scripts_202610_circle_v5"
-    if _CIRCLE_ARCHIVE.is_dir() and str(_CIRCLE_ARCHIVE) not in sys.path:
-        sys.path.insert(0, str(_CIRCLE_ARCHIVE))
 
 from lf_common.camera import load_gxipy, restore_settings, snapshot_settings  # noqa: E402
+from lf_common.circle_target import TargetMeter, read_mono8  # noqa: E402
 from lf_common.io import write_json_atomic  # noqa: E402
 from lf_common.viewer import encode_jpg  # noqa: E402
-from measure_20261020_target import TargetMeter, read_mono8  # noqa: E402
 
 APP_ID = 'circle-depth-viewer-20261020'
 

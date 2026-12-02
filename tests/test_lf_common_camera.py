@@ -12,10 +12,13 @@ import numpy as np
 import pytest
 
 from lf_common.camera import (
+    GX_PIXEL_FORMAT_MONO12,
     CameraStreamWorker,
     MockCameraBackend,
+    _select_device_from_list,
     configure_mars_mono12,
     read_camera_temps,
+    resolve_mars_serial,
     restore_settings,
     set_camera_tec,
     snapshot_settings,
@@ -315,3 +318,172 @@ def test_wait_fresh_frames_fails_on_disconnect_or_timeout():
             worker.wait_fresh_frames(n_discard=2, min_delay_s=0.02, timeout_s=0.5)
     finally:
         worker.shutdown()
+
+
+def test_configure_mars_mono12_raw_device_strict_int_enums_and_readback():
+    class _StrictEnumFeature:
+        def __init__(self, initial: tuple[int, str], valid_map: dict[int, str]):
+            self.val = initial
+            self.valid_map = valid_map
+            self.set_calls: list[object] = []
+
+        def is_implemented(self) -> bool:
+            return True
+
+        def get(self):
+            return self.val
+
+        def set(self, v) -> None:
+            self.set_calls.append(v)
+            if type(v) is not int:
+                raise TypeError(f"Expected enum_value type is int, not {type(v)}")
+            if v not in self.valid_map:
+                raise ValueError(f"Out of range enum value: {v}")
+            self.val = (v, self.valid_map[v])
+
+    class _SimpleFeature:
+        def __init__(self, val):
+            self.val = val
+
+        def is_implemented(self) -> bool:
+            return True
+
+        def get(self):
+            return self.val
+
+        def set(self, v) -> None:
+            self.val = v
+
+    class _DataStream:
+        def __init__(self):
+            self.buf_nums: list[int] = []
+            self.StreamBufferHandlingMode = _StrictEnumFeature(
+                (1, "OldestFirst"), {1: "OldestFirst", 2: "OldestFirstOverwrite", 3: "NewestOnly"}
+            )
+
+        def set_acquisition_buffer_number(self, n: int) -> None:
+            self.buf_nums.append(int(n))
+
+    class _RawGxipyDevice:
+        def __init__(self, reject_mono12: bool = False):
+            self.DeviceModelName = _SimpleFeature("MARS-6500-18GTM-TF")
+            self.DeviceSerialNumber = _SimpleFeature("CFR24070004")
+            self.Width = _SimpleFeature(9344)
+            self.Height = _SimpleFeature(7000)
+            self.PixelFormat = _StrictEnumFeature(
+                (0x01080001, "Mono8"),
+                {0x01080001: "Mono8", 0x01100005: "Mono8" if reject_mono12 else "Mono12"},
+            )
+            self.BlackLevelAuto = _StrictEnumFeature((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.BlackLevel = _SimpleFeature(0.0)
+            self.GainAuto = _StrictEnumFeature((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.Gain = _SimpleFeature(0.0)
+            self.ExposureAuto = _StrictEnumFeature((2, "Continuous"), {0: "Off", 2: "Continuous"})
+            self.TriggerMode = _StrictEnumFeature((1, "On"), {0: "Off", 1: "On"})
+            self.AcquisitionFrameRateMode = _StrictEnumFeature((1, "On"), {0: "Off", 1: "On"})
+            self.ReverseX = _SimpleFeature(True)
+            self.ReverseY = _SimpleFeature(True)
+            self.ExposureTime = _SimpleFeature(10000.0)
+            self.data_stream = [_DataStream()]
+
+    raw_ok = _RawGxipyDevice(reject_mono12=False)
+    meta = configure_mars_mono12(
+        raw_ok,
+        exp_ms=25.0,
+        black_level=80.0,
+        gain_db=0.0,
+        reverse_xy=False,
+        disable_frame_rate_limit=True,
+    )
+    assert meta["pixel_format"] == "Mono12"
+    assert meta["sn"] == "CFR24070004"
+    assert raw_ok.PixelFormat.set_calls == [GX_PIXEL_FORMAT_MONO12]
+    assert raw_ok.PixelFormat.get() == (0x01100005, "Mono12")
+    assert raw_ok.BlackLevelAuto.set_calls == [0]
+    assert raw_ok.GainAuto.set_calls == [0]
+    assert raw_ok.ExposureAuto.set_calls == [0]
+    assert raw_ok.TriggerMode.set_calls == [0]
+    assert raw_ok.AcquisitionFrameRateMode.set_calls == [0]
+    assert raw_ok.data_stream[0].buf_nums == [2]
+    assert raw_ok.data_stream[0].StreamBufferHandlingMode.set_calls == [3]
+
+    raw_bad = _RawGxipyDevice(reject_mono12=True)
+    with pytest.raises(RuntimeError, match="PixelFormat verification failed"):
+        configure_mars_mono12(raw_bad, exp_ms=20.0)
+
+
+def test_load_gxipy_resolves_genicam_root_and_real_sdk_enum_if_installed(tmp_path: pathlib.Path):
+    import os
+
+    # 1. Missing sdk_root and unset GALAXY_GENICAM_ROOT -> actionable RuntimeError (no bare KeyError)
+    missing_sdk = tmp_path / "no_sdk"
+    env_missing = dict(os.environ)
+    env_missing.pop("GALAXY_GENICAM_ROOT", None)
+    env_missing["PYTHONUTF8"] = "1"
+    code_err = f"""
+from lf_common.camera import load_gxipy
+try:
+    load_gxipy(r"{str(missing_sdk)}")
+except RuntimeError as exc:
+    assert "GALAXY_GENICAM_ROOT" in str(exc), str(exc)
+else:
+    raise AssertionError("Expected RuntimeError when GALAXY_GENICAM_ROOT is unset and sdk_root missing")
+"""
+    proc_err = subprocess.run(
+        [sys.executable, "-c", code_err],
+        cwd=str(REPO_ROOT),
+        env=env_missing,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_err.returncode == 0, proc_err.stderr
+
+    # 2. If GalaxySDK is installed on this machine, verify load_gxipy() auto-resolves GALAXY_GENICAM_ROOT
+    sdk_genicam = pathlib.Path(r"C:\Program Files\Daheng Imaging\GalaxySDK\GenICam")
+    if sdk_genicam.is_dir():
+        code_real = """
+import os
+from lf_common.camera import load_gxipy, GX_PIXEL_FORMAT_MONO12, GX_DS_BUFFER_NEWEST_ONLY
+assert "GALAXY_GENICAM_ROOT" not in os.environ
+gx = load_gxipy()
+assert os.environ.get("GALAXY_GENICAM_ROOT", "").endswith("GenICam")
+assert gx.GxPixelFormatEntry.MONO12 == GX_PIXEL_FORMAT_MONO12
+assert gx.GxDSStreamBufferHandlingModeEntry.NEWEST_ONLY == GX_DS_BUFFER_NEWEST_ONLY
+# Verify real EnumFeature.set strictly rejects str with ParameterTypeError
+feat = gx.EnumFeature.__new__(gx.EnumFeature)
+try:
+    feat.set("MONO12")
+except gx.ParameterTypeError:
+    pass
+else:
+    raise AssertionError("Expected real EnumFeature.set('MONO12') to raise ParameterTypeError")
+"""
+        proc_real = subprocess.run(
+            [sys.executable, "-c", code_real],
+            cwd=str(REPO_ROOT),
+            env=env_missing,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc_real.returncode == 0, proc_real.stderr
+
+
+def test_ambiguous_model_contains_fails_fast_and_mla_sn_resolution():
+    devs_a = [
+        {"index": 1, "sn": "CFR24070004", "model_name": "MARS-6500-18GTM-TF"},
+        {"index": 2, "sn": "CFR24070002", "model_name": "MARS-6500-18GTM-TF"},
+    ]
+    devs_b = list(reversed(devs_a))
+
+    for devs in (devs_a, devs_b):
+        with pytest.raises(RuntimeError, match="Multiple cameras.*CFR24070004.*CFR24070002|Multiple cameras.*CFR24070002.*CFR24070004"):
+            _select_device_from_list(devs, model_contains="MARS")
+
+        sn_9 = resolve_mars_serial(mla_block=9, rig_cfg={"camera": {"sn": "CFR24070004", "mla_block_p": 13}})
+        sn_13 = resolve_mars_serial(mla_block=13, rig_cfg={"camera": {"sn": "CFR24070002", "mla_block_p": 9}})
+        assert sn_9 == "CFR24070002"
+        assert sn_13 == "CFR24070004"
+        assert _select_device_from_list(devs, serial=sn_9)["sn"] == "CFR24070002"
+        assert _select_device_from_list(devs, serial=sn_13)["sn"] == "CFR24070004"
