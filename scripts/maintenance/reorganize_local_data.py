@@ -415,28 +415,53 @@ def _assert_no_nested_reparse(path: Path) -> None:
 def _staging_lock(staging_dir: Path) -> Iterator[Path]:
     staging_abs = _assert_safe_dir_base(staging_dir, "staging_dir")
     lock_path = staging_abs / LOCK_FILENAME
-    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
-    try:
-        fd = os.open(str(lock_path), flags)
-    except FileExistsError as exc:
-        holder = ""
-        try:
-            holder = lock_path.read_text(encoding="utf-8", errors="replace").strip()
-        except OSError:
-            pass
-        raise RuntimeError(
-            f"Staging lock already held at {lock_path}" + (f" ({holder})" if holder else "")
-        ) from exc
+    if os.path.lexists(lock_path) and is_reparse_point(lock_path):
+        raise RuntimeError(f"Refusing reparse point lock file: {lock_path}")
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o666)
+    locked = False
     try:
         try:
-            payload = json.dumps({"pid": os.getpid(), "acquired_at_utc": format_utc(utc_now())}) + "\n"
-            os.write(fd, payload.encode("utf-8"))
-        finally:
-            os.close(fd)
+            if os.name == "nt":
+                import msvcrt
+
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            locked = True
+        except OSError as exc:
+            holder = ""
+            try:
+                holder = lock_path.read_text(encoding="utf-8", errors="replace").strip()
+            except OSError:
+                pass
+            raise RuntimeError(
+                f"Staging lock already held at {lock_path}" + (f" ({holder})" if holder else "")
+            ) from exc
+
+        payload = json.dumps({"pid": os.getpid(), "acquired_at_utc": format_utc(utc_now())}) + "\n"
+        os.ftruncate(fd, 0)
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.write(fd, payload.encode("utf-8"))
         yield lock_path
     finally:
+        if locked:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
         try:
-            lock_path.unlink(missing_ok=True)
+            os.close(fd)
         except OSError:
             pass
 
@@ -1390,6 +1415,24 @@ def _reconstruct_item_paths(
     return orig_path, staged_path
 
 
+def _append_history_once(manifest: dict[str, Any], record: dict[str, Any]) -> None:
+    history = manifest.setdefault("history", [])
+    key = (
+        norm_rel(str(record.get("rel_path", ""))),
+        str(record.get("staged_at_utc", "")),
+        str(record.get("status", "")),
+    )
+    for existing in history:
+        ex_key = (
+            norm_rel(str(existing.get("rel_path", ""))),
+            str(existing.get("staged_at_utc", "")),
+            str(existing.get("status", "")),
+        )
+        if ex_key == key:
+            return
+    history.append(record)
+
+
 def _reconcile_manifest(
     manifest: dict[str, Any],
     staging_dir: Path,
@@ -1397,7 +1440,7 @@ def _reconcile_manifest(
     *,
     mutate: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bool]:
-    """Reconcile any crash-interrupted 'staging_pending' or 'restoring' entries against disk state."""
+    """Reconcile any crash-interrupted 'staging_pending', 'restoring', or 'purging' entries against disk state."""
     staging_payload = staging_dir / "payload"
     active_staged: list[dict[str, Any]] = []
     remaining_items: list[dict[str, Any]] = []
@@ -1470,14 +1513,36 @@ def _reconcile_manifest(
                     "issue": "conflict_both_exist" if (src_exists and dst_exists) else "missing_both",
                 })
                 remaining_items.append(entry)
+        elif status == "purging":
+            if not os.path.lexists(staged_path):
+                changed = True
+                if mutate:
+                    _append_history_once(
+                        manifest,
+                        {
+                            **entry,
+                            "status": "purged",
+                            "action": "purged",
+                            "action_at_utc": entry.get("action_at_utc", format_utc(utc_now())),
+                        },
+                    )
+            else:
+                reverted = dict(entry)
+                reverted["status"] = "staged"
+                active_staged.append(reverted)
+                remaining_items.append(reverted)
+                changed = True
         elif status in ("restored", "purged"):
             changed = True
             if mutate:
-                manifest.setdefault("history", []).append({
-                    **entry,
-                    "action": status,
-                    "action_at_utc": entry.get("action_at_utc", format_utc(utc_now())),
-                })
+                _append_history_once(
+                    manifest,
+                    {
+                        **entry,
+                        "action": status,
+                        "action_at_utc": entry.get("action_at_utc", format_utc(utc_now())),
+                    },
+                )
         else:
             anomalies.append({
                 "rel_path": entry.get("rel_path"),
@@ -1574,6 +1639,11 @@ def apply_staging(
                 moved.append(record)
     finally:
         if created_staging and os.path.lexists(staging_dir):
+            if not (staging_dir / "TRASH_MANIFEST.json").exists() and not (staging_dir / "payload").exists():
+                try:
+                    (staging_dir / LOCK_FILENAME).unlink(missing_ok=True)
+                except OSError:
+                    pass
             try:
                 staging_dir.rmdir()
             except OSError:
@@ -1777,6 +1847,9 @@ def purge_expired(
         for it, sp in validated_targets:
             _, sp = _reconstruct_item_paths(it, approved_root, staging_payload)
             _assert_no_nested_reparse(sp)
+            it["status"] = "purging"
+            _save_manifest(staging_dir, manifest)
+
             if os.path.lexists(sp):
                 if sp.is_dir():
                     shutil.rmtree(sp)
@@ -1793,7 +1866,7 @@ def purge_expired(
                 existing for existing in manifest["items"]
                 if norm_rel(existing.get("rel_path", "")) != norm_rel(it["rel_path"])
             ]
-            manifest.setdefault("history", []).append(purged_record)
+            _append_history_once(manifest, purged_record)
             _save_manifest(staging_dir, manifest)
             purged.append(purged_record)
 

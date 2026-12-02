@@ -412,6 +412,59 @@ def test_configure_mars_mono12_raw_device_strict_int_enums_and_readback():
         configure_mars_mono12(raw_bad, exp_ms=20.0)
 
 
+def test_configure_mars_mono12_requires_pixel_format_on_mock_and_raw_device():
+    # 1. MockCameraBackend with PixelFormat unimplemented / removed
+    be = MockCameraBackend(pixel_format="Mono8", shape=(16, 16))
+    be.open(serial="MOCK-CFR24070004")
+    be._features.pop("PixelFormat")
+    assert be.is_implemented("PixelFormat") is False
+    with pytest.raises(RuntimeError, match="does not implement required PixelFormat"):
+        configure_mars_mono12(be, exp_ms=20.0)
+    be.close()
+
+    # 2. Raw gxipy-like device lacking PixelFormat attribute
+    class _StubFeat:
+        def __init__(self, val, implemented=True, readable=True):
+            self.val = val
+            self._impl = implemented
+            self._read = readable
+
+        def is_implemented(self) -> bool:
+            return self._impl
+
+        def is_readable(self) -> bool:
+            return self._read
+
+        def get(self):
+            return self.val
+
+        def set(self, v) -> None:
+            self.val = v
+
+    class _RawWithoutPixelFormat:
+        def __init__(self):
+            self.DeviceModelName = _StubFeat("MARS-6500-18GTM-TF")
+            self.DeviceSerialNumber = _StubFeat("CFR24070004")
+            self.Width = _StubFeat(9344)
+            self.Height = _StubFeat(7000)
+            self.ExposureTime = _StubFeat(20000.0)
+
+    with pytest.raises(RuntimeError, match="does not implement required PixelFormat"):
+        configure_mars_mono12(_RawWithoutPixelFormat(), exp_ms=20.0)
+
+    # 3. Raw device where PixelFormat exists but is_implemented() == False
+    raw_unimpl = _RawWithoutPixelFormat()
+    raw_unimpl.PixelFormat = _StubFeat((0x01100005, "Mono12"), implemented=False)
+    with pytest.raises(RuntimeError, match="does not implement required PixelFormat"):
+        configure_mars_mono12(raw_unimpl, exp_ms=20.0)
+
+    # 4. Raw device where PixelFormat is implemented but not readable for verification
+    raw_unread = _RawWithoutPixelFormat()
+    raw_unread.PixelFormat = _StubFeat((0x01100005, "Mono12"), implemented=True, readable=False)
+    with pytest.raises(RuntimeError, match="not readable"):
+        configure_mars_mono12(raw_unread, exp_ms=20.0)
+
+
 def test_load_gxipy_resolves_genicam_root_and_real_sdk_enum_if_installed(tmp_path: pathlib.Path):
     import os
 

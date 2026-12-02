@@ -218,7 +218,8 @@ def test_apply_requires_confirm_and_full_stage_status_restore_purge_roundtrip(tm
     t0 = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
     res = rld.apply_staging(repo, staging, retention_days=14, now=t0)
     assert res["staged_count"] >= 6
-    assert not (staging / rld.LOCK_FILENAME).exists()
+    with rld._staging_lock(staging):
+        pass
 
     # Protected items remain untouched in place; staged items moved to staging.
     assert paths["v2_file"].exists()
@@ -381,8 +382,9 @@ def test_crash_mid_batch_2nd_item_permission_error_status_restore_and_retry(
     with pytest.raises(PermissionError, match="2nd payload item"):
         rld.apply_staging(repo, staging, retention_days=14, now=t0)
 
-    # Lock must be cleaned up even on failure.
-    assert not (staging / rld.LOCK_FILENAME).exists()
+    # Kernel lock must be released even on failure.
+    with rld._staging_lock(staging):
+        pass
 
     # Manifest must exist immediately with 1st item staged and 2nd item staging_pending.
     mf_path = staging / "TRASH_MANIFEST.json"
@@ -432,7 +434,8 @@ def test_crash_mid_batch_2nd_item_permission_error_status_restore_and_retry(
     monkeypatch.setattr(rld.os, "replace", _fail_second_restore_replace)
     with pytest.raises(PermissionError, match="2nd restore item"):
         rld.restore_items(staging, root=repo)
-    assert not (staging / rld.LOCK_FILENAME).exists()
+    with rld._staging_lock(staging):
+        pass
     mid_restore_manifest = json.loads(mf_path.read_text(encoding="utf-8"))
     assert mid_restore_manifest["history"][-1]["status"] == "restored"
     assert any(it["status"] == "restoring" for it in mid_restore_manifest["items"])
@@ -512,7 +515,301 @@ def test_lockfile_blocks_concurrent_second_writer(tmp_path: Path) -> None:
         with pytest.raises(RuntimeError, match="Staging lock already held"):
             rld.purge_expired(staging, confirm_purge=True, now=t0 + timedelta(days=15), root=repo)
 
-    assert not (staging / rld.LOCK_FILENAME).exists()
+    # Lock is released on context exit without requiring unlink.
+    with rld._staging_lock(staging):
+        pass
+
+
+def test_crash_os_exit_leaves_lockfile_but_allows_fresh_status_and_restore(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    staging = tmp_path / "staging"
+    repo.mkdir()
+    _build_synthetic_repo(repo)
+    repo_root = Path(__file__).resolve().parents[1]
+
+    crash_code = (
+        "import os\n"
+        "from pathlib import Path\n"
+        "from scripts.maintenance import reorganize_local_data as rld\n"
+        "real_replace = os.replace\n"
+        "def _crash_after_first_payload(src, dst):\n"
+        "    real_replace(src, dst)\n"
+        "    if not Path(src).name.startswith('.'):\n"
+        "        os._exit(37)\n"
+        "rld.os.replace = _crash_after_first_payload\n"
+        f"rld.apply_staging(Path(r'{str(repo)}'), Path(r'{str(staging)}'))\n"
+    )
+    crash_proc = subprocess.run(
+        [sys.executable, "-B", "-c", crash_code],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert crash_proc.returncode == 37
+    assert (staging / rld.LOCK_FILENAME).exists()
+
+    st_proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--status",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert st_proc.returncode == 0, st_proc.stderr
+    assert "staged=1 " in st_proc.stdout
+
+    restore_proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--restore",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert restore_proc.returncode == 0, restore_proc.stderr
+    assert "restored 1 item(s)" in restore_proc.stdout
+    assert rld.get_status(staging, root=repo)["staged_count"] == 0
+
+
+def test_live_subprocess_lock_blocks_concurrent_cli_apply_restore_purge(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    staging = tmp_path / "staging"
+    repo.mkdir()
+    _build_synthetic_repo(repo)
+    repo_root = Path(__file__).resolve().parents[1]
+
+    t0 = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
+    rld.apply_staging(repo, staging, retention_days=14, now=t0)
+
+    holder_code = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from scripts.maintenance import reorganize_local_data as rld\n"
+        f"with rld._staging_lock(Path(r'{str(staging)}')):\n"
+        "    print('LOCKED', flush=True)\n"
+        "    sys.stdin.readline()\n"
+    )
+    holder = subprocess.Popen(
+        [sys.executable, "-B", "-c", holder_code],
+        cwd=repo_root,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout is not None
+        ready = holder.stdout.readline().strip()
+        assert ready == "LOCKED"
+
+        for extra_flags in (
+            ["--apply", "--confirm-stage"],
+            ["--restore"],
+            ["--purge-expired", "--confirm-purge"],
+        ):
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "scripts.maintenance.reorganize_local_data",
+                    "--root",
+                    str(repo),
+                    "--staging-dir",
+                    str(staging),
+                    *extra_flags,
+                ],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            assert proc.returncode != 0
+            assert "Staging lock already held" in (proc.stderr + proc.stdout)
+    finally:
+        if holder.stdin is not None:
+            holder.stdin.write("release\n")
+            holder.stdin.flush()
+        holder.wait(timeout=5)
+        assert holder.returncode == 0
+
+    after_proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--restore",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert after_proc.returncode == 0, after_proc.stderr
+    assert rld.get_status(staging, root=repo)["staged_count"] == 0
+
+
+def test_purge_manifest_write_failure_reconciles_purging_and_preserves_siblings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = tmp_path / "repo"
+    staging = tmp_path / "staging"
+    repo.mkdir()
+    repo_root = Path(__file__).resolve().parents[1]
+
+    # Stage 2 items with short retention (1 day), then 1 sibling item with longer retention (14 days).
+    exp1 = repo / "tmp/mer3_20261116_check/a.npz"
+    exp2 = repo / "tmp/a1003_disk_20261125/b.log"
+    for p, data in ((exp1, b"EXP1"), (exp2, b"EXP2")):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+
+    t0 = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
+    res_exp = rld.apply_staging(repo, staging, retention_days=1, now=t0)
+    assert res_exp["staged_count"] == 2
+
+    sib = repo / "tmp/mer3_warm_raw_reference/keep_me.bin"
+    sib.parent.mkdir(parents=True, exist_ok=True)
+    sib.write_bytes(b"SIBLING_DATA")
+    res_sib = rld.apply_staging(repo, staging, retention_days=14, now=t0)
+    assert res_sib["staged_count"] == 1
+
+    t_mid = t0 + timedelta(days=2)
+    real_save = rld._save_manifest
+    save_calls = 0
+
+    def _fail_post_delete_save(sdir: Path, manifest: dict) -> None:
+        nonlocal save_calls
+        save_calls += 1
+        # Call 1 persists pre-delete status="purging" for 1st expired item;
+        # Call 2 occurs right after deleting 1st item's payload.
+        if save_calls == 2:
+            raise OSError("Simulated disk full / OSError after 1st payload delete")
+        return real_save(sdir, manifest)
+
+    monkeypatch.setattr(rld, "_save_manifest", _fail_post_delete_save)
+    with pytest.raises(OSError, match="Simulated disk full"):
+        rld.purge_expired(staging, confirm_purge=True, now=t_mid, root=repo)
+    monkeypatch.undo()
+
+    # On disk: 1st expired item is in 'purging' with payload gone; 2nd expired & sibling remain 'staged'.
+    raw_mf = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    assert any(it["status"] == "purging" for it in raw_mf["items"])
+    assert len(raw_mf["history"]) == 0
+
+    # --status shows 0 anomalies, 1st reconciled as purged, 2nd still expired & staged, sibling active.
+    st = rld.get_status(staging, now=t_mid, root=repo)
+    assert st["pending_anomalies"] == []
+    assert st["staged_count"] == 2
+    assert st["expired_count"] == 1
+    assert st["active_count"] == 1
+    st_cli = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--status",
+            "--now-utc",
+            rld.format_utc(t_mid),
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert st_cli.returncode == 0, st_cli.stderr
+    assert "anomaly" not in st_cli.stdout.lower()
+    assert "staged=2 " in st_cli.stdout
+
+    # Retry --purge-expired --confirm-purge succeeds with 0 duplicate history entries.
+    retry_proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--purge-expired",
+            "--confirm-purge",
+            "--now-utc",
+            rld.format_utc(t_mid),
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert retry_proc.returncode == 0, retry_proc.stderr
+    assert "purged=1" in retry_proc.stdout
+
+    mf_after = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    purged_rels = [h["rel_path"] for h in mf_after["history"] if h["status"] == "purged"]
+    assert len(purged_rels) == 2
+    assert len(set(purged_rels)) == 2
+
+    # Also verify pre-delete 'purging' state with payload still on disk reverts to 'staged'.
+    assert len(mf_after["items"]) == 1
+    mf_after["items"][0]["status"] = "purging"
+    rld._save_manifest(staging, mf_after)
+    st_pre_del = rld.get_status(staging, now=t_mid, root=repo)
+    assert st_pre_del["pending_anomalies"] == []
+    assert st_pre_del["staged_count"] == 1
+
+    # Sibling non-expired item remains intact and restorable via --restore.
+    restore_proc = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--restore",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert restore_proc.returncode == 0, restore_proc.stderr
+    assert sib.exists() and sib.read_bytes() == b"SIBLING_DATA"
+    assert rld.get_status(staging, now=t_mid, root=repo)["staged_count"] == 0
 
 
 def test_ancestor_junction_blocks_apply_restore_and_purge(tmp_path: Path) -> None:

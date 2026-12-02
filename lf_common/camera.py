@@ -1193,8 +1193,9 @@ def configure_mars_mono12(
         else GX_DS_BUFFER_NEWEST_ONLY
     )
 
-    if _backend_is_implemented(cam, "PixelFormat"):
-        _backend_set(cam, "PixelFormat", mono12_enum)
+    if not _backend_is_implemented(cam, "PixelFormat"):
+        raise RuntimeError("Camera does not implement required PixelFormat for Mono12 profile")
+    _backend_set(cam, "PixelFormat", mono12_enum)
     if _backend_is_implemented(cam, "BlackLevelAuto"):
         _backend_set(cam, "BlackLevelAuto", auto_off)
     if _backend_is_implemented(cam, "BlackLevel"):
@@ -1254,10 +1255,18 @@ def configure_mars_mono12(
             snapped_ms = max(10.0, round(cur_ms / 10.0) * 10.0)
             cam.set_feature("ExposureTime", float(snapped_ms * 1000.0))
 
-    if _backend_is_implemented(cam, "PixelFormat"):
+    if not _backend_is_implemented(cam, "PixelFormat"):
+        raise RuntimeError("Camera does not implement required PixelFormat for Mono12 profile")
+    if not isinstance(cam, CameraBackend):
+        px_feat = getattr(cam, "PixelFormat", None)
+        if px_feat is not None and hasattr(px_feat, "is_readable") and not px_feat.is_readable():
+            raise RuntimeError("PixelFormat feature is not readable for Mono12 verification")
+    try:
         px_readback = _backend_get(cam, "PixelFormat")
-        if not _is_mono12_readback(px_readback, mono12_enum):
-            raise RuntimeError(f"PixelFormat verification failed: expected Mono12 ({hex(mono12_enum)}), got {px_readback!r}")
+    except Exception as exc:
+        raise RuntimeError(f"PixelFormat readback failed: {exc}") from exc
+    if not _is_mono12_readback(px_readback, mono12_enum):
+        raise RuntimeError(f"PixelFormat verification failed: expected Mono12 ({hex(mono12_enum)}), got {px_readback!r}")
 
     actual_exp_ms = (
         round(float(_backend_get(cam, "ExposureTime")) / 1000.0, 3)
