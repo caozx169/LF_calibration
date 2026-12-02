@@ -3,9 +3,7 @@
 - **M1 Initial Scan (UTC)**: `2026-12-02T17:48:17Z`
 - **Cross-Repo Reclassification (UTC)**: `2026-12-02T18:12:17Z`
 - **Logical Reparse-Excluded Scan (UTC)**: `2026-12-02T18:10:00Z` (Astra Stage 1 verification, re-verified read-only)
-- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
-- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
-- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
+- **Stage 2 Narrowed Dry-Run Verification (UTC)**: `2026-12-02T20:21:17Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=32`, `bytes=6,374,744,581` / `5.9369 GiB`, `files=883`, `conflicts=0`, `skipped_reparse=41`)
 - **Units**: Binary GiB (`1 GiB = 1,073,741,824 B`) and exact bytes (`B`).
 
 ## 1. Root Volume Summary (Logical Sizes Excluding Directory Reparse Points)
@@ -25,29 +23,36 @@
 
 | Tier | Dirs | Total Bytes | Total GiB | Untracked Bytes | Files | Untracked Files |
 |---|---:|---:|---:|---:|---:|---:|
-| `SAFE_DELETE` | 14 | 1,628,562,619 | 1.52 | 1,606,791,600 | 1,174 | 1,139 |
+| `SAFE_DELETE` | 13 | 663,262,679 | 0.62 | 641,491,660 | 278 | 243 |
 | `CROSS_REPO_LFDISP_NL` | 10 | 26,083,490,628 | 24.29 | 26,083,490,628 | 13,640 | 13,640 |
 | `MERGE_OR_RENAME` | 5 | 1,411,806,539 | 1.31 | 1,411,804,866 | 378 | 377 |
-| `COLD_ARCHIVE` | 40 | 213,664,942,470 | 198.99 | 213,664,942,470 | 64,831 | 64,831 |
+| `COLD_ARCHIVE` | 41 | 214,630,242,410 | 199.89 | 214,630,242,410 | 65,727 | 65,727 |
 | `KEEP_IN_PLACE` | 49 | 22,638,092,468 | 21.08 | 22,612,779,106 | 3,174 | 2,972 |
 
 ## 3. Mandatory Protections & Surgical Carve-Outs
 
-- **Git-tracked exclusions**: Pre-merge `master` (`c6ce6bd`): `archive/` (`162`), `outputs/` (`76`), `output/` (`1` PDF); Post-Commit-5 (`95e657f`): `archive/` (`297`), `outputs/` (`77`, including relocated `outputs/calibration-boards/checkerboard_1000x700mm_9x6_grid100mm.pdf`, SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb`), `output/` (`0` tracked, `/output/` gitignored). Tracked files are NEVER moved or deleted by local data cleanup.
+- **Git-tracked exclusions**: Pre-merge `master` (`c6ce6bd`): `archive/` (`162`), `outputs/` (`76`), `output/` (`1` PDF); Post-Commit-5 (`95e657f`): `archive/` (`297`), `outputs/` (`77`, including relocated `outputs/calibration-boards/checkerboard_1000x700mm_9x6_grid100mm.pdf`, SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb`), `output/` (`0` tracked, `/output/` gitignored). Tracked files are NEVER moved or deleted by local data cleanup, and `--apply` / `build_plan()` fail closed if `git ls-files` fails.
 - **Registry V2 dependencies (`79` total = `74` in `runs/` + `5` in `docs/calibration/evidence/`)**: The `74` V2 files in `runs/` consist of **`58` `.json` + `16` `.csv`** (`42,054,940 B` / `40.11 MiB`) across `runs/calibration/` (`73`) and `runs/mer3_7x7_20261012_center_validation/` (`1`); the `5` tracked docs V2 sources reside under `docs/calibration/evidence/<subdir>/` (moved from `experiments/<subdir>/` in `95e657f`). All 74 `runs/` files and their ancestor directories are strictly protected.
 - **ER-16 (`runs/mars65_20261015_apertures/`)**: Entire directory tree protected (`63` files, `3,305,496,796 B` / `3.08 GiB`), containing **`50` Mono8 `.raw` files** (`10` each at `F2.8`, `F4`, `F5.6`, `F8`, `F16`).
-- **Diagnostic summary carve-out (`tmp/lfdisp_causes/summary_pred_old_new.txt`)**: Exact size **`4,425 B`**, cited by `docs/pipeline/asset_contracts.md:77`. Protected when staging the rest of `tmp/lfdisp_causes/`.
+- **`tmp/lfdisp_causes` (`COLD_ARCHIVE`) & diagnostic summary carve-out (`tmp/lfdisp_causes/summary_pred_old_new.txt`)**: Top-level `tmp/lfdisp_causes` is classified as `COLD_ARCHIVE` so all `59` `.py` analysis scripts (`analyze_causes.py`, `analyze_mask_validity.py`, `cloud_metric_proto.py`, etc.), `.md`/`.txt` summaries (including `summary_pred_old_new.txt` `4,425 B`, cited by `docs/pipeline/asset_contracts.md:77`, kept `KEEP_IN_PLACE`), JSON/JSONL, and plots (`260` files, `58,477,970 B`) are preserved. Only `8` verified binary cache targets (`636` `.tif`/`.npz`/`.pyc` files, `906,821,970 B`) inside `tmp/lfdisp_causes` are eligible for `SAFE_DELETE`.
 - **`CROSS_REPO_LFDISP_NL` (`10` dirs, `26,083,490,628 B` / `24.29 GiB`, `13,640` files)**: Protected from `SAFE_DELETE`; includes `tmp/lfdisp_nlsynth/p2/dist_final.jpg` (`687,674 B`, sole local copy after Fit1 deletion), 7 `2026-11-29` external PBR/BRDF/mesh downloads (`dl_pbrt`, `dl_objaverse`, `dl_merl`, `mt_ext`, `dl_rii`, `dl_pb`, `dl_meta`), `tmp/mla13_artifact_ft_review`, and `tmp/nl_render_takeover`.
-- **Active Nov 30–Dec 02 directories (`KEEP_IN_PLACE`) with 3 `.tar` carve-outs**: All Nov 30–Dec 02 directories remain `KEEP_IN_PLACE`, EXCEPT 3 exact `.tar` archives in `runs/20261201_dual_analysis/cache/` totaling **`4,826,419,200 B`** (`4.495 GiB`) with member-by-member SHA-256 parity verified against unpacked files:
-  - `runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar` (`179,097,600 B`, SHA-256 parity **`194/194`**)
-  - `runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar` (`2,385,899,520 B`, SHA-256 parity **`219/219`**)
-  - `runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar` (`2,261,422,080 B`, SHA-256 parity **`216/216`**)
+- **Active Nov 30–Dec 02 directories (`KEEP_IN_PLACE`) with 3 `.tar` carve-outs**: All Nov 30–Dec 02 directories remain `KEEP_IN_PLACE`, EXCEPT 3 exact `.tar` archives in `runs/20261201_dual_analysis/cache/` totaling **`4,826,419,200 B`** (`4.495 GiB`). Before marking them `SAFE_DELETE`, `build_plan()` verifies unpacked sibling directory existence and member path/size parity (`--apply` additionally verifies member SHA-256 parity), downgrading any missing or mismatched `.tar` to `KEEP_IN_PLACE`:
+  - `runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar` (`179,097,600 B`, `chunk1/`, **`194/194`** verified)
+  - `runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar` (`2,385,899,520 B`, `chunk2_13x13/`, **`219/219`** verified)
+  - `runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar` (`2,261,422,080 B`, `chunk2_9x9/`, **`216/216`** verified)
 
 ## 4. `SAFE_DELETE` Candidates (Subject to Precedence & Carve-Outs)
 
 | Target | Scope | Untracked Bytes | Notes |
 |---|---|---:|---|
-| `tmp/lfdisp_causes` | Unprotected files only (preserve summary_pred_old_new.txt 4,425 B) | 965,299,940 | 896 total files |
+| `tmp/lfdisp_causes/zproj_maskvalid` | Verified binary `.tif` cache only | 670,098,000 | 213 `_z_proj.tif` files |
+| `tmp/lfdisp_causes/objects/v4_pred_1222.npz` | Exact binary `.npz` cache file | 156,131,219 | 1 file |
+| `tmp/lfdisp_causes/objects/seeds` | Verified binary `.npz` cache only | 77,034,297 | 55 `.npz` files |
+| `tmp/lfdisp_causes/gt_inconsistent_masks` | Verified binary `.npz` cache only | 2,032,046 | 203 `.npz` files |
+| `tmp/lfdisp_causes/objects/masks` | Verified binary `.npz` cache only | 608,511 | 55 `.npz` files |
+| `tmp/lfdisp_causes/objects/final/masks` | Verified binary `.npz` cache only | 455,423 | 54 `.npz` files |
+| `tmp/lfdisp_causes/objects/final_v2/masks` | Verified binary `.npz` cache only | 455,423 | 54 `.npz` files |
+| `tmp/lfdisp_causes/objects/claim_review_tmp/__pycache__` | Python bytecode cache | 7,051 | 1 `.pyc` file |
 | `tmp/mer3_20261116_check` | Full directory (unreferenced tmp/scratch) | 32,641,080 | 36 total files |
 | `tmp/lfdisp_research` | Full directory (unreferenced tmp/scratch) | 1,294,747 | 6 total files |
 | `tmp/a1003_disk_20261125` | Full directory (unreferenced tmp/scratch) | 126,008 | 8 total files |
@@ -61,9 +66,9 @@
 | `archive/diagnostics_202605` | Unprotected untracked files only (preserve git-tracked files) | 518,124,914 | 19 total files |
 | `archive/debug_probes_202605` | Unprotected untracked files only (preserve git-tracked files) | 88,927,656 | 29 total files |
 | `archive/pointboard_probe` | Unprotected untracked files only (preserve git-tracked files) | 127,093 | 24 total files |
-| `runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar` | Exact `.tar` file carve-out | 179,097,600 | SHA-256 parity 194/194 |
-| `runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar` | Exact `.tar` file carve-out | 2,385,899,520 | SHA-256 parity 219/219 |
-| `runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar` | Exact `.tar` file carve-out | 2,261,422,080 | SHA-256 parity 216/216 |
+| `runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar` | Exact `.tar` file carve-out | 179,097,600 | Verified against `chunk1/` (194/194) |
+| `runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar` | Exact `.tar` file carve-out | 2,385,899,520 | Verified against `chunk2_13x13/` (219/219) |
+| `runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar` | Exact `.tar` file carve-out | 2,261,422,080 | Verified against `chunk2_9x9/` (216/216) |
 
 ## 5. `CROSS_REPO_LFDISP_NL` Groups (`10` Directories)
 
@@ -84,7 +89,7 @@
 | `outputs/p16gen2_color_20261110` | 28,100,574 | 103 | Untracked: 28,100,574 B |
 | `outputs/01a16264-7c8a-7332-91f1-e96782515731` | 6,270,586 | 58 | Untracked: 6,270,586 B |
 
-## 7. `COLD_ARCHIVE` (`40` Directories — Top 15 by Size)
+## 7. `COLD_ARCHIVE` (`41` Directories — Top 16 by Size)
 
 | Path | M1 Raw Bytes | Files | Notes |
 |---|---:|---:|---|
@@ -94,6 +99,7 @@
 | `runs/mer3_7x7_20261116` | 4,646,405,692 | 687 | Logical excl. junctions: 2,719,234,172 B (592 files) |
 | `runs/mer3_7x7_20261010` | 3,353,483,658 | 87 |  |
 | `runs/20261019_circle_disparity` | 2,820,200,274 | 565 |  |
+| `tmp/lfdisp_causes` | 965,299,940 | 896 | Preserves 59 `.py` scripts, `.md`/`.txt` summaries (incl. `summary_pred_old_new.txt`), JSON/JSONL, plots; 8 binary cache items (`906,821,970 B` / `636` files) staged by `SAFE_DELETE` |
 | `runs/mer3_7x7_20261110` | 905,588,763 | 349 |  |
 | `runs/presentation_demo` | 595,321,788 | 8,592 | Logical excl. node_modules junction: 253,798,753 B (64 files) |
 | `runs/mer3_7x7_20261012_batch` | 522,721,470 | 140 |  |
@@ -106,4 +112,4 @@
 
 ## 8. Execution Policy
 
-Use `scripts/maintenance/reorganize_local_data.py` (defaults to `--dry-run`). Staging requires explicit `--apply --confirm-stage` and uses same-volume `os.replace` into `D:\BBNC\_trash_staging\20261202\` with `TRASH_MANIFEST.json`, `README.md`, `--status`, `--restore`, and `--purge-expired --confirm-purge`.
+Use `scripts/maintenance/reorganize_local_data.py` (defaults to `--dry-run`, mutually exclusive with `--apply`/`--status`/`--restore`/`--purge-expired`). Staging requires explicit `--apply --confirm-stage`, acquires `.reorganize.lock`, uses write-ahead incremental `TRASH_MANIFEST.json` persistence, enforces fail-closed `git ls-files`, validates reconstructed `(root, rel_path)` / `(payload, rel_path)` boundaries and full ancestor reparse-point checks across apply/restore/purge, and moves targets via same-volume `os.replace` into `D:\BBNC\_trash_staging\20261202\`.

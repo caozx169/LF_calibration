@@ -6,7 +6,7 @@
 
 ## 1. Phase 2 Merge Status and Fast-Forward Gates
 
-Phase 2 merged `pre-refactor-merge-20261202` (`c6ce6bd`) into `refactor/repo-cleanup` at commit `cf13d31`, and all subsequent refactors (`e2526a1`, `62f783e`, `87838a3`, `95e657f`, and Commit 6) sit strictly ahead of `c6ce6bd`. Because `master` is an ancestor of `refactor/repo-cleanup`, merging back to `master` is a pure fast-forward (`--ff-only`) once all four gates pass.
+Phase 2 merged `pre-refactor-merge-20261202` (`c6ce6bd`) into `refactor/repo-cleanup` at commit `cf13d31`, and all subsequent refactors (`e2526a1`, `62f783e`, `87838a3`, `95e657f`, `e81195b`, `3320170`, and Commit 8) sit strictly ahead of `c6ce6bd`. Because `master` is an ancestor of `refactor/repo-cleanup`, merging back to `master` is a pure fast-forward (`--ff-only`) once all four gates pass.
 
 ### The 4 Required Fast-Forward Gates
 
@@ -16,10 +16,10 @@ Phase 2 merged `pre-refactor-merge-20261202` (`c6ce6bd`) into `refactor/repo-cle
 2. **Clean `refactor/repo-cleanup` Worktree**:
    - `refactor/repo-cleanup` contains `pre-refactor-merge-20261202` and `git status --short` is clean.
 3. **Full Offline Suite and Native `pre-commit` Checks**:
-   - `pytest -v` passes (`118+` passed).
+   - `pytest -v` passes (`134` passed).
    - Native `errata_check.py`, `doc_state_check.py`, and `registry_check.py` pass without `--no-verify`.
-4. **`6.2 astra` Stage 2 Final Audit Approval**:
-   - `6.2 astra` explicitly approves after auditing `git diff pre-refactor-merge-20261202..HEAD -- docs/calibration/ AGENTS.md` and confirming zero lost experimental conclusions, hardware facts, or errata entries.
+4. **`6.2 astra` Stage 2 Round 3 Final Audit Approval**:
+   - `6.2 astra` explicitly approves after verifying Stage 2 Round 2 remediation (`3320170` + Commit 8), auditing `git diff pre-refactor-merge-20261202..HEAD -- docs/calibration/ AGENTS.md`, and confirming zero lost experimental conclusions, hardware facts, or errata entries.
 
 ## 2. Pre-Merge Verification, Fast-Forward Merge, and Rollback Commands
 
@@ -88,16 +88,18 @@ All 15+1 `12/01–02` scripts and base rig/viewer tools in `scripts/tools/` are 
 
 ### Option A: Flat-Folder Deployment (Zero `pip install`, Verified Offline)
 
-Each refactored script in `scripts/tools/` checks `_HERE / "lf_common"` before climbing to a repo root. Copy the following items from `d:\BBNC\LF_calibration_v2` to `P16Gen2` (`C:\Users\Thinkpad\lidar_tools\` and `C:\Users\Thinkpad\zwo_eaf_sdk\`):
+Each refactored script in `scripts/tools/` checks `_HERE / "lf_common"` before climbing to a repo root. On `P16Gen2`, tools live in a two-directory flat layout (`C:\Users\Thinkpad\zwo_eaf_sdk\` for motor/limit tools and `C:\Users\Thinkpad\lidar_tools\` for viewers and capture scripts). Copy the following items from `d:\BBNC\LF_calibration_v2`:
 
-1. Copy `lf_common/` (including `lf_common/static/viewer_common.css` and `lf_common/static/viewer_common.js`) directly beside the flat `.py` scripts in BOTH `C:\Users\Thinkpad\lidar_tools\lf_common\` and `C:\Users\Thinkpad\zwo_eaf_sdk\lf_common\`.
-2. Copy updated `scripts/tools/*.py` and `scripts/tools/*.html` (`rgb_screen_calibrator.html`, `circle_depth_viewer.html`) to their corresponding flat folders (`rig_control.py` and `calibrate_rig_limits.py` in `zwo_eaf_sdk\`; viewers and capture tools in `lidar_tools\`; keep `rig_control.py` synced in `lidar_tools\` as well if imported directly there).
-3. Keep `C:\Users\Thinkpad\zwo_eaf_sdk\rig_devices.json` as the live field rig config. Only use `configs/rig_devices.p16gen2.snapshot.json` as a read-only reference snapshot (do NOT overwrite live `rig_devices.json` with the snapshot unless re-syncing calibrated limits).
+1. Copy the full `lf_common/` package (`__init__.py`, `camera.py`, `circle_target.py`, `io.py`, `rig.py`, `viewer.py`, `static/viewer_common.css`, `static/viewer_common.js`) directly beside the flat `.py` scripts in BOTH `C:\Users\Thinkpad\zwo_eaf_sdk\lf_common\` and `C:\Users\Thinkpad\lidar_tools\lf_common\`. Including `circle_target.py` (`TargetMeter`) makes `circle_depth_viewer.py` and `capture_circle_exposure_sequence.py` completely self-contained with zero dependency on `archive/`.
+2. Copy updated `scripts/tools/*.py` and `scripts/tools/*.html` (`rgb_screen_calibrator.html`, `circle_depth_viewer.html`) to their corresponding flat folders:
+   - `C:\Users\Thinkpad\zwo_eaf_sdk\`: `rig_control.py`, `calibrate_rig_limits.py`.
+   - `C:\Users\Thinkpad\lidar_tools\`: viewers, capture scripts, HTML assets, plus `calibrate_rig_limits.py` (imported by `capture_board_scan.py`, `capture_fov_lidar.py`, `capture_pupil_edge_sweep.py`, `fov_lidar_viewer.py`) and `rig_control.py` (if imported directly there).
+3. Keep `C:\Users\Thinkpad\zwo_eaf_sdk\rig_devices.json` as the live field rig config (and pass `--sn` / `--mla-block` when running dual-MARS tools so SN selection never depends on USB/GigE enumeration order). Only use `configs/rig_devices.p16gen2.snapshot.json` as a read-only reference snapshot (do NOT overwrite live `rig_devices.json` with the snapshot unless re-syncing calibrated limits).
 4. Verify no stale `lf_common.py` or old duplicate modules shadow the deployed package:
    ```powershell
    $env:PYTHONPATH = ""
    $env:PYTHONUTF8 = "1"
-   python -c "import lf_common, lf_common.rig, lf_common.camera; print(lf_common.__file__)"
+   python -c "import lf_common, lf_common.rig, lf_common.camera, lf_common.circle_target; print(lf_common.__file__)"
    ```
 
 ### Option B: Editable or Wheel Install into `LFDips_0326`
@@ -111,11 +113,11 @@ python -m pip wheel --no-deps --no-build-isolation -w dist .
 pip install --no-deps dist\lf_calibration-0.1.0-py3-none-any.whl
 ```
 
-If using Option B while old `zwo_eaf_sdk/` or `lidar_tools/` folders exist, ensure no stale `lf_common/` folder remains in `sys.path[0]` to avoid shadowing the wheel.
+The wheel bundles `lf_common/` (including `circle_target.py` and `static/*`), `algorithms/`, `configs/` (including `rig_devices.p16gen2.snapshot.json` and `sample_lists/*.txt`), and `pipelines/`. If using Option B while old `zwo_eaf_sdk/` or `lidar_tools/` folders exist, ensure no stale `lf_common/` folder remains in `sys.path[0]` to avoid shadowing the wheel.
 
 ## 4. 247 GB Local Data Cleanup Runbook (`reorganize_local_data.py`)
 
-`scripts/maintenance/reorganize_local_data.py` defaults to read-only `--dry-run` and strictly skips Windows directory junctions/reparse points (`41` skipped across `runs/` and `scratch/`). When staging `SAFE_DELETE` items, it uses zero-copy same-volume `os.replace` into `D:\BBNC\_trash_staging\20261202\` and writes `TRASH_MANIFEST.json` (+14-day `review_after_utc`) plus `README.md`.
+`scripts/maintenance/reorganize_local_data.py` defaults to read-only `--dry-run` (mutually exclusive with `--apply`, `--status`, `--restore`, and `--purge-expired`), fails closed if `git ls-files` errors on a tracked repo, and strictly skips Windows directory junctions/reparse points (`41` skipped across `runs/` and `scratch/`). When mutating `SAFE_DELETE` items, it acquires `.reorganize.lock` in `D:\BBNC\_trash_staging\20261202\`, persists write-ahead incremental state into `TRASH_MANIFEST.json` (`staging_pending` / `staged` / `restoring` / `restored` / `purged`) with disk reconciliation on status/retry, reconstructs `(approved_root, rel_path)` and `(payload, rel_path)` strictly, checks every ancestor directory for reparse points across apply/restore/purge, and uses zero-copy same-volume `os.replace` into `D:\BBNC\_trash_staging\20261202\` (+14-day `review_after_utc`) plus `README.md`.
 
 ### Step 1: Read-Only Dry-Run Audit
 
@@ -126,7 +128,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe scripts/maintenance/reorganize_local_
   --dry-run
 ```
 
-Expected clean summary before staging: `items=93`, `bytes=6,433,225,177` (`5.9914 GiB`), `files=1,143`, `conflicts=0`, `skipped_reparse=41`, `same_volume_with_staging=True`.
+Expected clean summary before staging: `items=32`, `bytes=6,374,744,581` (`5.9369 GiB`), `files=883`, `conflicts=0`, `skipped_reparse=41`, `same_volume_with_staging=True`.
 
 ### Step 2: Stage `SAFE_DELETE` into Same-Volume Trash Staging
 
@@ -139,7 +141,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe scripts/maintenance/reorganize_local_
   --confirm-stage
 ```
 
-This moves ONLY the 93 `SAFE_DELETE` targets into `D:\BBNC\_trash_staging\20261202\payload\` and writes `D:\BBNC\_trash_staging\20261202\TRASH_MANIFEST.json` and `README.md`. All protected carve-outs (`tmp/lfdisp_causes/summary_pred_old_new.txt`, git-tracked files in `archive/`, `CROSS_REPO_LFDISP_NL`, `74` V2 `runs/` files, `ER-16`, and active Nov 30–Dec 02 directories) stay in place.
+This moves ONLY the `32` `SAFE_DELETE` targets into `D:\BBNC\_trash_staging\20261202\payload\` and persists incremental WAL entries in `D:\BBNC\_trash_staging\20261202\TRASH_MANIFEST.json` (plus `README.md`), verifying member SHA-256 parity against unpacked sibling directories before staging any of the 3 `.tar` archives. All protected carve-outs (`tmp/lfdisp_causes/`'s `59` `.py` scripts, `.md`/`.txt` summaries including `summary_pred_old_new.txt`, JSON/JSONL, and plots; git-tracked files in `archive/`; `CROSS_REPO_LFDISP_NL`; `74` V2 `runs/` files; `ER-16`; and active Nov 30–Dec 02 directories) stay in place.
 
 ### Step 3: Check Status or Restore if Needed
 
@@ -168,8 +170,8 @@ C:/Users/Admin/.conda/envs/soap/python.exe scripts/maintenance/reorganize_local_
 
 | Tier | Scope | Policy / Follow-Up Action |
 |---|---|---|
-| `SAFE_DELETE` | 14 directories + 3 `.tar` carve-outs (`93` staged items, `5.9914 GiB`, `1,143` files) | Staged via `reorganize_local_data.py --apply --confirm-stage`. Includes unreferenced `tmp/lfdisp_causes` (preserving `summary_pred_old_new.txt` `4,425 B`), `tmp/mer3_20261116_check`, `tmp/lfdisp_research`, `tmp/a1003_disk_20261125`, 4 `tmp/pytest_mer3_timeseries*` dirs, `tmp/mer3_warm_raw_reference`, 2 empty `scratch/` dirs, untracked binaries in `archive/{diagnostics_202605,debug_probes_202605,pointboard_probe}`, and the 3 SHA-256-verified redundant `.tar` files (`4,826,419,200 B`, `194/194`, `219/219`, `216/216` parity) in `runs/20261201_dual_analysis/cache/`. |
+| `SAFE_DELETE` | 13 top-level dirs + 8 narrowed `tmp/lfdisp_causes` cache targets + 3 `.tar` carve-outs (`32` staged items, `5.9369 GiB`, `883` files) | Staged via `reorganize_local_data.py --apply --confirm-stage`. Includes 8 verified binary cache targets inside `tmp/lfdisp_causes` (`906,821,970 B`, `636` `.tif`/`.npz`/`.pyc` files; preserving all `59` `.py` scripts, `.md`/`.txt` summaries including `summary_pred_old_new.txt`, JSON/JSONL, and plots), `tmp/mer3_20261116_check`, `tmp/lfdisp_research`, `tmp/a1003_disk_20261125`, 4 `tmp/pytest_mer3_timeseries*` dirs, `tmp/mer3_warm_raw_reference`, 2 empty `scratch/` dirs, untracked binaries in `archive/{diagnostics_202605,debug_probes_202605,pointboard_probe}`, and the 3 dynamically parity-checked `.tar` files (`4,826,419,200 B`, `194/194`, `219/219`, `216/216` size parity in `--dry-run`, SHA-256 parity in `--apply`) in `runs/20261201_dual_analysis/cache/`. |
 | `CROSS_REPO_LFDISP_NL` | `10` directories in `tmp/` (`26.08 GB` / `24.29 GiB`, `13,640` files) | Protected from `SAFE_DELETE`. Includes `tmp/lfdisp_nlsynth` (containing `tmp/lfdisp_nlsynth/p2/dist_final.jpg`, sole local copy), 7 `2026-11-29` external asset downloads (`dl_pbrt`, `dl_objaverse`, `dl_merl`, `mt_ext`, `dl_rii`, `dl_pb`, `dl_meta`), `tmp/mla13_artifact_ft_review`, and `tmp/nl_render_takeover`. Migrate to `D:\BBNC\LFdisp_nl` or cold storage after verifying Fit1 remote parity. |
 | `MERGE_OR_RENAME` | `5` directories (`1.31 GiB`, `378` files) | `runs/mer3_20261015`, `runs/mer3_20261015_2`, `output/pdf` (contains remaining untracked `.png` after PDF relocation), `outputs/p16gen2_color_20261110`, and `outputs/01a16264-7c8a-7332-91f1-e96782515731`. Normalize names/locations manually and update any script path references (`simulate_mer3_white_raw.py`, etc.). |
-| `COLD_ARCHIVE` | `40` historical directories (`runs/calibration`, `runs/20261020_recalibration`, `runs/mer3_*`, `scratch/*`) | Move bulk `.npz`/`.tif`/`.fp32`/`.raw` stacks to cold archive ONLY while keeping the **74 Registry V2 files** (`58` JSON + `16` CSV, `40.11 MiB` across `runs/calibration/` and `runs/mer3_7x7_20261012_center_validation/`) in place. Copy -> verify size/SHA-256 -> spot-check restore before removing source bulk files. |
-| `KEEP_IN_PLACE` | `49` directories (`~21.08 GiB`) | Strictly preserved: `74` Registry V2 `runs/` sources, ER-16 `runs/mars65_20261015_apertures/` (`50` Mono8 `.raw`), `tmp/lfdisp_causes/summary_pred_old_new.txt` (`4,425 B`), active Nov 30–Dec 02 capture/analysis dirs (except the 3 `.tar`s), and all git-tracked `archive/` (`297`) and `outputs/` (`77`) files. |
+| `COLD_ARCHIVE` | `41` historical directories (`runs/calibration`, `runs/20261020_recalibration`, `runs/mer3_*`, `tmp/lfdisp_causes` non-cache assets, `scratch/*`) | Move bulk `.npz`/`.tif`/`.fp32`/`.raw` stacks to cold archive ONLY while keeping the **74 Registry V2 files** (`58` JSON + `16` CSV, `40.11 MiB` across `runs/calibration/` and `runs/mer3_7x7_20261012_center_validation/`) in place. `tmp/lfdisp_causes` keeps `59` `.py` scripts, `.md`/`.txt` summaries, JSON/JSONL, and plots (`58,477,970 B`). Copy -> verify size/SHA-256 -> spot-check restore before removing source bulk files. |
+| `KEEP_IN_PLACE` | `49` directories (`~21.08 GiB`) | Strictly preserved: `74` Registry V2 `runs/` sources, ER-16 `runs/mars65_20261015_apertures/` (`50` Mono8 `.raw`), `tmp/lfdisp_causes/summary_pred_old_new.txt` (`4,425 B`), active Nov 30–Dec 02 capture/analysis dirs (except the 3 `.tar`s when verified against unpacked siblings), and all git-tracked `archive/` (`297`) and `outputs/` (`77`) files. |

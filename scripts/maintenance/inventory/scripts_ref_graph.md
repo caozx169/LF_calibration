@@ -1,10 +1,10 @@
 # Post-Refactor Repository Code & Reference Graph (`D:\BBNC\LF_calibration_v2_refactor`)
 
-Generated from the live post-Commit-5 Git tree (`95e657f`) across `scripts/`, `lf_common/`, `tests/`, and `archive/` (including the 15+1 `12/01-02` scripts merged at `cf13d31` and refactored in `62f783e`).
+Generated from the live post-Commit-7 Git tree (`3320170`) across `scripts/`, `lf_common/`, `tests/`, and `archive/` (including the 15+1 `12/01-02` scripts merged at `cf13d31`, refactored in `62f783e`, and Stage 2 remediated in `3320170`).
 
 ## 1. Inventory Summary
 
-- **Total tracked files in scope**: **549** (`scripts/`: 227, `lf_common/`: 7, `tests/`: 18, `archive/`: 297)
+- **Total tracked files in scope**: **550** (`scripts/`: 227, `lf_common/`: 8, `tests/`: 18, `archive/`: 297)
 - **12/01-02 retained scripts in `scripts/tools/`**: **16** (`15 .py + 1 .html`)
 - **`scripts/launchers/`**: **0** (`preprocess_checkforcalib_1222.py` deleted; `process_real_1222.py` and `__init__.py` moved to `archive/scripts_202610_legacy_launchers/`)
 
@@ -34,7 +34,7 @@ Generated from the live post-Commit-5 Git tree (`95e657f`) across `scripts/`, `l
 | `archive/scripts_202611_13x13_mle_precursors::ARCHIVED_LEGACY` | 7 |
 | `archive/scripts_202611_20250802::ARCHIVED_LEGACY` | 10 |
 | `archive/white_balance::ARCHIVED_LEGACY` | 5 |
-| `lf_common/.::SHARED_CORE` | 5 |
+| `lf_common/.::SHARED_CORE` | 6 |
 | `lf_common/static::SHARED_CORE` | 2 |
 | `scripts/.::ACTIVE_KEEP` | 1 |
 | `scripts/calibration_validation::ACTIVE_VALIDATION` | 165 |
@@ -46,25 +46,28 @@ Generated from the live post-Commit-5 Git tree (`95e657f`) across `scripts/`, `l
 
 ## 2. Shared Core (`lf_common/`) Inbound Dependency Graph
 
-All active viewers and hardware capture tools in `scripts/tools/` and unit/regression suites in `tests/` depend on `lf_common/{camera,rig,viewer,io}`:
+All active viewers and hardware capture tools in `scripts/tools/` and unit/regression suites in `tests/` depend on `lf_common/{camera,circle_target,rig,viewer,io}`:
 
 | Caller | `lf_common` Target | Import Detail |
 |---|---|---|
 | `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, MockCameraBackend` |
 | `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic` |
 | `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, send_bytes` |
-| `scripts/tools/calibrate_rig_limits.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12` |
+| `scripts/tools/calibrate_rig_limits.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, resolve_mars_serial` |
 | `scripts/tools/calibrate_rig_limits.py` | `lf_common/io.py` | `from lf_common.io import macro_upright, write_json_atomic` |
-| `scripts/tools/calibrate_rig_limits.py` | `lf_common/rig.py` | `from lf_common.rig import CFG_PATH, DLL_PATH, EAF_ERROR_MSG, EAF_ID` |
+| `scripts/tools/calibrate_rig_limits.py` | `lf_common/rig.py` | `from lf_common.rig import CFG_PATH, DLL_PATH, EAFBackend, EAF_ERROR_MSG` |
+| `scripts/tools/capture_board_scan.py` | `lf_common/camera.py` | `from lf_common.camera import resolve_mars_serial` |
 | `scripts/tools/capture_board_scan.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic` |
 | `scripts/tools/capture_board_scan.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
 | `scripts/tools/capture_circle_exposure_sequence.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
+| `scripts/tools/capture_circle_exposure_sequence.py` | `lf_common/circle_target.py` | `from lf_common.circle_target import TargetMeter, extract_views, locate_anywhere, read_mono8` |
 | `scripts/tools/capture_circle_exposure_sequence.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
 | `scripts/tools/capture_circle_live_once.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
 | `scripts/tools/capture_circle_live_once.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
 | `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
 | `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
 | `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/capture_fov_lidar.py` | `lf_common/camera.py` | `from lf_common.camera import resolve_mars_serial` |
 | `scripts/tools/capture_fov_lidar.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
 | `scripts/tools/capture_fov_lidar.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
 | `scripts/tools/capture_galaxy_exposure_stack.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, scalar_value, snapshot_settings` |
@@ -80,14 +83,15 @@ All active viewers and hardware capture tools in `scripts/tools/` and unit/regre
 | `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
 | `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
 | `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
-| `scripts/tools/capture_white_matrix.py` | `lf_common/camera.py` | `from lf_common.camera import configure_mars_mono12, load_gxipy, read_camera_temps` |
+| `scripts/tools/capture_white_matrix.py` | `lf_common/camera.py` | `from lf_common.camera import _select_device_from_list, configure_mars_mono12, load_gxipy, read_camera_temps` |
 | `scripts/tools/capture_white_matrix.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, macro_upright, write_capture_note, write_json_atomic` |
 | `scripts/tools/capture_white_matrix.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
 | `scripts/tools/circle_depth_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
+| `scripts/tools/circle_depth_viewer.py` | `lf_common/circle_target.py` | `from lf_common.circle_target import TargetMeter, read_mono8` |
 | `scripts/tools/circle_depth_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
 | `scripts/tools/circle_depth_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import encode_jpg` |
 | `scripts/tools/fit_b1_9x9_calib.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
-| `scripts/tools/fov_lidar_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker` |
+| `scripts/tools/fov_lidar_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, resolve_mars_serial` |
 | `scripts/tools/fov_lidar_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
 | `scripts/tools/fov_lidar_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
 | `scripts/tools/fov_lidar_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, send_html` |
@@ -115,7 +119,7 @@ All active viewers and hardware capture tools in `scripts/tools/` and unit/regre
 | `scripts/tools/rgb_pupil_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
 | `scripts/tools/rig_control.py` | `lf_common/rig.py` | `from lf_common.rig import CFG_PATH, DLL_PATH, EAF_ERROR_MSG, EAF_ID` |
 | `tests/test_1201_1202_tools_smoke.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend` |
-| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, GX_PIXEL_FORMAT_MONO12, MockCameraBackend, _select_device_from_list` |
 | `tests/test_lf_common_io.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, compute_u8_raw_stats, compute_u16_histogram_stats, macro_upright` |
 | `tests/test_lf_common_rig.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend, RealRigHardware, ZwoEafDllBackend` |
 | `tests/test_lf_common_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import create_viewer_server, encode_jpg, make_placeholder_jpg, send_html` |
@@ -252,7 +256,7 @@ All active viewers and hardware capture tools in `scripts/tools/` and unit/regre
 | `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/rgb_pupil_viewer.py` | `from scripts.tools import rgb_pupil_viewer` |
 | `tests/test_branch_validation_tools.py` | `scripts/calibration_validation/doc_state_check.py` | `from scripts.calibration_validation import doc_state_check` |
 | `tests/test_branch_validation_tools.py` | `scripts/calibration_validation/errata_check.py` | `from scripts.calibration_validation import errata_check` |
-| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, GX_PIXEL_FORMAT_MONO12, MockCameraBackend, _select_device_from_list` |
 | `tests/test_lf_common_io.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, compute_u8_raw_stats, compute_u16_histogram_stats, macro_upright` |
 | `tests/test_lf_common_rig.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend, RealRigHardware, ZwoEafDllBackend` |
 | `tests/test_lf_common_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import create_viewer_server, encode_jpg, make_placeholder_jpg, send_html` |
@@ -263,6 +267,8 @@ All active viewers and hardware capture tools in `scripts/tools/` and unit/regre
 | `tests/test_migrated_tools_smoke.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats` |
 | `tests/test_migrated_tools_smoke.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend` |
 | `tests/test_migrated_tools_smoke.py` | `lf_common/viewer.py` | `from lf_common.viewer import parse_query_params` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/calibrate_rig_limits.py` | `from scripts.tools import calibrate_rig_limits` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/capture_white_matrix.py` | `from scripts.tools import capture_white_matrix` |
 | `tests/test_migrated_tools_smoke.py` | `scripts/tools/circle_depth_viewer.py` | `from scripts.tools import circle_depth_viewer` |
 | `tests/test_migrated_tools_smoke.py` | `scripts/tools/fov_lidar_viewer.py` | `from scripts.tools import fov_lidar_viewer` |
 | `tests/test_migrated_tools_smoke.py` | `scripts/tools/lf_lidar_viewer.py` | `from scripts.tools import lf_lidar_viewer` |
@@ -397,10 +403,10 @@ All active viewers and hardware capture tools in `scripts/tools/` and unit/regre
   - `archive/calibration_validation_misc/` (`16` files from `scripts/calibration_validation/misc/`)
   - `archive/mla13_reanalysis_20261022/` (`25` files from `scripts/tools/mla13_reanalysis/`)
   - `archive/scripts_202610_audits/` (`10` files)
-  - `archive/scripts_202610_circle_v5/` (`41` files, incl. `Start_Circle_Depth_Viewer.cmd`, `Circle_Depth_Viewer_README.md`, `start_circle_depth_viewer.ps1`)
+  - `archive/scripts_202610_circle_v5/` (`42` files, incl. `Start_Circle_Depth_Viewer.cmd`, `Circle_Depth_Viewer_README.md`, `start_circle_depth_viewer.ps1`; `TargetMeter` extracted into `lf_common/circle_target.py` in `3320170`)
   - `archive/scripts_202610_legacy_launchers/` (`2` files from `scripts/launchers/`)
   - `archive/scripts_202610_mars65_w01/` (`1` file)
-  - `archive/scripts_202610_mer3_7x7/` (`23` files)
+  - `archive/scripts_202610_mer3_7x7/` (`22` files)
   - `archive/scripts_202611_13x13_mle_precursors/` (`7` files)
   - `archive/scripts_202611_20250802/` (`10` files)
 - **Deleted redundant scripts (`8` tracked files removed in `87838a3`)**:

@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-02T19:58:29Z",
-  "git_head_ref": "95e657f",
+  "generated_at_utc": "2026-12-02T20:33:10Z",
+  "git_head_ref": "3320170",
   "scope_roots": [
     "scripts/",
     "lf_common/",
@@ -9,12 +9,12 @@
     "archive/"
   ],
   "summary": {
-    "total_files": 549,
-    "tracked_files": 549,
+    "total_files": 550,
+    "tracked_files": 550,
     "dec01_02_tools_retained": 16,
     "by_root": {
       "archive": 297,
-      "lf_common": 7,
+      "lf_common": 8,
       "scripts": 227,
       "tests": 18
     },
@@ -27,7 +27,7 @@
       "ACTIVE_VALIDATION": 165,
       "ARCHIVED_LEGACY": 297,
       "AUTOMATED_TEST": 18,
-      "SHARED_CORE": 7
+      "SHARED_CORE": 8
     },
     "by_subdir_and_classification": {
       "archive/.::ARCHIVED_LEGACY": 1,
@@ -54,7 +54,7 @@
       "archive/scripts_202611_13x13_mle_precursors::ARCHIVED_LEGACY": 7,
       "archive/scripts_202611_20250802::ARCHIVED_LEGACY": 10,
       "archive/white_balance::ARCHIVED_LEGACY": 5,
-      "lf_common/.::SHARED_CORE": 5,
+      "lf_common/.::SHARED_CORE": 6,
       "lf_common/static::SHARED_CORE": 2,
       "scripts/.::ACTIVE_KEEP": 1,
       "scripts/calibration_validation::ACTIVE_VALIDATION": 165,
@@ -8879,13 +8879,13 @@
       "root": "lf_common",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 69470,
-      "lines": 1729,
+      "size_bytes": 75656,
+      "lines": 1889,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): migrate 12/01-02 viewers & capture tools onto lf_common + regression tests",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Lazy Daheng GalaxySDK loader, camera backends, profiles, and stream worker.",
       "imports": [
         "__future__ (level=0)",
@@ -8902,7 +8902,7 @@
         "types",
         "typing (level=0)"
       ],
-      "incoming_refs_count": 21,
+      "incoming_refs_count": 23,
       "incoming_refs": [
         {
           "source": "scripts/tools/b1_9x9_ranging_viewer.py",
@@ -8916,7 +8916,14 @@
           "kinds": [
             "ast_import"
           ],
-          "ast_detail": "from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12"
+          "ast_detail": "from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, resolve_mars_serial"
+        },
+        {
+          "source": "scripts/tools/capture_board_scan.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from lf_common.camera import resolve_mars_serial"
         },
         {
           "source": "scripts/tools/capture_circle_exposure_sequence.py",
@@ -8938,6 +8945,13 @@
             "ast_import"
           ],
           "ast_detail": "from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps"
+        },
+        {
+          "source": "scripts/tools/capture_fov_lidar.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from lf_common.camera import resolve_mars_serial"
         },
         {
           "source": "scripts/tools/capture_galaxy_exposure_stack.py",
@@ -8979,7 +8993,7 @@
           "kinds": [
             "ast_import"
           ],
-          "ast_detail": "from lf_common.camera import configure_mars_mono12, load_gxipy, read_camera_temps"
+          "ast_detail": "from lf_common.camera import _select_device_from_list, configure_mars_mono12, load_gxipy, read_camera_temps"
         },
         {
           "source": "scripts/tools/circle_depth_viewer.py",
@@ -8993,7 +9007,7 @@
           "kinds": [
             "ast_import"
           ],
-          "ast_detail": "from lf_common.camera import CameraBackend, CameraStreamWorker"
+          "ast_detail": "from lf_common.camera import CameraBackend, CameraStreamWorker, resolve_mars_serial"
         },
         {
           "source": "scripts/tools/lf_lidar_viewer.py",
@@ -9042,7 +9056,7 @@
           "kinds": [
             "ast_import"
           ],
-          "ast_detail": "from lf_common.camera import CameraStreamWorker, MockCameraBackend, configure_mars_mono12, read_camera_temps"
+          "ast_detail": "from lf_common.camera import CameraStreamWorker, GX_PIXEL_FORMAT_MONO12, MockCameraBackend, _select_device_from_list"
         },
         {
           "source": "tests/test_migrated_tools_smoke.py",
@@ -9050,6 +9064,62 @@
             "ast_import"
           ],
           "ast_detail": "from lf_common.camera import CameraStreamWorker, DahengCameraBackend, MockCameraBackend, _read_gxipy_temps"
+        }
+      ],
+      "classification": "SHARED_CORE",
+      "rationale": "Shared hardware runtime, HTTP viewer, and capture-time I/O package (lf_common)"
+    },
+    {
+      "path": "lf_common/circle_target.py",
+      "name": "circle_target.py",
+      "root": "lf_common",
+      "subdir": ".",
+      "ext": ".py",
+      "size_bytes": 16971,
+      "lines": 399,
+      "tracked": true,
+      "is_1201_1202": false,
+      "last_commit_date": "2026-12-02",
+      "last_commit_author": "caozx",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
+      "docstring": "Self-contained circular target detector, 13x13 cross-9 view sampler, and TargetMeter. | Extracted from ``archive/scripts_202610_circle_v5`` so ``circle_depth_viewer.py`` and | ``capture_circle_exposure_sequence.py`` run cleanly in wheel and",
+      "imports": [
+        "__future__ (level=0)",
+        "cv2",
+        "json",
+        "lfdisp.lf.depth_models.lfdisp_v5 (level=0)",
+        "numpy",
+        "pathlib",
+        "scipy.interpolate (level=0)",
+        "scipy.ndimage (level=0)",
+        "scipy.optimize (level=0)",
+        "sys",
+        "torch",
+        "torch.nn.functional",
+        "types (level=0)",
+        "typing (level=0)"
+      ],
+      "incoming_refs_count": 3,
+      "incoming_refs": [
+        {
+          "source": "scripts/tools/capture_circle_exposure_sequence.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from lf_common.circle_target import TargetMeter, extract_views, locate_anywhere, read_mono8"
+        },
+        {
+          "source": "scripts/tools/circle_depth_viewer.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from lf_common.circle_target import TargetMeter, read_mono8"
+        },
+        {
+          "source": "tests/test_packaging_import.py",
+          "kinds": [
+            "rel_path"
+          ]
         }
       ],
       "classification": "SHARED_CORE",
@@ -9264,13 +9334,13 @@
       "root": "lf_common",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 20479,
-      "lines": 536,
+      "size_bytes": 20583,
+      "lines": 538,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "feat(lf_common): add shared io, rig, camera, viewer base library and unit tests",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Safe dual-ZWO EAFN motor controller, DLL/mock backends, and config loader.",
       "imports": [
         "__future__ (level=0)",
@@ -9290,7 +9360,7 @@
           "kinds": [
             "ast_import"
           ],
-          "ast_detail": "from lf_common.rig import CFG_PATH, DLL_PATH, EAF_ERROR_MSG, EAF_ID"
+          "ast_detail": "from lf_common.rig import CFG_PATH, DLL_PATH, EAFBackend, EAF_ERROR_MSG"
         },
         {
           "source": "scripts/tools/capture_board_scan.py",
@@ -16881,24 +16951,27 @@
       "root": "scripts",
       "subdir": "maintenance",
       "ext": ".py",
-      "size_bytes": 50143,
-      "lines": 1170,
+      "size_bytes": 82186,
+      "lines": 1883,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "chore: add inventory, local data staging tool, and branch validation hygiene",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Safe five-tier local data audit and same-volume trash-staging tool. | Defaults strictly to read-only ``--dry-run`` planning. Never modifies ``--root`` | unless both ``--apply`` and ``--confirm-stage`` are explicitly supplied, and only | sta",
       "imports": [
         "__future__ (level=0)",
         "argparse",
+        "contextlib (level=0)",
         "datetime (level=0)",
+        "hashlib",
         "json",
         "os",
         "pathlib (level=0)",
         "shutil",
         "subprocess",
         "sys",
+        "tarfile",
         "typing (level=0)"
       ],
       "incoming_refs_count": 1,
@@ -17332,13 +17405,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 36019,
-      "lines": 809,
+      "size_bytes": 36577,
+      "lines": 823,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Autonomous optical calibration for dual ZWO EAFN zoom/focus limits and backlash. | Uses MARS-6500 real-time macro-block images (compatible with both 13x13 and 9x9 MLAs) to: | 1. Safely center EAFN step counters away from [0, 60000] if neede",
       "imports": [
         "__future__ (level=0)",
@@ -17355,7 +17428,7 @@
         "time",
         "typing (level=0)"
       ],
-      "incoming_refs_count": 6,
+      "incoming_refs_count": 7,
       "incoming_refs": [
         {
           "source": "AGENTS.md",
@@ -17396,6 +17469,13 @@
             "ast_import"
           ],
           "ast_detail": "import calibrate_rig_limits"
+        },
+        {
+          "source": "tests/test_migrated_tools_smoke.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from scripts.tools import calibrate_rig_limits"
         }
       ],
       "classification": "ACTIVE_TOOL",
@@ -17407,13 +17487,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 20157,
-      "lines": 398,
+      "size_bytes": 20860,
+      "lines": 409,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Automated multi-focus & multi-zoom Mono12 capture for 30 m calibration boards on MARS-6500 + dual EAFN. | Features: | - Mandatory 15-second pre-scan zoom anchor check (per motorized_rig_manual.md). | - Real-time passerby rejection per stati",
       "imports": [
         "PIL (level=0)",
@@ -17422,6 +17502,8 @@
         "calibrate_rig_limits",
         "capture_white_matrix",
         "datetime",
+        "inspect",
+        "lf_common.camera (level=0)",
         "lf_common.io (level=0)",
         "lf_common.rig (level=0)",
         "math",
@@ -17442,13 +17524,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 11899,
-      "lines": 219,
+      "size_bytes": 11415,
+      "lines": 210,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "chore(repo): archive legacy scripts, remove redundant files, unify outputs/, update .gitignore",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Bounded exposure experiment with automatic camera-setting and Viewer restoration.",
       "imports": [
         "argparse",
@@ -17456,11 +17538,10 @@
         "datetime (level=0)",
         "json",
         "lf_common.camera (level=0)",
+        "lf_common.circle_target (level=0)",
         "lf_common.io (level=0)",
-        "measure_20261020_target (level=0)",
         "numpy",
         "pathlib (level=0)",
-        "scipy.interpolate (level=0)",
         "sys",
         "time",
         "urllib.request"
@@ -17550,13 +17631,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 33289,
-      "lines": 699,
+      "size_bytes": 34396,
+      "lines": 714,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Synchronized off-axis FoV + Titan M1-R LiDAR capture for MARS-6500 (Mono12) + dual ZWO EAFN. | Protocol (2026-11-30 30 m Board 2 FoV + 6-DOF LiDAR extrinsic session): | 1. --check-lidar : Non-invasive Titan M1-R connectivity, 35% power stre",
       "imports": [
         "__future__ (level=0)",
@@ -17565,7 +17646,9 @@
         "capture_white_matrix",
         "cv2",
         "datetime",
+        "inspect",
         "json",
+        "lf_common.camera (level=0)",
         "lf_common.io (level=0)",
         "lf_common.rig (level=0)",
         "lf_lidar_viewer",
@@ -17858,13 +17941,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 24419,
-      "lines": 511,
+      "size_bytes": 25212,
+      "lines": 528,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Automated 2D (zoom x focus) Mono12 white-field matrix capture for MARS-6500 + dual ZWO EAFN. | Uses calibrated DualRigController soft limits (11/30 brass-gear版) with strictly descending | zoom (36605 -> 33738) and descending focus (36950 ->",
       "imports": [
         "PIL (level=0)",
@@ -17881,7 +17964,7 @@
         "time",
         "typing (level=0)"
       ],
-      "incoming_refs_count": 3,
+      "incoming_refs_count": 4,
       "incoming_refs": [
         {
           "source": "scripts/tools/capture_board_scan.py",
@@ -17903,6 +17986,13 @@
             "ast_import"
           ],
           "ast_detail": "import capture_white_matrix"
+        },
+        {
+          "source": "tests/test_migrated_tools_smoke.py",
+          "kinds": [
+            "ast_import"
+          ],
+          "ast_detail": "from scripts.tools import capture_white_matrix"
         }
       ],
       "classification": "ACTIVE_TOOL",
@@ -17934,13 +18024,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 18617,
-      "lines": 410,
+      "size_bytes": 18422,
+      "lines": 407,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "chore(repo): archive legacy scripts, remove redundant files, unify outputs/, update .gitignore",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Record a laser reference, capture a fresh RAW, and independently measure the target. | Migrated onto ``lf_common.camera`` / ``lf_common.io`` / ``lf_common.viewer``; | intentionally adds strict ``restore_settings`` verification on camera shu",
       "imports": [
         "argparse",
@@ -17953,10 +18043,10 @@
         "io",
         "json",
         "lf_common.camera (level=0)",
+        "lf_common.circle_target (level=0)",
         "lf_common.io (level=0)",
         "lf_common.viewer (level=0)",
         "math",
-        "measure_20261020_target (level=0)",
         "numpy",
         "pathlib (level=0)",
         "pydantic (level=0)",
@@ -18330,13 +18420,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 58772,
-      "lines": 1228,
+      "size_bytes": 59609,
+      "lines": 1239,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Interactive Web Viewer for Board 2 Off-Axis FoV + Titan M1-R LiDAR Sync Capture. | Features: | - Live upright MARS-6500 MJPEG stream with 50% / 70% FoV target ellipses, 10% edge safe margin, | and center crosshair so the operator can aim Bo",
       "imports": [
         "__future__ (level=0)",
@@ -18820,13 +18910,13 @@
       "root": "scripts",
       "subdir": "tools",
       "ext": ".py",
-      "size_bytes": 74329,
-      "lines": 1695,
+      "size_bytes": 74673,
+      "lines": 1703,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Unified synchronized capture Web Viewer for MARS-6500 (Mono12) + Neuvition Titan M1-R LiDAR. | v2 (Post-Audit Remediation): | - CameraWorker uses lock-protected single-request burst capture with unique req_id, single overall | deadline, cle",
       "imports": [
         "__future__ (level=0)",
@@ -18841,6 +18931,7 @@
         "lf_common.rig (level=0)",
         "lf_common.viewer (level=0)",
         "numpy",
+        "os",
         "pathlib",
         "shutil",
         "sys",
@@ -19802,18 +19893,19 @@
       "root": "tests",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 11392,
-      "lines": 317,
+      "size_bytes": 18302,
+      "lines": 489,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "feat(lf_common): add shared io, rig, camera, viewer base library and unit tests",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Unit tests for lf_common.camera.",
       "imports": [
         "__future__ (level=0)",
         "lf_common.camera (level=0)",
         "numpy",
+        "os",
         "pathlib",
         "pytest",
         "subprocess",
@@ -19863,13 +19955,13 @@
       "root": "tests",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 10794,
-      "lines": 270,
+      "size_bytes": 12649,
+      "lines": 318,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "feat(lf_common): add shared io, rig, camera, viewer base library and unit tests",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Unit tests for lf_common.rig.",
       "imports": [
         "__future__ (level=0)",
@@ -19923,23 +20015,27 @@
       "root": "tests",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 10776,
-      "lines": 257,
+      "size_bytes": 30414,
+      "lines": 710,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "chore: add inventory, local data staging tool, and branch validation hygiene",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Tests for scripts/maintenance/reorganize_local_data.py.",
       "imports": [
         "__future__ (level=0)",
         "datetime (level=0)",
+        "io",
         "json",
         "os",
         "pathlib (level=0)",
         "pytest",
         "scripts.maintenance (level=0)",
-        "subprocess"
+        "shutil",
+        "subprocess",
+        "sys",
+        "tarfile"
       ],
       "incoming_refs_count": 0,
       "incoming_refs": [],
@@ -20002,13 +20098,13 @@
       "root": "tests",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 30145,
-      "lines": 787,
+      "size_bytes": 42003,
+      "lines": 1082,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "chore(repo): archive legacy scripts, remove redundant files, unify outputs/, update .gitignore",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Regression, HTTP loopback, flat-layout delivery, barrier, and python -O tests for Commit 3a.",
       "imports": [
         "__future__ (level=0)",
@@ -20120,13 +20216,13 @@
       "root": "tests",
       "subdir": ".",
       "ext": ".py",
-      "size_bytes": 3226,
-      "lines": 106,
+      "size_bytes": 3965,
+      "lines": 118,
       "tracked": true,
       "is_1201_1202": false,
       "last_commit_date": "2026-12-02",
       "last_commit_author": "caozx",
-      "last_commit_subject": "feat(lf_common): add shared io, rig, camera, viewer base library and unit tests",
+      "last_commit_subject": "fix(runtime,maintenance): resolve Stage 2 audit blockers in lf_common, tools, and data cleanup",
       "docstring": "Packaging and out-of-repo wheel import verification tests.",
       "imports": [
         "__future__ (level=0)",

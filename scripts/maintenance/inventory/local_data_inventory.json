@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-02T19:53:56Z",
+  "generated_at_utc": "2026-12-02T20:21:17Z",
   "source_scans": {
     "m1_initial_scan_utc": "2026-12-02T17:48:17Z",
     "cross_repo_reclassification_utc": "2026-12-02T18:12:17Z",
     "astra_logical_reparse_excluded_utc": "2026-12-02T18:10:00Z",
-    "post_commit5_dry_run_utc": "2026-12-02T19:53:56Z"
+    "post_commit5_dry_run_utc": "2026-12-02T20:21:17Z"
   },
   "repo_root": "d:\\BBNC\\LF_calibration_v2",
   "units_note": "All GiB figures use binary GiB (1 GiB = 1,073,741,824 bytes). Exact byte counts are authoritative.",
@@ -429,7 +429,66 @@
       "rel_path": "tmp/lfdisp_causes/summary_pred_old_new.txt",
       "size_bytes": 4425,
       "cited_by": "docs/pipeline/asset_contracts.md:77",
-      "reason": "Must remain in place when staging tmp/lfdisp_causes."
+      "reason": "Must remain in place (KEEP_IN_PLACE inside COLD_ARCHIVE tmp/lfdisp_causes)."
+    },
+    "lfdisp_causes_narrowed_cache_policy": {
+      "parent_dir": "tmp/lfdisp_causes",
+      "parent_tier": "COLD_ARCHIVE",
+      "preserved_non_cache_files": 260,
+      "preserved_non_cache_bytes": 58477970,
+      "safe_delete_cache_items": [
+        {
+          "rel_path": "tmp/lfdisp_causes/zproj_maskvalid",
+          "item_type": "dir",
+          "bytes": 670098000,
+          "files": 213
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/gt_inconsistent_masks",
+          "item_type": "dir",
+          "bytes": 2032046,
+          "files": 203
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/seeds",
+          "item_type": "dir",
+          "bytes": 77034297,
+          "files": 55
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/masks",
+          "item_type": "dir",
+          "bytes": 608511,
+          "files": 55
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/final/masks",
+          "item_type": "dir",
+          "bytes": 455423,
+          "files": 54
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/final_v2/masks",
+          "item_type": "dir",
+          "bytes": 455423,
+          "files": 54
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/claim_review_tmp/__pycache__",
+          "item_type": "dir",
+          "bytes": 7051,
+          "files": 1
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes/objects/v4_pred_1222.npz",
+          "item_type": "file",
+          "bytes": 156131219,
+          "files": 1
+        }
+      ],
+      "safe_delete_cache_bytes": 906821970,
+      "safe_delete_cache_files": 636,
+      "reason": "Reclassified tmp/lfdisp_causes to COLD_ARCHIVE so all 59 .py source files (analyze_causes.py, analyze_mask_validity.py, cloud_metric_proto.py, etc.), .md/.txt summaries, JSON/JSONL, and plots are preserved; only the 8 verified binary cache targets (.tif/.npz/.pyc) are eligible for SAFE_DELETE."
     },
     "nov30_dec02_tar_carve_outs": {
       "parent_dir": "runs/20261201_dual_analysis",
@@ -438,21 +497,24 @@
       "files": [
         {
           "rel_path": "runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar",
+          "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk1",
           "size_bytes": 179097600,
           "sha256_verified_members": "194/194"
         },
         {
           "rel_path": "runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar",
+          "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk2_13x13",
           "size_bytes": 2385899520,
           "sha256_verified_members": "219/219"
         },
         {
           "rel_path": "runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar",
+          "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk2_9x9",
           "size_bytes": 2261422080,
           "sha256_verified_members": "216/216"
         }
       ],
-      "reason": "Redundant tar archives in active Nov 30-Dec 02 directory; exact member SHA-256 parity verified against unpacked files."
+      "reason": "Redundant tar archives in active Nov 30-Dec 02 directory; dynamic member path/size parity verified on dry-run and SHA-256 parity verified on --apply before staging (downgrades to KEEP_IN_PLACE if any unpacked member is missing or mismatched)."
     }
   },
   "cross_repo_lfdisp_nl_groups": [
@@ -671,22 +733,14 @@
   },
   "tier_summary_5tier": {
     "SAFE_DELETE": {
-      "dirs": 14,
-      "total_bytes": 1628562619,
-      "total_human": "1.52 GB",
-      "untracked_bytes": 1606791600,
-      "untracked_human": "1.50 GB",
-      "files": 1174,
-      "untracked_files": 1139,
+      "dirs": 13,
+      "total_bytes": 663262679,
+      "total_human": "632.54 MB",
+      "untracked_bytes": 641491660,
+      "untracked_human": "611.77 MB",
+      "files": 278,
+      "untracked_files": 243,
       "items": [
-        {
-          "rel_path": "tmp/lfdisp_causes",
-          "total_bytes": 965299940,
-          "human_size": "920.58 MB",
-          "untracked_bytes": 965299940,
-          "untracked_human": "920.58 MB",
-          "file_count": 896
-        },
         {
           "rel_path": "tmp/mer3_20261116_check",
           "total_bytes": 32641080,
@@ -946,11 +1000,11 @@
       "untracked_human": "1.31 GB"
     },
     "COLD_ARCHIVE": {
-      "dirs": 40,
-      "total_bytes": 213664942470,
-      "untracked_bytes": 213664942470,
-      "files": 64831,
-      "untracked_files": 64831,
+      "dirs": 41,
+      "total_bytes": 214630242410,
+      "untracked_bytes": 214630242410,
+      "files": 65727,
+      "untracked_files": 65727,
       "items": [
         {
           "rel_path": "runs/calibration",
@@ -999,6 +1053,14 @@
           "untracked_bytes": 2820200274,
           "untracked_human": "2.63 GB",
           "file_count": 565
+        },
+        {
+          "rel_path": "tmp/lfdisp_causes",
+          "total_bytes": 965299940,
+          "human_size": "920.58 MB",
+          "untracked_bytes": 965299940,
+          "untracked_human": "920.58 MB",
+          "file_count": 896
         },
         {
           "rel_path": "runs/mer3_7x7_20261110",
@@ -22288,8 +22350,8 @@
             "registry_v2_bytes": 0,
             "registry_v2_files": []
           },
-          "tier": "SAFE_DELETE",
-          "rationale": "Cross-project LFdisp mask-validity probe (920.58 MB .tif/.npz/.jpg). NOTE: docs/pipeline/asset_contracts.md:77 cites summary_pred_old_new.txt — extract/archive summary_pred_old_new.txt (few KB) before deleting 920 MB binary cache."
+          "tier": "COLD_ARCHIVE",
+          "rationale": "LFdisp mask-validity & object-metric probe directory (920.58 MB total: 59 .py scripts, .md/.txt summaries, JSON/JSONL, plots + 864.81 MB binary caches). Preserved in COLD_ARCHIVE (with summary_pred_old_new.txt 4,425 B KEEP_IN_PLACE); ONLY 8 verified binary cache targets (zproj_maskvalid/, gt_inconsistent_masks/, objects/{seeds,masks,final/masks,final_v2/masks}, objects/claim_review_tmp/__pycache__/, objects/v4_pred_1222.npz = 906,821,970 B / 636 files) are eligible for SAFE_DELETE."
         },
         {
           "rel_path": "tmp/lfdisp_nlsynth",
@@ -28278,13 +28340,36 @@
     }
   },
   "post_commit5_dry_run_summary": {
-    "scan_utc": "2026-12-02T19:53:56Z",
-    "planned_safe_delete_items": 93,
-    "planned_safe_delete_bytes": 6433225177,
-    "planned_safe_delete_gib": 5.9914,
-    "planned_safe_delete_files": 1143,
-    "protected_carve_outs_preserved": 36,
+    "scan_utc": "2026-12-02T20:21:17Z",
+    "planned_safe_delete_items": 32,
+    "planned_safe_delete_bytes": 6374744581,
+    "planned_safe_delete_gib": 5.9369,
+    "planned_safe_delete_files": 883,
+    "protected_carve_outs_preserved": 37,
     "skipped_reparse_points": 41,
-    "conflicts": 0
+    "conflicts": 0,
+    "tar_verifications": [
+      {
+        "tar_rel": "runs/20261201_dual_analysis/cache/chunk1_white_atlas_lidar_meta.tar",
+        "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk1",
+        "member_count": 194,
+        "status": "SAFE_DELETE",
+        "mode": "size"
+      },
+      {
+        "tar_rel": "runs/20261201_dual_analysis/cache/chunk2_raw_rois_13x13.tar",
+        "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk2_13x13",
+        "member_count": 219,
+        "status": "SAFE_DELETE",
+        "mode": "size"
+      },
+      {
+        "tar_rel": "runs/20261201_dual_analysis/cache/chunk2_raw_rois_9x9.tar",
+        "unpacked_dir": "runs/20261201_dual_analysis/cache/chunk2_9x9",
+        "member_count": 216,
+        "status": "SAFE_DELETE",
+        "mode": "size"
+      }
+    ]
   }
 }
