@@ -153,7 +153,14 @@ def capture(args):
 
 
 def analyze(args):
-    sys.path.insert(0,str(args.viewer_root))
+    _viewer_root = Path(args.viewer_root)
+    if (_viewer_root / 'measure_20261020_target.py').is_file():
+        sys.path.insert(0, str(_viewer_root))
+    else:
+        _circle_archive = _HERE.parent.parent / 'archive' / 'scripts_202610_circle_v5'
+        if _circle_archive.is_dir() and str(_circle_archive) not in sys.path:
+            sys.path.insert(0, str(_circle_archive))
+        sys.path.insert(0, str(_viewer_root))
     from measure_20261020_target import TargetMeter,read_mono8,extract_views,locate_anywhere
     from scipy.interpolate import PchipInterpolator
     cv2.setNumThreads(2)

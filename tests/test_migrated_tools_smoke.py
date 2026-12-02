@@ -759,3 +759,29 @@ assert rc == 0
     assert proc.returncode == 0, f"python -O capture_board_scan failed:\n{proc.stdout}\n{proc.stderr}"
     assert (out_dir / "scan_summary.json").is_file()
     assert (out_dir / "capture_note.txt").is_file()
+
+
+def test_circle_depth_viewer_imports_archived_target_meter_cleanly():
+    clean_env = dict(os.environ)
+    clean_env.pop("PYTHONPATH", None)
+    clean_env["PYTHONUTF8"] = "1"
+    check_code = """
+import pathlib
+import scripts.tools.circle_depth_viewer as cdv
+import measure_20261020_target as m20
+
+expected_dir = pathlib.Path(r"{repo_root}").resolve() / "archive" / "scripts_202610_circle_v5"
+assert expected_dir in pathlib.Path(m20.__file__).resolve().parents or pathlib.Path(m20.__file__).resolve().parent == expected_dir
+assert cdv.TargetMeter is m20.TargetMeter
+assert cdv.read_mono8 is m20.read_mono8
+""".format(repo_root=str(REPO_ROOT))
+    proc = subprocess.run(
+        [sys.executable, "-c", check_code],
+        cwd=str(REPO_ROOT),
+        env=clean_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Archived TargetMeter import failed:\n{proc.stdout}\n{proc.stderr}"
+

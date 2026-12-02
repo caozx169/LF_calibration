@@ -32,7 +32,7 @@
 
 **P10附录的更正注（并入正文）**（原在 `docs/calibration/imaging_framework.md`）
 
-> 2026-10-22更正：上述理想微像假设单元全部面积都会聚光，没有计入39.6 μm圆口径与透光的透镜间区域。按真实结构的参照值、白场模型族、视角线扩散函数检验与脚本，见[重新审查报告](evidence/20261022_13x13_mla_reanalysis/REPORT.md)（[MANIFEST](evidence/20261022_13x13_mla_reanalysis/MANIFEST.json)），脚本 `scripts/tools/mla13_reanalysis/`。
+> 2026-10-22更正：上述理想微像假设单元全部面积都会聚光，没有计入39.6 μm圆口径与透光的透镜间区域。按真实结构的参照值、白场模型族、视角线扩散函数检验与脚本，见[重新审查报告](evidence/20261022_13x13_mla_reanalysis/REPORT.md)（[MANIFEST](evidence/20261022_13x13_mla_reanalysis/MANIFEST.json)），脚本 `archive/mla13_reanalysis_20261022/`。
 
 **P10附录：把四角亮度称作“底光”并与全会聚理想值对照**（原在 `docs/calibration/imaging_framework.md`）
 
@@ -40,7 +40,7 @@
 
 **P10附录标题与“底光”定义**（原在 `docs/calibration/imaging_framework.md`）
 
-> **P10：13×13白场角域混合（2026-10-21）。** 脚本 `scripts/tools/analyze_13x13_white_mixing.py`；结果与图见 [white_mixing.json](evidence/20261021_13x13_white_mixing/white_mixing.json)、[white_mixing.png](evidence/20261021_13x13_white_mixing/white_mixing.png)（[MANIFEST](evidence/20261021_13x13_white_mixing/MANIFEST.json)）。五张白场均值无饱和（≥250 DN为0）。每个视场分区池化90×90颗微透镜，格点亚像素相位覆盖超过1 px；“底光”是单元四角±0.75 px内的平均亮度，除以光瞳内（半径≤5.5 px）平均。
+> **P10：13×13白场角域混合（2026-10-21）。** 脚本 `archive/scripts_202610_circle_v5/analyze_13x13_white_mixing.py`；结果与图见 [white_mixing.json](evidence/20261021_13x13_white_mixing/white_mixing.json)、[white_mixing.png](evidence/20261021_13x13_white_mixing/white_mixing.png)（[MANIFEST](evidence/20261021_13x13_white_mixing/MANIFEST.json)）。五张白场均值无饱和（≥250 DN为0）。每个视场分区池化90×90颗微透镜，格点亚像素相位覆盖超过1 px；“底光”是单元四角±0.75 px内的平均亮度，除以光瞳内（半径≤5.5 px）平均。
 
 **探针表P10行**（原在 `docs/calibration/imaging_framework.md`）
 
@@ -383,7 +383,7 @@
 >     spec_grade: user_confirmed
 >     spec_basis: 用户提供（M05）；无转接环
 
-**名义规格常数**（原在 `scripts/tools/analyze_mer3_disparity_geometry.py`）
+**名义规格常数**（原在 `archive/scripts_202610_mer3_7x7/analyze_mer3_disparity_geometry.py`）
 
 >     # User-supplied objective and MLA specifications, not fitted sensor gaps.
 >     main_f_mm, main_f_number, pixel_um = 25.0, 1.4, 2.74
@@ -393,7 +393,7 @@
 
 >         "optics_user_confirmed": {"main_lens_mm": 25, "f_number": 1.4, "only_mla_sensor_gap_changed": True},
 
-**相对F数的文档字符串**（原在 `scripts/tools/measure_mer3_fnumber_blur_growth.py`）
+**相对F数的文档字符串**（原在 `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py`）
 
 >   relative  same estimator re-run on the 10/12 batch (recorded as F1.4): N = 1.4 k_ref / k
 

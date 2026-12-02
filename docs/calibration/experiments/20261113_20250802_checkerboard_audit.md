@@ -51,6 +51,6 @@
 
 - [完整审计JSON](../evidence/20261112_20250802_checkerboard_audit/audit.json)、[逐帧表](../evidence/20261112_20250802_checkerboard_audit/frame_inventory.csv)、[本次MATLAB检测](../evidence/20261112_20250802_checkerboard_audit/matlab_center_detection.json)。
 - 全部中心图及角点叠加：[pose1](../evidence/20261112_20250802_checkerboard_audit/checkboard_pose1_all_centers.jpg)、[pose2](../evidence/20261112_20250802_checkerboard_audit/checkboard_pose2_all_centers.jpg)、[pose3](../evidence/20261112_20250802_checkerboard_audit/checkboard_pose3_all_centers.jpg)、[pose6](../evidence/20261112_20250802_checkerboard_audit/checkboard_pose6_all_centers.jpg)、[pose7](../evidence/20261112_20250802_checkerboard_audit/checkboard_pose7_all_centers.jpg)。图像来自现存LF中心页，gamma仅供显示和检测，未重提取原栈。
-- 新检查脚本：[Python](../../../scripts/tools/audit_20250802_checkerboards.py)、[MATLAB](../../../scripts/tools/inspect_20250802_checkerboards_matlab.m)。完整运行输出和日志位于 `runs/calibration/20261112_20250802_checkerboard_audit/`。
+- 新检查脚本：[Python](../../../archive/scripts_202611_20250802/audit_20250802_checkerboards.py)、[MATLAB](../../../archive/scripts_202611_20250802/inspect_20250802_checkerboards_matlab.m)。完整运行输出和日志位于 `runs/calibration/20261112_20250802_checkerboard_audit/`。
 
 验证：84帧清单、69组零基88×2有限角点、84份SL缓存、83份完整81页栈、63份两端完整候选的统计一致性通过；完成五组全帧拼图与覆盖图目视核对。此为重标定前检查结果，不是新的标定精度报告。

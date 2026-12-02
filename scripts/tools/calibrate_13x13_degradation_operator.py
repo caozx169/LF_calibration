@@ -1237,7 +1237,8 @@ def run_bank_eval(args: argparse.Namespace) -> None:
 # ----------------------------------------------------------------------------------------------------
 D_GRID_STEP = 0.02
 # Frozen station exclusions of the 2026-11-27 three-focus analysis (visual rejects and LiDAR mis-returns),
-# copied from eval_100m_forward_mle.py (EXCL_32220 / EXCL_32560) so that the sample denominators agree.
+# copied from archive/scripts_202611_13x13_mle_precursors/eval_100m_forward_mle.py (EXCL_32220 / EXCL_32560)
+# so that the sample denominators agree.
 VAL_EXCLUDE = {
     "focus_32220": {"pos_001", "pos_002", "pos_004", "pos_007", "pos_008", "pos_012", "pos_013", "pos_016", "pos_023"},
     "focus_32560": {"pos_011", "pos_016"},

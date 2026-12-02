@@ -3,7 +3,8 @@
 Implements:
   1. Exact affine + lookup coordinate mapping between physical 65MP CMOS RAW pixels (X, Y) and
      upright microlens lattice indices (ix, iy) + continuous sub-pixel angular offset (du, dv).
-  2. Common-Random-Numbers (CRN) 4D ray-optics tracer on CUDA (matching calibrate_13x13_forward_model.py
+  2. Common-Random-Numbers (CRN) 4D ray-optics tracer on CUDA (matching
+     archive/scripts_202611_13x13_mle_precursors/calibrate_13x13_forward_model.py
      physics and sign conventions) with exact 8-fold D4 square-MLA symmetrization for two sensor kernels:
        - "raw":     physical 1x1 CMOS pixel boxcar + CMOS Gaussian blur on 0.5 raw-px angular grid (29x29)
        - "remap2d": cv2.remap INTER_LINEAR effective kernel (boxcar * tent = quadratic B-spline) on 13x13 grid
