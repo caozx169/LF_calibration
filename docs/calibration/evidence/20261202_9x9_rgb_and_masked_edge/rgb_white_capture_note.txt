@@ -1,0 +1,24 @@
+# capture_note.txt - Experiment A: RGB Pure-Color White-Field (expA_rgb_white_9x9_20261202_135916_CFR24070002)
+updated: 2026-12-02 14:26:34 (P16Gen2 local UTC+8)
+camera: MARS-6500-18GTM-TF (SN: CFR24070002, 9344x7000, Mono12 right-aligned uint16, reverse_xy=False)
+settings: BlackLevel=80.0 (Off), Gain=0.0 dB (Off), ExposureAuto=Off, TriggerMode=Off
+lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (locked F/2.8 wide open, VR unpowered) + black PLA front pupil cards
+light_source: MacBook IPS fullscreen pure primaries BLUE=#0000FF / GREEN=#00FF00 / RED=#FF0000 (True Tone/Night Shift/Auto-Brightness OFF)
+motors_readonly: {"focus": {"pos": 32850, "temp_c": 27.6, "soft_limits": [32050, 37100]}, "zoom": {"pos": 23900, "temp_c": 26.4, "soft_limits": [23900, 27000]}}
+locked_exp_ms: {"BLUE": 130.0, "GREEN": 75.0, "RED": 130.0}
+captures:
+  - BLUE  / OPEN       | exp= 130.0ms |  5f | T=5.0C | ctr=2090.8 p999=2799 sat4090=2 flk=0.02% | crn/ctr=0.8899 L/R=1.01
+  - GREEN / OPEN       | exp=  75.0ms |  5f | T=5.0C | ctr=2143.2 p999=2886 sat4090=2 flk=0.06% | crn/ctr=0.8615 L/R=1.01
+  - RED   / OPEN       | exp= 130.0ms |  5f | T=5.0C | ctr=2173.7 p999=2931 sat4090=2 flk=0.03% | crn/ctr=0.8754 L/R=1.01
+  - RED   / M3_ap18mm  | exp= 130.0ms | 15f | T=5.0C | ctr=273.9 p999=1946 sat4090=0 flk=0.35% | crn/ctr=0.0087 L/R=0.91
+  - BLUE  / M3_ap18mm  | exp= 130.0ms | 15f | T=5.1C | ctr=267.6 p999=1836 sat4090=0 flk=0.48% | crn/ctr=0.0085 L/R=0.91
+  - GREEN / M3_ap18mm  | exp=  75.0ms | 15f | T=5.1C | ctr=271.9 p999=1907 sat4090=0 flk=0.47% | crn/ctr=0.0082 L/R=0.91
+  - GREEN / M4_half_L  | exp=  75.0ms |  5f | T=5.1C | ctr=1140.9 p999=2461 sat4090=1 flk=0.06% | crn/ctr=0.2861 L/R=5.67
+  - RED   / M4_half_L  | exp= 130.0ms |  5f | T=5.2C | ctr=1156.9 p999=2508 sat4090=1 flk=0.09% | crn/ctr=0.2872 L/R=5.60
+  - BLUE  / M4_half_L  | exp= 130.0ms |  5f | T=5.2C | ctr=1114.3 p999=2362 sat4090=1 flk=0.11% | crn/ctr=0.3070 L/R=5.38
+  - BLUE  / OPEN_end   | exp= 130.0ms |  3f | T=5.3C | ctr=2092.8 p999=2817 sat4090=2 flk=0.06% | crn/ctr=0.3243 L/R=1.01
+  - GREEN / OPEN_end   | exp=  75.0ms |  3f | T=5.5C | ctr=2143.8 p999=2905 sat4090=2 flk=0.02% | crn/ctr=0.3070 L/R=1.01
+  - RED   / OPEN_end   | exp= 130.0ms |  3f | T=5.5C | ctr=2175.2 p999=2952 sat4090=2 flk=0.02% | crn/ctr=0.3092 L/R=1.01
+darks:
+  - dark_0075ms | exp=  75.0ms | 10f | T=5.3C | mean=93.413 p50=94 n_zero=0
+  - dark_0130ms | exp= 130.0ms | 10f | T=5.3C | mean=93.612 p50=94 n_zero=0
