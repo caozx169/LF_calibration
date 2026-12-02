@@ -1,0 +1,485 @@
+{
+ "reference_n_chunks": 10,
+ "reference_chunk_rays": 9600000,
+ "ray_sets": {
+  "fit": {
+   "n_rays": 600000,
+   "seed": 42
+  },
+  "validate": {
+   "n_rays": 1000000,
+   "seed": 42
+  },
+  "bank_eval": {
+   "n_rays": 1500000,
+   "seed": 42
+  },
+  "describe": {
+   "n_rays": 8000000,
+   "seed": 42
+  },
+  "export": {
+   "n_rays": 12000000,
+   "seed": 42
+  }
+ },
+ "fits": {
+  "evenodd_fixed_pure_shift": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_fixed_pure_shift.json",
+   "reference": {
+    "p_norm_scale": 1.0,
+    "p_norm_scale_rel_se": 0.0,
+    "n_rays_total": 0,
+    "chunk_values": []
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.0,
+    "validate": 1.0,
+    "bank_eval": 1.0,
+    "describe": 1.0,
+    "export": 1.0
+   },
+   "D_scale_to_reference": {
+    "fit": 1.0,
+    "validate": 1.0,
+    "bank_eval": 1.0,
+    "describe": 1.0,
+    "export": 1.0
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 1.7709,
+    "kf2": -0.1175,
+    "c_sa": -0.06038
+   }
+  },
+  "evenodd_fixed_nogap_matched": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_fixed_nogap_matched.json",
+   "reference": {
+    "p_norm_scale": 0.9999060638349716,
+    "p_norm_scale_rel_se": 0.00046911772211108215,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     1.0012,
+     1.00071,
+     0.99895,
+     0.99964,
+     0.99705,
+     1.00034,
+     1.00182,
+     1.00126,
+     0.99828,
+     0.99983
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 0.99857,
+    "validate": 1.00234,
+    "bank_eval": 0.99613,
+    "describe": 1.00306,
+    "export": 0.99985
+   },
+   "D_scale_to_reference": {
+    "fit": 0.99867,
+    "validate": 1.00243,
+    "bank_eval": 0.99622,
+    "describe": 1.00316,
+    "export": 0.99994
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 1.8125,
+    "kf2": -0.10803,
+    "c_sa": 0.0
+   }
+  },
+  "evenodd_fixed_bankT1": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_fixed_bankT1.json",
+   "reference": {
+    "p_norm_scale": 0.9977120618797375,
+    "p_norm_scale_rel_se": 0.0020174426412156404,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99115,
+     0.99778,
+     1.01168,
+     0.99612,
+     0.99185,
+     0.99197,
+     1.00319,
+     1.00047,
+     0.99342,
+     0.99985
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.03029,
+    "validate": 1.02251,
+    "bank_eval": 1.0167,
+    "describe": 0.99247,
+    "export": 0.99685
+   },
+   "D_scale_to_reference": {
+    "fit": 1.03265,
+    "validate": 1.02486,
+    "bank_eval": 1.01903,
+    "describe": 0.99474,
+    "export": 0.99913
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4438,
+    "kf2": -0.06113,
+    "c_sa": 0.0
+   }
+  },
+  "evenodd_fixed_r2d_p1_gap_sa": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_fixed_r2d_p1_gap_sa.json",
+   "reference": {
+    "p_norm_scale": 0.9975408478908746,
+    "p_norm_scale_rel_se": 0.0018392526815321944,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99463,
+     0.99835,
+     1.00997,
+     0.99656,
+     0.99194,
+     0.99081,
+     0.99996,
+     1.0039,
+     0.99346,
+     0.99614
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02188,
+    "validate": 1.02037,
+    "bank_eval": 1.01645,
+    "describe": 0.99652,
+    "export": 0.99547
+   },
+   "D_scale_to_reference": {
+    "fit": 1.02439,
+    "validate": 1.02288,
+    "bank_eval": 1.01896,
+    "describe": 0.99897,
+    "export": 0.99792
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4512,
+    "kf2": -0.06072,
+    "c_sa": -0.06185
+   }
+  },
+  "evenodd_P1": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1.json",
+   "reference": {
+    "p_norm_scale": 0.9979059980181993,
+    "p_norm_scale_rel_se": 0.0017231887792143507,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99565,
+     1.00224,
+     1.00775,
+     0.99768,
+     0.99354,
+     0.99133,
+     0.99911,
+     1.00472,
+     0.99321,
+     0.99409
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.03081,
+    "validate": 1.02045,
+    "bank_eval": 1.0143,
+    "describe": 0.99417,
+    "export": 0.99834
+   },
+   "D_scale_to_reference": {
+    "fit": 1.03297,
+    "validate": 1.02259,
+    "bank_eval": 1.01643,
+    "describe": 0.99626,
+    "export": 1.00044
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4303,
+    "kf2": -0.06168,
+    "c_sa": -0.04041
+   }
+  },
+  "evenodd_P1_w": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1_w.json",
+   "reference": {
+    "p_norm_scale": 0.9977365998015093,
+    "p_norm_scale_rel_se": 0.0017650047701165128,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99628,
+     1.00091,
+     1.00846,
+     0.9974,
+     0.99276,
+     0.99115,
+     0.99817,
+     1.00506,
+     0.99359,
+     0.99387
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02471,
+    "validate": 1.0197,
+    "bank_eval": 1.01558,
+    "describe": 0.99573,
+    "export": 0.99695
+   },
+   "D_scale_to_reference": {
+    "fit": 1.02703,
+    "validate": 1.02201,
+    "bank_eval": 1.01789,
+    "describe": 0.99799,
+    "export": 0.99921
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4369,
+    "kf2": -0.06132,
+    "c_sa": -0.03908
+   }
+  },
+  "evenodd_P1_gapblur": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1_gapblur.json",
+   "reference": {
+    "p_norm_scale": 0.998299217210342,
+    "p_norm_scale_rel_se": 0.0015398921087946772,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.9972,
+     1.00341,
+     1.00611,
+     0.99787,
+     0.99601,
+     0.99233,
+     0.99855,
+     1.00451,
+     0.99448,
+     0.99274
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02184,
+    "validate": 1.00961,
+    "bank_eval": 1.01257,
+    "describe": 0.99494,
+    "export": 0.99848
+   },
+   "D_scale_to_reference": {
+    "fit": 1.02358,
+    "validate": 1.01133,
+    "bank_eval": 1.0143,
+    "describe": 0.99663,
+    "export": 1.00018
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.5387,
+    "kf2": -0.05693,
+    "c_sa": -0.03819
+   }
+  },
+  "evenodd_P1_gapblur_w": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1_gapblur_w.json",
+   "reference": {
+    "p_norm_scale": 0.9982032772964219,
+    "p_norm_scale_rel_se": 0.0016462301562594759,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99753,
+     1.00436,
+     1.00586,
+     0.99798,
+     0.99602,
+     0.99207,
+     0.99752,
+     1.00502,
+     0.99405,
+     0.99186
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02316,
+    "validate": 1.01142,
+    "bank_eval": 1.01148,
+    "describe": 0.99483,
+    "export": 0.99922
+   },
+   "D_scale_to_reference": {
+    "fit": 1.025,
+    "validate": 1.01324,
+    "bank_eval": 1.0133,
+    "describe": 0.99662,
+    "export": 1.00102
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4905,
+    "kf2": -0.05953,
+    "c_sa": -0.0417
+   }
+  },
+  "evenodd_P1_full": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1_full.json",
+   "reference": {
+    "p_norm_scale": 1.041309896719664,
+    "p_norm_scale_rel_se": 0.0013878437192208206,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     1.04269,
+     1.05172,
+     1.04086,
+     1.04065,
+     1.04311,
+     1.03443,
+     1.04171,
+     1.0424,
+     1.0367,
+     1.03901
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.03811,
+    "validate": 1.05465,
+    "bank_eval": 1.03569,
+    "describe": 1.04356,
+    "export": 1.04633
+   },
+   "D_scale_to_reference": {
+    "fit": 0.99693,
+    "validate": 1.01281,
+    "bank_eval": 0.9946,
+    "describe": 1.00216,
+    "export": 1.00482
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4708,
+    "kf2": -0.05676,
+    "c_sa": -0.05283
+   }
+  },
+  "evenodd_P1_full_w": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_evenodd_P1_full_w.json",
+   "reference": {
+    "p_norm_scale": 1.0037024361283724,
+    "p_norm_scale_rel_se": 0.0017768984980736295,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99946,
+     1.01085,
+     1.01301,
+     1.00215,
+     1.00147,
+     0.996,
+     1.00665,
+     1.00848,
+     0.99982,
+     0.99942
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02134,
+    "validate": 1.02213,
+    "bank_eval": 1.02162,
+    "describe": 1.00139,
+    "export": 1.00601
+   },
+   "D_scale_to_reference": {
+    "fit": 1.01757,
+    "validate": 1.01836,
+    "bank_eval": 1.01786,
+    "describe": 0.9977,
+    "export": 1.0023
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4844,
+    "kf2": -0.05964,
+    "c_sa": -0.04471
+   }
+  },
+  "all31_P1": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_all31_P1.json",
+   "reference": {
+    "p_norm_scale": 0.9979113877773548,
+    "p_norm_scale_rel_se": 0.001721796728232155,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99571,
+     1.00229,
+     1.00771,
+     0.9977,
+     0.99359,
+     0.99134,
+     0.99904,
+     1.00476,
+     0.99323,
+     0.99401
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.03069,
+    "validate": 1.02031,
+    "bank_eval": 1.01424,
+    "describe": 0.99421,
+    "export": 0.99836
+   },
+   "D_scale_to_reference": {
+    "fit": 1.03285,
+    "validate": 1.02245,
+    "bank_eval": 1.01636,
+    "describe": 0.99629,
+    "export": 1.00045
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4299,
+    "kf2": -0.06281,
+    "c_sa": -0.03979
+   }
+  },
+  "all31_P1_gapblur_w": {
+   "fit_json": "runs/20261129_degradation_operator/v4/fit_all31_P1_gapblur_w.json",
+   "reference": {
+    "p_norm_scale": 0.9982032772964219,
+    "p_norm_scale_rel_se": 0.0016462301562594759,
+    "n_rays_total": 96000000,
+    "chunk_values": [
+     0.99753,
+     1.00436,
+     1.00586,
+     0.99798,
+     0.99602,
+     0.99207,
+     0.99752,
+     1.00502,
+     0.99405,
+     0.99186
+    ]
+   },
+   "p_norm_scale_by_ray_set": {
+    "fit": 1.02316,
+    "validate": 1.01142,
+    "bank_eval": 1.01148,
+    "describe": 0.99483,
+    "export": 0.99922
+   },
+   "D_scale_to_reference": {
+    "fit": 1.025,
+    "validate": 1.01324,
+    "bank_eval": 1.0133,
+    "describe": 0.99662,
+    "export": 1.00102
+   },
+   "fit_values_in_reference_scale": {
+    "kf_e3": 2.4905,
+    "kf2": -0.05953,
+    "c_sa": -0.0417
+   }
+  }
+ }
+}

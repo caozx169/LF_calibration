@@ -1,0 +1,12 @@
+unit of the disparities below: pupil scale of the diagnose ray set (core.trace_rays_gpu, 1e6 rays, seed 42) = 1.01102; reference scale of the same optics (9.6e7 rays) = 0.99754; multiply D by 1.0135 for the reference unit
+s17_core_f32570 D 0.05626 a 0.4386 b 0.0279 | rel rms by zone {'bright s<-4': 0.081, 'edge |s|<=3': 0.0845, 'dark s>4': 0.0078} | share of the squared residual of the whole band {'bright s<-4': 0.251, 'edge |s|<=3': 0.521, 'dark s>4': 0.003}
+s04_ref_pos_f32344 D 0.57629 a 0.4417 b 0.028 | rel rms by zone {'bright s<-4': 0.0536, 'edge |s|<=3': 0.0596, 'dark s>4': 0.0072} | share of the squared residual of the whole band {'bright s<-4': 0.255, 'edge |s|<=3': 0.599, 'dark s>4': 0.006}
+s16_core_f32555 D 0.08714 a 0.4377 b 0.0277 | rel rms by zone {'bright s<-4': 0.0811, 'edge |s|<=3': 0.0847, 'dark s>4': 0.0076} | share of the squared residual of the whole band {'bright s<-4': 0.249, 'edge |s|<=3': 0.519, 'dark s>4': 0.003}
+s17 (D~+0.06) bright zone: centre view vs view (0,1), same pixel: corr, n = (0.988, 759)
+s17 (D~+0.06) bright zone: centre view vs view (0,4), same pixel: corr, n = (0.947, 759)
+s17 (D~+0.06) bright zone: centre view vs view (4,0), same pixel: corr, n = (0.921, 759)
+s17 (D~+0.06) bright zone: centre view vs view (-3,-3), same pixel: corr, n = (0.946, 759)
+s04 (D=+0.58) bright zone: centre view vs view (0,2) rolled by -4..+4 px along its baseline: [0.13, 0.289, 0.485, 0.707, 0.888, 0.966, 0.89, 0.707, 0.506]; shift expected from parallax +1.15 px
+s04 (D=+0.58) bright zone: centre view vs view (0,4) rolled by -4..+4 px along its baseline: [0.054, 0.185, 0.34, 0.541, 0.738, 0.88, 0.944, 0.879, 0.724]; shift expected from parallax +2.31 px
+s04 (D=+0.58) bright zone: centre view vs view (0,-4) rolled by -4..+4 px along its baseline: [0.65, 0.858, 0.952, 0.897, 0.758, 0.599, 0.461, 0.322, 0.17]; shift expected from parallax -2.31 px
+s04 (D=+0.58) bright zone: centre view vs view (4,0) rolled by -4..+4 px along its baseline: [-0.056, 0.136, 0.316, 0.466, 0.66, 0.849, 0.933, 0.846, 0.65]; shift expected from parallax +2.31 px

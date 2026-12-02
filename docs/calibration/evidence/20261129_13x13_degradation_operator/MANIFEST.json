@@ -1,0 +1,318 @@
+{
+  "experiment": "13x13 degradation operator: calibration on the 30.60 m focus scan, hold-out checks, training-bank representation",
+  "date": "2026-11-29",
+  "report": "docs/calibration/experiments/20261129_13x13_degradation_operator.md",
+  "script": "scripts/tools/calibrate_13x13_degradation_operator.py (run order: scripts/run_v4_all.sh = run_v4_fits.sh + run_v4_postfit.sh), scripts/tools/summarize_13x13_degradation_operator.py",
+  "script_sha256_now": {
+    "calibrate_13x13_degradation_operator.py": "136bd8c71a752f11890f80a5a47d05e8449d386d8964a5b79e0d5e03a7200f32",
+    "summarize_13x13_degradation_operator.py": "bb22253b930560bd1180c9afff6b11f74ee1ff22cf56e4592651b22ef0d7030a",
+    "raw_domain_mle_core.py": "4ceece31e6eecf553f48820ce5875065515446d7ac649a137dbcb16a0610b858"
+  },
+  "inputs": [
+    "runs/20261129_raw_domain_mle_100m/raw_roi_cache/ (RAW ROI cache of the 2026-11-27 30.60 m focus scan and 100 m three-focus sets; not modified)",
+    "runs/20261129_raw_domain_mle_100m/calibration_30m_raw_and_2d.json (target crosshair geometry, noise gain, parametric optics used as one fixed baseline)",
+    "runs/20261129_degradation_operator/old_bank/ (LFdisp mla13-artifact-ft kernel banks and mla13_optics.py at commit beafc57, copied read-only from A1003)",
+    "docs/calibration/evidence/20261022_13x13_mla_reanalysis/angular169_summary.json (2026-10-22 slopes per view, used for one comparison)"
+  ],
+  "notes": [
+    "All numbers in the report come from runs/20261129_degradation_operator/v4; the JSON, TXT and PNG files here are byte copies. Outputs in the run root, v2/ and v3/ are superseded (report section 6).",
+    "The fits (fit_*.json) were run with scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py (sha256 03ba8a44...). The current script adds the gauge subcommand and carries the pupil-coordinate scale of a fit over to other ray sets (fit_params / p_scale_of_fit); inside a fit both versions compute the same thing. Everything after the fits (run_v4_postfit.sh) was run after those additions. After the second review round fit_params also converts the focus-to-disparity map and validate writes the same-pixel score; validate, check_nrays, check_synth_truth_rays, probe_floor, the figure and the summary were run again with that version, while gauge, describe, bank-eval and export-bank were not (the change does not enter them).",
+    "gauge_reference.json holds the reference pupil-coordinate scale (9.6e7 rays) of every fit and the scale in each ray set; summary.json applies it to the disparity slopes.",
+    "validate_32344_no_disc_sample_saturated.json is recomputed from the per-station rows of validate_100m_strict.json by scripts/sens_32344_no_disc_sample_saturated.py.",
+    "Exported bank files (.pt) stay in runs/20261129_degradation_operator/v4/export/: bank_17v_cal30m_v4.pt sha256 f69367209bb6fbd3ba3cab5722ae8243f7886203343ccf0fe9e633007c33f536; bank_17v_cal30m_v4_ss2.pt sha256 9494de19945aded8782a3a73386c310228e79e230fe61af8afc7e285ddca1d39; bank_9v_cal30m_v4.pt sha256 260369d962279cc279b967df5655679d2f15285132c0106d56167ae0752de4b3; bank_9v_cal30m_v4_ss2.pt sha256 aeda4ce527a2200ec5f8c72759f609983e9059e8c4d9235e998b2e6d11682a84",
+    "scripts/raw_domain_mle_core_snapshot_4ceece31.py is the shared forward-model module used by every v4 output.",
+    "check_profile_update_convergence.txt and scripts/calibrate_13x13_degradation_operator_before_profile_fix.py, scripts/diag_profile_update.py document the profile-update fix made before v2 (report section 6)."
+  ],
+  "files": [
+    {
+      "path": "bank_cal30m_v4_spec.json",
+      "bytes": 13031,
+      "sha256": "ef109c9919d05c354ec709b209a7aed38c5a61f9eb21ed73fd72d773181cb6ea"
+    },
+    {
+      "path": "bank_eval_exported_readback_17v.json",
+      "bytes": 35711,
+      "sha256": "f7052ab76736b6262d0a570c987d4571bc0bbbe8381c0fff899b955b6518d14a"
+    },
+    {
+      "path": "bank_eval_exported_readback_9v.json",
+      "bytes": 35485,
+      "sha256": "008c75a2f376fb65fd42d9bf15c5e63835e2c6948e69b8daed20c3cdf703ee10"
+    },
+    {
+      "path": "bank_eval_heldout_17v.json",
+      "bytes": 160638,
+      "sha256": "b9b58899f0702556d999a0797235469f3a76c8c39f9d14b74787d0942dc2ae95"
+    },
+    {
+      "path": "bank_eval_heldout_9v.json",
+      "bytes": 160376,
+      "sha256": "5bdfeb32aad3e0a13e37a062b6da520541e8f418739087e2c3c5053962bb3fec"
+    },
+    {
+      "path": "check_exported_banks.txt",
+      "bytes": 1477,
+      "sha256": "80625005935cf0ce909ce68007b41ecc98e7e86e5633b7061d46b87b14ebd6bf"
+    },
+    {
+      "path": "check_profile_update_convergence.txt",
+      "bytes": 2356,
+      "sha256": "fd85e8495640543b152b6f9300db9dd3b8f4f4cbeca059c206a0ec92003cd1bd"
+    },
+    {
+      "path": "check_pupil_scale_ray_sets.txt",
+      "bytes": 1533,
+      "sha256": "3c125dc65fa601f3bb42dec5a86c60ee5946d0e59d8fcaa7db61a06fd97eaf68"
+    },
+    {
+      "path": "check_ray_count_and_seed.txt",
+      "bytes": 3991,
+      "sha256": "f9d173ec0d76f07c94a049ba2c83a9b02b7181bf38800ab76455ba39f0868b9e"
+    },
+    {
+      "path": "check_synth_truth_rays.json",
+      "bytes": 1584,
+      "sha256": "b31f470d5a69ba1800275c019b371a425b2cab7231a7da0f2407c0fd07555e1b"
+    },
+    {
+      "path": "check_synth_truth_rays.txt",
+      "bytes": 1159,
+      "sha256": "bcbadf700bf2b74cba64cac55215c1a4c25c4cdda8f4eb60e10f1357c5f7480b"
+    },
+    {
+      "path": "check_white_reference.txt",
+      "bytes": 1319,
+      "sha256": "af57af9d84d6825e2c398508efbf162a67cd0e2fc58bef22df05fa04161a6002"
+    },
+    {
+      "path": "describe_all31_P1.json",
+      "bytes": 6133,
+      "sha256": "055e3042b2e273aca1325617ff81e7226729756fa3c5a8988139f7b7624e4a37"
+    },
+    {
+      "path": "describe_all31_P1.png",
+      "bytes": 31557,
+      "sha256": "8c4dada733fd910fe7eb58ac9af0f7ccc094529bfc2607fe72b4532ef3332bda"
+    },
+    {
+      "path": "describe_all31_P1_gapblur_w.json",
+      "bytes": 6164,
+      "sha256": "0e5630796b872d592bfe00e9f9bf6fb5ec030a47744f73822583d46c8ac56f0f"
+    },
+    {
+      "path": "describe_all31_P1_gapblur_w.png",
+      "bytes": 31522,
+      "sha256": "f03642f0b762d1ce29d67a9f348ff111d348606c29d3feb108e311e0c825db03"
+    },
+    {
+      "path": "describe_evenodd_P1.json",
+      "bytes": 6137,
+      "sha256": "d7befc2f8b188aea829a95e93b6cd375030aae60fbcfd1221527a31ee453f633"
+    },
+    {
+      "path": "describe_evenodd_P1.png",
+      "bytes": 31551,
+      "sha256": "e38906d9c72d4387227233a756222a87ae5ba16e9f8fded82924475dce036dfb"
+    },
+    {
+      "path": "diagnose_scan30m_circ.json",
+      "bytes": 79989,
+      "sha256": "4016e778b8922d0c060a20ab1cd4eb9ce1be8e3463abef78306a732c899d38c2"
+    },
+    {
+      "path": "fig_heldout_profiles.png",
+      "bytes": 346351,
+      "sha256": "b91f9597aae9b881f348a9e97e49dc4deb404a4fd135096f27c535eb5c97c0e5"
+    },
+    {
+      "path": "fit_all31_P1.json",
+      "bytes": 77575,
+      "sha256": "2f0744b2bdef35150a7eb02cf2c4b77205c654b9f85d8aad6ac4a7d98a9a81b2"
+    },
+    {
+      "path": "fit_all31_P1_gapblur_w.json",
+      "bytes": 77837,
+      "sha256": "2e150cb2933155e6269c466825cd5fde40840933ac9f02432953c18d7b1386f7"
+    },
+    {
+      "path": "fit_evenodd_fixed_bankT1.json",
+      "bytes": 78318,
+      "sha256": "89502d0298cf08ec35357ad2931de8ec00b604b5e91bffaffadf1ebda87555ed"
+    },
+    {
+      "path": "fit_evenodd_fixed_nogap_matched.json",
+      "bytes": 77856,
+      "sha256": "6e8b9b50ba6e12b87a1ba8557428d12ab6080a677cd1ae44c0487ffc215443c2"
+    },
+    {
+      "path": "fit_evenodd_fixed_pure_shift.json",
+      "bytes": 77976,
+      "sha256": "ae947bdd81f6a9280b75bcea473cd103035dce396ee9bcdca639942c3ff2102f"
+    },
+    {
+      "path": "fit_evenodd_fixed_r2d_p1_gap_sa.json",
+      "bytes": 78434,
+      "sha256": "abb43d64af02b15506652ab3287859ff4782b2c41ce3b3f3bb8eb14f985900b2"
+    },
+    {
+      "path": "fit_evenodd_P1.json",
+      "bytes": 79335,
+      "sha256": "fb4dea54dbde9536c353effc0165fabd50b4c714b71f21ad8d4f830674c44999"
+    },
+    {
+      "path": "fit_evenodd_P1_altinit.json",
+      "bytes": 79348,
+      "sha256": "ecda95e66a27d797a00fbd5a7be55a765ca67685a9495e556680095b582e659c"
+    },
+    {
+      "path": "fit_evenodd_P1_full.json",
+      "bytes": 80068,
+      "sha256": "8cb9fcb17c3b6f175b1296fcbe8cb02e0a11c333cb8e2483294be17f991bd0ea"
+    },
+    {
+      "path": "fit_evenodd_P1_full_w.json",
+      "bytes": 80099,
+      "sha256": "bb4a1f524ebc25b38864c110eb01e2e0b0ebfa1527867d81275617294d271457"
+    },
+    {
+      "path": "fit_evenodd_P1_gapblur.json",
+      "bytes": 79751,
+      "sha256": "2f46c034fcd292c1c7188dee4e7d4ee5b4e547a9eb1c481ca7ed0777316aa6cf"
+    },
+    {
+      "path": "fit_evenodd_P1_gapblur_w.json",
+      "bytes": 79728,
+      "sha256": "842d457c1f7354e6ff28d0accb27e7dcbe45402dc06ee26d9f25f243fe1192a8"
+    },
+    {
+      "path": "fit_evenodd_P1_w.json",
+      "bytes": 79369,
+      "sha256": "d3c379a6c2eb2fe6a536c69e7515f31ee23052f4b9988cce43c2799fdd6b089f"
+    },
+    {
+      "path": "fit_synth_truthP1full_seed29.json",
+      "bytes": 98123,
+      "sha256": "ad7b50620b213068b45013375927a7f600b0733ef6b3cff29a0a45b88df4a408"
+    },
+    {
+      "path": "fit_synth_truthP1full_seed7.json",
+      "bytes": 98137,
+      "sha256": "46f3cd4643583cf7efd526a08e8caf4da3a820ec7f4c32afedd44e05cf65dcd6"
+    },
+    {
+      "path": "fit_synth_truthR2D_seed29.json",
+      "bytes": 98080,
+      "sha256": "3fc0871ab14e04429996e01fc2fa012857c765d33aeb3d6deba792fac2b42f2f"
+    },
+    {
+      "path": "fit_synth_truthR2D_seed7.json",
+      "bytes": 98050,
+      "sha256": "8cca2aa3d73ff99978c4833f9e799493c7b72a208e81836d36d64bfa52a2359c"
+    },
+    {
+      "path": "gauge_reference.json",
+      "bytes": 10689,
+      "sha256": "8ddacde1c29abeec2cff493b771b7b85ca19a4cc80825b2bfe39639fdc19b1ef"
+    },
+    {
+      "path": "probe_pixel_floor.txt",
+      "bytes": 2088,
+      "sha256": "ac48dfa2e85aebb9bf5605b4b05a340d4713cde0639d68a28697d2cb2d07b7a2"
+    },
+    {
+      "path": "scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py",
+      "bytes": 103190,
+      "sha256": "03ba8a443bfce8dc91f77cd94663da57ecc2d21a37040b3dad1e934ada24cad8"
+    },
+    {
+      "path": "scripts/calibrate_13x13_degradation_operator_before_profile_fix.py",
+      "bytes": 85956,
+      "sha256": "5fe144515568929ae3d9b9f29a24b23d467c96bb49e9b1d7b7080d9c961ea94d"
+    },
+    {
+      "path": "scripts/check_exported_banks.py",
+      "bytes": 1611,
+      "sha256": "a9f9739a7c5924c6a79badfa8cc6c2cd39bfc5efec8127337315a168d9d2aebe"
+    },
+    {
+      "path": "scripts/check_nrays.py",
+      "bytes": 3623,
+      "sha256": "f6bff3080bb858f8893c38860c3d7405e8ca4f322f0248434ee9485fbd37359f"
+    },
+    {
+      "path": "scripts/check_pupil_scale_ray_sets.py",
+      "bytes": 1216,
+      "sha256": "2fcdce43e3989e56dd87d495bc4353d6cf9cd96b663aa6284ce75e49b903feac"
+    },
+    {
+      "path": "scripts/check_synth_truth_rays.py",
+      "bytes": 3626,
+      "sha256": "008891277b99eb24c03dd961a426bfca5a8a12f3ebbe54ed7c751a583a68606d"
+    },
+    {
+      "path": "scripts/check_white_reference.py",
+      "bytes": 2009,
+      "sha256": "fa1c41be75c7c93bed6bbb7663eb10a18922f8179b7c8d804da36ecc9c0823fc"
+    },
+    {
+      "path": "scripts/diag_profile_update.py",
+      "bytes": 1729,
+      "sha256": "fa5bd94db92964edc26c69262561e16f27b9f50380ccf21f3c02a20d5412a7e8"
+    },
+    {
+      "path": "scripts/plot_fit_profiles.py",
+      "bytes": 4428,
+      "sha256": "fcae62b102089902241f3cee600dc6c446e7ebb53432289c8dd52a6c70ff8dad"
+    },
+    {
+      "path": "scripts/probe_floor.py",
+      "bytes": 4233,
+      "sha256": "048e3db9688f35185fa8887af9f24eba830a537f9c03946d083185cb1aad1d37"
+    },
+    {
+      "path": "scripts/raw_domain_mle_core_snapshot_4ceece31.py",
+      "bytes": 37240,
+      "sha256": "4ceece31e6eecf553f48820ce5875065515446d7ac649a137dbcb16a0610b858"
+    },
+    {
+      "path": "scripts/run_v4_all.sh",
+      "bytes": 471,
+      "sha256": "9aef60c2f8f235315244d52e06f7e1ac826a683d02f925050ab6aff2d4d3cc5a"
+    },
+    {
+      "path": "scripts/run_v4_fits.sh",
+      "bytes": 3613,
+      "sha256": "2a3353ac98294888c8fa1381a5d8bd71d8faabb7b7923025b4b9cf96da5cb1d0"
+    },
+    {
+      "path": "scripts/run_v4_postfit.sh",
+      "bytes": 5342,
+      "sha256": "4bed89f7f5cc57bd13c31a8f2d2935b1a71c2f200cc8e3d27ca5e5e214e9aaa0"
+    },
+    {
+      "path": "scripts/sens_32344_no_disc_sample_saturated.py",
+      "bytes": 2033,
+      "sha256": "29146ff8ac9d42a2dc599061eb87a4209f5dfa4b28dec6d901a72a868e405b09"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 268258,
+      "sha256": "b8b819bf6c71c0bef16ef5dff37487bd50975c646b66fa3dee4b3128cf1ada31"
+    },
+    {
+      "path": "validate_100m_strict.json",
+      "bytes": 278902,
+      "sha256": "644293dac0222c5a7a60800cd45ab146534051025fae6e5a93efd64e2f4c4b92"
+    },
+    {
+      "path": "validate_32344_loose_saturation.json",
+      "bytes": 119107,
+      "sha256": "abea6cfc005d3d04fedf586c9b342aa1e2a3b5a6bb976385c346f2f758881269"
+    },
+    {
+      "path": "validate_32344_no_disc_sample_saturated.json",
+      "bytes": 3762,
+      "sha256": "520b02a817d097fb8fae95013e60099c9647469f13c20dde3f4782f59ae312a5"
+    }
+  ]
+}

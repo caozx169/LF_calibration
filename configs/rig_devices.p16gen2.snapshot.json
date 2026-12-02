@@ -1,0 +1,52 @@
+{
+  "calibrated_at": "2026-11-30 21:31:44",
+  "camera": {
+    "model": "MARS-6500-18GTM-TF",
+    "sn": "CFR24070004",
+    "ip": "192.168.102.11",
+    "nic_ip": "192.168.102.1",
+    "mla_pitch_px": 12.96,
+    "mla_block_p": 13
+  },
+  "motors": {
+    "zoom": {
+      "type": "EAFN",
+      "sn": "60008053e069f0dc",
+      "fw": "3.8.1",
+      "direction_note": "increasing steps (+) moves 200mm -> 70mm (wide); decreasing (-) moves 70mm -> 200mm (tele)",
+      "hard_stop_200mm_est": 33628,
+      "hard_stop_70mm_est": 36970,
+      "physical_span_steps": 3342,
+      "soft_min": 33738,
+      "soft_max": 36855,
+      "overshoot_dir": 1,
+      "overshoot_steps": 250,
+      "overshoot_safe_max": 36605,
+      "backlash_steps_measured": 58,
+      "verified_full_range_slip_steps": 0.31,
+      "verified_full_range_scale": 0.9999,
+      "verified_full_range_mad_dn": 8.066,
+      "calibration_status": "VERIFIED_20261130",
+      "endurance_5cycle_cum_slip_steps": 0.0,
+      "endurance_tele_endpoint_slip_steps": 0.93
+    },
+    "focus": {
+      "type": "EAFN",
+      "sn": "6000c49e7e82a410",
+      "fw": "3.8.1",
+      "direction_note": "decreasing steps (-) moves toward infinity; increasing (+) moves toward near MFD (~1.1m)",
+      "clutch_stop_inf_est": 31600,
+      "clutch_stop_near_est": 37450,
+      "physical_span_steps": 5850,
+      "soft_min": 31900,
+      "soft_max": 36950,
+      "overshoot_dir": 1,
+      "overshoot_steps": 250,
+      "overshoot_safe_max": 36950,
+      "scene_peak_ref_step": 33100,
+      "verified_full_range_ten_err_pct": 0.42,
+      "verified_full_range_mad_dn": 3.541,
+      "calibration_status": "VERIFIED_20261130"
+    }
+  }
+}
