@@ -45,6 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Depth source override. Defaults to projection.source in config.",
     )
     parser.add_argument("--overwrite", action="store_true", help="Regenerate existing _z_proj.tif files.")
+    parser.add_argument(
+        "--validity", choices=["mask", "z"], default="z",
+        help=(
+            "Which scanner points enter the mesh. z (default): every point with z > 0. "
+            "mask: only points the scanner marks valid (measurement option; it removes usable surface)."
+        ),
+    )
     return parser
 
 
@@ -60,6 +67,7 @@ def _try_cache_source(
     width: int,
     height: int,
     output_path: Path,
+    validity: str = "z",
 ) -> bool:
     """Project from cache _x/_y/_z.tif files.  Returns True on success."""
     if cache_dir is None or not cache_dir.exists():
@@ -69,7 +77,13 @@ def _try_cache_source(
     z_path = cache_dir / f"{stem}_z.tif"
     if not x_path.exists() or not y_path.exists() or not z_path.exists():
         return False
-    project_depth_file(x_path, y_path, z_path, center_calibration_mat, width, height, output_path)
+    valid_path = None
+    if validity == "mask":
+        valid_path = cache_dir / f"{stem}_valid.tif"
+        if not valid_path.exists():
+            # A cache written before the validity map existed cannot serve mask mode.
+            return False
+    project_depth_file(x_path, y_path, z_path, center_calibration_mat, width, height, output_path, valid_path=valid_path)
     return True
 
 
@@ -80,6 +94,7 @@ def _try_mpdat_source(
     width: int,
     height: int,
     output_path: Path,
+    validity: str = "z",
 ) -> bool:
     """Project directly from mpdat in input_root/stem/.  Returns True on success."""
     if input_root is None:
@@ -91,7 +106,7 @@ def _try_mpdat_source(
     if not mpdat_files:
         return False
     import tifffile as tif
-    _img, depth, x, y = process_mpdat(mpdat_files[0])
+    _img, depth, x, y, valid = process_mpdat(mpdat_files[0], return_valid=True)
     # Write to temp xyz then project (reuse existing project_depth_file).
     import tempfile
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -99,7 +114,14 @@ def _try_mpdat_source(
         tif.imwrite(tmp / "x.tif", x)
         tif.imwrite(tmp / "y.tif", y)
         tif.imwrite(tmp / "z.tif", depth)
-        project_depth_file(tmp / "x.tif", tmp / "y.tif", tmp / "z.tif", center_calibration_mat, width, height, output_path)
+        valid_path = None
+        if validity == "mask":
+            valid_path = tmp / "valid.tif"
+            tif.imwrite(valid_path, valid.astype("uint8"))
+        project_depth_file(
+            tmp / "x.tif", tmp / "y.tif", tmp / "z.tif", center_calibration_mat, width, height, output_path,
+            valid_path=valid_path,
+        )
     return True
 
 
@@ -111,6 +133,7 @@ def project_set_depths(
     height: int,
     source_mode: str,
     overwrite: bool,
+    validity: str = "z",
 ) -> dict[str, Any]:
     """Project _z_proj.tif sidecars for one set, enumerated from public stacks."""
     dataset, kind = resolve_set(config, set_name)
@@ -158,12 +181,12 @@ def project_set_depths(
         ok = False
         used = "none"
         if source_mode in ("cache", "auto"):
-            ok = _try_cache_source(stem, cache_dir, center_calibration_mat, width, height, output_path)
+            ok = _try_cache_source(stem, cache_dir, center_calibration_mat, width, height, output_path, validity)
             if ok:
                 used = "cache"
 
         if not ok and source_mode in ("mpdat", "auto"):
-            ok = _try_mpdat_source(stem, input_root, center_calibration_mat, width, height, output_path)
+            ok = _try_mpdat_source(stem, input_root, center_calibration_mat, width, height, output_path, validity)
             if ok:
                 used = "mpdat"
 
@@ -180,6 +203,7 @@ def project_set_depths(
         "kind": kind,
         "public_dir": str(public_dir),
         "source_mode": source_mode,
+        "validity": validity,
         "public_stacks": len(stacks),
         "projected": projected,
         "skipped_existing": skipped_existing,
@@ -209,6 +233,7 @@ def main() -> None:
             "height": int(preprocess_cfg["crop_h"]),
         },
         "overwrite": bool(args.overwrite),
+        "validity": args.validity,
         "sets": {},
     }
     all_failed: list[str] = []
@@ -222,6 +247,7 @@ def main() -> None:
             int(preprocess_cfg["crop_h"]),
             source_mode,
             bool(args.overwrite),
+            args.validity,
         )
         summary["sets"][set_name] = result
         for stem in result.get("failed", []):

@@ -46,8 +46,12 @@ The output `iniCamPose.mat` includes provenance fields:
   as an optional acceleration path for projection.
 - Each MPDAT source writes private `{name}.png` (grayscale intensity for
   MATLAB center_calib corner detection), `{name}_x.tif`, `{name}_y.tif`, and
-  `{name}_z.tif` (3D coordinates for depth projection) under
+  `{name}_z.tif` (3D coordinates for depth projection), and `{name}_valid.tif`
+  (scanner validity map, non-zero = valid) under
   `{depth_cache.root}/{set_name}/`.
+- `_x/_y/_z.tif` keep a value at every scanner pixel, including points the
+  scanner flags as failed reconstruction or burr; most of those have `z > 0`.
+  `_valid.tif` holds the scanner's own flag (MPDAT `Mask` bits 0-2 equal to 0).
 - These files are build/debug cache for center calibration and projected-depth
   generation only. They are not public dataset assets.
 
@@ -64,6 +68,13 @@ The output `iniCamPose.mat` includes provenance fields:
   - `mpdat`: read raw `.mpdat` files directly from `input_root`.
   - `auto` (default): try cache first (faster, no PyMps dependency), fall
     back to mpdat if cache is not available or not eligible.
+- Point validity (`--validity z|mask`, default `z`): `z` meshes every point
+  with `z > 0`. `mask` meshes only points the scanner marks valid and needs
+  `_valid.tif` when reading from cache (a cache without it is skipped, so
+  `auto` falls back to MPDAT). `mask` is a measurement option, not a
+  recommended setting: on the 101 evaluated real frames of 20251222 it removes
+  mostly usable surface and lets the background behind it render into the
+  light-field view (`tmp/lfdisp_causes/summary_pred_old_new.txt`).
 - Failures (samples with no available depth source) cause a non-zero exit code.
 - `{name}_z_proj.tif` is a center-view depth sidecar in the pre-fieldoffset
   `.tif` image coordinate system. It is not a field calibration result and must

@@ -81,7 +81,12 @@ def mesh_depth_project(vertices, faces, k, r, t, width, height):
     return depth
 
 
-def project_depth_file(x_path, y_path, z_path, calibration_mat, width, height, output_path):
+def project_depth_file(x_path, y_path, z_path, calibration_mat, width, height, output_path, valid_path=None):
+    """Render the scanner point map into the light-field camera.
+
+    valid_path: optional scanner validity map (non-zero = valid). Points outside it are dropped before
+    meshing; without it every point with z > 0 is used, which includes points the scanner flagged as failed.
+    """
     mat = loadmat(calibration_mat)
     r = mat['T'][:3, :3]
     t = mat['T'][:3, 3:] / 1e3
@@ -89,6 +94,11 @@ def project_depth_file(x_path, y_path, z_path, calibration_mat, width, height, o
     x = tif.imread(x_path)
     y = tif.imread(y_path)
     z = tif.imread(z_path)
+    if valid_path is not None:
+        valid = tif.imread(valid_path) != 0
+        if valid.shape != z.shape:
+            raise ValueError(f"validity map shape {valid.shape} != depth shape {z.shape}: {valid_path}")
+        z = np.where(valid, z, 0).astype(z.dtype)
     mesh = mesh_gen(x, -y, z)
     vertices = mesh['vertices'] / 1e3
     faces = mesh['faces']

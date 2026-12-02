@@ -41,7 +41,17 @@ def fill_nan_weighted(arr):
     raise ValueError(f'Unsupported ndarray rank: {arr.ndim}')
 
 
-def process_mpdat(mpdat_path):
+# Scanner per-point Mask byte, bits 0-2: 0 valid, 1 over-exposed, 2 reconstruction failed,
+# 3 out of user range, 4 fixed-point overflow, 7 removed by the SDK burr filter.
+MPDAT_VALID_BITS = 0x07
+
+
+def process_mpdat(mpdat_path, return_valid=False):
+    """Decode one mpdat file. With return_valid=True also return the scanner's own validity map.
+
+    Points the scanner flags as invalid still carry X/Y/Z values, most of them with z > 0, so
+    `z > 0` is not a validity test.
+    """
     from third_party import PyMps as mps
 
     mpdat, _ = mps.Uitls_LoadLoaclMpdata(bytes(str(mpdat_path), 'utf-8'))
@@ -52,6 +62,9 @@ def process_mpdat(mpdat_path):
     x = ans[:, :, -3]
     y = ans[:, :, -2]
     img = ans[:, :, 0]
+    if return_valid:
+        valid = (ans[:, :, 1].astype(np.uint8) & MPDAT_VALID_BITS) == 0
+        return img, depth, x, y, valid
     return img, depth, x, y
 
 

@@ -30,7 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Extract private depth cache from MPDAT sidecar files.  "
             "Outputs per sample: .png (grayscale intensity for MATLAB center_calib "
-            "corner detection), _x.tif/_y.tif/_z.tif (3D coordinates for depth projection).  "
+            "corner detection), _x.tif/_y.tif/_z.tif (3D coordinates for depth projection), "
+            "_valid.tif (scanner validity map).  "
             "Primarily needed for checkerboard sets whose .png feeds MATLAB center_calib; "
             "real sets can use this cache as an optional acceleration path for projection."
         ),
@@ -52,6 +53,7 @@ def output_paths(cache_dir: Path, stem: str) -> list[Path]:
         cache_dir / f"{stem}_x.tif",
         cache_dir / f"{stem}_y.tif",
         cache_dir / f"{stem}_z.tif",
+        cache_dir / f"{stem}_valid.tif",
     ]
 
 
@@ -73,11 +75,12 @@ def extract_set_cache(config: dict[str, Any], set_name: str, overwrite: bool) ->
             missing_mpdat.append(folder.name)
             logger.warning(f"Depth cache source has no mpdat depth sidecar: {folder}")
             continue
-        img, depth, x, y = process_mpdat(mpdat_files[0])
+        img, depth, x, y, valid = process_mpdat(mpdat_files[0], return_valid=True)
         cv2.imwrite(str(cache_dir / f"{folder.name}.png"), img)
         tif.imwrite(cache_dir / f"{folder.name}_x.tif", x)
         tif.imwrite(cache_dir / f"{folder.name}_y.tif", y)
         tif.imwrite(cache_dir / f"{folder.name}_z.tif", depth)
+        tif.imwrite(cache_dir / f"{folder.name}_valid.tif", valid.astype("uint8"))
         extracted += 1
         logger.info(f"Extracted private depth cache {set_name} folder: {folder.name}")
     return {
