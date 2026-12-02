@@ -50,14 +50,14 @@ BATCH_ANNOTATIONS = {
         conditions=["残差按角点定位/深度异常/覆盖/处理域分解前不作参考批次",
                     "扫描与noscan输出分别配K与视差单位,不混用"],
         upgrade="完成1031专项分解(R13/R2)后重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/paper_hardboard_common_window.json",
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/paper_hardboard_common_window.json",
                   "docs/calibration/families.md"]),
     "20260319": dict(stratum="comparable",
         reasons=["两目标同改善批次之一;名义20与SL测20.044一致"],
         conditions=["仅主checker_remap组;次板checker2_remap(SL约25.04mm)单列,不继承主板20mm",
                     "无verified stored K/D,本批K为重估,不作存量K诊断"],
         upgrade="—",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"]),
     "20260524": dict(stratum="comparable",
         reasons=["名义20与SL测20.037一致"],
         conditions=["仅主checker_remap组;次板checker2_remap(SL约25.06mm)单列",
@@ -91,13 +91,13 @@ BATCH_ANNOTATIONS = {
                  "其board set与20250820/board存在33组灰度+XYZ精确副本,非独立观测"],
         conditions=["残差分解前不作参考批次;跨批次普遍性声明中与0820合并为同一观测族"],
         upgrade="完成0901残差分解后重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/source_duplicates.json"]),
     "20250903": dict(stratum="comparable",
         reasons=["名义20与SL测20.057一致"],
         conditions=["raw/depth/depth下28张斜纹纸板已确认为非棋盘,不参与",
                     "E/H盘存在同族重解码/额外帧,独立性声明时合并"],
         upgrade="—",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"]),
     "20250820": dict(stratum="conditional",
         reasons=["像素残差大(RMS 2.788/7.367px);十字板+USAF背景,目标类型与普通12x9不同"],
         conditions=["仅checkboard(15mm)组参与配对;board(10.015mm)/board2(10.411mm)为SL-only且名义未核",
@@ -109,7 +109,7 @@ BATCH_ANNOTATIONS = {
                  "同日期real目录存在同stem异场景与SL精确副本混入(不影响checkboard组本身)"],
         conditions=["仅checkboard组;real目录整体单列排除;板形/反射/SL噪声混杂需分层"],
         upgrade="板面残差归因(B包)后重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"]),
     "20241025": dict(stratum="excluded",
         reasons=["历史名义15mm与SL测20.063mm冲突(>5%筛查标记);像素目标Z MAE约531mm",
                  "图像仅辨认GP290 12*9,无独立20mm印字;未擅自改参数"],
@@ -121,7 +121,7 @@ BATCH_ANNOTATIONS = {
                  "Z MAE 9.44/9.32mm与RMS 3.8/4.9px在非冲突批次中相对大"],
         conditions=["与legacy_tmp视为同一观测族;任何跨批次独立性声明不得重复计数"],
         upgrade="残差归因后重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"]),
     "20241125": dict(stratum="comparable",
         reasons=["名义40与SL测40.065一致"],
         conditions=["平面RMS中位约3.0mm为配对批次最高之一;短邻边约40.4与长跨距约40.065不一致已记录,板形/噪声混杂"],
@@ -166,7 +166,7 @@ BATCH_ANNOTATIONS = {
                  "非独立采集;LF角点差异<=0.000244px仅为中心页提取版本差"],
         conditions=["不进入普通精度排名;不与1111拆分到训练/测试两侧;保留为参数冲突实例"],
         upgrade="无(永久性参数分支记录)",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"]),
 }
 
 # SL-only groups: "<dataset>/<set>" -> annotation. Groups not listed here get a
@@ -176,7 +176,7 @@ SL_GROUP_ANNOTATIONS = {
         reasons=["同stem异场景:LF为纹理板而SL为棋盘;SL缓存混入其他set精确副本;测量值紊乱(中位8.86mm)"],
         conditions=["不参与配对或精度比较;映射未恢复前保留证据"],
         upgrade="恢复真实映射后可重新评估单帧",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/real_pair_domain_preview.png"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/real_pair_domain_preview.png"]),
     "20241202_real/real": dict(stratum="excluded",
         reasons=["测量值紊乱(跨距折算3-116mm);背景板严重遮挡"],
         conditions=["不参与比较"], upgrade="—", evidence=[]),
@@ -198,7 +198,7 @@ SL_GROUP_ANNOTATIONS = {
     "20260319/checker2_remap": dict(stratum="conditional",
         reasons=["0319次板,SL测约25.04mm;无独立名义,不得继承主板20mm"],
         conditions=["仅SL原生几何研究;LF次组观测保留但未独立定尺"], upgrade="独立定尺后可进入配对评估",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"]),
     "20260524/checker2_remap": dict(stratum="conditional",
         reasons=["0524次板,SL测约25.06mm;无独立名义,不得继承主板20mm"],
         conditions=["同0319次板"], upgrade="同上", evidence=[]),
@@ -214,11 +214,11 @@ SL_GROUP_ANNOTATIONS = {
     "20250820/board": dict(stratum="conditional",
         reasons=["SL-only(35帧,约10.015mm);与20250901/board存在33组精确副本"],
         conditions=["独立性声明中与0901 board合并为同一观测族"], upgrade="—",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/source_duplicates.json"]),
     "P16_20260924/checkerboard": dict(stratum="unknown",
         reasons=["普通棋盘SL测约20.054mm,独立名义未知;仅1个静态场景"],
         conditions=["不能套用0916的25mm板身份;不定尺"], upgrade="找到名义来源后重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/p16_charuco_summary.json"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/p16_charuco_summary.json"]),
     "20240925/20240925": dict(stratum="unknown",
         reasons=["早期未绑定家族;LF观测unbound;SL可测约19.997mm但名义/实体未知"],
         conditions=["不定尺;不与任何20mm名义自动绑定"], upgrade="绑定实体与名义后重评",
@@ -244,7 +244,7 @@ UNBOUND_LF_ANNOTATIONS = {
     "20241013_real": dict(stratum="excluded",
         reasons=["41页中30页有检测,但同stem配对规则已证失效(场景错配+副本混入)"],
         conditions=["映射未恢复前不参与任何配对"], upgrade="恢复真实映射后逐帧重评",
-        evidence=["docs/calibration/experiments/20260930_all_sl_datasets/real_pair_domain_preview.png"]),
+        evidence=["docs/calibration/evidence/20260930_all_sl_datasets/real_pair_domain_preview.png"]),
     "20241202_real": dict(stratum="unknown",
         reasons=["9页中1页有检测;同狮子场景但背景板严重遮挡,独立物理格距未解"],
         conditions=["不参与配对"], upgrade="—", evidence=[]),
@@ -259,11 +259,11 @@ SPECIAL_ITEMS = [
     dict(id="20250413_depth_still_life", kind="special_asset", stratum="excluded",
          reasons=["唯一缓存为雕塑/相机静物,非棋盘(逐图QA)"],
          conditions=["不作为棋盘资产"], upgrade="无",
-         evidence=["docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"]),
+         evidence=["docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"]),
     dict(id="20250903_raw_depth_depth", kind="special_asset", stratum="excluded",
          reasons=["28张全部为斜纹纸板,非棋盘(逐图QA)"],
          conditions=["不作为棋盘资产"], upgrade="无",
-         evidence=["docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"]),
+         evidence=["docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"]),
     dict(id="P16_20260806_partial", kind="special_asset", stratum="unknown",
          reasons=["仅有部分SL Z/texture,未确认完整XYZ或SL K;与1222同body但调过焦"],
          conditions=["不凭空重建原生XYZ;焦点状态与1222分开"],
@@ -283,7 +283,7 @@ SPECIAL_ITEMS = [
                   "15mm为保存的板元数据,非制造长度认证"],
          conditions=["不作跨相机外参验证;单场景不作多姿态留出"],
          upgrade="多姿态采集后可进入配对评估",
-         evidence=["docs/calibration/experiments/20260930_all_sl_datasets/p16_charuco_summary.json"]),
+         evidence=["docs/calibration/evidence/20260930_all_sl_datasets/p16_charuco_summary.json"]),
 ]
 
 # Scale-conflict items for the labeled counterfactual check.
@@ -339,8 +339,8 @@ class UnionFind:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--evidence", default="docs/calibration/experiments/20260930_all_sl_datasets")
-    ap.add_argument("--out", default="docs/calibration/experiments/20260930_qualification_inventory")
+    ap.add_argument("--evidence", default="docs/calibration/evidence/20260930_all_sl_datasets")
+    ap.add_argument("--out", default="docs/calibration/evidence/20260930_qualification_inventory")
     args = ap.parse_args()
     ev = args.evidence
     os.makedirs(args.out, exist_ok=True)

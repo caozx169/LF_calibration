@@ -535,7 +535,7 @@ def make_figures(ds, frames, strategies, results, corner_tables, board_maps_shap
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", nargs="+", default=["20251222", "20251031", "20260526_2"])
-    ap.add_argument("--evidence", default="docs/calibration/experiments/20260930_all_sl_datasets")
+    ap.add_argument("--evidence", default="docs/calibration/evidence/20260930_all_sl_datasets")
     ap.add_argument("--sl-root", default='runs/calibration/20260930_all_sl')
     ap.add_argument("--out", default='runs/calibration/20260930_sl_sampling_residuals')
     args = ap.parse_args()

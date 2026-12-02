@@ -93,12 +93,12 @@ field_sl 各格与 field_pnp 相差 <0.15mm。逐点三量（分开命名，模�
 
 ## 产物与复跑
 
-- field构造：[image_domain_field_stacks.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/image_domain_field_stacks.py:1) → `tmp/calibration/20261004_image_domain_field/fields.npz` + `manifest.json`。
-- warp（含严格训练侧 `--strict-train` 模式）:[warp_stacks_remote.py](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_image_domain_field/warp_stacks_remote.py:1)；测试侧栈远端 `/home/disk2/realdata/20251222_cb44_{zero,field_pnp,field_sl}/`，严格训练侧远端 `/home/disk2/realdata/20251222_cb44tr_f{0-4}_{field_pnp,field_sl}/`(10组），本地镜像 `stacks_local/`。
-- 检测：[detect_corners_groups.m](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_image_domain_field/detect_corners_groups.m:1)（测试侧）、[detect_corners_strict_train.m](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_image_domain_field/detect_corners_strict_train.m:1)（训练侧，约2.2h)。
+- field构造：[image_domain_field_stacks.py](../../../scripts/calibration_validation/common/image_domain_field_stacks.py) → `tmp/calibration/20261004_image_domain_field/fields.npz` + `manifest.json`。
+- warp（含严格训练侧 `--strict-train` 模式）:`runs/calibration/20261004_image_domain_field/warp_stacks_remote.py`；测试侧栈远端 `/home/disk2/realdata/20251222_cb44_{zero,field_pnp,field_sl}/`，严格训练侧远端 `/home/disk2/realdata/20251222_cb44tr_f{0-4}_{field_pnp,field_sl}/`(10组），本地镜像 `stacks_local/`。
+- 检测：`runs/calibration/20261004_image_domain_field/detect_corners_groups.m`（测试侧）、`runs/calibration/20261004_image_domain_field/detect_corners_strict_train.m`（训练侧，约2.2h)。
 - 推理（A1003,V6 version_4 backup/src+configs,last.ckpt):`--eval_config cb44_<g>`（测试侧3组）与 `--eval_config cb44tr_f<f>_<b>`（训练侧10组）;npz 已回传 `tmp/.../npz_<g>/`、`npz_cb44tr_f<f>_<b>/`。
-- 评价：初版 [image_domain_field_eval.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/image_domain_field_eval.py:1) → `eval/`（原协议记录）;**严格版** [image_domain_field_strict_eval.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/image_domain_field_strict_eval.py:1) → `eval_strict/{summary.json,per_frame.csv}`（权威）。
-- 图：[e12_strict_states_mae.png](20261004_image_domain_field/e12_strict_states_mae.png)、[e12_strict_frame_diff_vs_zero.png](20261004_image_domain_field/e12_strict_frame_diff_vs_zero.png)（严格版）;[e12_states_mae.png](20261004_image_domain_field/e12_states_mae.png)、[e12_frame_diff_vs_zero.png](20261004_image_domain_field/e12_frame_diff_vs_zero.png)（初版记录）。
+- 评价：初版 [image_domain_field_eval.py](../../../scripts/calibration_validation/common/image_domain_field_eval.py) → `eval/`（原协议记录）;**严格版** [image_domain_field_strict_eval.py](../../../scripts/calibration_validation/common/image_domain_field_strict_eval.py) → `eval_strict/{summary.json,per_frame.csv}`（权威）。
+- 图：[e12_strict_states_mae.png](../evidence/20261004_image_domain_field/e12_strict_states_mae.png)、[e12_strict_frame_diff_vs_zero.png](../evidence/20261004_image_domain_field/e12_strict_frame_diff_vs_zero.png)（严格版）;[e12_states_mae.png](../evidence/20261004_image_domain_field/e12_states_mae.png)、[e12_frame_diff_vs_zero.png](../evidence/20261004_image_domain_field/e12_frame_diff_vs_zero.png)（初版记录）。
 - 远端新增：测试侧3组+训练侧10组 warped 栈（disk2，合计约56GB)+ 13组 eval 输出（disk1);A1003 余量 disk1 149G / disk2 272G（执行前读数）。未删除任何已有数据。
 
 ## 下一步

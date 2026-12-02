@@ -64,9 +64,9 @@
 
 旧S2取样下方向一致(1031板0.905、传感器0.394不显著p=0.16;1222板0.385/传感器0.480且部分化后≈0;0526_2传感器0.706、部分化0.602、板0.310),主要结论不依赖双线性选择;E29修正后1031/1222的共同点几乎不变,0526_2的这组数未按正确S2重算。
 
-![1222](20260930_sl_sampling_residuals/20251222_residual_maps_S0.png)
-![1031](20260930_sl_sampling_residuals/20251031_residual_maps_S0.png)
-![0526_2](20260930_sl_sampling_residuals/20260526_2_residual_maps_S0.png)
+![1222](../evidence/20260930_sl_sampling_residuals/20251222_residual_maps_S0.png)
+![1031](../evidence/20260930_sl_sampling_residuals/20251031_residual_maps_S0.png)
+![0526_2](../evidence/20260930_sl_sampling_residuals/20260526_2_residual_maps_S0.png)
 
 ## 结论口径
 

@@ -39,12 +39,12 @@
 
 ## 产物与验证
 
-完整本机结果：[本轮报告](../../../runs/mer3_7x7_20261110/checkerboards/analysis/README.md)。图、K/D与PnP数组、23×49角点、全部回归、逐帧CSV和失败记录均在同目录。远端结果包在 `D:\LF_calibration_7x7_20261110\checkerboard_analysis`，原RAW仍在 `D:\20261110`。
+完整本机结果：`runs/mer3_7x7_20261110/checkerboards/analysis/README.md`。图、K/D与PnP数组、23×49角点、全部回归、逐帧CSV和失败记录均在同目录。远端结果包在 `D:\LF_calibration_7x7_20261110\checkerboard_analysis`，原RAW仍在 `D:\20261110`。
 
 复跑：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -s -m scripts.tools.analyze_mer3_current_checkerboards --stage all
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' -s archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py --stage all
 ```
 
 实际运行23×49提取和检测、三焦距初值中心标定、拟合K/固定K两种PnP、逐角点回归、棋盘留一、视场位置敏感性、全49角域响应和清晰度分析。独立从保存的角点/XYZ重算中心RMS和±1斜率，分别复现0.14203995 px、-6.7130823/-6.7358594 px·m；检查源哈希、角点shape与1078成功网格、失败帧、全部正PnP Z、严格JSON，并目视核对23张总览、49视角与回归图。未覆盖生产K/D、fieldoffset或旧装配标定。

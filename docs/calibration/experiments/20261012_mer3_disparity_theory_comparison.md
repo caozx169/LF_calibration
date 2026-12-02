@@ -64,10 +64,10 @@
 
 ## 产物和验证
 
-新增 `scripts/tools/plot_mer3_disparity_theory.py`，实际运行：
+新增 `archive/scripts_202610_mer3_7x7/plot_mer3_disparity_theory.py`，实际运行：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts\plot_mer3_disparity_theory.py --validation tmp\mer3_7x7_20261012_center_validation --nominal-geometry tmp\mer3_7x7_20261012_batch\geometry_diagnostic\geometry_diagnostic.json --output tmp\mer3_7x7_20261012_center_validation\theory_comparison
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' archive\scripts_202610_mer3_7x7\plot_mer3_disparity_theory.py --validation tmp\mer3_7x7_20261012_center_validation --nominal-geometry tmp\mer3_7x7_20261012_batch\geometry_diagnostic\geometry_diagnostic.json --output tmp\mer3_7x7_20261012_center_validation\theory_comparison
 ```
 
 输出包括理论/实测PNG及PDF、放大的实测PNG、`inner_cross_theory_comparison.json`。核对独立单位计算、旧/新中心全部12组系数与范围、源JSON的帧身份/共同支持、输出JSON有限数值，并目视检查两幅PNG。没有改变源RAW、解码中心或标定参数。

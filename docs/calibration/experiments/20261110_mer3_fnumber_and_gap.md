@@ -50,6 +50,6 @@
 在仓库根目录复跑：
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -s -m scripts.tools.measure_mer3_fnumber_blur_growth
-$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' -s scripts/tools/measure_mer3_fnumber_percell.py
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' -s archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' -s archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_percell.py
 ```

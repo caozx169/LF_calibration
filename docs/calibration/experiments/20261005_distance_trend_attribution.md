@@ -2,7 +2,7 @@
 
 日期:2026-10-05。家族:1222(6500万9×9,43帧共同集+00028 annex)。状态:**已完成(离线分析,无新推理/采集)**。承接E14定位(PnP–SL分歧=整板级偏移+−10.38mm/m距离趋势)与三轨指令"整板距离趋势判别实验"。目标按用户口径:**排除候选、明确哪些参数仍不可辨识;不以"某参数能把斜率拟合为零"认定原因**。
 
-脚本:[distance_trend_attribution.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/misc/distance_trend_attribution.py:1)(主实验)与[distance_trend_rfov_followup.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e16_distance_trend_attribution/distance_trend_rfov_followup.py:1)(收口补算:rfov控制与窄带子集,产物`e16_1_rfov_followup.json`);产物 `tmp/calibration/20261005_distance_trend_attribution/{summary.json, e16_1_per_frame.csv, e16_2_variants.csv, e16_3_per_frame.csv, e16_1_rfov_followup.json, e16_panels.png}`。锚点:重建链44帧MAE **6.9828mm = 协议6.983** ✓(43帧共同集6.913,annex单列);基线趋势 **−10.34mm/m ≈ E14 −10.38** ✓(43帧,μ为帧均值口径)。
+脚本:[distance_trend_attribution.py](../../../scripts/calibration_validation/misc/distance_trend_attribution.py)(主实验)与[distance_trend_rfov_followup.py](../../../scripts/calibration_validation/e16_distance_trend_attribution/distance_trend_rfov_followup.py)(收口补算:rfov控制与窄带子集,产物`e16_1_rfov_followup.json`);产物 `tmp/calibration/20261005_distance_trend_attribution/{summary.json, e16_1_per_frame.csv, e16_2_variants.csv, e16_3_per_frame.csv, e16_1_rfov_followup.json, e16_panels.png}`。锚点:重建链44帧MAE **6.9828mm = 协议6.983** ✓(43帧共同集6.913,annex单列);基线趋势 **−10.34mm/m ≈ E14 −10.38** ✓(43帧,μ为帧均值口径)。
 
 ## 结论
 

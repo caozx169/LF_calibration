@@ -2,7 +2,7 @@
 
 日期:2026-10-04。家族:1222(6500万9×9)。状态:**已完成**。对应[next_experiments](../next_experiments.md)三轨指令第1条:"优先验证同一光学状态的独立场景……仅用棋盘确定候选标定包,然后固定参数比较raw/输出域校正/图像域校正。这样最直接检验收益是否超出棋盘纹理与角点。"
 
-**场景独立性**:pointboard(棋盘背面点阵板,36个样本,均有SL/mpdat `z_proj`侧车;00033无mpdat除外)从未参与E09–E12任何field或A/C拟合。候选标定包由[pointboard_independent_package.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e13_pointboard_independent/pointboard_independent_package.py:1)在**全部43帧棋盘**上拟合(逐帧用其own-fold参考链,与E09–E12同一链)并冻结;pointboard侧**不重拟任何参数**。
+**场景独立性**:pointboard(棋盘背面点阵板,36个样本,均有SL/mpdat `z_proj`侧车;00033无mpdat除外)从未参与E09–E12任何field或A/C拟合。候选标定包由[pointboard_independent_package.py](../../../scripts/calibration_validation/e13_pointboard_independent/pointboard_independent_package.py)在**全部43帧棋盘**上拟合(逐帧用其own-fold参考链,与E09–E12同一链)并冻结;pointboard侧**不重拟任何参数**。
 
 ## 结论
 
@@ -26,8 +26,8 @@
 - 参考链sanity **6.983mm** ✓;视差实现检查 **1.78e-15** ✓(与E09–E14同值)。
 - 跟踪器↔生产角点视差锚点(raw态,43棋盘帧):中位绝对差 **0.128px**——跟踪器复现生产角点视差到亚像素。
 - warp锚点(本地warp,158栈):零位移恒等误差=0、中心页不变误差=0 ✓。
-- warp报告中的NCC位移方向检查(229/1447,16%方向一致)**经合成基准验证后作废**:[ncc_checker_synthetic.py](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_pointboard_independent/ncc_checker_synthetic.py:1)对frame 00005施加已知恒定亚像素位移(同一生产warp路径,内容按+s移动),该检查在+0.10/+0.20/+0.40px下仅报9.9%/18.4%/37.2%正向胜率(≥0.8px才到100%),即**在field实际幅度(|s|≲0.68px,多数<0.3px)下该检查器不可靠**;真实field上的16%与已知正确符号的合成位移表现一致,不构成符号错误证据。(此前"用E12 field复现16%"只是两个一致观测,不能单独证明检查器错误;合成基准才是判决性证据。)
-- **field符号依据(2026-10-05亚像素检查器,替代初版"符号证据=下游指标"的口径)**:[ncc_checker_subpixel.py](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_pointboard_independent/ncc_checker_subpixel.py:1)合成组 + [ncc_checker_real_only.py](D:/BBNC/LF_calibration_v2/runs/calibration/20261004_pointboard_independent/ncc_checker_real_only.py:1)真实组。方法:在精确亚像素位置cubic采样patch,三假设(H+沿预测位移/H0不动诊断/H−反方向),胜负平局判定,eps=无运动null组P99 |ncc+−ncc−|=4.8e-3,**平局单独报告、不计失败**。**合成标定**(已知位移走同一生产warp路径):s=0全平局✓;|s|=0.1px全平局(低于分辨极限);±0.2px约30%解析、解析全为真方向、零反号;|s|≥0.4px 3168/3168全为真方向。**真实E12 field**(frame 00005,fold 2):field_pnp 2875对角点×视角对中**752胜/0负**/2123平,field_sl 2881对中**759胜/0负**/2122平;不warp的null组全部平局(胜负结构来自warp本身,非采样伪影);按位移幅度分档:<0.1px全平(多数位移低于分辨极限)、0.2–0.4px约96%胜、≥0.4px 100%胜——**所有可解析角点的实际运动方向与拟合field预测方向一致,零反号**。符号证据因此保留为三层:已知位移合成基准+实际warp映射锚点(零位移恒等/中心页不变)+亚像素位置测量;下游精度改善只支持处理方案整体有效,不单独作为坐标符号证据。
+- warp报告中的NCC位移方向检查(229/1447,16%方向一致)**经合成基准验证后作废**:`runs/calibration/20261004_pointboard_independent/ncc_checker_synthetic.py`对frame 00005施加已知恒定亚像素位移(同一生产warp路径,内容按+s移动),该检查在+0.10/+0.20/+0.40px下仅报9.9%/18.4%/37.2%正向胜率(≥0.8px才到100%),即**在field实际幅度(|s|≲0.68px,多数<0.3px)下该检查器不可靠**;真实field上的16%与已知正确符号的合成位移表现一致,不构成符号错误证据。(此前"用E12 field复现16%"只是两个一致观测,不能单独证明检查器错误;合成基准才是判决性证据。)
+- **field符号依据(2026-10-05亚像素检查器,替代初版"符号证据=下游指标"的口径)**:`runs/calibration/20261004_pointboard_independent/ncc_checker_subpixel.py`合成组 + `runs/calibration/20261004_pointboard_independent/ncc_checker_real_only.py`真实组。方法:在精确亚像素位置cubic采样patch,三假设(H+沿预测位移/H0不动诊断/H−反方向),胜负平局判定,eps=无运动null组P99 |ncc+−ncc−|=4.8e-3,**平局单独报告、不计失败**。**合成标定**(已知位移走同一生产warp路径):s=0全平局✓;|s|=0.1px全平局(低于分辨极限);±0.2px约30%解析、解析全为真方向、零反号;|s|≥0.4px 3168/3168全为真方向。**真实E12 field**(frame 00005,fold 2):field_pnp 2875对角点×视角对中**752胜/0负**/2123平,field_sl 2881对中**759胜/0负**/2122平;不warp的null组全部平局(胜负结构来自warp本身,非采样伪影);按位移幅度分档:<0.1px全平(多数位移低于分辨极限)、0.2–0.4px约96%胜、≥0.4px 100%胜——**所有可解析角点的实际运动方向与拟合field预测方向一致,零反号**。符号证据因此保留为三层:已知位移合成基准+实际warp映射锚点(零位移恒等/中心页不变)+亚像素位置测量;下游精度改善只支持处理方案整体有效,不单独作为坐标符号证据。
 - 远端模型资产漂移检查:`version_4/last.ckpt` mtime 2026-06-18(E10之前),`backup/src`无10-02后改动的.py(仅__pycache__刷新),configs仅有本实验新增eval yaml——与E10–E12同一套资产。
 - 首次远端推理因yaml写`save_visualization: false`未落npz(eval_utils.py仅在`save_visualization and save_path`时建npz目录);已修正重跑,本报告全部基于重跑npz。
 

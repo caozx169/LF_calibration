@@ -1,6 +1,6 @@
 # Saved camera observations: export and identity verification
 
-Generated 2026-09-30 by [export_camera_observations.m](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e02_reference_checks/export_camera_observations.m). This output is a recovery of saved observations, not a new calibration or an accuracy evaluation. Canonical assets were not changed. One authorized image (`20251222/checkboard_remap/00028.tif`, TIFF page 41) was re-detected solely to prove its pose ID.
+Generated 2026-09-30 by [export_camera_observations.m](../../../../scripts/calibration_validation/e02_reference_checks/export_camera_observations.m). This output is a recovery of saved observations, not a new calibration or an accuracy evaluation. Canonical assets were not changed. One authorized image (`20251222/checkboard_remap/00028.tif`, TIFF page 41) was re-detected solely to prove its pose ID.
 
 ## Outputs and reader interface
 

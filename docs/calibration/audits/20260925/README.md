@@ -58,8 +58,8 @@
 脚本位于本仓库scripts，使用本机conda环境。写入目标应是新报告目录，避免把不同时点的账本无说明地覆盖。
 
 ```powershell
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/audit_calibration_inventory.py --output D:\tmp\lf_calib_audit_new
-& C:\Users\Admin\.conda\envs\soap\python.exe scripts/check_calibration_inventory.py --inventory D:\tmp\lf_calib_audit_new
+& C:\Users\Admin\.conda\envs\soap\python.exe archive/scripts_202610_audits/audit_calibration_inventory.py --output D:\tmp\lf_calib_audit_new
+& C:\Users\Admin\.conda\envs\soap\python.exe archive/scripts_202610_audits/check_calibration_inventory.py --inventory D:\tmp\lf_calib_audit_new
 ```
 
-`audit_calibration_inventory.py`枚举指定范围并读取小资产/头信息；`check_calibration_inventory.py`复核当前配置、矩阵与已存场数据。Ubuntu/P16独立账本保存在evidence，不由本机脚本冒充实时刷新。`build_calibration_audit_report.py --source <本轮汇总目录> --output <报告目录>`复制证据并生成catalogue/checks/coverage；framework等解释性正文需随证据变化人工审阅。
+`archive/scripts_202610_audits/audit_calibration_inventory.py`枚举指定范围并读取小资产/头信息；`archive/scripts_202610_audits/check_calibration_inventory.py`复核当前配置、矩阵与已存场数据。Ubuntu/P16独立账本保存在evidence，不由本机脚本冒充实时刷新。`archive/scripts_202610_audits/build_calibration_audit_report.py --source <本轮汇总目录> --output <报告目录>`复制证据并生成catalogue/checks/coverage；framework等解释性正文需随证据变化人工审阅。

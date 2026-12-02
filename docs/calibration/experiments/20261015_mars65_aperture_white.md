@@ -91,12 +91,12 @@ F16名义孔径像只有1.58 px，全场实测半高宽1.41–2.00 px。像素�
 
 ## 产物与验证
 
-新增脚本：`scripts/tools/analyze_mars65_aperture_white.py`。完整结果：`runs/mars65_20261015_apertures/analysis`；本报告evidence目录保存分析JSON、简表、中央与三区原像素、主要结论图。未更新硬件/原子结论登记，未提交Git。
+新增脚本：`archive/scripts_202610_mars65_w01/analyze_mars65_aperture_white.py`。完整结果：`runs/mars65_20261015_apertures/analysis`；本报告evidence目录保存分析JSON、简表、中央与三区原像素、主要结论图。未更新硬件/原子结论登记，未提交Git。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mars65_aperture_white
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mars65_w01/analyze_mars65_aperture_white.py
 # 从已保存的统计重画主要结论图，不重读RAW：
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mars65_aperture_white --summary-only
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mars65_w01/analyze_mars65_aperture_white.py --summary-only
 ```
 
 实际完成50张长度/总量、50帧直方图与饱和、5×35区域（每区2500颗）和实际原生坐标池化、两种分位背景与有符号角落背景敏感性、F16退化拟合标记；所有JSON禁止NaN。独立构造8×8子像素面积积分的直径6.30 px圆盘，加像素层模糊，当前观察器得到半高6.264、辅助圆盘拟合6.307 px，验证尺度和坐标链。目视检查全部五档宏观图、三区微像图、径向曲线与主要结论图。

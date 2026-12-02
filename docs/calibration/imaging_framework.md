@@ -399,7 +399,7 @@ P5与P1合起来定位13×13的弯折：9×9也弯折，说明是光学离焦不
 
 13×13的 $f_{\text{view}}=1720\ \text{px·m}/0.375\ \text{m}$；对应像距191 mm，以 $Z_0\approx25$ m换算焦距约190 mm，$D_{\text{pupil}}=67.7$ mm。直径若在0.74–0.76 m之间，焦距187–192 mm，κ变化约±3%。把0.75 m当半径会得到焦距95 mm、κ≈2.5，物理上不可能。1019零视差面后的26.7只有6点、跨度3 m，κ=1.12超过理想值，以29.7–47.3 m的0.93为准。
 
-**P1：强度质心与圆边（2026-10-21）。** 脚本 `scripts/tools/probe_circle_centroid_p1.py`；结果与图见 [p1_results.json](evidence/20261021_circle_centroid_p1/p1_results.json)、[p1_centroid_vs_edge.png](evidence/20261021_circle_centroid_p1/p1_centroid_vs_edge.png)（[MANIFEST](evidence/20261021_circle_centroid_p1/MANIFEST.json)）。质心观察器用固定圆窗（1.10倍内圆半径，九个视角相同，以中心视角圆边拟合为圆心），每个视角减去1.14–1.26倍半径环带的中位数背景。
+**P1：强度质心与圆边（2026-10-21）。** 脚本 `archive/scripts_202610_circle_v5/probe_circle_centroid_p1.py`；结果与图见 [p1_results.json](evidence/20261021_circle_centroid_p1/p1_results.json)、[p1_centroid_vs_edge.png](evidence/20261021_circle_centroid_p1/p1_centroid_vs_edge.png)（[MANIFEST](evidence/20261021_circle_centroid_p1/MANIFEST.json)）。质心观察器用固定圆窗（1.10倍内圆半径，九个视角相同，以中心视角圆边拟合为圆心），每个视角减去1.14–1.26倍半径环带的中位数背景。
 
 | 检验 | 圆边 | 强度质心 | 说明 |
 |---|---|---|---|
@@ -412,7 +412,7 @@ P5与P1合起来定位13×13的弯折：9×9也弯折，说明是光学离焦不
 
 质心的斜率在三组设置下稳定：窗口1.05/1.10/1.15倍半径为9.49/9.40/9.31 px·m。增益修正有两条独立路线，结果一致：白场平场后为9.40；不做平场、改用视角对中心视角的比值平面估计增益梯度并扣除，为9.05；两者都做为8.55。不做任何增益修正时为15.15 px·m，视角相关的渐晕会主导质心，所以平场是必需的。用视角比值估计增益偏差的方法，在合成数据上能还原注入偏差的88%。另一个“盘内平面归一”变体在理想合成数据上就吸收了7%的平移，已弃用。
 
-**P10：13×13白场四角亮度（2026-10-21测量）。** 脚本 `scripts/tools/analyze_13x13_white_mixing.py`（其中“核心＋无角度底光→κ”的分解已退役，[错题本 ER-01](errata.md#er-01)）；结果与图见 [white_mixing.json](evidence/20261021_13x13_white_mixing/white_mixing.json)、[white_mixing.png](evidence/20261021_13x13_white_mixing/white_mixing.png)（[MANIFEST](evidence/20261021_13x13_white_mixing/MANIFEST.json)）。五张白场均值无饱和（≥250 DN为0）。每个视场分区池化90×90颗微透镜，格点亚像素相位覆盖超过1 px；“四角亮度”是单元四角±0.75 px内的平均亮度，除以光瞳内（半径≤5.5 px）平均。
+**P10：13×13白场四角亮度（2026-10-21测量）。** 脚本 `archive/scripts_202610_circle_v5/analyze_13x13_white_mixing.py`（其中“核心＋无角度底光→κ”的分解已退役，[错题本 ER-01](errata.md#er-01)）；结果与图见 [white_mixing.json](evidence/20261021_13x13_white_mixing/white_mixing.json)、[white_mixing.png](evidence/20261021_13x13_white_mixing/white_mixing.png)（[MANIFEST](evidence/20261021_13x13_white_mixing/MANIFEST.json)）。五张白场均值无饱和（≥250 DN为0）。每个视场分区池化90×90颗微透镜，格点亚像素相位覆盖超过1 px；“四角亮度”是单元四角±0.75 px内的平均亮度，除以光瞳内（半径≤5.5 px）平均。
 
 | 视场分区 | 左 | 中 | 右 |
 |---|---|---|---|
@@ -422,9 +422,9 @@ P5与P1合起来定位13×13的弯折：9×9也弯折，说明是光学离焦不
 
 全单元会聚的参照（光瞳半径6.25/6.5/6.75 px）四角亮度为0.010/0.016/0.024，调制度为0.42/0.35/0.28，四角视角(6,6)相对中心视角为0.013/0.019/0.028。场景亮盘内部（点01、07、08、09，各3140–5031颗微透镜）的四角亮度为0.625/0.599/0.601/0.600，同一批微透镜的白场为0.617/0.613/0.614/0.615。
 
-表中“全单元会聚的参照”假设单元全部面积都会聚光，不适用于这片MLA：它是39.6 μm圆口径、透镜间区域透光。按真实结构的参照值、白场模型族、视角线扩散函数检验与脚本，见[重新审查报告](evidence/20261022_13x13_mla_reanalysis/REPORT.md)（[MANIFEST](evidence/20261022_13x13_mla_reanalysis/MANIFEST.json)），脚本 `scripts/tools/mla13_reanalysis/`。
+表中“全单元会聚的参照”假设单元全部面积都会聚光，不适用于这片MLA：它是39.6 μm圆口径、透镜间区域透光。按真实结构的参照值、白场模型族、视角线扩散函数检验与脚本，见[重新审查报告](evidence/20261022_13x13_mla_reanalysis/REPORT.md)（[MANIFEST](evidence/20261022_13x13_mla_reanalysis/MANIFEST.json)），脚本 `archive/mla13_reanalysis_20261022/`。
 
-**P11：质心距离外推（2026-10-21）。** 脚本 `scripts/tools/probe_circle_centroid_longrange.py`；结果与图见 [longrange_results.json](evidence/20261021_circle_centroid_longrange/longrange_results.json)、[longrange.png](evidence/20261021_circle_centroid_longrange/longrange.png)、[white_vs_scene_gain.json](evidence/20261021_circle_centroid_longrange/white_vs_scene_gain.json)（[MANIFEST](evidence/20261021_circle_centroid_longrange/MANIFEST.json)）。P16 `D:/20261020/01–45` 的172张RAW只读复制到本地 `runs/20261020_recalibration/source_raw/`（01–24组各3帧，26–45组各5帧），格点用1020新白图（与P16上的哈希一致）。圆边以存档逐帧圆位置为种子，172帧逐帧复现存档的圆心视差（最大差1.5×10⁻¹³）。每组取帧中位，只用01–21组拟合。
+**P11：质心距离外推（2026-10-21）。** 脚本 `archive/scripts_202610_circle_v5/probe_circle_centroid_longrange.py`；结果与图见 [longrange_results.json](evidence/20261021_circle_centroid_longrange/longrange_results.json)、[longrange.png](evidence/20261021_circle_centroid_longrange/longrange.png)、[white_vs_scene_gain.json](evidence/20261021_circle_centroid_longrange/white_vs_scene_gain.json)（[MANIFEST](evidence/20261021_circle_centroid_longrange/MANIFEST.json)）。P16 `D:/20261020/01–45` 的172张RAW只读复制到本地 `runs/20261020_recalibration/source_raw/`（01–24组各3帧，26–45组各5帧），格点用1020新白图（与P16上的哈希一致）。圆边以存档逐帧圆位置为种子，172帧逐帧复现存档的圆心视差（最大差1.5×10⁻¹³）。每组取帧中位，只用01–21组拟合。
 
 | 观察器（01–21拟合系数） | A（px·m） | C | 拟合残差 |
 |---|---:|---:|---:|
@@ -451,7 +451,7 @@ P5与P1合起来定位13×13的弯折：9×9也弯折，说明是光学离焦不
 
 V5在22–24组的结果取自存档（mean4：平均0.13 m；mean4＋横向项：平均0.05 m、最大0.08 m）。同一锚点横移各组的 $dD/dx_{	ext{norm}}$：质心0.17/0.25/0.25/0.28/0.20/0.20/0.35，圆边0.11/0.09/0.09/0.06/0.04/0.02/0.04（锚点26.8/29.7/32.1/38.1/44.1/47.3/≈58 m）。
 
-**P12：零视差场按锚点留一（2026-10-21）。** 脚本 `scripts/tools/probe_centroid_field_loao.py`，输入为P11的逐组结果；结果与图见 [field_loao.json](evidence/20261021_centroid_field_loao/field_loao.json)、[field_loao.png](evidence/20261021_centroid_field_loao/field_loao.png)（[MANIFEST](evidence/20261021_centroid_field_loao/MANIFEST.json)）。三种场模型（线性 $c(x)$、二次 $c(x)$、线性加斜率场 $A(1+ax)$）和两种曲线训练集（只用01–21；01–21加其余锚点的直测组），对质心、圆边、V5同样计算；正文表只列质心的主要组合，其余在JSON中。横移组的距离按 $Z_i = Z_{	ext{anchor}}\,r_{	ext{anchor}}/r_i$ 由靶标半径换算，与锚点相差−1.2%到+0.5%。
+**P12：零视差场按锚点留一（2026-10-21）。** 脚本 `archive/scripts_202610_circle_v5/probe_centroid_field_loao.py`，输入为P11的逐组结果；结果与图见 [field_loao.json](evidence/20261021_centroid_field_loao/field_loao.json)、[field_loao.png](evidence/20261021_centroid_field_loao/field_loao.png)（[MANIFEST](evidence/20261021_centroid_field_loao/MANIFEST.json)）。三种场模型（线性 $c(x)$、二次 $c(x)$、线性加斜率场 $A(1+ax)$）和两种曲线训练集（只用01–21；01–21加其余锚点的直测组），对质心、圆边、V5同样计算；正文表只列质心的主要组合，其余在JSON中。横移组的距离按 $Z_i = Z_{	ext{anchor}}\,r_{	ext{anchor}}/r_i$ 由靶标半径换算，与锚点相差−1.2%到+0.5%。
 
 **13×13圆边视差的弯折（本页计算）。** 每个距离取帧中位视差，以 $D$ 的符号为界对 $1/R$ 线性拟合：
 
@@ -463,7 +463,7 @@ V5在22–24组的结果取自存档（mean4：平均0.13 m；mean4＋横向项�
 
 靶标半径×距离两批都恒为1712–1725 px·m，激光标签可信。零视差面之前一侧的散布大一个量级，1020那组还与靶标横向位置共变（加线性横向项后rms 0.018、A=15.8）。
 
-**13×13来源（本地`runs/`，`.gitignore`排除，尚无实验编号）：** [1019圆心标定](../../runs/20261019_circle_disparity/validated_inner_disk/REPORT.md)、[1019诊断](../../runs/20261019_circle_disparity/diagnosis/REPORT.md)、[V5探查](../../runs/20261019_circle_disparity/v5_model_probe/REPORT.md)、[角步对照](../../runs/20261019_circle_disparity/angular_stride_probe/REPORT.md)、[1020重标](../../runs/20261020_recalibration/REPORT.md)、[26–45组远距离](../../runs/20261020_recalibration/long_range_26_45/REPORT.md)、[第25组](../../runs/20261020_recalibration/group25_field_probe/REPORT.md)、[1020实拍](../../runs/20261020_live_validation/capture_20261020T083021_422706Z/REPORT.md)、[10–100 m讨论](../../runs/20261020_recalibration/research_10_100m/DISCUSSION.md)。
+**13×13来源（本地`runs/`，`.gitignore`排除，尚无实验编号）：** 1019圆心标定 `runs/20261019_circle_disparity/validated_inner_disk/REPORT.md`、1019诊断 `runs/20261019_circle_disparity/diagnosis/REPORT.md`、V5探查 `runs/20261019_circle_disparity/v5_model_probe/REPORT.md`、角步对照 `runs/20261019_circle_disparity/angular_stride_probe/REPORT.md`、1020重标 `runs/20261020_recalibration/REPORT.md`、26–45组远距离 `runs/20261020_recalibration/long_range_26_45/REPORT.md`、第25组 `runs/20261020_recalibration/group25_field_probe/REPORT.md`、1020实拍 `runs/20261020_live_validation/capture_20261020T083021_422706Z/REPORT.md`、10–100 m讨论 `runs/20261020_recalibration/research_10_100m/DISCUSSION.md`。
 
 **硬件参数来源：** [硬件登记](registry/hardware.yaml)；其中MER3 MLA仍写19.0 μm/27.0 μm/0.6 mm，M13已更正为19.18/26.85/0.5 mm，本页按更正值计算。
 

@@ -75,29 +75,29 @@ checks:
 
   # ---------- 参考链簇（2026-10-12） ----------
   e01_ref:
-    file: docs/calibration/experiments/20260930_reference_checks/summary.json
+    file: docs/calibration/evidence/20260930_reference_checks/summary.json
     records: "results.{model}"
     fields: {z_mae: frame_equal_z_mae_mm, bias: frame_equal_mean_z_bias_mm, pnp_rms: median_pnp_reprojection_rms_px, sl_rms: median_SL_LF_reprojection_rms_px}
   e03_pixel:
-    file: docs/calibration/experiments/20260930_extrinsic_objectives/summary.json
+    file: docs/calibration/evidence/20260930_extrinsic_objectives/summary.json
     records: results
     match: {kd_mode: train_radial2, scheme: "{scheme}", objective: pixel}
     fields: {z_pix: z_mae_frame_equal_mm, rp_pix: pixel_rms_frame_median}
   e03_rigid3d:
-    file: docs/calibration/experiments/20260930_extrinsic_objectives/summary.json
+    file: docs/calibration/evidence/20260930_extrinsic_objectives/summary.json
     records: results
     match: {kd_mode: train_radial2, scheme: "{scheme}", objective: rigid3d}
     fields: {z_3d: z_mae_frame_equal_mm, rp_3d: pixel_rms_frame_median}
   e03_slopes:
-    file: docs/calibration/experiments/20260930_extrinsic_objectives/summary.json
+    file: docs/calibration/evidence/20260930_extrinsic_objectives/summary.json
     records: diagnostics.interleaved.train_radial2
     fields: {slope_pix: pixel_residual_Z_slope_mm_per_m, slope_3d: rigid3d_residual_Z_slope_mm_per_m}
   e05_extrinsic:
-    file: docs/calibration/experiments/20260930_all_sl_datasets/extrinsic_summary.json
+    file: docs/calibration/evidence/20260930_all_sl_datasets/extrinsic_summary.json
     match: {dataset: "{key}"}
     fields: {n: frames, nominal: nominal_from_saved_world_mm, sl_pitch: SL_endpoint_pitch_median_mm, z_pix: pixel.z_mae_frame_equal_mm, z_3d: rigid3d.z_mae_frame_equal_mm, rp_pix: pixel.pixel_rms_frame_median, rp_3d: rigid3d.pixel_rms_frame_median, conflict: gross_nominal_conflict, kd_mode: pixel.kd_mode}
   e06_counts:
-    file: docs/calibration/experiments/20260930_qualification_inventory/qualification_inventory.json
+    file: docs/calibration/evidence/20260930_qualification_inventory/qualification_inventory.json
     records: counts
     fields: {total: total_items, comparable: by_stratum.comparable, conditional: by_stratum.conditional, excluded: by_stratum.excluded, unknown: by_stratum.unknown}
   e08_kd:
@@ -218,7 +218,7 @@ checks:
     records: "{key}.white_mla"
     fields: {residual_median: mla_center_residual_px.median, edge_over_center: slope_edge_over_center, fits_median: fits_median}
   e47_mask:
-    file: docs/calibration/experiments/20261012_mask_vignetting_e47/summary.json
+    file: docs/calibration/evidence/20261012_mask_vignetting_e47/summary.json
     records: results
     match: {batch: "{key}"}
     fields: {count: sensor_bad_count, ppm: ppm, le_zero: flagged_slope.le_zero, frac_r08: flagged.fraction_radius_gt_0p8, frac_resp025: flagged.fraction_local_response_lt_0p25, frac_gap: flagged.fraction_center_distance_gt_4px, all_resp025: all_pixels_reference.fraction_local_response_lt_0p25}

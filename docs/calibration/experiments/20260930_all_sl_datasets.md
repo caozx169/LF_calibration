@@ -15,13 +15,13 @@
 - **LF：恢复27批、560帧有文件身份和历史名义尺度的主组角点；539帧具有本轮可用的SL对应。** 外参比较27批全部运行完成；25批重估训练K/D及T，2批样本较少，仅固定保存K/D诊断T。25批中3批有明显名义尺度冲突，不纳入正常精度比较。
 - 另补跑`legacy_tmp`的20帧标定参数分支：它与1111的原始中心页、SL角点观测一致，不计新增独立数据，但旧WorldPoints用了40 mm而非10 mm，必须单列。机器结果共28行、559条配对记录，包含这20条分支记录，不能误读成28次独立采集批次。
 - 补解码**376/376个主清单MPDAT候选及3个别名边界核查文件，共379份，0读取失败**，输出到隔离目录。没有因旧`depth_cache`缺失就跳过内嵌在`checker_remap`或旧`raw/depth`里的缓存。
-- 来源与副本见[源账](20260930_all_sl_datasets/source_inventory.md)、[数值去重](20260930_all_sl_datasets/source_duplicates.json)；检测分母见[SL覆盖](20260930_all_sl_datasets/sl_measurement_coverage.json)；LF恢复见[观测说明](20260930_all_sl_datasets/camera_observations_README.md)。
+- 来源与副本见[源账](../evidence/20260930_all_sl_datasets/source_inventory.md)、[数值去重](../evidence/20260930_all_sl_datasets/source_duplicates.json)；检测分母见[SL覆盖](../evidence/20260930_all_sl_datasets/sl_measurement_coverage.json)；LF恢复见[观测说明](../evidence/20260930_all_sl_datasets/camera_observations_README.md)。
 
-源账还保留48个其他原始SL场景组的代表图审阅边界，未逐帧确认的成员仍记unknown；不声称每张未知场景都没有棋盘。在2304条含非棋盘的源缓存记录中，核实222个精确观测副本簇、288条冗余；274对同灰度但XYZ非exact的记录保留为处理版本差异。代表比较的共同有效XYZ相同，但有效掩码不同，不能因像素灰度相同就宣称整份XYZ一致。[处理版本差异](20260930_all_sl_datasets/source_duplicate_variants.json)
+源账还保留48个其他原始SL场景组的代表图审阅边界，未逐帧确认的成员仍记unknown；不声称每张未知场景都没有棋盘。在2304条含非棋盘的源缓存记录中，核实222个精确观测副本簇、288条冗余；274对同灰度但XYZ非exact的记录保留为处理版本差异。代表比较的共同有效XYZ相同，但有效掩码不同，不能因像素灰度相同就宣称整份XYZ一致。[处理版本差异](../evidence/20260930_all_sl_datasets/source_duplicate_variants.json)
 
-源账收尾后又补测H0903额外1帧及`Dataset/tmp`下20帧棋盘；0413唯一缓存为静物，0903 `depth`下28张全为斜纹纸板，已明确非棋盘，补充状态以[最后缓存核查](20260930_all_sl_datasets/final_cache_closure.json)为准，不再沿用源账中的笼统`source_or_pattern_limited`。
+源账收尾后又补测H0903额外1帧及`Dataset/tmp`下20帧棋盘；0413唯一缓存为静物，0903 `depth`下28张全为斜纹纸板，已明确非棋盘，补充状态以[最后缓存核查](../evidence/20260930_all_sl_datasets/final_cache_closure.json)为准，不再沿用源账中的笼统`source_or_pattern_limited`。
 
-**完整结果：[SL逐集合尺寸/形状表](20260930_all_sl_datasets/board_table.md)、[27批外参对照表](20260930_all_sl_datasets/extrinsic_table.md)。** 每批参数、训练测试名单、排除原因和逐帧指标随报告保存。所有“误差”均须结合下列参考/检测/尺度边界理解。
+**完整结果：[SL逐集合尺寸/形状表](../evidence/20260930_all_sl_datasets/board_table.md)、[27批外参对照表](../evidence/20260930_all_sl_datasets/extrinsic_table.md)。** 每批参数、训练测试名单、排除原因和逐帧指标随报告保存。所有“误差”均须结合下列参考/检测/尺度边界理解。
 
 ## 先回答板子：能区分什么，不能区分什么
 
@@ -46,7 +46,7 @@
 
 许多较新主板在本轮SL角点上的平面RMS中位约0.10–0.23 mm；若干早期密集板约0.4–0.6 mm；部分早期40 mm组达到1–3 mm。不同距离、倾角、反射和SDK处理会影响这些数值，不能把它们直接当作板的制造公差，更不能据此检验微米级打印标称。
 
-针对用户确认的1031纸板与1222硬板，额外做了**探索性同范围分层**：主棋盘、SL缓存Z在1600–2200 mm、倾角≤15°，两边各17帧。平面RMS中位分别为**0.456 mm与0.151 mm**；帧P05/P95分别为0.367/0.612与0.098/0.258 mm。[逐帧名单及结果](20260930_all_sl_datasets/paper_hardboard_common_window.json)
+针对用户确认的1031纸板与1222硬板，额外做了**探索性同范围分层**：主棋盘、SL缓存Z在1600–2200 mm、倾角≤15°，两边各17帧。平面RMS中位分别为**0.456 mm与0.151 mm**；帧P05/P95分别为0.367/0.612与0.098/0.258 mm。[逐帧名单及结果](../evidence/20260930_all_sl_datasets/paper_hardboard_common_window.json)
 
 这支持“1222硬板在这些观测条件下更接近平面”的描述，不能唯一归因于板材料或认证其绝对平整度。两批板尺寸、照明、位置和反射仍不同，分层是在查看总体数据后的探索，不是预注册盲测。
 
@@ -60,7 +60,7 @@
 
 这里的“冲突”是SL测量与历史WorldPoints相差超过5%的筛查标记，不是自动裁定物理真值。1025/1126图像仅辨认出`GP290 12*9`，没有独立20 mm印字，未擅自改参数；0414也需追查打印/名义来源。
 
-**临时目录还保留了一份更直接的参数冲突实例。** `legacy_tmp`与1111的20对原始中心页、SL角点像素/XYZ/mask完全相同，LF角点最大差仅0.000244 px，但保存的板尺为40/10 mm。按tmp旧名义40 mm补跑，像素目标Z MAE达到6323.327 mm，三维目标仍457.132 mm；不作为新独立数据或普通精度排名。[观测与参数比较证据](20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json)。只核验了本实验所用中心页/观测；没有宣称整个81页体数据或全部SL缓存逐像素相同。
+**临时目录还保留了一份更直接的参数冲突实例。** `legacy_tmp`与1111的20对原始中心页、SL角点像素/XYZ/mask完全相同，LF角点最大差仅0.000244 px，但保存的板尺为40/10 mm。按tmp旧名义40 mm补跑，像素目标Z MAE达到6323.327 mm，三维目标仍457.132 mm；不作为新独立数据或普通精度排名。[观测与参数比较证据](../evidence/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json)。只核验了本实验所用中心页/观测；没有宣称整个81页体数据或全部SL缓存逐像素相同。
 
 **这些结果不应该进入普通毫米级精度排行榜。** 它们说明标定可以在像素域拟合得很好，同时把错误的名义尺寸带入PnP深度。若后续用SL推定20 mm做敏感性试验，必须标“SL定尺假设”，不能再称两条参考尺度独立。原历史资产未被覆盖。
 
@@ -85,13 +85,13 @@
 
 **1222本轮数值与前两轮略不同是检测输入版本不同。** 首轮SL使用SB优先、MATLAB补检，得到7.425/2.964 mm；全批次本轮采用MATLAB自动网格并对已知网格不匹配者用固定SB补检，1222得到6.983/2.949 mm。它不是新算法把精度提高了；历史结果保留，不能跨输入版本拼成提升表。每批内部两种T始终使用完全相同的观测。
 
-![跨批次目标取舍](20260930_all_sl_datasets/extrinsic_comparison.png)
+![跨批次目标取舍](../evidence/20260930_all_sl_datasets/extrinsic_comparison.png)
 
 ## 哪些没有强行算成外参精度
 
 - **SL-only或LF配对/定尺不足**：早期未定尺图、H盘新增棋盘、0802其他pose分组、部分第二块板可测SL尺寸，但没有可靠LF对应、物理格距或固定安装关系时，不混进主外参表。
 - **P16最近双板**：1个顺序采集场景，不能当多姿态留出；已分别测普通棋盘和15 mm ChArUco。0806仅有部分SL Z/texture而未确认完整XYZ或SL K，无法凭空重建原生XYZ。
-- **真实的同名异场景**：20241013 `raw/lf/real/1`是纹理板，`raw/depth/real/1`却是棋盘；同stem不能证明配对。数值去重还发现real目录混入其他set的精确SL副本。[对应图像证据](20260930_all_sl_datasets/real_pair_domain_preview.png)
+- **真实的同名异场景**：20241013 `raw/lf/real/1`是纹理板，`raw/depth/real/1`却是棋盘；同stem不能证明配对。数值去重还发现real目录混入其他set的精确SL副本。[对应图像证据](../evidence/20260930_all_sl_datasets/real_pair_domain_preview.png)
 - **观测异常**：H20250916某帧相邻角点XYZ跳变超过300 mm，局部Z跨度超过400 mm，而二维角点确在棋盘上；这是SL观测异常，不能据平面残差宣称板弯了几十毫米。原数据和异常证据保留。
 - **不是棋盘**：USAF条纹、字母板和静物曾触发自动棋盘误检。叠图与逐图QA已否决相应结果；不能把3–7 mm假网格或静物中的“165 mm”检测当作新板规格。
 - **不可比状态**：雷达、ToF、LF-only、无法证明XYZ/坐标或无法建立检测网格的帧，保留明确原因。未知或待定位不等于历史上从未做过。
@@ -104,12 +104,12 @@
 
 ## 复现与验证
 
-主输出：`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_all_sl`。最终外参采用各批`extrinsic_verified`，源名单在[运行状态](20260930_all_sl_datasets/extrinsic_verified_status.json)；`extrinsic_all`中0319/0524的早期混板试跑已标INVALID，不在本报告使用。较早导出MAT不是最终角点，最终JSON及`camera_observations_final_<id>.npz`为准。
+主输出：`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_all_sl`。最终外参采用各批`extrinsic_verified`，源名单在[运行状态](../evidence/20260930_all_sl_datasets/extrinsic_verified_status.json)；`extrinsic_all`中0319/0524的早期混板试跑已标INVALID，不在本报告使用。较早导出MAT不是最终角点，最终JSON及`camera_observations_final_<id>.npz`为准。
 
 ```powershell
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/run_available_extrinsics.py --root runs/calibration/20260930_all_sl --observations runs/calibration/20260930_all_sl/camera_observations.json --output-name extrinsic_repeat
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/summarize_sl_board_families.py --root runs/calibration/20260930_all_sl --output runs/calibration/20260930_all_sl/aggregate
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/build_all_sl_results.py --root runs/calibration/20260930_all_sl --output docs/calibration/experiments/20260930_all_sl_datasets --status runs/calibration/20260930_all_sl/extrinsic_repeat_status.json
+& 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e05_all_sl_datasets/build_all_sl_results.py --root runs/calibration/20260930_all_sl --output docs/calibration/evidence/20260930_all_sl_datasets --status runs/calibration/20260930_all_sl/extrinsic_repeat_status.json
 ```
 
 源解码、SL检测、MATLAB/SB角点恢复的脚本均在`scripts/calibration_validation/`；输入恢复顺序见上方观测说明。检测分母、误检QA、数值副本和处理版本须一起保留，不能仅复跑成功子集。

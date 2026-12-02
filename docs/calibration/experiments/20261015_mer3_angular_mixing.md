@@ -73,10 +73,10 @@
 
 ## 文件与复现
 
-新增 `scripts/tools/analyze_mer3_angular_mixing.py`（检测、分析、作图）和 `scripts/tools/mer3_mixing_model.py`（共享核前向模型）。完整产物在 `runs/mer3_20261015_angular/`（含49视角角点npy）；`analysis.json`、三批模糊测量与四张图复制在 `docs/calibration/evidence/mer3_20261015_angular/`。
+新增 `archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py`（检测、分析、作图）和 `archive/scripts_202610_mer3_7x7/mer3_mixing_model.py`（共享核前向模型）。完整产物在 `runs/mer3_20261015_angular/`（含49视角角点npy）；`analysis.json`、三批模糊测量与四张图复制在 `docs/calibration/evidence/mer3_20261015_angular/`。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_angular_mixing --stage all
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py --stage all
 ```
 
 已端到端重跑（约5分钟），检测数与探索阶段逐项一致；核对了全部JSON无NaN、源RAW长度、三批全孔径模糊增长与亮度比的一致性，并目视检查四张图。未改动源RAW、相机设置或任何标定资产。

@@ -292,7 +292,7 @@ evidence:
     title: 1222 PnP–SL参考链首轮整帧留出
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_reference_checks.md
-    outputs: [docs/calibration/experiments/20260930_reference_checks, tmp/calibration/20260930_reference_checks]
+    outputs: [docs/calibration/evidence/20260930_reference_checks, tmp/calibration/20260930_reference_checks]
     observer: 无（参考对参考）
     reference: [PnP, SL]
     design: 44帧按源key模5整帧五折；训练折重估K/D（radial2/pinhole）与像素目标T；测试帧独立PnP
@@ -304,7 +304,7 @@ evidence:
     title: 1222 SL原生棋盘格距（不经LF外参）
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_reference_checks.md
-    outputs: [docs/calibration/experiments/20260930_reference_checks]
+    outputs: [docs/calibration/evidence/20260930_reference_checks]
     observer: SL原生角点（SB优先、MATLAB补检）
     reference: [SL]
     design: 70帧（checkerboard 44＋checkerboard2 26）相邻格距与长跨距折算
@@ -316,7 +316,7 @@ evidence:
     title: 1222外参拟合目标对照（像素 vs 三维刚体）与分区留出
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_extrinsic_objectives.md
-    outputs: [docs/calibration/experiments/20260930_extrinsic_objectives, tmp/calibration/20260930_extrinsic_objectives]
+    outputs: [docs/calibration/evidence/20260930_extrinsic_objectives, tmp/calibration/20260930_extrinsic_objectives]
     observer: 无（参考对参考）
     reference: [PnP, SL]
     design: 固定每折K/D与配对，仅换T目标；交错五折及深度/中心x/中心y三组留出
@@ -328,7 +328,7 @@ evidence:
     title: 全SL棋盘原生尺寸/平面观测
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_all_sl_datasets.md
-    outputs: [docs/calibration/experiments/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
+    outputs: [docs/calibration/evidence/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
     observer: SL原生角点
     reference: [SL]
     design: 59来源/处理组、1284候选、1096可计算记录；长跨距折算与平面RMS
@@ -340,7 +340,7 @@ evidence:
     title: 27批外参目标对照与名义尺度冲突
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_all_sl_datasets.md
-    outputs: [docs/calibration/experiments/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
+    outputs: [docs/calibration/evidence/20260930_all_sl_datasets, tmp/calibration/20260930_all_sl]
     observer: 无（参考对参考）
     reference: [PnP, SL]
     design: 每批固定K/D与配对比较像素/三维T；25批训练K/T整帧留出，0604/1224仅固定K诊断
@@ -352,7 +352,7 @@ evidence:
     title: A包资格清单与冲突分层
     date: 2026-09-30
     report: docs/calibration/experiments/20260930_qualification_inventory.md
-    outputs: [docs/calibration/experiments/20260930_qualification_inventory]
+    outputs: [docs/calibration/evidence/20260930_qualification_inventory]
     design: 81项分comparable/conditional/excluded/unknown；17个观测族；4项尺度冲突反事实
     datasets: [DS-20241025, DS-20241126, DS-20250414, DS-legacy_tmp]
     summary: 81项分层17/31/12/21；尺度冲突反事实与实测症状差0.3–13%
@@ -532,7 +532,7 @@ evidence:
     title: 0526“坏点”的位置检查：渐晕区微像间隙未受光像素
     date: 2026-10-12
     report: docs/calibration/experiments/20261012_mask_vignetting_e47.md
-    outputs: [docs/calibration/experiments/20261012_mask_vignetting_e47, tmp/calibration/20261012_mask_vignetting_e47]
+    outputs: [docs/calibration/evidence/20261012_mask_vignetting_e47, tmp/calibration/20261012_mask_vignetting_e47]
     design: 只读既有sensor_bad_mask/slope_map/理想中心；被标像素与全体像素的半径、局部响应、到中心距离分布对照
     datasets: [DS-20251222, DS-20260526, DS-20260526_2]
     summary: 0526的26268个被标像素99.8%为slope≤0，98.5%在局部响应<25%且距中心>4px处；1222/0526_2不集中于低响应区

@@ -38,7 +38,7 @@ import pandas as pd
 ROOT = Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20260930_all_sl')
 OUT = Path('D:\\BBNC\\LF_calibration_v2\\runs\\calibration\\20261005_cross_family_modes')
 
-# strata from the qualification inventory (docs/calibration/experiments/
+# strata from the qualification inventory (docs/calibration/evidence/
 # 20260930_qualification_inventory/qualification_inventory.json), hardcoded to
 # keep this script independent of doc-format changes; source: 2026-09-30.
 STRATUM = {

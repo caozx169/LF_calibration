@@ -31,8 +31,8 @@
 - 对现役coef(固定诊断线):残差中位+0.018(对PnP深度)/−0.014(对SL深度)px/步,MAD≈0.065——**现役曲线正好坐在两参考之间**,两参考的系统性分歧在裸视差层就可见。
 - 现役field的实际作用:ΔD(asset−prefield)是平滑的左右梯度,块均值从+0.08(左缘)到−0.16 px/步(右缘),中央块≈0——主要校正一道横向视差斜坡。
 
-![raw](20260930_corner_2x2_half_table/raw_disparity_vs_invz.png)
-![deltaD](20260930_corner_2x2_half_table/asset_field_deltaD_blocks.png)
+![raw](../evidence/20260930_corner_2x2_half_table/raw_disparity_vs_invz.png)
+![deltaD](../evidence/20260930_corner_2x2_half_table/asset_field_deltaD_blocks.png)
 
 ## A/C拟合(折均值±std;legacy符号,可与coef.mat直接比)
 
@@ -68,8 +68,8 @@
 3. 偏差项:凡跨参考评价,带约±7mm的符号化整体偏移(bias),同参考评价bias≈0——两参考之间有一层常数级+斜率级分歧,常数部分会被C吸收,斜率部分不会。
 4. 分段结构:跨参考评价的远深度段(g2)MAE最大(≈17mm),斜率主要由远段驱动;同参考评价分段较平。
 
-![cross](20260930_corner_2x2_half_table/cross_eval_dz_vs_z.png)
-![mae](20260930_corner_2x2_half_table/cross_table_mae.png)
+![cross](../evidence/20260930_corner_2x2_half_table/cross_eval_dz_vs_z.png)
+![mae](../evidence/20260930_corner_2x2_half_table/cross_table_mae.png)
 
 ## 覆盖率
 

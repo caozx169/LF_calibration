@@ -142,11 +142,11 @@ P16Gen2 `D:/20261116`，126张4504×4504 BayerRG8 RAW，本机副本在 `runs/me
 本轮没有新写估计器。三档作为 `a14`、`a20`、`a28` 接入已有脚本的case表；新增的 `analyze_mer3_aperture_series.py` 只做格点、白场和汇总，射线模型并入 `mer3_mixing_model.py`，逐格拟合增加了削顶分组。
 
 ```powershell
-$py='C:\Users\Admin\.conda\envs\soap\python.exe'; $o='runs/mer3_7x7_20261116/aperture_series'
-& $py -s -m scripts.tools.analyze_mer3_aperture_series grid
-& $py -s -m scripts.tools.measure_mer3_fnumber_blur_growth --sets o12,n10,a14,a20,a28 --out $o/fnumber
-& $py -s -m scripts.tools.measure_mer3_fnumber_percell --sets o12,n10,a14,a20,a28 --out $o/fnumber
-& $py -s -m scripts.tools.analyze_mer3_angular_mixing --cases a14,a20,a28 --out $o/angular --stage all --gap-bounds 10 40
-foreach ($r in 'F1.4','F2','F2.8') { & $py -s -m scripts.tools.analyze_mer3_current_checkerboards --root $o/remap_$r --assets $o/assets_$r --stage all }
-& $py -s -m scripts.tools.analyze_mer3_aperture_series white summary figures
+$py='C:\Users\Admin\.conda\envs\soap\python.exe'; $o='runs/mer3_7x7_20261116/aperture_series'; $env:PYTHONPATH='.'
+& $py -s archive/scripts_202610_mer3_7x7/analyze_mer3_aperture_series.py grid
+& $py -s archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py --sets o12,n10,a14,a20,a28 --out $o/fnumber
+& $py -s archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_percell.py --sets o12,n10,a14,a20,a28 --out $o/fnumber
+& $py -s archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py --cases a14,a20,a28 --out $o/angular --stage all --gap-bounds 10 40
+foreach ($r in 'F1.4','F2','F2.8') { & $py -s archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py --root $o/remap_$r --assets $o/assets_$r --stage all }
+& $py -s archive/scripts_202610_mer3_7x7/analyze_mer3_aperture_series.py white summary figures
 ```

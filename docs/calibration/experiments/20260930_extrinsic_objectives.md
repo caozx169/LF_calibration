@@ -49,7 +49,7 @@
 
 因此三维目标主要移动了残差曲线的截距，尚未消除距离相关系统偏差。不能把2.964 mm称为已经解决绝对深度问题；也不能把此斜率直接解释为某台相机1.04%的尺度误差，因为还混合了内参、板姿态估计、SL观测、空间位置与角点取样。
 
-![相同输入下的外参目标取舍](20260930_extrinsic_objectives/objective_comparison.png)
+![相同输入下的外参目标取舍](../evidence/20260930_extrinsic_objectives/objective_comparison.png)
 
 ## 可以迁移的方法与下一项判别
 
@@ -65,6 +65,6 @@
 
 输出必须为空目录。脚本复用上一轮PnP/投影/刚体函数，原输入由上一轮观测恢复和SL检测工具产生。原始输出：`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_extrinsic_objectives`。
 
-长期小证据：[汇总及分组结果](20260930_extrinsic_objectives/summary.json)、[各折K/D、两种T与训练测试名单](20260930_extrinsic_objectives/models.json)、[逐帧指标](20260930_extrinsic_objectives/per_frame.csv)。共28个K/D+划分组合，每个比较两种T；所有数值都来自同一44帧。
+长期小证据：[汇总及分组结果](../evidence/20260930_extrinsic_objectives/summary.json)、[各折K/D、两种T与训练测试名单](../evidence/20260930_extrinsic_objectives/models.json)、[逐帧指标](../evidence/20260930_extrinsic_objectives/per_frame.csv)。共28个K/D+划分组合，每个比较两种T；所有数值都来自同一44帧。
 
 验证：合成畸变PnP/无尺度SE(3)检查通过；R行列式为1；训练/测试源key互斥；每协议每目标44帧各测试一次；同一mask/配对；三维刚体解训练XYZ平方误差不高于像素解，像素解训练像素平方误差不高于三维解。交错主实验pixel分支精确复现首轮7.424999773 mm。以上检查证明实现和比较口径自洽，不代表独立计量真值已获得。

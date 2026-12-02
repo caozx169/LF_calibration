@@ -29,7 +29,7 @@ def main():
     inventory = json.loads((root / "inventory.json").read_text(encoding="utf-8"))
     tracks = json.loads((root / "tracking_manifest.json").read_text(encoding="utf-8"))
     table = H.combine(root)
-    qualification = json.loads((H.ROOT / "docs/calibration/experiments/20260930_qualification_inventory/qualification_inventory.json").read_text(encoding="utf-8"))
+    qualification = json.loads((H.ROOT / "docs/calibration/evidence/20260930_qualification_inventory/qualification_inventory.json").read_text(encoding="utf-8"))
     stratum = {r["id"]: r["stratum"] for r in qualification["items"]}
     depth = H.combine(root / "depth_holdout") if (root / "depth_holdout").is_dir() else pd.DataFrame()
     rows = []

@@ -75,14 +75,14 @@
 
 ## 文件与验证
 
-- 更新 `scripts/tools/analyze_mer3_stopped_batch.py`：支持RAW glob与第三套独立格点，分析前核对文件身份和格点来源；原批次默认行为保留。
-- 新增 `scripts/tools/inspect_mer3_foam_groups.py`：两组白场形态、重复性、周期宽度、九区响应及格点。
+- 更新 `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py`：支持RAW glob与第三套独立格点，分析前核对文件身份和格点来源；原批次默认行为保留。
+- 新增 `archive/scripts_202610_mer3_7x7/inspect_mer3_foam_groups.py`：两组白场形态、重复性、周期宽度、九区响应及格点。
 - 完整输出：`runs/mer3_20261015_2/analysis` 与 `foam_analysis`。小型JSON和展示图另保存在本报告evidence目录。
 - 实际运行白场分析、24×3×13视角检测与几何分析，检查source长度、全部中心/内圈支持、3个外圈漏检、JSON有限性、棋盘曝光、固定K/视场项敏感性、周期宽度已知信号与循环移位不变性；目视核对源图总览、白场原像素和拟合图。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.inspect_mer3_foam_groups
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_stopped_batch --root runs/mer3_20261015_2 --raw-glob 'Pic_20261015233[12]*.raw' --extra-centers runs/mer3_20261015_2/foam_analysis/centers_batch2_foam_yx.npy --stage detect
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/inspect_mer3_foam_groups.py
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py --root runs/mer3_20261015_2 --raw-glob 'Pic_20261015233[12]*.raw' --extra-centers runs/mer3_20261015_2/foam_analysis/centers_batch2_foam_yx.npy --stage detect
 # 同参数将 --stage 改为 analyze，复用角点生成几何报告。
 ```
 

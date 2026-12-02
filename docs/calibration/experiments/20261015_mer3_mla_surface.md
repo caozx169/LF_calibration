@@ -91,10 +91,10 @@
 
 ## 文件与复现
 
-新增 `scripts/tools/analyze_mer3_mla_surface.py`。输出 `runs/mer3_mla_surface/`；`mla_surface.json`、四张图和两张原始截图在 `docs/calibration/evidence/mer3_mla_surface/`。读取M12的 `docs/calibration/evidence/mer3_20261015_angular/analysis.json` 作相机实测对照。
+新增 `archive/scripts_202610_mer3_7x7/analyze_mer3_mla_surface.py`。输出 `runs/mer3_mla_surface/`；`mla_surface.json`、四张图和两张原始截图在 `docs/calibration/evidence/mer3_mla_surface/`。读取M12的 `docs/calibration/evidence/mer3_20261015_angular/analysis.json` 作相机实测对照。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_mla_surface
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_mla_surface.py
 ```
 
 2026-10-15 SSH恢复后核对：P16Gen2 `D:\20261015`（33个）与`D:\20261015_2`（30个）共63个RAW的SHA256与M10–M13所用本机副本逐一一致，没有新增文件。

@@ -16,7 +16,7 @@ You are taking over an in-progress, offline research-documentation task in the r
   ```
   The older delivery validator must also keep passing:
   ```
-  C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/validate_historical_delivery.py
+  C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validation/misc/validate_historical_delivery.py
   ```
 
 ## 2. What the registry is

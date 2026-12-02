@@ -31,7 +31,7 @@ import scripts.calibration_validation.common.sl_sampling_residual_attribution as
 
 ROOT = Path(__file__).resolve().parents[3]
 SLROOT = RUNS_ROOT / 'calibration/20260930_all_sl'
-DUPS = ROOT / "docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"
+DUPS = ROOT / "docs/calibration/evidence/20260930_all_sl_datasets/source_duplicates.json"
 MIN_GROUP_FRAMES = 8
 MIN_SUPPORT_FRAMES = 3
 N_GRID = 4
@@ -737,7 +737,7 @@ def main():
           "Residual template comparison does not separate surface shape, reflectance and SL optical/mechanical effects.",
           "Planes remove absolute offset/tilt; no absolute Z or axial scale bound follows.",
           "P-values are frame-level paired conditional diagnostics across many groups, not family-wide discovery thresholds."])
-    inv = json.loads((ROOT / "docs/calibration/experiments/20260930_qualification_inventory/qualification_inventory.json").read_text(encoding="utf-8"))
+    inv = json.loads((ROOT / "docs/calibration/evidence/20260930_qualification_inventory/qualification_inventory.json").read_text(encoding="utf-8"))
     sl_only_ids = {it["id"] for it in inv["items"] if it["kind"] == "sl_only_group"}
     summary["E22_sl_only_qualification_groups"] = len(sl_only_ids)
     summary["E22_sl_only_groups_with_records"] = sum(r["eligible"] > 0 for r in group_results if r["group_id"] in sl_only_ids)

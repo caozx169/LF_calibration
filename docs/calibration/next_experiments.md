@@ -177,7 +177,7 @@ E38完成了不依赖专门纹理板的扩展：1031等五批247场景、142绑�
 
 现成输入与代码入口：
 
-- 小证据：`docs/calibration/experiments/20260930_all_sl_datasets/`；优先从`board_per_frame.csv`、`extrinsic_summary.json`、`extrinsics/<dataset>/input_selection.json`和来源/覆盖清单恢复输入。
+- 小证据：`docs/calibration/evidence/20260930_all_sl_datasets/`；优先从`board_per_frame.csv`、`extrinsic_summary.json`、`extrinsics/<dataset>/input_selection.json`和来源/覆盖清单恢复输入。
 - 完整中间产物：`tmp/calibration/20260930_all_sl/`；`camera_observations.json`与`camera_observations_final_<id>.npz`是当前数值观测；早期MAT导出不是全部回退修正后的最终版本。
 - 每批最终T输出：`<dataset>/extrinsic_verified/`；0319/0524旧`extrinsic_all`混板结果无效，不复用。
 - 可复用代码：`check_sl_native_geometry.py`、`compare_extrinsic_objectives.py`、`validate_pnp_sl_reference.py`、`summarize_sl_board_families.py`、`run_available_extrinsics.py`及同目录来源/观测恢复工具。

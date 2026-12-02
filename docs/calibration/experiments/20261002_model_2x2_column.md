@@ -99,15 +99,15 @@ eval_sl 榜：postfield现役资产（泄漏诊断） 7.05 < 角点折内D空间
 
 ## 产物与图
 
-- 脚本：[model_2x2_column.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/common/model_2x2_column.py:1)；产物 `tmp/calibration/20261002_model_2x2_column/`(summary.json、per_corner_model.parquet、per_frame_model.csv、model_vs_corner_D_sanity.csv)。
+- 脚本：[model_2x2_column.py](../../../scripts/calibration_validation/common/model_2x2_column.py)；产物 `tmp/calibration/20261002_model_2x2_column/`(summary.json、per_corner_model.parquet、per_frame_model.csv、model_vs_corner_D_sanity.csv)。
 - 远端会话产物（非生产）：数据目录、eval 配置、`eval_cb44_pilot/`、`eval_sanity_pb_last/`、`eval_checkerboard44_prefield/`(A1003,/home/disk1 98%、/home/disk2 99% 满，后续注意清理)。
 
 | 图 | 内容 |
 | --- | --- |
-| [model_cross_eval_dz_vs_z.png](20261002_model_2x2_column/model_cross_eval_dz_vs_z.png) | 模型四组合 dz–z 散点与拟合线 |
-| [paired_absdiff.png](20261002_model_2x2_column/paired_absdiff.png) | 同帧配对 \|dz\| 差值分布 |
-| [rankings.png](20261002_model_2x2_column/rankings.png) | 双参考排名 |
-| [model_vs_corner_D.png](20261002_model_2x2_column/model_vs_corner_D.png) | 模型 vs 角点逐帧视差一致性 |
+| [model_cross_eval_dz_vs_z.png](../evidence/20261002_model_2x2_column/model_cross_eval_dz_vs_z.png) | 模型四组合 dz–z 散点与拟合线 |
+| [paired_absdiff.png](../evidence/20261002_model_2x2_column/paired_absdiff.png) | 同帧配对 \|dz\| 差值分布 |
+| [rankings.png](../evidence/20261002_model_2x2_column/rankings.png) | 双参考排名 |
+| [model_vs_corner_D.png](../evidence/20261002_model_2x2_column/model_vs_corner_D.png) | 模型 vs 角点逐帧视差一致性 |
 
 ## 边界与不宣判
 

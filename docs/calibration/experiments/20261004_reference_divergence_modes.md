@@ -2,7 +2,7 @@
 
 日期:2026-10-04。家族:1222(6500万9×9)。状态:**已完成**。对应[next_experiments](../next_experiments.md)三轨指令第2条:"同步分析参考差异,先定位模式"。对象:E09–E12交叉格中两参考(PnP/SL)的系统性分歧 δ = pnp_z − sl_z(逐角点,留出帧,各折用自己的训练内K/D/T参考链,与E09–E12同一链)。只做模式分解,**不增加拟合自由度去"消除"分歧**。
 
-脚本:[reference_divergence_modes.py](D:/BBNC/LF_calibration_v2/scripts/calibration_validation/e14_reference_divergence_modes/reference_divergence_modes.py:1);产物 `tmp/calibration/20261004_reference_divergence_modes/{summary.json, per_frame.csv, e14_offset_distance_fov.png, e14_template_budget.png}`。锚点:参考链 6.983mm ✓、视差实现 1.78e-15 ✓、交叉格恒等式 err=(zhat−z_train)+(z_train−z_eval) 逐点残差 0.0 ✓。统计单位=独立帧(n=43;00028 annex单列)。
+脚本:[reference_divergence_modes.py](../../../scripts/calibration_validation/e14_reference_divergence_modes/reference_divergence_modes.py);产物 `tmp/calibration/20261004_reference_divergence_modes/{summary.json, per_frame.csv, e14_offset_distance_fov.png, e14_template_budget.png}`。锚点:参考链 6.983mm ✓、视差实现 1.78e-15 ✓、交叉格恒等式 err=(zhat−z_train)+(z_train−z_eval) 逐点残差 0.0 ✓。统计单位=独立帧(n=43;00028 annex单列)。
 
 ## 主结果:分歧几乎全部是"整板级"成分
 

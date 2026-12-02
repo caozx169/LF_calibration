@@ -14,7 +14,7 @@ cameras:
     mount: F
     known_defects: 坏点与胶水残留
     spec_grade: user_confirmed
-    spec_basis: 用户2026-10-12确认6500万9×9与13×13两条线均为GMAX3265、3.2µm像元；2026-12-01用户再次确认在役仅此两台唯一实体机身：9×9 为 SN CFR24070002（与2026-10-15 W01/E48 五档光圈数据同机身）、13×13 为 SN CFR24070004；其余规格见 docs/dataset_inventory.md 硬件平台
+    spec_basis: 用户2026-10-12确认6500万9×9与13×13两条线均为GMAX3265、3.2µm像元；2026-12-01用户再次确认在役仅此两台唯一实体机身：9×9 为 SN CFR24070002（与2026-10-15 W01/E48 五档光圈数据同机身）、13×13 为 SN CFR24070004；其余规格见 docs/pipeline/dataset_inventory.md 硬件平台
     unique_units:
       - {sn: CFR24070002, mla_id: MLA-65MP-9x9, chrome: true, flip180_on_rig: false, note: "唯一在役 65MP 9×9 实体机身；含 2026-10-15 W01/E48 105 mm F2.8–F16 五档白场与 2026-12-01 双机联采"}
       - {sn: CFR24070004, mla_id: MLA-65MP-13x13, chrome: false, flip180_on_rig: true, note: "唯一在役 65MP 13×13 实体机身；电动变焦台架主线（2026-11-25起）"}
@@ -29,7 +29,7 @@ cameras:
     bit_depth: 8
     mount: C
     spec_grade: historical_config
-    spec_basis: docs/dataset_inventory.md 小面阵系统；families.md 表“20260319、0524”
+    spec_basis: docs/pipeline/dataset_inventory.md 小面阵系统；families.md 表“20260319、0524”
     notes: 用户报告这套安装不好、可能MLA歪斜（user_recollection，原因未独立确认）
 
   - id: CAM-MER3-2020

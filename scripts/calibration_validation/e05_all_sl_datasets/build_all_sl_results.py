@@ -14,7 +14,16 @@ import matplotlib.pyplot as plt
 from scripts.calibration_validation.common.validate_pnp_sl_reference import dump
 
 
-def register_coverage(path, output, records, boards):
+def _resolve_report_path(output: Path, report: Path | None = None) -> str:
+    if report is not None:
+        return str(report.resolve())
+    if output.parent.name == "evidence":
+        return str((output.parent.parent / "experiments" / f"{output.name}.md").resolve())
+    return str(output.with_suffix(".md").resolve())
+
+
+def register_coverage(path, output, records, boards, report=None):
+    report_path = _resolve_report_path(output, report)
     matrix=json.loads(path.read_text(encoding='utf8'))
     full={'legacy-2024','psf-0317','paired-0820','paired-0903','1031-noscan','1222','0319','0524','0526','0526-2'}
     native_only={'h-sl-september','1031-scan','p16-0924'}
@@ -37,11 +46,11 @@ def register_coverage(path, output, records, boards):
     matrix['current_experiment_evidence']=[e for e in matrix['current_experiment_evidence'] if e['id'] not in ['E04','E05']]
     matrix['current_experiment_evidence'] += [
         dict(id='E04',status='executed',families=sorted(full|native_only|{'0604'}),
-             report=str(output.with_suffix('.md').resolve()),summary=str((output/'board_summary.json').resolve()),
+             report=report_path,summary=str((output/'board_summary.json').resolve()),
              result=dict(native_output_groups=len({g['dataset'] for g in boards['groups']}),native_sets=len(boards['groups']),candidate_records=sum(g['attempted'] for g in boards['groups']),measured_records=boards['measured_frames']),
              limits='Counts include duplicate retained observations and processing variants; board dimensions/planarity observation not manufacturing accuracy. P16 ChArUco measured separately.'),
         dict(id='E05',status='executed',families=sorted(full|{'0604'}),
-             report=str(output.with_suffix('.md').resolve()),summary=str((output/'extrinsic_summary.json').resolve()),
+             report=report_path,summary=str((output/'extrinsic_summary.json').resolve()),
              datasets=[dict(dataset=r['dataset'],frames=r.get('frames'),protocol=r.get('protocol'),nominal_conflict=r.get('gross_nominal_conflict')) for r in records],
              result=dict(executable_entries=sum(r['status']=='complete' for r in records),date_batches=sum(r['status']=='complete' and not r.get('observation_variant_of') for r in records),paired_records_including_variants=sum(r.get('frames',0) for r in records),train_K_and_T_entries=sum(r.get('protocol')=='train_radial2' for r in records),stored_K_only_entries=sum(r.get('protocol')=='storedKD_diagnostic' for r in records),gross_nominal_conflicts=[r['dataset'] for r in records if r.get('gross_nominal_conflict')]),
              limits='Reference agreement, not absolute accuracy. Stored-K-only diagnostics and all nominal-conflict entries excluded from normal complete-holdout comparison. Explicit parameter variants are not additional independent captures. New detections mean 1222 is a different observation version from E01/E03.')]
@@ -55,6 +64,7 @@ def main():
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--status',type=Path,required=True)
     p.add_argument('--register-coverage',type=Path)
+    p.add_argument('--report',type=Path,default=None)
     args=p.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     boards=json.loads((args.root/'aggregate/board_summary.json').read_text())
     frame_rows=json.loads((args.root/'aggregate/board_per_frame.json').read_text())
@@ -136,7 +146,7 @@ def main():
     ax[0].set_yticks(yy,[r['dataset'] for r in valid]);ax[0].invert_yaxis()
     fig.suptitle('Frame holdout; nominal conflicts and stored-K-only diagnostics excluded')
     fig.savefig(args.output/'extrinsic_comparison.png',dpi=170);plt.close(fig)
-    if args.register_coverage:register_coverage(args.register_coverage,args.output,records,boards)
+    if args.register_coverage:register_coverage(args.register_coverage,args.output,records,boards,report=args.report)
     print(json.dumps(dict(native_measured_records=boards['measured_frames'],native_groups=len(boards['groups']),
                           compared=sum(r['status']=='complete' for r in records),
                           full_holdout_without_gross_scale_conflict=len(valid),

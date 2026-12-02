@@ -10,8 +10,8 @@
 
 ## 交付物
 
-- **机器可读清单:[qualification_inventory.json](20260930_qualification_inventory/qualification_inventory.json)**(81项,含分层、原因、使用条件、升级路径、证据链接、观测族映射)
-- 平铺表:[qualification_inventory.csv](20260930_qualification_inventory/qualification_inventory.csv)
+- **机器可读清单:[qualification_inventory.json](../evidence/20260930_qualification_inventory/qualification_inventory.json)**(81项,含分层、原因、使用条件、升级路径、证据链接、观测族映射)
+- 平铺表:[qualification_inventory.csv](../evidence/20260930_qualification_inventory/qualification_inventory.csv)
 - 生成脚本:`scripts/calibration_validation/e06_qualification_inventory/build_qualification_inventory.py`;判断层以带证据引用的注释表显式写在脚本内,全部数值从证据文件机械读取
 
 复跑:
@@ -20,7 +20,7 @@
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/e06_qualification_inventory/build_qualification_inventory.py
 ```
 
-输入(只读):[全SL实验证据目录](.) 的 `extrinsic_summary.json`、`board_summary.json`、`board_per_frame.csv`、`camera_observation_coverage.json`、`source_duplicates.json`、`sl_measurement_coverage.json`、`final_cache_closure.json`、`legacy_tmp_pixel_cache_equivalence.json`、`p16_charuco_summary.json`,以及各批 `extrinsics/<dataset>/input_selection.json`(机械恢复每批配对的SL set)。
+输入(只读):[全SL实验证据目录](../evidence/20260930_all_sl_datasets/) 的 `extrinsic_summary.json`、`board_summary.json`、`board_per_frame.csv`、`camera_observation_coverage.json`、`source_duplicates.json`、`sl_measurement_coverage.json`、`final_cache_closure.json`、`legacy_tmp_pixel_cache_equivalence.json`、`p16_charuco_summary.json`,以及各批 `extrinsics/<dataset>/input_selection.json`(机械恢复每批配对的SL set)。
 
 ## 分层定义与计数
 

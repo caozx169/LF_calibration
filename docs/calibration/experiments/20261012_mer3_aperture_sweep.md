@@ -41,7 +41,7 @@
 
 ## 文件与验证
 
-脚本：`scripts/tools/inspect_mer3_aperture_sweep.py`。输出：`tmp/mer3_7x7_20261012_aperture/analysis/`，包括 `sweep_inspection.json`、三位置原像素对比、中央原像素对比、九区响应及趋势图。已实际运行，核对7张源文件长度/总量、63个有限局部模板、零饱和，并目视检查对比图；没有改变相机或生产标定。
+脚本：`archive/scripts_202610_mer3_7x7/inspect_mer3_aperture_sweep.py`。输出：`tmp/mer3_7x7_20261012_aperture/analysis/`，包括 `sweep_inspection.json`、三位置原像素对比、中央原像素对比、九区响应及趋势图。已实际运行，核对7张源文件长度/总量、63个有限局部模板、零饱和，并目视检查对比图；没有改变相机或生产标定。
 
 ![中央原像素，01到07](../evidence/mer3_7x7_20261012_aperture/analysis/central_native_sweep.png)
 

@@ -101,6 +101,11 @@ prefield .tif + _z_proj.tif + field_calibration.mat
   -> consumed by:
        run_apply_fieldoffset.py
        evaluate_fieldoffset_quality.py
+       run_field_diagnostics.py  (optional standalone compact figures)
+
+field_calibration.mat (+ optional field_calibration_photometric.mat)
+  -> run_field_diagnostics.py
+  -> field_calib_assets/diagnostics_compact/
 
 prefield .tif + field_calibration_photometric.mat
   -> run_apply_fieldoffset.py
@@ -632,12 +637,13 @@ Config:
   - `raw_calib.asset_dir = D:\BBNC\Dataset\20260526_2\raw_calib_assets`
 
 Sets:
+- Runtime path mapping note: historical `tmp/` paths below map via `configs.contracts.resolve_runtime_path` to local untracked `scratch/` (non-calibration `tmp/...` such as `scratch/raw_20260604_valid`, `scratch/agy_real_visual_qa`) or `runs/` (`tmp/calibration/...`, `tmp/mer3_7x7_...`).
 - `checkerboard`
-  - input: `D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\checker`
+  - input: `D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\checker` (mapped to `scratch/raw_20260604_valid/checker`)
   - output: `D:\BBNC\Dataset\20260604\checker_remap`
   - current public/z: `14/0`
 - `psf`
-  - input: `D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\psf`
+  - input: `D:\BBNC\LF_calibration_v2\tmp\raw_20260604_valid\psf` (mapped to `scratch/raw_20260604_valid/psf`)
   - output: `D:\BBNC\Dataset\20260604\psf_remap`
   - current public/z/interp: `23/23/0`
 
@@ -647,7 +653,7 @@ Flow:
 20260526_2 raw_calib_assets
   -> reused directly by dataset_20260604
 
-tmp/raw_20260604_valid/checker
+tmp/raw_20260604_valid/checker  (local scratch/raw_20260604_valid/checker)
   -> run_extract_prefield.py
   -> D:\BBNC\Dataset\20260604\checker_remap\*.tif
   -> run_extract_depth_cache.py
@@ -655,7 +661,7 @@ tmp/raw_20260604_valid/checker
   -> run_center_calib.py
   -> D:\BBNC\Dataset\20260604\center_calib_assets\iniCamPose.mat
 
-tmp/raw_20260604_valid/psf
+tmp/raw_20260604_valid/psf  (local scratch/raw_20260604_valid/psf)
   -> run_extract_prefield.py
   -> D:\BBNC\Dataset\20260604\psf_remap\*.tif
   -> run_extract_depth_cache.py
@@ -683,10 +689,10 @@ Downstream consumers seen in this project:
 *_interp.tif + *_z_proj.tif + iniCamPose.mat + coef.mat
   -> A1002 / A1003 compare uploads
   -> LFdisp / realdata folders
-  -> visual QA manifests under tmp/agy_real_visual_qa
+  -> visual QA manifests under tmp/agy_real_visual_qa (local scratch/agy_real_visual_qa)
 
 field_calibration.mat + field_calibration_photometric.mat
-  -> field diagnostics
+  -> field diagnostics (pipelines/run_field_diagnostics.py)
   -> quality checks
   -> future calibration comparisons
 

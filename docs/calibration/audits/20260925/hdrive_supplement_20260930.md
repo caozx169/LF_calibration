@@ -104,4 +104,4 @@ H与E的17个同名日期根还做了BMP/MPDAT的相对路径和长度比较，�
 
 当前可以继续1222自身验证，并用H找回的1031作为镜面/扫描与纸目标支线。跨户外批次比较前，要先固定169→9选视图、空间扫描倍率和单位，区分“新外参＋借旧K”与真正重估光学参数。精确zoom、1021实际板格距、2025九月各批9/13家族的样本级绑定仍是未决项，无需把未知填成默认值。
 
-复核脚本：`scripts/audit_hdrive_calibration.py`输出目录/参数头/路径候选；`scripts/check_hdrive_source_identity.py`做8组中心图对应检查。输出JSON/CSV保留完整路径，可在原始盘符变化后重新生成一份新的快照。
+复核脚本：`archive/scripts_202610_audits/audit_hdrive_calibration.py`输出目录/参数头/路径候选；`archive/scripts_202610_audits/check_hdrive_source_identity.py`做8组中心图对应检查。输出JSON/CSV保留完整路径，可在原始盘符变化后重新生成一份新的快照。

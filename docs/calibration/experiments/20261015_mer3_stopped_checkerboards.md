@@ -54,12 +54,12 @@
 
 ## 文件与复现
 
-脚本：`scripts/tools/analyze_mer3_stopped_batch.py`。本地输出：`runs/mer3_20261015/analysis/`，含全部角点、29张中心叠加图（每种格点）、总览、源审计、棋盘内部曝光检查和完整拟合JSON。小型结果与主图保存在本报告的evidence目录。
+脚本：`archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py`。本地输出：`runs/mer3_20261015/analysis/`，含全部角点、29张中心叠加图（每种格点）、总览、源审计、棋盘内部曝光检查和完整拟合JSON。小型结果与主图保存在本报告的evidence目录。
 
 ```powershell
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_stopped_batch --root runs/mer3_20261015 --stage preview
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_stopped_batch --root runs/mer3_20261015 --stage detect
-& 'C:\Users\Admin\.conda\envs\soap\python.exe' -m scripts.tools.analyze_mer3_stopped_batch --root runs/mer3_20261015 --stage analyze
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py --root runs/mer3_20261015 --stage preview
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py --root runs/mer3_20261015 --stage detect
+$env:PYTHONPATH='.'; & 'C:\Users\Admin\.conda\envs\soap\python.exe' archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py --root runs/mer3_20261015 --stage analyze
 ```
 
 验证：29张长度及总量、角点shape `[29,2,13,8,11,2]` 与全部有限、全部JSON禁止NaN、已知合成逆距离斜率恢复、固定K敏感性、线性视场项敏感性、逐棋盘留一；目视检查全部源图总览、角点叠加示例和理论比较图。未发布正式标定或独立深度精度结论。

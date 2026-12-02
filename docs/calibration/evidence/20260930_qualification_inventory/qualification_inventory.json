@@ -1,17 +1,17 @@
 {
  "generated": "2026-09-30",
- "script": "scripts/calibration_validation/build_qualification_inventory.py",
+ "script": "scripts/calibration_validation/e06_qualification_inventory/build_qualification_inventory.py",
  "scope": "Package A of docs/calibration/next_experiments.md; evidence from the 2026-09-30 all-SL round; no new measurement, no source/production modification",
  "inputs": [
-  "docs/calibration/experiments/20260930_all_sl_datasets\\extrinsic_summary.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\board_summary.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\board_per_frame.csv",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\camera_observation_coverage.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\source_duplicates.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\sl_measurement_coverage.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\final_cache_closure.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\legacy_tmp_pixel_cache_equivalence.json",
-  "docs/calibration/experiments/20260930_all_sl_datasets\\p16_charuco_summary.json"
+  "docs/calibration/evidence/20260930_all_sl_datasets\\extrinsic_summary.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\board_summary.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\board_per_frame.csv",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\camera_observation_coverage.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\source_duplicates.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\sl_measurement_coverage.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\final_cache_closure.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\legacy_tmp_pixel_cache_equivalence.json",
+  "docs/calibration/evidence/20260930_all_sl_datasets\\p16_charuco_summary.json"
  ],
  "strata_definitions": {
   "comparable": "身份、配对、名义尺度一致性均未发现冲突,可进入受控对照;不等于认证真值或精度排名",
@@ -62,7 +62,7 @@
    ],
    "upgrade_path": "完成1031专项分解(R13/R2)后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/paper_hardboard_common_window.json",
+    "docs/calibration/evidence/20260930_all_sl_datasets/paper_hardboard_common_window.json",
     "docs/calibration/families.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20251031\\extrinsic_verified",
@@ -126,7 +126,7 @@
    ],
    "upgrade_path": "—",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20260319\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -324,7 +324,7 @@
    ],
    "upgrade_path": "完成0901残差分解后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/source_duplicates.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20250901\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -354,7 +354,7 @@
    ],
    "upgrade_path": "—",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20250903\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -414,7 +414,7 @@
    ],
    "upgrade_path": "板面残差归因(B包)后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20241013\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -444,7 +444,7 @@
    ],
    "upgrade_path": "找到独立尺量或印刷/标定来源证据后重评;SL定尺假设仅可用于明确标注的敏感性试验",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20241025\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -474,7 +474,7 @@
    ],
    "upgrade_path": "残差归因后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20241111\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -531,7 +531,7 @@
    ],
    "upgrade_path": "同20241025",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20241126\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -643,7 +643,7 @@
    ],
    "upgrade_path": "找到打印或标定来源证据后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20250414\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -827,7 +827,7 @@
    ],
    "upgrade_path": "无(永久性参数分支记录)",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/legacy_tmp_pixel_cache_equivalence.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\legacy_tmp\\extrinsic_verified",
    "annotation_origin": "curated"
@@ -892,7 +892,7 @@
    ],
    "upgrade_path": "恢复真实映射后可重新评估单帧",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/real_pair_domain_preview.png"
+    "docs/calibration/evidence/20260930_all_sl_datasets/real_pair_domain_preview.png"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20241013_real\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1068,7 +1068,7 @@
    ],
    "upgrade_path": "—",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/source_duplicates.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/source_duplicates.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20250820\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1095,7 +1095,7 @@
    ],
    "upgrade_path": "找到名义/印刷来源后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20250820\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1197,7 +1197,7 @@
    ],
    "upgrade_path": "独立定尺后可进入配对评估",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/camera_observations_README.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets/camera_observations_README.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\20260319\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1746,7 +1746,7 @@
    ],
    "upgrade_path": "逐帧检查后可恢复非异常帧",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\H_20250916__202509161\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1869,7 +1869,7 @@
    ],
    "upgrade_path": "找到名义来源后重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/p16_charuco_summary.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/p16_charuco_summary.json"
    ],
    "result_source": "tmp\\calibration\\20260930_all_sl\\P16_20260924\\sl_native\\summary.json",
    "annotation_origin": "curated"
@@ -1945,7 +1945,7 @@
    ],
    "upgrade_path": "恢复真实映射后逐帧重评",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/real_pair_domain_preview.png"
+    "docs/calibration/evidence/20260930_all_sl_datasets/real_pair_domain_preview.png"
    ],
    "result_source": "D:\\BBNC\\LF_calibration_v2\\tmp\\calibration\\20260930_all_sl\\camera_observations_unbound_real.json",
    "annotation_origin": "curated"
@@ -1997,7 +1997,7 @@
    ],
    "upgrade": "无",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"
    ],
    "nominal_square_mm_original": null,
    "annotation_origin": "curated"
@@ -2014,7 +2014,7 @@
    ],
    "upgrade": "无",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/final_cache_closure.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/final_cache_closure.json"
    ],
    "nominal_square_mm_original": null,
    "annotation_origin": "curated"
@@ -2048,7 +2048,7 @@
    ],
    "upgrade": "无",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets.md"
+    "docs/calibration/evidence/20260930_all_sl_datasets.md"
    ],
    "nominal_square_mm_original": null,
    "annotation_origin": "curated"
@@ -2084,7 +2084,7 @@
    ],
    "upgrade": "多姿态采集后可进入配对评估",
    "evidence": [
-    "docs/calibration/experiments/20260930_all_sl_datasets/p16_charuco_summary.json"
+    "docs/calibration/evidence/20260930_all_sl_datasets/p16_charuco_summary.json"
    ],
    "nominal_square_mm_original": null,
    "annotation_origin": "curated"

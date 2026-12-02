@@ -7,8 +7,8 @@
 ## 输入和恢复证据
 
 - LF：`D:\BBNC\Dataset\20251222\checkboard_remap`，现有中心视角角点/相机对象；44帧，43帧88点，`00028`有79点，共3863点。坐标保留MATLAB数值域，K的主点保持同域。
-- 角点由`ReprojectedPoints - ReprojectionErrors`恢复。与3608条保存的SL配对图像点逐项零差异、唯一匹配；部分检测帧`00028`重新运行原检测流程，有限值与缺点mask完全一致。详见[观测恢复说明](20260930_reference_checks/observation_recovery.md)。没有把保存的三维板姿态当作独立PnP结果。
-- SL：1222的`checkerboard`44帧和`checkerboard2`26帧，输入文件绝对路径逐条保存在[SL检测清单](20260930_reference_checks/sl_native_summary.json)。使用保存的SDK滤波后XYZ缓存，不使用投影到LF的`_z_proj.tif`，也不是原始条纹观测。
+- 角点由`ReprojectedPoints - ReprojectionErrors`恢复。与3608条保存的SL配对图像点逐项零差异、唯一匹配；部分检测帧`00028`重新运行原检测流程，有限值与缺点mask完全一致。详见[观测恢复说明](../evidence/20260930_reference_checks/observation_recovery.md)。没有把保存的三维板姿态当作独立PnP结果。
+- SL：1222的`checkerboard`44帧和`checkerboard2`26帧，输入文件绝对路径逐条保存在[SL检测清单](../evidence/20260930_reference_checks/sl_native_summary.json)。使用保存的SDK滤波后XYZ缓存，不使用投影到LF的`_z_proj.tif`，也不是原始条纹观测。
 - SL角点58帧由OpenCV SB检测，12帧由MATLAB检测补齐；70帧全部纳入。角点位置双线性取XYZ，检查有限值、无效哨兵和邻域状态；不先用理想板拟合点云再测格距。
 - 缓存到历史SL参考系为`(Xcache,-Ycache,Zcache)`，其中`Zcache=1500-Zsdk`。T只允许刚体6自由度，无尺度拟合。
 - 数据来源和物理板事实属于历史记录；名义25 mm不是本轮独立溯源尺量。不能据此唯一判定SL有0.32%的比例误差。
@@ -37,7 +37,7 @@ radial2逐帧平均Z差绝对值的P95为13.546 mm；深处偏差总体更负。
 
 0.0532 px是每个测试帧使用自身角点求位姿后的内部拟合残差中位数，不是未参与求位姿角点的预测误差。44帧中9帧超过0.2 px，最大0.668 px；完整分布在逐帧表中。不能让中位数掩盖较难的近距帧。
 
-![参考深度差、法向和重投影](20260930_reference_checks/reference_agreement.png)
+![参考深度差、法向和重投影](../evidence/20260930_reference_checks/reference_agreement.png)
 
 ## 区分原因的诊断，不与留出验收混用
 
@@ -58,7 +58,7 @@ radial2逐帧平均Z差绝对值的P95为13.546 mm；深处偏差总体更负。
 
 相邻长度共10990条。长跨距为每行首尾距离/10、每列首尾距离/7，减轻逐格欧氏长度被局部噪声抬高的影响；仍偏于25 mm一侧。数值只说明当前缓存和角点取样相对名义板的表现，尚不足以裁定板制造尺寸、SL尺度、SDK处理和边缘混合各占多少。这个检查不依赖LF外参，后续可以统一推广到其他有SL棋盘的家族。
 
-长跨距指内部角点首尾，不是整块板外缘；水平/垂直分组详见[端点统计](20260930_reference_checks/endpoint_summary.json)。
+长跨距指内部角点首尾，不是整块板外缘；水平/垂直分组详见[端点统计](../evidence/20260930_reference_checks/endpoint_summary.json)。
 
 ## 尚未完成及下一项判别实验
 
@@ -79,7 +79,7 @@ radial2逐帧平均Z差绝对值的P95为13.546 mm；深处偏差总体更负。
 & 'C:\Users\Admin\.conda\envs\soap\python.exe' scripts/calibration_validation/common/validate_pnp_sl_reference.py --observations runs/calibration/20260930_reference_checks/camera_observations.json --sl-dir runs/calibration/20260930_reference_checks/sl_native --output runs/calibration/20260930_reference_checks/pnp_sl_cv_repeat
 ```
 
-PnP验证必须使用新的空输出目录；SL补检流程有意读写同一隔离目录。可重用数值观测与逐点NPZ留在`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_reference_checks`；主报告采用`pnp_sl_cv_v3`（v3仅收紧协议说明，主数值不变）。小证据随本报告保存：[汇总](20260930_reference_checks/summary.json)、[每折参数与训练测试名单](20260930_reference_checks/models.json)、[逐帧表](20260930_reference_checks/per_frame.csv)、[SL来源和检测记录](20260930_reference_checks/sl_native_summary.json)。
+PnP验证必须使用新的空输出目录；SL补检流程有意读写同一隔离目录。可重用数值观测与逐点NPZ留在`D:\BBNC\LF_calibration_v2\tmp\calibration\20260930_reference_checks`；主报告采用`pnp_sl_cv_v3`（v3仅收紧协议说明，主数值不变）。小证据随本报告保存：[汇总](../evidence/20260930_reference_checks/summary.json)、[每折参数与训练测试名单](../evidence/20260930_reference_checks/models.json)、[逐帧表](../evidence/20260930_reference_checks/per_frame.csv)、[SL来源和检测记录](../evidence/20260930_reference_checks/sl_native_summary.json)。
 
 程序通过合成带畸变平面PnP和无尺度SE(3)恢复检查，训练/测试文件集合显式互斥。当前小证据用于长期引用；原始大文件和生产参数保持原位。
 

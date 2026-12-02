@@ -48,8 +48,8 @@
 
 严格分折每折斜率逐值见summary.json `depth_grouped_K_strict_folds`。描述性诊断(全帧分组,含泄漏)为1222 −9.67/−3.87/−2.43、0526_2 −6.60/+7.50/−6.58、0319 +14.17/−5.33/+14.13、0901 −56.6/+211.0/−105.3 mm/m——方向与严格分折一致,仅作对照。
 
-![1222](20260930_kd_stability/20251222_kd_stability.png)
-![0526_2](20260930_kd_stability/20260526_2_kd_stability.png)
+![1222](../evidence/20260930_kd_stability/20251222_kd_stability.png)
+![0526_2](../evidence/20260930_kd_stability/20260526_2_kd_stability.png)
 
 ### 回答C包问题
 

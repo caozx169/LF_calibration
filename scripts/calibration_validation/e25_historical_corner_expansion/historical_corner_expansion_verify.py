@@ -60,7 +60,7 @@ def main():
                               wrong_sign_count=int(np.sum(observed*slope < 0)),
                               track_fraction=tracked["track_fraction"]))
     H.json_write(root / "verification_lk_synthetic.json", synthetic)
-    archived = {r["dataset"]: r for r in json.loads((H.ROOT / "docs/calibration/experiments/20260930_all_sl_datasets/extrinsic_summary.json").read_text(encoding="utf-8"))}
+    archived = {r["dataset"]: r for r in json.loads((H.ROOT / "docs/calibration/evidence/20260930_all_sl_datasets/extrinsic_summary.json").read_text(encoding="utf-8"))}
     comparison, row_count, pair_mismatches = [], 0, 0
     for path in root.glob("*/summary.json"):
         s = json.loads(path.read_text(encoding="utf-8"))

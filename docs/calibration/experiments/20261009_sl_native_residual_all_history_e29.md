@@ -26,7 +26,7 @@
 | 模板评价覆盖的原生观测簇 | 819 | 不把同帧多个角点当作独立样本 |
 | E22 SL-only复现覆盖 | 31组/508条 | 原资格清单41组中的31个可测组全部纳入 |
 
-去重依据为已有[原生副本审计](20260930_all_sl_datasets/source_duplicates.json)：解码gray像素相同且XYZ逐点精确相同，或仅差已定义的无效值哨兵。再加入`pixel_xy + xyz_cache_observed`的字节指纹。**相同 retained observation 不推断为两个独立物理采集**，也不将处理版本当新样本。
+去重依据为已有[原生副本审计](../evidence/20260930_all_sl_datasets/source_duplicates.json)：解码gray像素相同且XYZ逐点精确相同，或仅差已定义的无效值哨兵。再加入`pixel_xy + xyz_cache_observed`的字节指纹。**相同 retained observation 不推断为两个独立物理采集**，也不将处理版本当新样本。
 
 每个源组内，原生观测簇的全部角点和副本放在同一fold。完整组副本7个，另有`20241013_real/real`的13×19子集是`20241013/checkboard`的15帧副本，故模板层额外归并1个。`20250820/board`与`20250901/board`等不同完整集合之间仍有重叠，不能把41个互异集合解释成41次独立验证。
 
