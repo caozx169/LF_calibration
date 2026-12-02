@@ -1,21 +1,22 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-02T18:22:00Z",
+  "generated_at_utc": "2026-12-02T19:53:56Z",
   "source_scans": {
     "m1_initial_scan_utc": "2026-12-02T17:48:17Z",
     "cross_repo_reclassification_utc": "2026-12-02T18:12:17Z",
-    "astra_logical_reparse_excluded_utc": "2026-12-02T18:10:00Z"
+    "astra_logical_reparse_excluded_utc": "2026-12-02T18:10:00Z",
+    "post_commit5_dry_run_utc": "2026-12-02T19:53:56Z"
   },
   "repo_root": "d:\\BBNC\\LF_calibration_v2",
   "units_note": "All GiB figures use binary GiB (1 GiB = 1,073,741,824 bytes). Exact byte counts are authoritative.",
   "logical_sizes_excluding_reparse_points": {
-    "scan_utc": "2026-12-02T18:10:00Z",
+    "scan_utc": "2026-12-02T19:53:56Z",
     "note": "Logical regular-file byte totals skipping Windows directory reparse points / junctions (1 GiB = 1024^3 bytes), verified in Astra Stage 1 review and re-verified read-only.",
     "roots": {
       "runs": {
-        "logical_bytes": 230303600798,
+        "logical_bytes": 230303714067,
         "logical_gib": 214.49,
-        "logical_files": 58706,
+        "logical_files": 58714,
         "tracked_files": 0,
         "m1_junction_included_bytes": 232568242331,
         "m1_junction_included_files": 67322,
@@ -27,9 +28,9 @@
         ]
       },
       "tmp": {
-        "logical_bytes": 27083102565,
+        "logical_bytes": 27083109616,
         "logical_gib": 25.22,
-        "logical_files": 14742,
+        "logical_files": 14743,
         "tracked_files": 0,
         "skipped_reparse_dirs": []
       },
@@ -43,11 +44,11 @@
         "skipped_reparse_dirs_summary": "37 directory junctions under scratch/raw_20260604_valid/{checker,psf}/ (logical regular bytes = 0 B vs junction-followed 4,114,213,150 B)"
       },
       "archive": {
-        "logical_bytes": 629796725,
+        "logical_bytes": 629858439,
         "logical_gib": 0.59,
-        "logical_files": 199,
+        "logical_files": 205,
         "tracked_files": 162,
-        "untracked_files": 37,
+        "untracked_files": 43,
         "skipped_reparse_dirs": []
       },
       "output": {
@@ -70,9 +71,17 @@
   },
   "protections_and_carve_outs": {
     "tracked_exclusions": {
-      "archive_tracked_files": 162,
-      "outputs_tracked_files": 76,
-      "output_tracked_files": 1
+      "pre_merge_master_c6ce6bd": {
+        "archive_tracked_files": 162,
+        "outputs_tracked_files": 76,
+        "output_tracked_files": 1
+      },
+      "post_commit5_refactor_95e657f": {
+        "archive_tracked_files": 297,
+        "outputs_tracked_files": 77,
+        "output_tracked_files": 0,
+        "note": "output/pdf/checkerboard_1000x700mm_9x6_grid100mm.pdf relocated to outputs/calibration-boards/ in Commit 4 (87838a3); /output/ gitignored"
+      }
     },
     "registry_v2_dependencies": {
       "total_unique_files": 79,
@@ -84,23 +93,23 @@
       "docs_bytes": 450087,
       "files": [
         {
-          "path": "docs/calibration/experiments/20260930_all_sl_datasets/extrinsic_summary.json",
+          "path": "docs/calibration/evidence/20260930_all_sl_datasets/extrinsic_summary.json",
           "bytes": 318486
         },
         {
-          "path": "docs/calibration/experiments/20260930_extrinsic_objectives/summary.json",
+          "path": "docs/calibration/evidence/20260930_extrinsic_objectives/summary.json",
           "bytes": 41751
         },
         {
-          "path": "docs/calibration/experiments/20260930_qualification_inventory/qualification_inventory.json",
+          "path": "docs/calibration/evidence/20260930_qualification_inventory/qualification_inventory.json",
           "bytes": 82790
         },
         {
-          "path": "docs/calibration/experiments/20260930_reference_checks/summary.json",
+          "path": "docs/calibration/evidence/20260930_reference_checks/summary.json",
           "bytes": 3864
         },
         {
-          "path": "docs/calibration/experiments/20261012_mask_vignetting_e47/summary.json",
+          "path": "docs/calibration/evidence/20261012_mask_vignetting_e47/summary.json",
           "bytes": 3196
         },
         {
@@ -28267,5 +28276,15 @@
         }
       ]
     }
+  },
+  "post_commit5_dry_run_summary": {
+    "scan_utc": "2026-12-02T19:53:56Z",
+    "planned_safe_delete_items": 93,
+    "planned_safe_delete_bytes": 6433225177,
+    "planned_safe_delete_gib": 5.9914,
+    "planned_safe_delete_files": 1143,
+    "protected_carve_outs_preserved": 36,
+    "skipped_reparse_points": 41,
+    "conflicts": 0
   }
 }

@@ -1,0 +1,130 @@
+# Repository Refactor Summary (`refactor/repo-cleanup`)
+
+- **Branch**: `refactor/repo-cleanup` (worktree `D:\BBNC\LF_calibration_v2_refactor`)
+- **Base / Merge Anchor**: Started at `5d6effd`; merged `pre-refactor-merge-20261202` (`c6ce6bd`) at `cf13d31`
+- **Shared Runtime Package**: `lf_common` (`0.1.0`) via `pyproject.toml`
+- **Python Environment**: `C:\Users\Admin\.conda\envs\soap\python.exe` (`LF_PYTHON`, `PYTHONUTF8=1`)
+
+## 1. Commit-by-Commit Inventory and Rollback Map
+
+| Order | Commit | Subject | Diff Stat | Key Scope | Rollback Guidance |
+|---|---|---|---|---|---|
+| 1 | `5536651` | `chore: add inventory, local data staging tool, and branch validation hygiene` | `12 files, +47079/-6` | Added `.gitignore` cache rules, `pyproject.toml` (`testpaths = ["tests"]`), branch-usable flags on `errata_check.py` / `doc_state_check.py`, `scripts/maintenance/reorganize_local_data.py`, `scripts/maintenance/inventory/*`, and maintenance/validation tests. | Independent; safe to revert if no downstream inventory consumers remain. |
+| 2 | `b015cf5` | `feat(lf_common): add shared io, rig, camera, viewer base library and unit tests` | `13 files, +4121/-0` | Added `lf_common/{__init__,camera,rig,viewer,io}.py`, `lf_common/static/viewer_common.{css,js}`, package discovery in `pyproject.toml`, and 28 unit/packaging tests. | Must NOT be reverted before reverting `e2526a1` and `62f783e` (`scripts/tools/` callers). |
+| 3 | `cf13d31` | `Merge tag 'pre-refactor-merge-20261202' into refactor/repo-cleanup` | `137 files, +390715/-36` | Fast-included `385e38d`, `cb95fae`, `0b1845c`, `c6ce6bd` from `master`: governance (`AGENTS.md`, `errata.md`, `errata.yaml`, `motorized_rig_manual.md`, `rig_layout.yaml`), 4 12/01–02 reports + evidence packs, and 16 `12/01–02` `scripts/tools/` files (`15 .py + 1 .html`). | Merge commit; rollback whole branch via `git reset --hard pre-refactor-merge-20261202`. |
+| 4 | `e2526a1` | `refactor(tools): extend lf_common and migrate base 5d6effd viewers and rig tools` | `17 files, +1916/-2104` | Extended `lf_common/{camera,io,viewer}` (pacing, framerate-limit opt-out, GigE LLA `force_ip`, query parsing) and migrated 13 base tools (`rig_control.py`, `calibrate_rig_limits.py`, `lf_lidar_viewer.py`, `fov_lidar_viewer.py`, `mars_white_timeseries_viewer.py`, `circle_depth_viewer.py`, and 7 capture scripts) + added `test_migrated_tools_smoke.py`. | Revert together with or after `62f783e`, before `b015cf5`. |
+| 5 | `62f783e` | `refactor(tools): migrate 12/01-02 viewers & capture tools onto lf_common + regression tests` | `13 files, +2327/-2161` | Migrated 11 `12/01–02` scripts (`b1_9x9_ranging_viewer.py`, `lf_fast_station_viewer.py`, `lf_turbulence_viewer.py`, `pupil_cards_viewer.py`, `rgb_pupil_viewer.py`, `capture_dark_and_leak_check.py`, `capture_pupil_cards.py`, `capture_pupil_edge_sweep.py`, `capture_rgb_pupil_white.py`, `fit_b1_9x9_calib.py`, `lf_turbulence_core.py`) onto `lf_common` + added `test_1201_1202_tools_smoke.py`. | Revert before `e2526a1` / `b015cf5`. |
+| 6 | `87838a3` | `chore(repo): archive legacy scripts, remove redundant files, unify outputs/, update .gitignore` | `159 files, +182/-904` | Archived 135 legacy scripts across 9 `archive/*` subdirectories, deleted 8 obsolete/redundant tracked scripts, relocated `output/pdf/checkerboard_1000x700mm_9x6_grid100mm.pdf` to `outputs/calibration-boards/` (SHA-256 `eeaf083...`), updated all doc/test/errata links, and added `/output/` to `.gitignore`. | Self-contained path+link commit; single-commit `git revert` restores prior layout. |
+| 7 | `95e657f` | `docs(calibration): migrate 11 legacy experiments subdirs to evidence and sync links/pipeline docs` | `222 files, +1281/-1248` | Moved 11 Sept–Oct `docs/calibration/experiments/<subdir>/` directories into `docs/calibration/evidence/<subdir>/` and atomically updated 11 parent reports, `evidence.yaml`, `results.yaml`, `coverage_matrix.json`, `docs/pipeline/dataset_processing_flows.md`, `README.md`, audits, and `scripts/calibration_validation/` callers. | Self-contained doc+validator migration; single-commit `git revert` restores prior layout. |
+| 8 | Commit 6 | `docs(handoff): refresh post-merge inventories and add REFACTOR_SUMMARY.md & MERGE_PLAYBOOK.md` | See `git show --stat HEAD` | Refreshed `scripts/maintenance/inventory/{scripts_inventory.json,scripts_ref_graph.md,local_data_inventory.json,local_data_inventory.md}`, updated `reorganize_local_data.py` (`outputs/calibration-boards`), and added `REFACTOR_SUMMARY.md` and `MERGE_PLAYBOOK.md`. | Documentation and inventory only; zero runtime code dependency. |
+
+### Exact Deletions and Archival Breakdown in `87838a3`
+
+- **Deleted (`8` tracked files)**:
+  - `scripts/launchers/preprocess_checkforcalib_1222.py`
+  - `scripts/tools/apply_circle_model_20m.py`
+  - `scripts/tools/extract_circle_roi_statistics.py`
+  - `scripts/tools/prepare_circle_single_frame.py`
+  - `scripts/tools/prepare_v5_historical_circles.py`
+  - `scripts/tools/verify_circle_v5_candidate.py`
+  - `scripts/tools/repair_agy_real_visual_qa.ps1`
+  - `scripts/tools/run_agy_real_visual_qa.ps1`
+- **Archived (`135` files moved into `archive/`)**:
+  - `archive/calibration_validation_misc/` (`16`), `archive/mla13_reanalysis_20261022/` (`25`), `archive/scripts_202610_audits/` (`10`), `archive/scripts_202610_circle_v5/` (`41`), `archive/scripts_202610_legacy_launchers/` (`2`), `archive/scripts_202610_mars65_w01/` (`1`), `archive/scripts_202610_mer3_7x7/` (`23`), `archive/scripts_202611_13x13_mle_precursors/` (`7`), `archive/scripts_202611_20250802/` (`10`).
+- **Relocated Deliverable (`1` file)**:
+  - `output/pdf/checkerboard_1000x700mm_9x6_grid100mm.pdf` -> `outputs/calibration-boards/checkerboard_1000x700mm_9x6_grid100mm.pdf` (SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb` preserved).
+
+## 2. Before vs. After Quantitative Metrics
+
+Computed directly from Git (`git ls-tree -r --name-only` and `git diff --shortstat`):
+
+| Directory / Metric | Base (`5d6effd`) | Pre-Merge (`c6ce6bd`) | Post-Commit 5 (`95e657f`) | Delta (`c6ce6bd` -> `95e657f`) |
+|---|---:|---:|---:|---:|
+| Total tracked files | 1,639 | 1,769 | 1,784 | +15 |
+| `scripts/tools/` (`.py`) | 162 (151 `.py`) | 178 (166 `.py`) | 54 (50 `.py`) | -124 (-116 `.py`) |
+| `scripts/calibration_validation/` (`.py`) | 181 (175 `.py`) | 181 (175 `.py`) | 165 (162 `.py`) | -16 (-13 `.py`) |
+| `scripts/launchers/` | 3 (3 `.py`) | 3 (3 `.py`) | 0 (0 `.py`) | -3 (-3 `.py`) |
+| `scripts/maintenance/` | 0 | 0 | 6 (1 `.py`) | +6 (+1 `.py`) |
+| `lf_common/` | 0 | 0 | 7 (5 `.py` + 2 static) | +7 (+5 `.py`) |
+| `tests/` | 9 | 9 | 18 | +9 |
+| `archive/` (`.py`) | 162 (103 `.py`) | 162 (103 `.py`) | 297 (229 `.py`) | +135 (+126 `.py`) |
+| `docs/calibration/experiments/` | 252 (11 subdirs) | 256 (11 subdirs) | 82 (0 subdirs) | -174 (-11 subdirs) |
+| `docs/calibration/evidence/` | 604 (55 subdirs) | 707 (59 subdirs) | 881 (70 subdirs) | +174 (+11 subdirs) |
+| `output/` tracked | 1 | 1 | 0 | -1 |
+| `outputs/` tracked | 76 | 76 | 77 | +1 |
+
+- **Overall diff (`5d6effd..95e657f`)**: `550 files changed, 445441 insertions(+), 4279 deletions(-)` (includes `cf13d31` merge of `12/01–02` research and evidence).
+- **Refactor diff (`pre-refactor-merge-20261202..95e657f`)**: `427 files changed, 56893 insertions(+), 6410 deletions(-)`.
+- **Viewers & capture tools line-count reduction (`e2526a1` + `62f783e`)**: `4,243` insertions vs `4,265` deletions across the refactored tool files while adding `1,525` lines of new regression/loopback/subprocess tests (`test_migrated_tools_smoke.py` and `test_1201_1202_tools_smoke.py`).
+
+## 3. Shared Base Architecture (`lf_common/`) and Preserved Invariants
+
+`pyproject.toml` exposes `lf_common*`, `algorithms*`, `configs*`, and `pipelines*` via restricted package discovery, bundling `lf_common/static/*` (`viewer_common.css`, `viewer_common.js`) and `configs/rig_devices.p16gen2.snapshot.json`. All `scripts/tools/` entrypoints also retain a thin `sys.path` guard so flat-folder copies on `P16Gen2` work identically to editable or wheel installs.
+
+| Module | Responsibilities | Preserved Hardware & Protocol Invariants |
+|---|---|---|
+| `lf_common/camera.py` | Lazy `load_gxipy()` (DLL handle keep-alive for `APIDll/Win64`, GenICam, GenTL; `numpy.compat.long` fallback), `CameraBackend` protocol (`DahengCameraBackend`, `MockCameraBackend`), `FrameResult`, `CameraStreamWorker`, `configure_mars_mono12()`, `read_camera_temps()`, `snapshot_settings()` / `restore_settings()`. | Strict unique SN selection whenever `serial` is given (zero silent fallback between `CFR24070004` `13x13` and `CFR24070002` `9x9`); `Mono12`, `BlackLevel=80.0`, `Gain=0.0`, `reverse_xy=False` (raw frame orientation unflipped); `NEWEST_ONLY` delivery policy separated from `set_acquisition_buffer_number(2)`; explicit `continuous` vs `software_trigger`; GigE LLA `force_ip` recovery; TEC private handle and `DeviceTemperatureSelector` writes serialized on camera owner thread with selector restoration and zero TEC/FAN writes on startup, mock, or `/api/status`; per-burst `req_id` + deadline + wakeups on cancel/disconnect/reconnect/shutdown. |
+| `lf_common/rig.py` | `DualRigController(cfg_path=None, *, backend=None, mock=False, dll_path=DLL_PATH)`, `EAFBackend` (`ZwoEafDllBackend`, `MockEafBackend`), `RealRigHardware` (limit-calibration-only `reset_pos` / raw move), `load_rig_config()`, `read_motors_readonly()`. | `LF_RIG_DEVICES_JSON` evaluated before `CFG_PATH`; real hardware rejects missing config or unverified dual-axis SNs; snapshot reserved for `mock=True` or read-only metadata; `11/30` calibrated limits preserved (`zoom [33738, 36855]`, `overshoot_safe_max=36605`; `focus [31900, 36950]`, `hard_cap=37350`); single motion lock across full `+250` overshoot pre-leg and return leg; SDK return and `'E0'` error code checked on BOTH pre-leg and final leg (aborts immediately if pre-leg fails); 40 ms polling, 100 ms settle, timeout stop, idempotent `close()`, leak-free partial-open cleanup. |
+| `lf_common/viewer.py` | `ThreadingHTTPServer` (one-shot async `request_shutdown`), `create_viewer_server()`, `send_json` (`Cache-Control: no-store`), `read_json`, `send_html`, `send_jpg` (`503` on empty), `stream_mjpg`, `encode_jpg`, `make_placeholder_jpg`, `load_static_text`. | All original HTTP routes, DOM IDs, `/snap/full.jpg` + `/snap/crop.jpg`, `409` conflict gating during capture/recording, and FastAPI lifecycle on `circle_depth_viewer.py` preserved; `/api/shutdown` exposed only where originally present. |
+| `lf_common/io.py` | `write_tiff_u16_atomic` (10-tag uncompressed LE `uint16`, 256-byte data offset, optional SHA-256, `os.fsync` + `os.replace` cleanup), `write_tiff_u16`, `write_json_atomic`, `compute_exact_u16_stats`, `compute_u16_histogram_stats`, `compute_u8_raw_stats`, `write_capture_note`, `macro_upright`. | Preserves per-caller return types (`int` vs `(nbytes, sha256)` vs `None`), per-caller saturation thresholds (`>=4090`, `>=4095`, `>4095`, `254/255`), `*_full` / `zero_cnt` / `sat_cnt` keys, and `macro_upright` order (crop remainder -> block mean -> flip). |
+
+### Intentional Defect & Safety Fixes Applied During Refactor
+
+1. **Invalid JSON handling (`lf_lidar_viewer.py`, `fov_lidar_viewer.py`)**: Malformed JSON POST bodies now return `HTTP 400` with zero side effects instead of being coerced to `{}` (which could trigger an unintended default capture on `/api/capture`).
+2. **`circle_depth_viewer.py` camera settings restoration**: Exiting the viewer now restores `ExposureTime`, `Gain`, `ExposureAuto`, and `GainAuto` with readback verification (`restore_settings(..., verify=True)`) instead of leaving modified exposure/gain active.
+3. **`fov_lidar_viewer.py` frame-barrier failure propagation**: `wait_fresh_frames()` raises on camera timeout or disconnect and aborts the station task cleanly instead of writing stale timeout frames into `station_meta.json`.
+4. **`python -O` safety (`capture_board_scan.py`, `capture_pupil_edge_sweep.py`, `lf_turbulence_viewer.py`, `lf_fast_station_viewer.py`)**: Removed side-effecting `assert` statements around hardware/SDK calls and critical guards so `python -O` executes identically to normal mode.
+
+## 4. Verification, Validation, and Audit Status
+
+All post-Commit-5 checks ran cleanly in `D:\BBNC\LF_calibration_v2_refactor` with `LF_PYTHON=C:/Users/Admin/.conda/envs/soap/python.exe` and `PYTHONUTF8=1`:
+
+- **Automated Test Suite (`pytest`)**: **118 passed** (`0` failed) across 18 test files:
+  - Baseline algorithm/preprocess suite: 38 tests
+  - Maintenance & branch validation (`test_maintenance_reorganize_local_data.py`, `test_branch_validation_tools.py`): 5 tests
+  - `lf_common` unit & packaging wheel import (`test_lf_common_{camera,io,rig,viewer}.py`, `test_packaging_import.py`): 28 tests
+  - Base migrated tools, HTTP loopback (`port=0`), flat-layout out-of-repo execution, frame-barrier failure, `python -O`, and archived `TargetMeter` import (`test_migrated_tools_smoke.py`): 11 tests
+  - `12/01–02` tools `--help`, HTTP loopback (`port=0`) across all 5 new viewers, SN enforcement, pacing, and `python -O` (`test_1201_1202_tools_smoke.py`): 11 tests (+ parametrized `scripts/tools/` coverage totaling 118 collected/passed items)
+- **Native `pre-commit` Checks (no `--no-verify`)**:
+  - `errata_check.py`: `0 uncited hit(s) across 13 entries`
+  - `doc_state_check.py`: `0 error(s); newest ids E48, M17, W01`
+  - `registry_check.py`: `V1 errors=0 warnings=59 tmp_links=0 evidence_files=196`; `V3 KI-01..KI-10=resolved` (V2 skipped in isolated worktree because `runs/` is untracked and stays in `d:\BBNC\LF_calibration_v2`)
+- **Cross-Worktree Read-Only V2 Parity & Manifests**:
+  - Read-only `registry_check.check_numbers()` against `d:\BBNC\LF_calibration_v2\runs`: `861 verified`, `142 verified_generated_table`, `6 verified_double_rounding`, `1193 source_only`, `22 unverified_report_only`, `0 mismatch`, `0 source_problem`; `41/41` verified V2 parity across migrated `E01..E06, E47`.
+  - All `16/16` case-insensitive `manifest.json` / `MANIFEST.json` files intact (`14` under `docs/calibration/evidence/` including 308 unique SHA-256-verified payloads, plus `2` under `outputs/`).
+- **Local Data Dry-Run (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`)**:
+  - `items=93`, `bytes=6,433,225,177` (`5.9914 GiB`), `files=1,143`, `conflicts=0`, `skipped_reparse=41`.
+- **External Review (`6.2 astra`, Collab `lf-calib-refactor-astra`)**:
+  - **Stage 1**: `APPROVED_WITH_CHANGES` — all 4 blocking issues (branch validation flags, camera SN/trigger/frame-contract/TEC serialization, dual-leg `E0` + `assert` removal + `wait_fresh_frames` barrier, and 308-payload evidence + restricted package discovery + flat-layout test) have been implemented and verified.
+  - **Stage 2 (Pending)**: Independent final audit of `git diff pre-refactor-merge-20261202..HEAD -- docs/calibration/ AGENTS.md` and final test/check parity is required before executing `--ff-only` merge to `master`. Live hardware motion/camera/LiDAR execution on `P16Gen2` was not run offline and stays separate from offline CI passes.
+
+## 5. Minimal `P16Gen2` On-Rig Smoke Checklist
+
+Run these checks on `P16Gen2` (`100.114.231.7`, conda env `LFDips_0326`) after deploying `lf_common/` (either copied beside the flat tool directory or installed via `pip install --no-deps --no-build-isolation -e .`):
+
+1. **Deployment & Import Shadowing Check** (from `C:\Users\Thinkpad\lidar_tools` with `PYTHONPATH` unset):
+   ```powershell
+   $env:PYTHONPATH = ""
+   $env:PYTHONUTF8 = "1"
+   python -c "import lf_common, lf_common.rig, lf_common.camera; print(lf_common.__file__)"
+   ```
+   Confirm `lf_common.__file__` resolves to the deployed `lf_common` package and not a stale copy.
+2. **Mandatory 15-Second Zoom Anchor Check** (`AGENTS.md` / `motorized_rig_manual.md`, before any long scan):
+   ```powershell
+   python C:\Users\Thinkpad\zwo_eaf_sdk\rig_control.py
+   ```
+   Verify both `zoom` (`60008053e069f0dc`, limits `[33738, 36855]`) and `focus` (`6000c49e7e82a410`, limits `[31900, 36950]`) report `connected`, valid positions, and temperatures, then capture 1 baseline frame -> execute one `zoom` overshoot-return (`move_safe("zoom", pos, use_overshoot=True)`) -> capture 1 post-move frame and verify `scale_prod` / disparity match.
+3. **Dual-Axis Limit Calibration Dry-Check (`calibrate_rig_limits.py`)**:
+   ```powershell
+   python C:\Users\Thinkpad\zwo_eaf_sdk\calibrate_rig_limits.py --mock
+   ```
+   Confirm `--mock` finishes cleanly without `--write`; on hardware re-calibration, omit `--mock` and pass `--focus-only` / `--zoom-only` as needed.
+4. **Live Viewer & Capture Smoke Checks** (one viewer at a time due to exclusive camera/LiDAR lock; test `/api/status` and live preview JPEG, then clean shutdown):
+   - `lf_lidar_viewer.py` (`13x13` + LiDAR, port `8765`): `python C:\Users\Thinkpad\lidar_tools\lf_lidar_viewer.py --port 8765`, check `http://127.0.0.1:8765/api/status` and `/snap/lf.jpg`, stop via `/api/shutdown` (or Ctrl+C).
+   - `fov_lidar_viewer.py` (`13x13` FoV/Ranging + LiDAR, port `8766`): `python C:\Users\Thinkpad\lidar_tools\fov_lidar_viewer.py --port 8766 --mode fov --mla-block 13`, verify `/api/status` and `/snap/lf.jpg`.
+   - `mars_white_timeseries_viewer.py` (`13x13` or `9x9` thermal drift, port `8766`): `python C:\Users\Thinkpad\lidar_tools\mars_white_timeseries_viewer.py --port 8766`, verify `/api/status`, `/snap/full.jpg`, `/snap/crop.jpg`, and valid `Sensor / Mainboard` temperatures without `TEC` mutation on status poll.
+   - `pupil_cards_viewer.py` (`--sn CFR24070002` or `CFR24070004`, port `8767`): `python C:\Users\Thinkpad\lidar_tools\pupil_cards_viewer.py --port 8767 --sn CFR24070002`, verify `/api/status` and EAF readonly motor status.
+   - `rgb_pupil_viewer.py` (`9x9` `CFR24070002`, port `8768`): `python C:\Users\Thinkpad\lidar_tools\rgb_pupil_viewer.py --port 8768 --target-sn CFR24070002`, verify `/api/status`.
+   - `b1_9x9_ranging_viewer.py` (`9x9` `CFR24070002` + LiDAR, port `8768`): `python C:\Users\Thinkpad\lidar_tools\b1_9x9_ranging_viewer.py --port 8768 --no-lidar` (or with LiDAR), verify `/api/status`.
+   - `lf_turbulence_viewer.py` (`9x9`/`13x13`, port `8769`): `python C:\Users\Thinkpad\lidar_tools\lf_turbulence_viewer.py --port 8769 --sn CFR24070002`, verify `/api/status` and live stream.
+   - `lf_fast_station_viewer.py` (camera + LiDAR fast station, port `8769`): `python C:\Users\Thinkpad\lidar_tools\lf_fast_station_viewer.py --port 8769 --no-lidar` (or with LiDAR), verify `/api/status`.

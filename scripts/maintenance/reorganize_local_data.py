@@ -178,6 +178,7 @@ ACTIVE_KEEP_IN_PLACE_DIRS: frozenset[str] = frozenset({
     "outputs/v7-assembly-review",
     "outputs/am5n-l-bracket-v3",
     "outputs/v7-c2-8mm-collar",
+    "outputs/calibration-boards",
 })
 
 MERGE_OR_RENAME_DIRS: frozenset[str] = frozenset({

@@ -1,327 +1,417 @@
-# Repository Script Reference Graph (`D:\BBNC\LF_calibration_v2_refactor` + `d:\BBNC\LF_calibration_v2` 12/01-02)
+# Post-Refactor Repository Code & Reference Graph (`D:\BBNC\LF_calibration_v2_refactor`)
 
-Generated from AST import analysis, relative/module path scanning, and cross-repo inspection of `d:\BBNC\LF_calibration_v2` (`motorized_rig_manual.md` + 16 untracked 12/01-02 `scripts/tools/` files).
+Generated from the live post-Commit-5 Git tree (`95e657f`) across `scripts/`, `lf_common/`, `tests/`, and `archive/` (including the 15+1 `12/01-02` scripts merged at `cf13d31` and refactored in `62f783e`).
 
-## 1. Inventory & Classification Summary
+## 1. Inventory Summary
 
-- Total files under `scripts/`: **353** (`348` tracked + `5` untracked `.pyc`)
-- `ACTIVE_KEEP`: **180**
-- `RENAME_OR_MOVE`: **20**
-- `ARCHIVE_LEGACY`: **134**
-- `DELETE_REDUNDANT`: **19**
+- **Total tracked files in scope**: **549** (`scripts/`: 227, `lf_common/`: 7, `tests/`: 18, `archive/`: 297)
+- **12/01-02 retained scripts in `scripts/tools/`**: **16** (`15 .py + 1 .html`)
+- **`scripts/launchers/`**: **0** (`preprocess_checkforcalib_1222.py` deleted; `process_real_1222.py` and `__init__.py` moved to `archive/scripts_202610_legacy_launchers/`)
 
-| Subdir :: Classification | Count |
+| Root / Subdir :: Classification | Count |
 |---|---:|
-| `.::ACTIVE_KEEP` | 1 |
-| `__pycache__::DELETE_REDUNDANT` | 1 |
-| `calibration_validation::ACTIVE_KEEP` | 165 |
-| `calibration_validation::ARCHIVE_LEGACY` | 11 |
-| `calibration_validation::DELETE_REDUNDANT` | 5 |
-| `hooks::ACTIVE_KEEP` | 1 |
-| `launchers::ARCHIVE_LEGACY` | 2 |
-| `launchers::DELETE_REDUNDANT` | 1 |
-| `tools::ACTIVE_KEEP` | 13 |
-| `tools::ARCHIVE_LEGACY` | 121 |
-| `tools::DELETE_REDUNDANT` | 12 |
-| `tools::RENAME_OR_MOVE` | 20 |
+| `archive/.::ARCHIVED_LEGACY` | 1 |
+| `archive/bad_pixel_and_defect_review::ARCHIVED_LEGACY` | 28 |
+| `archive/calibration_validation_misc::ARCHIVED_LEGACY` | 16 |
+| `archive/center_lattice_raw_calib::ARCHIVED_LEGACY` | 19 |
+| `archive/checkerboard_matlab_checks::ARCHIVED_LEGACY` | 14 |
+| `archive/cra_simulation::ARCHIVED_LEGACY` | 2 |
+| `archive/debug_probes_202605::ARCHIVED_LEGACY` | 14 |
+| `archive/diagnostics_202605::ARCHIVED_LEGACY` | 1 |
+| `archive/experiments_202605::ARCHIVED_LEGACY` | 7 |
+| `archive/field_disparity_analysis::ARCHIVED_LEGACY` | 18 |
+| `archive/inspection_utilities::ARCHIVED_LEGACY` | 4 |
+| `archive/misc_probe_tools::ARCHIVED_LEGACY` | 11 |
+| `archive/mla13_reanalysis_20261022::ARCHIVED_LEGACY` | 25 |
+| `archive/optical_checkerboard_simulation::ARCHIVED_LEGACY` | 6 |
+| `archive/pointboard_probe::ARCHIVED_LEGACY` | 20 |
+| `archive/remap_preprocess::ARCHIVED_LEGACY` | 12 |
+| `archive/scripts_202610_audits::ARCHIVED_LEGACY` | 10 |
+| `archive/scripts_202610_circle_v5::ARCHIVED_LEGACY` | 42 |
+| `archive/scripts_202610_legacy_launchers::ARCHIVED_LEGACY` | 2 |
+| `archive/scripts_202610_mars65_w01::ARCHIVED_LEGACY` | 1 |
+| `archive/scripts_202610_mer3_7x7::ARCHIVED_LEGACY` | 22 |
+| `archive/scripts_202611_13x13_mle_precursors::ARCHIVED_LEGACY` | 7 |
+| `archive/scripts_202611_20250802::ARCHIVED_LEGACY` | 10 |
+| `archive/white_balance::ARCHIVED_LEGACY` | 5 |
+| `lf_common/.::SHARED_CORE` | 5 |
+| `lf_common/static::SHARED_CORE` | 2 |
+| `scripts/.::ACTIVE_KEEP` | 1 |
+| `scripts/calibration_validation::ACTIVE_VALIDATION` | 165 |
+| `scripts/hooks::ACTIVE_HOOK` | 1 |
+| `scripts/maintenance::ACTIVE_MAINTENANCE` | 6 |
+| `scripts/tools::ACTIVE_1201_1202` | 16 |
+| `scripts/tools::ACTIVE_TOOL` | 38 |
+| `tests/.::AUTOMATED_TEST` | 18 |
 
-## 2. Critical Cross-Repo Contracts (12/01-02 Main Repo -> `5d6effd` Scripts)
+## 2. Shared Core (`lf_common/`) Inbound Dependency Graph
 
-These `5d6effd` modules are directly imported by the 16 untracked 12/01-02 scripts in `d:\BBNC\LF_calibration_v2\scripts\tools\` or linked from `docs/calibration/motorized_rig_manual.md` / `AGENTS.md` (R2 backward-compatibility boundary):
+All active viewers and hardware capture tools in `scripts/tools/` and unit/regression suites in `tests/` depend on `lf_common/{camera,rig,viewer,io}`:
 
-| `5d6effd` Target | 12/01-02 Callers / Docs | Edge Kind | Contract Notes |
-|---|---|---|---|
-| `scripts/calibration_validation/common/corner_correction_family.py` (`ACTIVE_KEEP`) | `docs/calibration/changelog.md` (rel_path), `docs/calibration/errata.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/common/sl_sampling_residual_attribution.py` (`ACTIVE_KEEP`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/doc_state_check.py` (`ACTIVE_KEEP`) | `AGENTS.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/e29_sl_native_residual_all_history/sl_native_residual_all_history.py` (`ACTIVE_KEEP`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/errata_check.py` (`ACTIVE_KEEP`) | `AGENTS.md` (rel_path), `docs/calibration/errata.md` (rel_path), `docs/calibration/registry/errata.yaml` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/misc/validate_historical_delivery.py` (`ACTIVE_KEEP`) | `docs/calibration/registry/views/validation.json` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/calibration_validation/registry_check.py` (`ACTIVE_KEEP`) | `AGENTS.md` (rel_path), `docs/calibration/registry/views/claims.md` (rel_path), `docs/calibration/registry/views/cross_hardware_nominal.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/hooks/pre-commit` (`ACTIVE_KEEP`) | `AGENTS.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/analyze_13x13_white_mixing.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/analyze_focus_zoom_scan_mp.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/analyze_mer3_angular_mixing.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/tools/analyze_mer3_disparity_geometry.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/analyze_mer3_mla_surface.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/tools/calibrate_13x13_degradation_operator.py` (`ACTIVE_KEEP`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/tools/calibrate_mer3_centers_ideal.py` (`RENAME_OR_MOVE`) | `docs/calibration/errata.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/calibrate_rig_limits.py` (`ACTIVE_KEEP`) | `AGENTS.md` (rel_path), `docs/calibration/motorized_rig_manual.md` (rel_path), `scripts/tools/capture_pupil_edge_sweep.py` (python_import+ast_import) | cross-repo | Keep path or provide shim |
-| `scripts/tools/diagnose_13x13_crosstalk.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/eval_4f_100m.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/inspect_mer3_hot_pixels.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (filename) | cross-repo | Keep path or provide shim |
-| `scripts/tools/lf_lidar_viewer.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path), `scripts/tools/b1_9x9_ranging_viewer.py` (python_import+ast_import), `scripts/tools/lf_fast_station_viewer.py` (python_import+ast_import) | cross-repo | Keep path or provide shim |
-| `scripts/tools/lf_wide_angle_estimator.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/mars_white_timeseries_viewer.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/measure_mer3_fnumber_blur_growth.py` (`ARCHIVE_LEGACY`) | `docs/calibration/errata.md` (rel_path) | cross-repo | Keep path or provide shim |
-| `scripts/tools/rig_control.py` (`ACTIVE_KEEP`) | `docs/calibration/motorized_rig_manual.md` (rel_path), `scripts/tools/capture_dark_and_leak_check.py` (python_import+ast_import), `scripts/tools/capture_pupil_cards.py` (python_import+ast_import), `scripts/tools/capture_pupil_edge_sweep.py` (python_import+ast_import), `scripts/tools/capture_rgb_pupil_white.py` (python_import+ast_import), `scripts/tools/lf_fast_station_viewer.py` (python_import+ast_import), `scripts/tools/lf_turbulence_viewer.py` (python_import+ast_import), `scripts/tools/pupil_cards_viewer.py` (python_import+ast_import) | cross-repo | Keep path or provide shim |
-
-## 3. Automated Tests & Hooks -> `scripts/`
-
-| Caller | Target Script | Edge Kind | Classification |
-|---|---|---|---|
-| `scripts/hooks/pre-commit` | `scripts/calibration_validation/doc_state_check.py` | `rel_path` | `ACTIVE_KEEP` |
-| `scripts/hooks/pre-commit` | `scripts/calibration_validation/errata_check.py` | `rel_path` | `ACTIVE_KEEP` |
-| `scripts/hooks/pre-commit` | `scripts/calibration_validation/registry_check.py` | `rel_path` | `ACTIVE_KEEP` |
-| `tests/test_mer3_white_timeseries_capture.py` | `scripts/tools/capture_mer3_white_timeseries.py` | `ast_import` | `RENAME_OR_MOVE` |
-| `tests/test_mer3_remap_adapter.py` | `scripts/tools/decode_mer3_subaperture.py` | `full_module, ast_import` | `RENAME_OR_MOVE` |
-| `tests/test_online_interp_preprocess.py` | `scripts/tools/online_interp_preprocess.py` | `full_module, ast_import` | `RENAME_OR_MOVE` |
-
-Note: `algorithms/`, `pipelines/`, and `configs/` have **0** incoming imports from `scripts/`. Dependency flows strictly one way: `scripts/` -> `algorithms/` / `pipelines/` / `configs/`.
-
-## 4. `scripts/` -> `algorithms/` / `pipelines/` / `configs/` / Hardware SDKs
-
-| Script | Outgoing Core / Hardware Imports | Classification |
+| Caller | `lf_common` Target | Import Detail |
 |---|---|---|
-| `scripts/tools/analyze_galaxy_exposure_stack.py` | `algorithms.raw_calib (level=0)` | `ARCHIVE_LEGACY` |
-| `scripts/tools/calibrate_mer3_centers_ideal.py` | `algorithms.raw_calib.mla_calibration (level=0)` | `RENAME_OR_MOVE` |
-| `scripts/tools/calibrate_rig_limits.py` | `gxipy` | `ACTIVE_KEEP` |
-| `scripts/tools/capture_circle_exposure_sequence.py` | `gxipy` | `ARCHIVE_LEGACY` |
-| `scripts/tools/capture_circle_live_once.py` | `gxipy` | `ARCHIVE_LEGACY` |
-| `scripts/tools/capture_galaxy_exposure_stack.py` | `gxipy, gxipy.gxidef (level=0)` | `ARCHIVE_LEGACY` |
-| `scripts/tools/capture_mer3_white_timeseries.py` | `gxipy` | `RENAME_OR_MOVE` |
-| `scripts/tools/capture_white_matrix.py` | `gxipy` | `RENAME_OR_MOVE` |
-| `scripts/tools/check_20250802_scene_transfer.py` | `algorithms.preprocess.no_scan_preprocess (level=0)` | `ARCHIVE_LEGACY` |
-| `scripts/tools/circle_depth_viewer.py` | `gxipy` | `ARCHIVE_LEGACY` |
-| `scripts/tools/decode_mer3_subaperture.py` | `algorithms.preprocess.view_sampling (level=0)` | `RENAME_OR_MOVE` |
-| `scripts/tools/fov_lidar_viewer.py` | `gxipy` | `RENAME_OR_MOVE` |
-| `scripts/tools/lf_lidar_viewer.py` | `gxipy` | `ACTIVE_KEEP` |
-| `scripts/tools/mars_white_timeseries_viewer.py` | `gxipy` | `ACTIVE_KEEP` |
-| `scripts/tools/recalib_1031_with_1222_intrinsics.py` | `algorithms.depth_projection.project_depth (level=0)` | `ARCHIVE_LEGACY` |
-| `scripts/tools/run_semantic_mask_pilot.py` | `configs.contracts (level=0)` | `ARCHIVE_LEGACY` |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, MockCameraBackend` |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic` |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, send_bytes` |
+| `scripts/tools/calibrate_rig_limits.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12` |
+| `scripts/tools/calibrate_rig_limits.py` | `lf_common/io.py` | `from lf_common.io import macro_upright, write_json_atomic` |
+| `scripts/tools/calibrate_rig_limits.py` | `lf_common/rig.py` | `from lf_common.rig import CFG_PATH, DLL_PATH, EAF_ERROR_MSG, EAF_ID` |
+| `scripts/tools/capture_board_scan.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic` |
+| `scripts/tools/capture_board_scan.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
+| `scripts/tools/capture_circle_exposure_sequence.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
+| `scripts/tools/capture_circle_exposure_sequence.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/capture_circle_live_once.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
+| `scripts/tools/capture_circle_live_once.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/capture_dark_and_leak_check.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/capture_fov_lidar.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/capture_fov_lidar.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
+| `scripts/tools/capture_galaxy_exposure_stack.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, scalar_value, snapshot_settings` |
+| `scripts/tools/capture_galaxy_exposure_stack.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/capture_mer3_white_timeseries.py` | `lf_common/camera.py` | `from lf_common.camera import _DLL_DIR_HANDLES, load_gxipy, scalar_value` |
+| `scripts/tools/capture_mer3_white_timeseries.py` | `lf_common/io.py` | `from lf_common.io import compute_u8_raw_stats, write_json_atomic` |
+| `scripts/tools/capture_pupil_cards.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `scripts/tools/capture_pupil_cards.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/capture_pupil_cards.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/capture_pupil_edge_sweep.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `scripts/tools/capture_pupil_edge_sweep.py` | `lf_common/io.py` | `from lf_common.io import macro_upright, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/capture_pupil_edge_sweep.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
+| `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/capture_rgb_pupil_white.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/capture_white_matrix.py` | `lf_common/camera.py` | `from lf_common.camera import configure_mars_mono12, load_gxipy, read_camera_temps` |
+| `scripts/tools/capture_white_matrix.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, macro_upright, write_capture_note, write_json_atomic` |
+| `scripts/tools/capture_white_matrix.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
+| `scripts/tools/circle_depth_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import load_gxipy, restore_settings, snapshot_settings` |
+| `scripts/tools/circle_depth_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/circle_depth_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import encode_jpg` |
+| `scripts/tools/fit_b1_9x9_calib.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/fov_lidar_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker` |
+| `scripts/tools/fov_lidar_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_json_atomic` |
+| `scripts/tools/fov_lidar_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController` |
+| `scripts/tools/fov_lidar_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, send_html` |
+| `scripts/tools/lf_fast_station_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/lf_fast_station_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/lf_fast_station_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/lf_lidar_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import BurstRequest, CameraBackend, CameraStreamWorker` |
+| `scripts/tools/lf_lidar_viewer.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, write_tiff_u16` |
+| `scripts/tools/lf_lidar_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/lf_lidar_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/lf_turbulence_core.py` | `lf_common/io.py` | `from lf_common.io import write_tiff_u16_atomic` |
+| `scripts/tools/lf_turbulence_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, DahengCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `scripts/tools/lf_turbulence_viewer.py` | `lf_common/io.py` | `from lf_common.io import write_capture_note, write_json_atomic` |
+| `scripts/tools/lf_turbulence_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/lf_turbulence_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/mars_white_timeseries_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, MockCameraBackend, read_camera_temps` |
+| `scripts/tools/mars_white_timeseries_viewer.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/mars_white_timeseries_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/mars_white_timeseries_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/pupil_cards_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, MockCameraBackend, read_camera_temps` |
+| `scripts/tools/pupil_cards_viewer.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats, write_capture_note, write_json_atomic, write_tiff_u16_atomic` |
+| `scripts/tools/pupil_cards_viewer.py` | `lf_common/rig.py` | `from lf_common.rig import read_motors_readonly` |
+| `scripts/tools/pupil_cards_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/rgb_pupil_viewer.py` | `lf_common/camera.py` | `from lf_common.camera import CameraBackend, CameraStreamWorker, MockCameraBackend` |
+| `scripts/tools/rgb_pupil_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import ThreadingHTTPServer, create_viewer_server, encode_jpg, make_placeholder_jpg` |
+| `scripts/tools/rig_control.py` | `lf_common/rig.py` | `from lf_common.rig import CFG_PATH, DLL_PATH, EAF_ERROR_MSG, EAF_ID` |
+| `tests/test_1201_1202_tools_smoke.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend` |
+| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `tests/test_lf_common_io.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, compute_u8_raw_stats, compute_u16_histogram_stats, macro_upright` |
+| `tests/test_lf_common_rig.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend, RealRigHardware, ZwoEafDllBackend` |
+| `tests/test_lf_common_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import create_viewer_server, encode_jpg, make_placeholder_jpg, send_html` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, DahengCameraBackend, MockCameraBackend, _read_gxipy_temps` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/viewer.py` | `from lf_common.viewer import parse_query_params` |
 
-## 5. `docs/calibration/evidence/` -> `scripts/tools/` (Snapshots & Live Imports)
+## 3. `scripts/tools/` Active Tools & `12/01-02` Script Cross-References
 
-| Evidence File | `scripts/tools/` Target | Edge Kind |
+| Caller | `scripts/tools/` Target | Import Detail |
 |---|---|---|
-| `docs/calibration/evidence/20261021_13x13_white_mixing/MANIFEST.json` | `scripts/tools/analyze_13x13_white_mixing.py` | `rel_path` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/brief.md` | `scripts/tools/analyze_mer3_angular_mixing.py` | `rel_path` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/transcript.md` | `scripts/tools/analyze_mer3_angular_mixing.py` | `rel_path` |
-| `docs/calibration/evidence/20261022_13x13_mla_reanalysis/MANIFEST.json` | `scripts/tools/audit_13x13_existing_evidence.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/MANIFEST.json` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_before_profile_fix.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_exported_banks.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_nrays.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_pupil_scale_ray_sets.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_synth_truth_rays.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_white_reference.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/diag_profile_update.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/plot_fit_profiles.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/probe_floor.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/run_v4_fits.sh` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/run_v4_postfit.sh` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/sens_32344_no_disc_sample_saturated.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/raw_domain_mle_core_snapshot_4ceece31.py` | `scripts/tools/calibrate_13x13_forward_model.py` | `filename` |
-| `docs/calibration/evidence/20261113_20250802_capture_mapping/scene_transfer/summary.json` | `scripts/tools/check_20250802_scene_transfer.py` | `filename` |
-| `docs/calibration/evidence/20261127_4f_3focus_100m/review_62sol_xhigh.md` | `scripts/tools/diagnose_13x13_crosstalk.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py` | `scripts/tools/eval_100m_forward_mle.py` | `filename` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_before_profile_fix.py` | `scripts/tools/eval_100m_forward_mle.py` | `filename` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py` | `scripts/tools/extract_100m_raw_roi_cache.py` | `filename` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_before_profile_fix.py` | `scripts/tools/extract_100m_raw_roi_cache.py` | `filename` |
-| `docs/calibration/evidence/20261126_circle_lidar/benchmark_nonneural_p16.py` | `scripts/tools/lf_wide_angle_estimator.py` | `python_import, ast_import` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/brief.md` | `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `rel_path` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/transcript.md` | `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `rel_path` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/brief.md` | `scripts/tools/measure_mer3_fnumber_percell.py` | `rel_path` |
-| `docs/calibration/evidence/mer3_20261110_fnumber_gap/review_kimi/transcript.md` | `scripts/tools/measure_mer3_fnumber_percell.py` | `rel_path` |
-| `docs/calibration/evidence/20261021_centroid_field_loao/MANIFEST.json` | `scripts/tools/probe_centroid_field_loao.py` | `rel_path` |
-| `docs/calibration/evidence/20261021_circle_centroid_longrange/MANIFEST.json` | `scripts/tools/probe_circle_centroid_longrange.py` | `rel_path` |
-| `docs/calibration/evidence/20261021_circle_centroid_p1/MANIFEST.json` | `scripts/tools/probe_circle_centroid_p1.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/MANIFEST.json` | `scripts/tools/raw_domain_mle_core.py` | `filename` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py` | `scripts/tools/raw_domain_mle_core.py` | `filename, python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_before_profile_fix.py` | `scripts/tools/raw_domain_mle_core.py` | `filename, python_import, ast_import` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/MANIFEST.json` | `scripts/tools/summarize_13x13_degradation_operator.py` | `rel_path` |
-| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/run_v4_postfit.sh` | `scripts/tools/summarize_13x13_degradation_operator.py` | `rel_path` |
+| `archive/scripts_202610_mars65_w01/analyze_mars65_aperture_white.py` | `scripts/tools/inspect_lf_white_raw.py` | `from scripts.tools.inspect_lf_white_raw import fundamental_vectors, phase_lattice, rectangular_centers` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_aperture_series.py` | `scripts/tools/calibrate_mer3_centers_ideal.py` | `from scripts.tools.calibrate_mer3_centers_ideal import ideal_from_white` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_aperture_series.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import extract_gray_views` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import extract_gray_views, read_raw` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board, sensor_board_stats` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `from scripts.tools.validate_mer3_centers_geometry import depth_fit` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_mer3_assembly.py` | `from scripts.tools.inspect_mer3_assembly import green_view` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board, sensor_board_stats` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `from scripts.tools.validate_mer3_centers_geometry import depth_fit` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_white_timeseries.py` | `scripts/tools/calibrate_mer3_centers_ideal.py` | `from scripts.tools.calibrate_mer3_centers_ideal import ideal_from_white` |
+| `archive/scripts_202610_mer3_7x7/analyze_mer3_white_timeseries.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import extract_gray_views` |
+| `archive/scripts_202610_mer3_7x7/compare_mer3_white_centers.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `from scripts.tools.validate_mer3_centers_geometry import balance_parities, centroid_control, displacement_stats, estimate_grid` |
+| `archive/scripts_202610_mer3_7x7/diagnose_mer3_rounding_seam.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import decode_native_view, display_rgb` |
+| `archive/scripts_202610_mer3_7x7/inspect_mer3_foam_groups.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `from scripts.tools.validate_mer3_centers_geometry import balance_parities, estimate_grid, displacement_stats` |
+| `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board` |
+| `docs/calibration/evidence/20261126_circle_lidar/benchmark_nonneural_p16.py` | `scripts/tools/lf_wide_angle_estimator.py` | `from lf_wide_angle_estimator import WideAngleDecoder, estimate_mv_edge_peak, estimate_mv_grad_sweep, eval_scalar_poly2_depth` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_as_run_for_v4_fits.py` | `scripts/tools/raw_domain_mle_core.py` | `import raw_domain_mle_core` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/calibrate_13x13_degradation_operator_before_profile_fix.py` | `scripts/tools/raw_domain_mle_core.py` | `import raw_domain_mle_core` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_exported_banks.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_nrays.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_pupil_scale_ray_sets.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_synth_truth_rays.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/check_white_reference.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/diag_profile_update.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/plot_fit_profiles.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/probe_floor.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261129_13x13_degradation_operator/scripts/sens_32344_no_disc_sample_saturated.py` | `scripts/tools/calibrate_13x13_degradation_operator.py` | `import calibrate_13x13_degradation_operator` |
+| `docs/calibration/evidence/20261202_9x9_4f_roundtrip_drift_and_estimators/benchmark_new_estimators.py` | `scripts/tools/b1_9x9_core.py` | `import b1_9x9_core` |
+| `scripts/tools/analyze_focus_zoom_scan_mp.py` | `scripts/tools/eval_4f_100m.py` | `from eval_4f_100m import _prep_norm_center_img, _refine_circle_2d, detect_circle_2d_multiscale, extract_lidar_target_120m` |
+| `scripts/tools/analyze_focus_zoom_scan_mp.py` | `scripts/tools/lf_wide_angle_estimator.py` | `from lf_wide_angle_estimator import WideAngleDecoder, estimate_mv_edge_peak, get_lattice_unit_vectors, make_angular_offsets` |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | `scripts/tools/b1_9x9_core.py` | `import b1_9x9_core` |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | `scripts/tools/lf_lidar_viewer.py` | `import lf_lidar_viewer` |
+| `scripts/tools/calibrate_13x13_degradation_operator.py` | `scripts/tools/raw_domain_mle_core.py` | `import raw_domain_mle_core` |
+| `scripts/tools/calibrate_mer3_centers_ideal.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `from scripts.tools.validate_mer3_centers_geometry import balance_parities, displacement_stats, estimate_grid` |
+| `scripts/tools/capture_board_scan.py` | `scripts/tools/calibrate_rig_limits.py` | `import calibrate_rig_limits` |
+| `scripts/tools/capture_board_scan.py` | `scripts/tools/capture_white_matrix.py` | `import capture_white_matrix` |
+| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/calibrate_rig_limits.py` | `import calibrate_rig_limits` |
+| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/capture_white_matrix.py` | `import capture_white_matrix` |
+| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/lf_lidar_viewer.py` | `import lf_lidar_viewer` |
+| `scripts/tools/capture_pupil_edge_sweep.py` | `scripts/tools/calibrate_rig_limits.py` | `import calibrate_rig_limits` |
+| `scripts/tools/diagnose_13x13_crosstalk.py` | `scripts/tools/eval_4f_100m.py` | `from eval_4f_100m import detect_circle_2d_multiscale, extract_lidar_target_120m` |
+| `scripts/tools/diagnose_13x13_crosstalk.py` | `scripts/tools/lf_wide_angle_estimator.py` | `from lf_wide_angle_estimator import get_lattice_unit_vectors` |
+| `scripts/tools/eval_4f_100m.py` | `scripts/tools/lf_wide_angle_estimator.py` | `from lf_wide_angle_estimator import WideAngleDecoder, estimate_mv_edge_peak, eval_scalar_poly2_depth, fit_scalar_poly2_model` |
+| `scripts/tools/extract_100m_radial_esf.py` | `scripts/tools/lf_wide_angle_estimator.py` | `from lf_wide_angle_estimator import get_lattice_unit_vectors, make_angular_offsets` |
+| `scripts/tools/fit_b1_9x9_calib.py` | `scripts/tools/b1_9x9_core.py` | `import b1_9x9_core` |
+| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/calibrate_rig_limits.py` | `import calibrate_rig_limits` |
+| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/capture_fov_lidar.py` | `import capture_fov_lidar` |
+| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/capture_white_matrix.py` | `import capture_white_matrix` |
+| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/lf_lidar_viewer.py` | `import lf_lidar_viewer` |
+| `scripts/tools/inspect_mer3_assembly.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `scripts/tools/inspect_mer3_assembly.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board` |
+| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/inspect_lf_view_quality.py` | `from scripts.tools.inspect_lf_view_quality import board_metrics` |
+| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/render_lf_color_preview.py` | `from scripts.tools.render_lf_color_preview import decode_view, display_rgb` |
+| `scripts/tools/lf_fast_station_viewer.py` | `scripts/tools/lf_lidar_viewer.py` | `import lf_lidar_viewer` |
+| `scripts/tools/lf_fast_station_viewer.py` | `scripts/tools/lf_turbulence_core.py` | `import lf_turbulence_core` |
+| `scripts/tools/lf_fast_station_viewer.py` | `scripts/tools/lf_turbulence_viewer.py` | `from lf_turbulence_viewer import DEFAULT_ASSETS, PREVIEW_H, PREVIEW_W, TurbulenceSourceWorker` |
+| `scripts/tools/lf_turbulence_viewer.py` | `scripts/tools/lf_turbulence_core.py` | `import lf_turbulence_core` |
+| `scripts/tools/rgb_pupil_viewer.py` | `scripts/tools/capture_rgb_pupil_white.py` | `import capture_rgb_pupil_white` |
+| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `from scripts.tools.inspect_lf_checkerboard_trial import align_corner_order` |
+| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_lf_white_raw.py` | `from scripts.tools.inspect_lf_white_raw import fundamental_vectors, phase_lattice` |
+| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_mer3_assembly.py` | `from scripts.tools.inspect_mer3_assembly import green_view` |
+| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `from scripts.tools.inspect_mer3_checkerboard_batch import canonical_grid, detect_known_board` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/b1_9x9_ranging_viewer.py` | `from scripts.tools import b1_9x9_ranging_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_dark_and_leak_check.py` | `from scripts.tools import capture_dark_and_leak_check` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_pupil_cards.py` | `from scripts.tools import capture_pupil_cards` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_rgb_pupil_white.py` | `from scripts.tools import capture_rgb_pupil_white` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_fast_station_viewer.py` | `from scripts.tools import lf_fast_station_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_core.py` | `from scripts.tools import lf_turbulence_core` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_viewer.py` | `from scripts.tools import lf_turbulence_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_viewer.py` | `from scripts.tools.lf_turbulence_viewer import TurbulenceSourceWorker` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/pupil_cards_viewer.py` | `from scripts.tools import pupil_cards_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/rgb_pupil_viewer.py` | `from scripts.tools import rgb_pupil_viewer` |
+| `tests/test_mer3_remap_adapter.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import extract_gray_views` |
+| `tests/test_mer3_white_timeseries_capture.py` | `scripts/tools/capture_mer3_white_timeseries.py` | `from scripts.tools import capture_mer3_white_timeseries` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/circle_depth_viewer.py` | `from scripts.tools import circle_depth_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/fov_lidar_viewer.py` | `from scripts.tools import fov_lidar_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/lf_lidar_viewer.py` | `from scripts.tools import lf_lidar_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/mars_white_timeseries_viewer.py` | `from scripts.tools import mars_white_timeseries_viewer` |
+| `tests/test_online_interp_preprocess.py` | `scripts/tools/online_interp_preprocess.py` | `from scripts.tools.online_interp_preprocess import FieldOffsetState, OnlineInterpConfig, OnlineInterpPreprocessor` |
 
-## 6. Intra-`scripts/tools/` Import Graph (AST Verified)
+## 4. `12/01-02` Retained Scripts Status (`15 .py + 1 .html`)
 
-| Source Script | Imported `scripts/tools/` Target | Target Classification |
+| Script | Role | Key `lf_common` / `scripts/tools/` Dependencies |
 |---|---|---|
-| `scripts/tools/probe_circle_centroid_longrange.py` | `scripts/tools/analyze_13x13_white_mixing.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/mla13_reanalysis/white_ratio.py` | `scripts/tools/analyze_13x13_white_mixing.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_13x13_white_mixing.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_20261020_recalibration.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/audit_13x13_existing_evidence.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/diagnose_20261019_circle.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_20261020_target.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/prepare_circle_single_frame.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_20261020_long_range.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_angular_stride.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_centroid_longrange.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_centroid_p1.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_v5.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/verify_20261019_circle_disparity.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/mla13_reanalysis/dark_check.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/mla13_reanalysis/esf_extract.py` | `scripts/tools/analyze_20261019_circle_disparity.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_20261020_target.py` | `scripts/tools/analyze_20261020_recalibration.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_20261020_long_range.py` | `scripts/tools/analyze_20261020_recalibration.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/analyze_mer3_angular_mixing.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `scripts/tools/analyze_mer3_angular_mixing.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_mer3_fnumber_percell.py` | `scripts/tools/analyze_mer3_angular_mixing.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/monitor_mer3_white_timeseries.py` | `scripts/tools/analyze_mer3_white_timeseries.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/audit_hdrive_calibration.py` | `scripts/tools/audit_calibration_inventory.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/check_calibration_inventory.py` | `scripts/tools/audit_calibration_inventory.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_20251029_circle_observers.py` | `scripts/tools/audit_historical_lidar_circle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/summarize_circle_angular_stride.py` | `scripts/tools/audit_historical_lidar_circle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/summarize_circle_diagnosis.py` | `scripts/tools/audit_historical_lidar_circle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/summarize_circle_v5.py` | `scripts/tools/audit_historical_lidar_circle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/calibrate_mer3_centers_ideal.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_white_timeseries.py` | `scripts/tools/calibrate_mer3_centers_ideal.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/capture_board_scan.py` | `scripts/tools/calibrate_rig_limits.py` | `ACTIVE_KEEP` |
-| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/calibrate_rig_limits.py` | `ACTIVE_KEEP` |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/calibrate_rig_limits.py` | `ACTIVE_KEEP` |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/capture_fov_lidar.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/capture_board_scan.py` | `scripts/tools/capture_white_matrix.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/capture_white_matrix.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/capture_white_matrix.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/verify_20261019_circle_disparity.py` | `scripts/tools/circle_depth_lookup.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_20261019_circle_disparity.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_20261020_recalibration.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/diagnose_20261019_circle.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_20261020_target.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/prepare_circle_single_frame.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_20261020_long_range.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_centroid_p1.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/verify_20261019_circle_disparity.py` | `scripts/tools/circle_target_subpixel.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/compare_mer3_white_centers.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/decode_mer3_subaperture.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_current_checkerboards.py` | `scripts/tools/decode_mer3_subaperture.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_white_timeseries.py` | `scripts/tools/decode_mer3_subaperture.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/diagnose_mer3_rounding_seam.py` | `scripts/tools/decode_mer3_subaperture.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/probe_20251029_circle_observers.py` | `scripts/tools/diagnose_20261019_circle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/eval_100m_raw_vs_2d_mle.py` | `scripts/tools/eval_100m_forward_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/finalize_raw_vs_2d_summary_and_figs.py` | `scripts/tools/eval_100m_forward_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/run_100m_raw_mle_supplement.py` | `scripts/tools/eval_100m_forward_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/run_sol62_blocking_controls.py` | `scripts/tools/eval_100m_forward_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/run_100m_raw_mle_supplement.py` | `scripts/tools/eval_100m_raw_vs_2d_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/run_sol62_blocking_controls.py` | `scripts/tools/eval_100m_raw_vs_2d_mle.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_focus_zoom_scan_mp.py` | `scripts/tools/eval_4f_100m.py` | `ACTIVE_KEEP` |
-| `scripts/tools/diagnose_13x13_crosstalk.py` | `scripts/tools/eval_4f_100m.py` | `ACTIVE_KEEP` |
-| `scripts/tools/compare_circle_range_offset.py` | `scripts/tools/explore_circle_21pt_calibration.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/report_circle_21pt_exploration.py` | `scripts/tools/explore_circle_21pt_calibration.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/summarize_circle_21pt_training.py` | `scripts/tools/explore_circle_21pt_calibration.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/fit_20250802_joint_field.py` | `scripts/tools/fit_20250802_coarse_field.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_angular_mixing.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_current_checkerboards.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/inspect_mer3_assembly.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_lf_checkerboard_trial.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/inspect_lf_view_quality.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mars65_aperture_white.py` | `scripts/tools/inspect_lf_white_raw.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_lf_white_raw.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/inspect_mer3_aperture_sweep.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_white_timeseries.py` | `scripts/tools/inspect_mer3_aperture_sweep.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/inspect_mer3_foam_groups.py` | `scripts/tools/inspect_mer3_aperture_sweep.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_mer3_assembly.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_mer3_assembly.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_angular_mixing.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_current_checkerboards.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_stopped_batch.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/inspect_mer3_assembly.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/tools/inspect_mer3_checkerboard_batch.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/inspect_mer3_foam_groups.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/compare_mer3_white_centers.py` | `scripts/tools/inspect_mer3_foam_groups.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/lf_lidar_viewer.py` | `ACTIVE_KEEP` |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/lf_lidar_viewer.py` | `ACTIVE_KEEP` |
-| `scripts/tools/analyze_focus_zoom_scan_mp.py` | `scripts/tools/lf_wide_angle_estimator.py` | `ACTIVE_KEEP` |
-| `scripts/tools/diagnose_13x13_crosstalk.py` | `scripts/tools/lf_wide_angle_estimator.py` | `ACTIVE_KEEP` |
-| `scripts/tools/eval_4f_100m.py` | `scripts/tools/lf_wide_angle_estimator.py` | `ACTIVE_KEEP` |
-| `scripts/tools/extract_100m_radial_esf.py` | `scripts/tools/lf_wide_angle_estimator.py` | `ACTIVE_KEEP` |
-| `scripts/tools/capture_circle_exposure_sequence.py` | `scripts/tools/measure_20261020_target.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/circle_depth_viewer.py` | `scripts/tools/measure_20261020_target.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_20261020_long_range.py` | `scripts/tools/measure_20261020_target.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_field_group.py` | `scripts/tools/measure_20261020_target.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/review_20261020_long_range.py` | `scripts/tools/measure_20261020_target.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_mer3_fnumber_percell.py` | `scripts/tools/measure_mer3_fnumber_blur_growth.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_angular_mixing.py` | `scripts/tools/mer3_mixing_model.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_mer3_aperture_series.py` | `scripts/tools/mer3_mixing_model.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/mla13_reanalysis/components.py` | `scripts/tools/mla13_reanalysis/mla_wave.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/audit_13x13_existing_evidence.py` | `scripts/tools/probe_circle_centroid_p1.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_centroid_longrange.py` | `scripts/tools/probe_circle_centroid_p1.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_20261020_recalibration.py` | `scripts/tools/probe_circle_phase_average.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_20261020_target.py` | `scripts/tools/probe_circle_phase_average.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_circle_v5_candidate.py` | `scripts/tools/probe_circle_phase_average.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/merge_circle_21pt_validation.py` | `scripts/tools/probe_circle_phase_average.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/analyze_20261020_recalibration.py` | `scripts/tools/probe_circle_v5.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/measure_20261020_target.py` | `scripts/tools/probe_circle_v5.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/prepare_circle_single_frame.py` | `scripts/tools/probe_circle_v5.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/prepare_v5_historical_circles.py` | `scripts/tools/probe_circle_v5.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/probe_circle_angular_stride.py` | `scripts/tools/probe_circle_v5.py` | `ARCHIVE_LEGACY` |
-| `scripts/tools/calibrate_13x13_degradation_operator.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/calibrate_raw_and_2d_30m.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/eval_100m_raw_vs_2d_mle.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/finalize_raw_vs_2d_summary_and_figs.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/run_100m_raw_mle_supplement.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/run_sol62_blocking_controls.py` | `scripts/tools/raw_domain_mle_core.py` | `ACTIVE_KEEP` |
-| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/tools/render_lf_color_preview.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/capture_board_scan.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/capture_fov_lidar.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/capture_white_matrix.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/lf_lidar_viewer.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/mars_white_timeseries_viewer.py` | `scripts/tools/rig_control.py` | `ACTIVE_KEEP` |
-| `scripts/tools/analyze_mer3_current_checkerboards.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/analyze_mer3_stopped_batch.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/calibrate_mer3_centers_ideal.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/compare_mer3_white_centers.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `RENAME_OR_MOVE` |
-| `scripts/tools/inspect_mer3_foam_groups.py` | `scripts/tools/validate_mer3_centers_geometry.py` | `RENAME_OR_MOVE` |
+| `scripts/tools/b1_9x9_core.py` | Shared core for MARS-6500 9x9 (SN: CFR24070002) Board 1 (680 mm circle) calibration & real | (standalone / HTML asset) |
+| `scripts/tools/b1_9x9_ranging_viewer.py` | Minimalist Real-Time Ranging Viewer for MARS-6500 9x9 (SN: CFR24070002) + Titan M1-R LiDAR | `b1_9x9_core`, `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.viewer (level=0)`, `lf_lidar_viewer` |
+| `scripts/tools/capture_dark_and_leak_check.py` | Formal dark-field sweep and optical light-leak diagnostic for Daheng MARS-6500 (9x9 or 13x | `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)` |
+| `scripts/tools/capture_pupil_cards.py` | Multi-card front pupil-mask white-field / target capture and instant micro-image QA tool.  | `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)` |
+| `scripts/tools/capture_pupil_edge_sweep.py` | Experiment B capture tool: Black front pupil cards (OPEN, M4_half_L, M5_half_R, M2_ap25mm) | `calibrate_rig_limits`, `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)` |
+| `scripts/tools/capture_rgb_pupil_white.py` | Experiment A capture tool: RGB (Blue/Green/Red) pure-color MacBook white-field with black  | `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)` |
+| `scripts/tools/extract_20261130_lossless_cache.py` | Lossless multi-session raw cache & full white-field atlas extractor for 2026-11-30/12-01 c | (standalone / HTML asset) |
+| `scripts/tools/fit_b1_9x9_calib.py` | Fit & freeze 9x9 Board 1 depth calibration JSON from a captured Viewer session (with exact | `b1_9x9_core`, `lf_common.io (level=0)` |
+| `scripts/tools/lf_4d_fast_diff_engine.py` | Differentiable Fast 4D Light-Field Optical Operator Engine (IEEE FP32, TF32 Disabled). / D | (standalone / HTML asset) |
+| `scripts/tools/lf_fast_station_viewer.py` | Minimalist capture-only multi-station fast Viewer for MARS-6500 (9x9 / 13x13) + Titan M1-R | `lf_common.io (level=0)`, `lf_common.rig (level=0)`, `lf_common.viewer (level=0)`, `lf_lidar_viewer`, `lf_turbulence_core` |
+| `scripts/tools/lf_turbulence_core.py` | Core computation, DIMM seeing metrics, vibration separation, and 6-panel reporting / for s | `lf_common.io (level=0)` |
+| `scripts/tools/lf_turbulence_viewer.py` | Minimalist Standalone Light-Field Turbulence & Vibration Observer Web Viewer. / Designed s | `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)`, `lf_common.viewer (level=0)`, `lf_turbulence_core` |
+| `scripts/tools/pupil_cards_viewer.py` | Minimalist one-click Web Viewer for V2.3 front pupil-mask white-field capture (MARS-6500). | `lf_common.camera (level=0)`, `lf_common.io (level=0)`, `lf_common.rig (level=0)`, `lf_common.viewer (level=0)` |
+| `scripts/tools/render_rig_layout.py` | Render the motorized light-field cart physical layout & airflow schematic / directly from  | (standalone / HTML asset) |
+| `scripts/tools/rgb_pupil_viewer.py` | Synced one-click Web Viewer for Experiment A (MacBook pure Blue/Green/Red white-field + bl | `lf_common.camera (level=0)`, `lf_common.viewer (level=0)` |
+| `scripts/tools/rgb_screen_calibrator.html` | HTML calibration / viewer UI asset | (standalone / HTML asset) |
 
-## 7. `scripts/calibration_validation/` Structure & Reference Coverage
+## 5. `tests/` Dependency Coverage (`18` test files)
 
-- `doc_state_check.py`, `errata_check.py`, `registry_check.py`: Invoked by `scripts/hooks/pre-commit` and `AGENTS.md` (`ACTIVE_KEEP`).
-- `e02..e48/` + `common/` + `misc/` (160 files): Already organized by experiment ID (`E02`–`E48`); 128+ files are directly cited by `docs/calibration/experiments/*.md`, `docs/calibration/registry/evidence.yaml`, `docs/calibration/evidence/MANIFEST.json`, or `registry_check.py` (which maps `validate_historical_delivery.py` -> `misc/validate_historical_delivery.py`).
-- Note special cross-folder dependency: `scripts/calibration_validation/common/pointboard_independent_eval.py:80` dynamically loads `archive/pointboard_probe/pointboard_probe__*.py` via `importlib.util.spec_from_file_location`.
-- Note `scripts/calibration_validation/misc/run_all_cached_sl.py:75` invokes MATLAB `scripts/calibration_validation/e02_reference_checks/export_sl_corner_fallback.m` and `scripts.calibration_validation.common.check_sl_native_geometry`.
-- 16 unreferenced historical helper/remote-worker scripts in `misc/` and `e39_flatfield_lattice/` are classified as `ARCHIVE_LEGACY` (11 files) or `DELETE_REDUNDANT` (5 obsolete E30 remote upload/polling scripts).
+| Test File | Target Module | Import Detail |
+|---|---|---|
+| `tests/test_1201_1202_tools_smoke.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/b1_9x9_ranging_viewer.py` | `from scripts.tools import b1_9x9_ranging_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_dark_and_leak_check.py` | `from scripts.tools import capture_dark_and_leak_check` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_pupil_cards.py` | `from scripts.tools import capture_pupil_cards` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/capture_rgb_pupil_white.py` | `from scripts.tools import capture_rgb_pupil_white` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_fast_station_viewer.py` | `from scripts.tools import lf_fast_station_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_core.py` | `from scripts.tools import lf_turbulence_core` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_viewer.py` | `from scripts.tools import lf_turbulence_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/lf_turbulence_viewer.py` | `from scripts.tools.lf_turbulence_viewer import TurbulenceSourceWorker` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/pupil_cards_viewer.py` | `from scripts.tools import pupil_cards_viewer` |
+| `tests/test_1201_1202_tools_smoke.py` | `scripts/tools/rgb_pupil_viewer.py` | `from scripts.tools import rgb_pupil_viewer` |
+| `tests/test_branch_validation_tools.py` | `scripts/calibration_validation/doc_state_check.py` | `from scripts.calibration_validation import doc_state_check` |
+| `tests/test_branch_validation_tools.py` | `scripts/calibration_validation/errata_check.py` | `from scripts.calibration_validation import errata_check` |
+| `tests/test_lf_common_camera.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, MockCameraBackend, configure_mars_mono12, read_camera_temps` |
+| `tests/test_lf_common_io.py` | `lf_common/io.py` | `from lf_common.io import compute_exact_u16_stats, compute_u8_raw_stats, compute_u16_histogram_stats, macro_upright` |
+| `tests/test_lf_common_rig.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend, RealRigHardware, ZwoEafDllBackend` |
+| `tests/test_lf_common_viewer.py` | `lf_common/viewer.py` | `from lf_common.viewer import create_viewer_server, encode_jpg, make_placeholder_jpg, send_html` |
+| `tests/test_maintenance_reorganize_local_data.py` | `scripts/maintenance/reorganize_local_data.py` | `from scripts.maintenance import reorganize_local_data` |
+| `tests/test_mer3_remap_adapter.py` | `scripts/tools/decode_mer3_subaperture.py` | `from scripts.tools.decode_mer3_subaperture import extract_gray_views` |
+| `tests/test_mer3_white_timeseries_capture.py` | `scripts/tools/capture_mer3_white_timeseries.py` | `from scripts.tools import capture_mer3_white_timeseries` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/camera.py` | `from lf_common.camera import CameraStreamWorker, DahengCameraBackend, MockCameraBackend, _read_gxipy_temps` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/io.py` | `from lf_common.io import compute_u16_histogram_stats` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/rig.py` | `from lf_common.rig import DualRigController, MockEafBackend` |
+| `tests/test_migrated_tools_smoke.py` | `lf_common/viewer.py` | `from lf_common.viewer import parse_query_params` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/circle_depth_viewer.py` | `from scripts.tools import circle_depth_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/fov_lidar_viewer.py` | `from scripts.tools import fov_lidar_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/lf_lidar_viewer.py` | `from scripts.tools import lf_lidar_viewer` |
+| `tests/test_migrated_tools_smoke.py` | `scripts/tools/mars_white_timeseries_viewer.py` | `from scripts.tools import mars_white_timeseries_viewer` |
+| `tests/test_online_interp_preprocess.py` | `scripts/tools/online_interp_preprocess.py` | `from scripts.tools.online_interp_preprocess import FieldOffsetState, OnlineInterpConfig, OnlineInterpPreprocessor` |
 
-## 8. `RENAME_OR_MOVE` Action Table (20 files in `scripts/tools/`)
+## 6. Cross-Boundary References into `archive/`
 
-| Current Path | Proposed Target Path | Shim Needed? | Reason |
-|---|---|---|---|
-| `scripts/tools/avi2tif.py` | `scripts/preprocess/avi2tif.py` | `True` | AVI-to-TIFF converter; move to scripts/preprocess/ and update docs/pipeline/dataset_inventory.md + local_optical_continuity.md links (or keep shim) |
-| `scripts/tools/calibrate_mer3_centers_ideal.py` | `scripts/calib_mer3/calibrate_mer3_centers_ideal.py` | `True` | Core MER3 ideal center lattice calibrator; move to scripts/calib_mer3/ with shim/doc update (cited in errata.md; imports validate_mer3_centers_geometry) |
-| `scripts/tools/capture_board_scan.py` | `scripts/rig/capture_board_scan.py` | `False` | 11/30 30m multi-focus & multi-zoom Mono12 capture script; move to scripts/rig/ (no external refs) |
-| `scripts/tools/capture_fov_lidar.py` | `scripts/rig/capture_fov_lidar.py` | `False` | 11/30 off-axis FoV + LiDAR CLI capture script; move to scripts/rig/ (no external refs) |
-| `scripts/tools/capture_mer3_white_timeseries.py` | `scripts/calib_mer3/capture_mer3_white_timeseries.py` | `True` | Tested MER3 white timeseries capturer; move to scripts/calib_mer3/ and keep shim in scripts/tools/ (imported by tests/test_mer3_white_timeseries_capture.py) |
-| `scripts/tools/capture_mer3_white_timeseries_README.md` | `scripts/calib_mer3/capture_mer3_white_timeseries_README.md` | `False` | Manual paired with capture_mer3_white_timeseries.py |
-| `scripts/tools/capture_white_matrix.py` | `scripts/rig/capture_white_matrix.py` | `False` | 11/30 2D zoom x focus white-field matrix capture script; move to scripts/rig/ (no external refs) |
-| `scripts/tools/decode_mer3_subaperture.py` | `scripts/calib_mer3/decode_mer3_subaperture.py` | `True` | Tested MER3 floating-map decoder; move to scripts/calib_mer3/ and keep shim in scripts/tools/ (imported by tests/test_mer3_remap_adapter.py & 20261110 report) |
-| `scripts/tools/extract_100m_radial_esf.py` | `scripts/calib_13x13/extract_100m_radial_esf.py` | `False` | Parallel 13x13 radial ESF & 2D-centroid cache extractor; move to scripts/calib_13x13/ (no external refs) |
-| `scripts/tools/fov_lidar_viewer.py` | `scripts/viewers/fov_lidar_viewer.py` | `False` | 11/30 Board 2 off-axis FoV + LiDAR viewer; move to clean scripts/viewers/ subdir (no external refs; migrate onto shared M2 viewer base) |
-| `scripts/tools/inspect_lf_checkerboard_trial.py` | `scripts/calib_mer3/inspect_lf_checkerboard_trial.py` | `True` | Transitive import dependency of validate_mer3_centers_geometry.py (and M03 report) |
-| `scripts/tools/inspect_lf_view_quality.py` | `scripts/calib_mer3/inspect_lf_view_quality.py` | `True` | Transitive import dependency of inspect_mer3_checkerboard_batch.py (and M03 report) |
-| `scripts/tools/inspect_lf_white_raw.py` | `scripts/calib_mer3/inspect_lf_white_raw.py` | `True` | Transitive import dependency of validate_mer3_centers_geometry.py (and M01 report) |
-| `scripts/tools/inspect_mer3_assembly.py` | `scripts/calib_mer3/inspect_mer3_assembly.py` | `True` | Transitive import dependency of validate_mer3_centers_geometry.py (and M05 report) |
-| `scripts/tools/inspect_mer3_checkerboard_batch.py` | `scripts/calib_mer3/inspect_mer3_checkerboard_batch.py` | `True` | Transitive import dependency of validate_mer3_centers_geometry.py (and M04 report) |
-| `scripts/tools/online_interp_preprocess.py` | `scripts/preprocess/online_interp_preprocess.py` | `True` | Tested online *_interp.tif preprocessor; move to scripts/preprocess/ and keep shim in scripts/tools/ (or update tests/test_online_interp_preprocess.py) |
-| `scripts/tools/render_lf_color_preview.py` | `scripts/calib_mer3/render_lf_color_preview.py` | `True` | Transitive import dependency of inspect_mer3_checkerboard_batch.py (and M03 report) |
-| `scripts/tools/render_raw_capture_videos.py` | `scripts/maintenance/render_raw_capture_videos.py` | `False` | Screening video renderer for RAW capture sessions; move to scripts/maintenance/ (no external refs) |
-| `scripts/tools/start_mer3_white_timeseries.ps1` | `scripts/calib_mer3/start_mer3_white_timeseries.ps1` | `False` | Launcher paired with capture_mer3_white_timeseries.py (update script path inside .ps1) |
-| `scripts/tools/validate_mer3_centers_geometry.py` | `scripts/calib_mer3/validate_mer3_centers_geometry.py` | `True` | Imported by calibrate_mer3_centers_ideal.py (balance_parities, displacement_stats, estimate_grid) and cited in M08; keep in scripts/calib_mer3/ or extract those 3 helpers |
+| Caller | `archive/` Target | Kind |
+|---|---|---|
+| `scripts/calibration_validation/e21_frontend_line/frontend_line_0524_0526_2.py` | `archive/field_disparity_analysis/epi_slope_vs_perview.py` | `ast_import (from archive.field_disparity_analysis import epi_slope_vs_perview)` |
+| `.gitignore` | `archive/debug_probes_202605/block_granularity_probe/summary.json` | `rel_path` |
+| `docs/calibration/audits/20260925/README.md` | `archive/scripts_202610_audits/audit_calibration_inventory.py` | `rel_path` |
+| `docs/calibration/audits/20260925/README.md` | `archive/scripts_202610_audits/build_calibration_audit_report.py` | `rel_path` |
+| `docs/calibration/audits/20260925/README.md` | `archive/scripts_202610_audits/check_calibration_inventory.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/README.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/bad_pixel_and_defect_review/bad_pixel_roi_review__20251222__review_index.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/bad_pixel_and_defect_review/badpixel_precision_sweep.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/bad_pixel_and_defect_review/verify_production_bad_pixels.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/center_ideal_model_compare.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/compare_circle11_paraboloid7_refine.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/mla_centers_20251222__mla_centers_local_ideal_crops_summary.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__summary.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/test_circle_vs_paraboloid.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/center_lattice_raw_calib/test_robust_lattice.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/cra_simulation/pupil_cra_sim_raw__simulate_cra_raw_mosaic.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/cra_simulation/pupil_cra_sim_raw__summary.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/optical_checkerboard_simulation/matlab_checkerboard_blur_robustness__matlab_checkerboard_blur_summary.csv` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/optical_checkerboard_simulation/test_matlab_checkerboard_blur_robustness.m` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/optical_checkerboard_simulation/test_scheme2_line_intersection.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/white_balance/white_scale_basis_20251031__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.json` | `archive/white_balance/white_scale_basis_20251222__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/README.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/bad_pixel_and_defect_review/bad_pixel_roi_review__20251222__review_index.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/bad_pixel_and_defect_review/badpixel_precision_sweep.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/bad_pixel_and_defect_review/verify_production_bad_pixels.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/center_ideal_model_compare.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/compare_circle11_paraboloid7_refine.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/mla_centers_20251222__mla_centers_local_ideal_crops_summary.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__summary.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/test_circle_vs_paraboloid.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/center_lattice_raw_calib/test_robust_lattice.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/cra_simulation/pupil_cra_sim_raw__simulate_cra_raw_mosaic.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/cra_simulation/pupil_cra_sim_raw__summary.md` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/optical_checkerboard_simulation/matlab_checkerboard_blur_robustness__matlab_checkerboard_blur_summary.csv` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/optical_checkerboard_simulation/test_matlab_checkerboard_blur_robustness.m` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/optical_checkerboard_simulation/test_scheme2_line_intersection.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/white_balance/white_scale_basis_20251031__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/frontend_evidence.md` | `archive/white_balance/white_scale_basis_20251222__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.json` | `archive/field_disparity_analysis/disparity_depth_sampling_comparison.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.json` | `archive/field_disparity_analysis/epi_slope_vs_perview.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.json` | `archive/pointboard_probe/pointboard_probe__pointboard_corr_shift_validation.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.md` | `archive/field_disparity_analysis/disparity_depth_sampling_comparison.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.md` | `archive/field_disparity_analysis/epi_slope_vs_perview.py` | `rel_path` |
+| `docs/calibration/audits/20260925/evidence/geometry_photo_evidence.md` | `archive/pointboard_probe/pointboard_probe__pointboard_corr_shift_validation.py` | `rel_path` |
+| `docs/calibration/audits/20260925/family_evidence/local_optical_continuity.json` | `archive/field_disparity_analysis/disparity_depth_sampling_comparison.py` | `rel_path` |
+| `docs/calibration/audits/20260925/family_evidence/local_optical_continuity.md` | `archive/field_disparity_analysis/disparity_depth_sampling_comparison.py` | `rel_path` |
+| `docs/calibration/audits/20260925/hdrive_supplement_20260930.md` | `archive/scripts_202610_audits/audit_hdrive_calibration.py` | `rel_path` |
+| `docs/calibration/audits/20260925/hdrive_supplement_20260930.md` | `archive/scripts_202610_audits/check_hdrive_source_identity.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/README.md` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/bad_pixel_and_defect_review/bad_pixel_roi_review__20251222__review_index.md` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/bad_pixel_and_defect_review/badpixel_precision_sweep.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/bad_pixel_and_defect_review/verify_production_bad_pixels.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/center_ideal_model_compare.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/center_refit_after_mask_20251222__center_refit_summary.txt` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/compare_circle11_paraboloid7_refine.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/mla_centers_20251222__mla_centers_local_ideal_crops_summary.txt` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__stripe_diagnostics__stripe_findings.md` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/slope_centers_1203_1222_cross_remap__summary.md` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/test_circle_vs_paraboloid.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/center_lattice_raw_calib/test_robust_lattice.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/cra_simulation/pupil_cra_sim_raw__simulate_cra_raw_mosaic.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/cra_simulation/pupil_cra_sim_raw__summary.md` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/field_disparity_analysis/disparity_depth_sampling_comparison.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/field_disparity_analysis/epi_slope_vs_perview.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/optical_checkerboard_simulation/matlab_checkerboard_blur_robustness__matlab_checkerboard_blur_summary.csv` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/optical_checkerboard_simulation/test_matlab_checkerboard_blur_robustness.m` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/optical_checkerboard_simulation/test_scheme2_line_intersection.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/pointboard_probe/pointboard_probe__pointboard_corr_shift_validation.py` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/white_balance/white_scale_basis_20251031__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/coverage_matrix.json` | `archive/white_balance/white_scale_basis_20251222__white_scale_diagnostics.txt` | `rel_path` |
+| `docs/calibration/errata.md` | `archive/scripts_202610_circle_v5/analyze_13x13_white_mixing.py` | `rel_path` |
+| `docs/calibration/errata.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_disparity_geometry.py` | `rel_path` |
+| `docs/calibration/errata.md` | `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py` | `rel_path` |
+| `docs/calibration/experiments/20261010_mer3_7x7_foam_exposure_dark.md` | `archive/scripts_202610_mer3_7x7/analyze_galaxy_exposure_stack.py` | `rel_path` |
+| `docs/calibration/experiments/20261012_mer3_7x7_checkerboard_batch.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_disparity_geometry.py` | `rel_path` |
+| `docs/calibration/experiments/20261012_mer3_aperture_sweep.md` | `archive/scripts_202610_mer3_7x7/inspect_mer3_aperture_sweep.py` | `rel_path` |
+| `docs/calibration/experiments/20261012_mer3_disparity_theory_comparison.md` | `archive/scripts_202610_mer3_7x7/plot_mer3_disparity_theory.py` | `rel_path` |
+| `docs/calibration/experiments/20261012_mer3_pupil_mask_sweep.md` | `archive/scripts_202610_mer3_7x7/inspect_mer3_mask_sweep.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mars65_aperture_white.md` | `archive/scripts_202610_mars65_w01/analyze_mars65_aperture_white.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_angular_mixing.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_angular_mixing.md` | `archive/scripts_202610_mer3_7x7/mer3_mixing_model.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_foam_and_batch2.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_foam_and_batch2.md` | `archive/scripts_202610_mer3_7x7/inspect_mer3_foam_groups.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_mla_surface.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_mla_surface.py` | `rel_path` |
+| `docs/calibration/experiments/20261015_mer3_stopped_checkerboards.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_stopped_batch.py` | `rel_path` |
+| `docs/calibration/experiments/20261110_mer3_checkerboard_disparity.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `rel_path` |
+| `docs/calibration/experiments/20261110_mer3_fnumber_and_gap.md` | `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py` | `rel_path` |
+| `docs/calibration/experiments/20261110_mer3_fnumber_and_gap.md` | `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_percell.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_capture_mapping.md` | `archive/scripts_202611_20250802/check_20250802_scene_transfer.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_capture_mapping.md` | `archive/scripts_202611_20250802/map_20250802_capture_segments.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_checkerboard_audit.md` | `archive/scripts_202611_20250802/audit_20250802_checkerboards.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_checkerboard_audit.md` | `archive/scripts_202611_20250802/inspect_20250802_checkerboards_matlab.m` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_coarse_field.md` | `archive/scripts_202611_20250802/fit_20250802_coarse_field.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_disp2depth.md` | `archive/scripts_202611_20250802/calibrate_20250802_disp2depth.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_disp2depth.md` | `archive/scripts_202611_20250802/detect_20250802_multiview_checkerboards.m` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_field_coverage.md` | `archive/scripts_202611_20250802/audit_20250802_field_coverage.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_group_calibration.md` | `archive/scripts_202611_20250802/calibrate_20250802_groups.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_joint_field.md` | `archive/scripts_202611_20250802/fit_20250802_coarse_field.py` | `rel_path` |
+| `docs/calibration/experiments/20261113_20250802_joint_field.md` | `archive/scripts_202611_20250802/fit_20250802_joint_field.py` | `rel_path` |
+| `docs/calibration/experiments/20261116_mer3_aperture_series.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_angular_mixing.py` | `rel_path` |
+| `docs/calibration/experiments/20261116_mer3_aperture_series.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_aperture_series.py` | `rel_path` |
+| `docs/calibration/experiments/20261116_mer3_aperture_series.md` | `archive/scripts_202610_mer3_7x7/analyze_mer3_current_checkerboards.py` | `rel_path` |
+| `docs/calibration/experiments/20261116_mer3_aperture_series.md` | `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_blur_growth.py` | `rel_path` |
+| `docs/calibration/experiments/20261116_mer3_aperture_series.md` | `archive/scripts_202610_mer3_7x7/measure_mer3_fnumber_percell.py` | `rel_path` |
+| `docs/calibration/imaging_framework.md` | `archive/scripts_202610_circle_v5/analyze_13x13_white_mixing.py` | `rel_path` |
+| `docs/calibration/imaging_framework.md` | `archive/scripts_202610_circle_v5/probe_centroid_field_loao.py` | `rel_path` |
+| `docs/calibration/imaging_framework.md` | `archive/scripts_202610_circle_v5/probe_circle_centroid_longrange.py` | `rel_path` |
+| `docs/calibration/imaging_framework.md` | `archive/scripts_202610_circle_v5/probe_circle_centroid_p1.py` | `rel_path` |
+| `docs/pipeline/dataset_processing_flows.md` | `archive/white_balance/white_1222_vs_1203_quick.py` | `rel_path` |
+| `scripts/tools/calibrate_13x13_degradation_operator.py` | `archive/scripts_202611_13x13_mle_precursors/eval_100m_forward_mle.py` | `rel_path` |
+| `scripts/tools/raw_domain_mle_core.py` | `archive/scripts_202611_13x13_mle_precursors/calibrate_13x13_forward_model.py` | `rel_path` |
+| `tests/test_maintenance_reorganize_local_data.py` | `archive/debug_probes_202605/compare_robust.py` | `rel_path` |
 
-## 9. `DELETE_REDUNDANT` Action Table (19 files)
+## 7. Archived, Deleted & Relocated Legacy Artifacts (Commits `87838a3` & `95e657f`)
 
-| Path | Lines | Size (B) | Reason |
-|---|---:|---:|---|
-| `scripts/__pycache__/__init__.cpython-312.pyc` | 0 | 151 | Untracked Python bytecode cache file; should be removed and ignored via __pycache__/ in .gitignore |
-| `scripts/calibration_validation/misc/history_model_memory_probe_remote.py` | 35 | 1634 | Obsolete E30 remote GPU worker polling/upload-status helper (zero external refs) |
-| `scripts/calibration_validation/misc/history_model_status_remote.py` | 19 | 779 | Obsolete E30 remote GPU worker polling/upload-status helper (zero external refs) |
-| `scripts/calibration_validation/misc/history_model_upload.py` | 53 | 2916 | Obsolete E30 remote GPU worker polling/upload-status helper (zero external refs) |
-| `scripts/calibration_validation/misc/history_model_upload_ready_remote.py` | 21 | 1090 | Obsolete E30 remote GPU worker polling/upload-status helper (zero external refs) |
-| `scripts/calibration_validation/misc/history_model_worker_control_remote.py` | 35 | 1901 | Obsolete E30 remote GPU worker polling/upload-status helper (zero external refs) |
-| `scripts/launchers/preprocess_checkforcalib_1222.py` | 8 | 218 | 8-line unreferenced wrapper around legacy pipelines.run_checkerboard_preprocess (superseded by run_extract_prefield.py) |
-| `scripts/tools/Start_Circle_Depth_Viewer.cmd` | 3 | 142 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
-| `scripts/tools/__pycache__/__init__.cpython-312.pyc` | 0 | 157 | Untracked Python bytecode cache file; should be removed and ignored via __pycache__/ in .gitignore |
-| `scripts/tools/__pycache__/capture_mer3_white_timeseries.cpython-312.pyc` | 0 | 30561 | Untracked Python bytecode cache file; should be removed and ignored via __pycache__/ in .gitignore |
-| `scripts/tools/__pycache__/decode_mer3_subaperture.cpython-312.pyc` | 0 | 19370 | Untracked Python bytecode cache file; should be removed and ignored via __pycache__/ in .gitignore |
-| `scripts/tools/__pycache__/online_interp_preprocess.cpython-312.pyc` | 0 | 39378 | Untracked Python bytecode cache file; should be removed and ignored via __pycache__/ in .gitignore |
-| `scripts/tools/apply_circle_model_20m.py` | 21 | 980 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
-| `scripts/tools/extract_circle_roi_statistics.py` | 45 | 2527 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
-| `scripts/tools/prepare_circle_single_frame.py` | 64 | 3470 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
-| `scripts/tools/prepare_v5_historical_circles.py` | 24 | 1587 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
-| `scripts/tools/repair_agy_real_visual_qa.ps1` | 204 | 8568 | Obsolete local AGY visual QA PowerShell runner (scratch/agy_real_visual_qa, zero refs) |
-| `scripts/tools/run_agy_real_visual_qa.ps1` | 435 | 15342 | Obsolete local AGY visual QA PowerShell runner (scratch/agy_real_visual_qa, zero refs) |
-| `scripts/tools/verify_circle_v5_candidate.py` | 53 | 3944 | Obsolete 10/19-21 V5View81PB / Mono8-viewer scratch helper (V5 retired in 20261125 report; zero external doc/test refs) |
+- **Archived into `archive/` (`135` files moved in `87838a3`)**:
+  - `archive/calibration_validation_misc/` (`16` files from `scripts/calibration_validation/misc/`)
+  - `archive/mla13_reanalysis_20261022/` (`25` files from `scripts/tools/mla13_reanalysis/`)
+  - `archive/scripts_202610_audits/` (`10` files)
+  - `archive/scripts_202610_circle_v5/` (`41` files, incl. `Start_Circle_Depth_Viewer.cmd`, `Circle_Depth_Viewer_README.md`, `start_circle_depth_viewer.ps1`)
+  - `archive/scripts_202610_legacy_launchers/` (`2` files from `scripts/launchers/`)
+  - `archive/scripts_202610_mars65_w01/` (`1` file)
+  - `archive/scripts_202610_mer3_7x7/` (`23` files)
+  - `archive/scripts_202611_13x13_mle_precursors/` (`7` files)
+  - `archive/scripts_202611_20250802/` (`10` files)
+- **Deleted redundant scripts (`8` tracked files removed in `87838a3`)**:
+  - `scripts/launchers/preprocess_checkforcalib_1222.py`
+  - `scripts/tools/apply_circle_model_20m.py`
+  - `scripts/tools/extract_circle_roi_statistics.py`
+  - `scripts/tools/prepare_circle_single_frame.py`
+  - `scripts/tools/prepare_v5_historical_circles.py`
+  - `scripts/tools/verify_circle_v5_candidate.py`
+  - `scripts/tools/repair_agy_real_visual_qa.ps1`
+  - `scripts/tools/run_agy_real_visual_qa.ps1`
+- **Relocated calibration board deliverable (`87838a3`)**:
+  - `output/pdf/checkerboard_1000x700mm_9x6_grid100mm.pdf` moved to `outputs/calibration-boards/checkerboard_1000x700mm_9x6_grid100mm.pdf` (SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb` preserved); `/output/` added to `.gitignore`.
+- **Migrated legacy `experiments/<subdir>/` -> `evidence/<subdir>/` (`11` directories in `95e657f`)**: `20260930_all_sl_datasets`, `20260930_corner_2x2_half_table`, `20260930_extrinsic_objectives`, `20260930_kd_stability`, `20260930_qualification_inventory`, `20260930_reference_checks`, `20260930_sl_sampling_residuals`, `20261002_model_2x2_column`, `20261002_model_dspace_correction`, `20261004_image_domain_field`, `20261012_mask_vignetting_e47`.

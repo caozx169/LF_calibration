@@ -3,18 +3,21 @@
 - **M1 Initial Scan (UTC)**: `2026-12-02T17:48:17Z`
 - **Cross-Repo Reclassification (UTC)**: `2026-12-02T18:12:17Z`
 - **Logical Reparse-Excluded Scan (UTC)**: `2026-12-02T18:10:00Z` (Astra Stage 1 verification, re-verified read-only)
+- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
+- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
+- **Post-Commit-5 Dry-Run Verification (UTC)**: `2026-12-02T19:53:56Z` (`reorganize_local_data.py --root d:\BBNC\LF_calibration_v2 --dry-run`: `items=93`, `bytes=6,433,225,177` / `5.9914 GiB`, `files=1143`, `conflicts=0`, `skipped_reparse=41`)
 - **Units**: Binary GiB (`1 GiB = 1,073,741,824 B`) and exact bytes (`B`).
 
 ## 1. Root Volume Summary (Logical Sizes Excluding Directory Reparse Points)
 
 | Root | Logical Bytes | Logical GiB | Logical Files | Tracked Files Excluded | Reparse Points Skipped | M1 Junction-Included Bytes |
 |---|---:|---:|---:|---:|---|---|
-| `runs/` | 230,303,600,798 | 214.49 | 58,706 | 0 | 4 dirs | 232,568,242,331 |
-| `tmp/` | 27,083,102,565 | 25.22 | 14,742 | 0 | 0 | 27,083,102,565 |
+| `runs/` | 230,303,714,067 | 214.49 | 58,714 | 0 | 4 dirs | 232,568,242,331 |
+| `tmp/` | 27,083,109,616 | 25.22 | 14,743 | 0 | 0 | 27,083,102,565 |
 | `scratch/` | 975,520,728 | 0.91 | 620 | 0 | 37 directory junctions under scratch/raw_20260604_valid/{checker,psf}/ (logical regular bytes = 0 B vs junction-followed 4,114,213,150 B) | 5,089,733,878 |
-| `archive/` | 629,796,725 | 0.59 | 199 | 162 | 0 | 629,796,725 |
-| `output/` | 86,850 | 0.00 | 2 | 1 | 0 | 86,850 |
-| `outputs/` | 63,570,201 | 0.06 | 251 | 76 | 0 | 63,570,201 |
+| `archive/` | 629,858,439 | 0.59 | 205 | 162 (297 post-merge) | 0 | 629,796,725 |
+| `output/` | 86,850 | 0.00 | 2 | 1 (0 post-merge) | 0 | 86,850 |
+| `outputs/` | 63,570,201 | 0.06 | 251 | 76 (77 post-merge) | 0 | 63,570,201 |
 
 > **Astra `18:10Z` Logical-Size Note**: Earlier M1 scan followed Windows directory junctions inside `runs/mer3_7x7_20261116/aperture_series/remap_F{1.4,2,2.8}/source_raw`, `runs/presentation_demo/build/node_modules`, and 37 junctions under `scratch/raw_20260604_valid/{checker,psf}/`. Excluding reparse points yields `runs/` = **214.49 GiB** (`230,303,600,798 B`, `58,706` files), `tmp/` = **25.22 GiB** (`27,083,102,565 B`, `14,742` files), `scratch/` = **0.91 GiB** (`975,520,728 B`, `620` files; `scratch/raw_20260604_valid` has `0 B` logical regular files). `reorganize_local_data.py` strictly skips all junctions/reparse points.
 
@@ -30,8 +33,8 @@
 
 ## 3. Mandatory Protections & Surgical Carve-Outs
 
-- **Git-tracked exclusions**: `archive/` (`162` tracked files), `outputs/` (`76` tracked files), `output/` (`1` tracked PDF `output/pdf/checkerboard_1000x700mm_9x6_grid100mm.pdf`, SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb`). Tracked files are NEVER moved or deleted by local data cleanup.
-- **Registry V2 dependencies (`79` total = `74` in `runs/` + `5` in `docs/`)**: The `74` V2 files in `runs/` consist of **`58` `.json` + `16` `.csv`** (`42,054,940 B` / `40.11 MiB`) across `runs/calibration/` (`73`) and `runs/mer3_7x7_20261012_center_validation/` (`1`). All 74 files and their ancestor directories are strictly protected.
+- **Git-tracked exclusions**: Pre-merge `master` (`c6ce6bd`): `archive/` (`162`), `outputs/` (`76`), `output/` (`1` PDF); Post-Commit-5 (`95e657f`): `archive/` (`297`), `outputs/` (`77`, including relocated `outputs/calibration-boards/checkerboard_1000x700mm_9x6_grid100mm.pdf`, SHA-256 `eeaf083eeb73b08cf1beb870c3c20957930f98c5348305ac360d24cc584d60cb`), `output/` (`0` tracked, `/output/` gitignored). Tracked files are NEVER moved or deleted by local data cleanup.
+- **Registry V2 dependencies (`79` total = `74` in `runs/` + `5` in `docs/calibration/evidence/`)**: The `74` V2 files in `runs/` consist of **`58` `.json` + `16` `.csv`** (`42,054,940 B` / `40.11 MiB`) across `runs/calibration/` (`73`) and `runs/mer3_7x7_20261012_center_validation/` (`1`); the `5` tracked docs V2 sources reside under `docs/calibration/evidence/<subdir>/` (moved from `experiments/<subdir>/` in `95e657f`). All 74 `runs/` files and their ancestor directories are strictly protected.
 - **ER-16 (`runs/mars65_20261015_apertures/`)**: Entire directory tree protected (`63` files, `3,305,496,796 B` / `3.08 GiB`), containing **`50` Mono8 `.raw` files** (`10` each at `F2.8`, `F4`, `F5.6`, `F8`, `F16`).
 - **Diagnostic summary carve-out (`tmp/lfdisp_causes/summary_pred_old_new.txt`)**: Exact size **`4,425 B`**, cited by `docs/pipeline/asset_contracts.md:77`. Protected when staging the rest of `tmp/lfdisp_causes/`.
 - **`CROSS_REPO_LFDISP_NL` (`10` dirs, `26,083,490,628 B` / `24.29 GiB`, `13,640` files)**: Protected from `SAFE_DELETE`; includes `tmp/lfdisp_nlsynth/p2/dist_final.jpg` (`687,674 B`, sole local copy after Fit1 deletion), 7 `2026-11-29` external PBR/BRDF/mesh downloads (`dl_pbrt`, `dl_objaverse`, `dl_merl`, `mt_ext`, `dl_rii`, `dl_pb`, `dl_meta`), `tmp/mla13_artifact_ft_review`, and `tmp/nl_render_takeover`.
