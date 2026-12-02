@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AS5048A · 轴端编码器</title>
+<style>
+:root { color-scheme:dark; --bg:#10191e; --panel:#17252d; --border:#37505c; --text:#ebf3f4; --muted:#acc0c9; --accent:#8ce0d5; --gold:#ffd080; font:15px/1.55 "Inter","Microsoft YaHei UI",sans-serif }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text) }
+main { max-width:1440px; margin:auto; padding:26px clamp(12px,3vw,36px) }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(23px,3.6vw,39px); line-height:1.18; letter-spacing:-.025em }
+h2 { font-size:16px }
+p { color:var(--muted) }
+header p { margin-top:6px }
+button,input { font:inherit }
+button { background:#1b2c35; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:6px 10px; min-height:36px; cursor:pointer }
+button:hover { background:#29404b }
+button[aria-pressed=true] { background:#294c4f; color:#c1fff4; border-color:#578682 }
+button:focus-visible,input:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+input[type=range] { width:clamp(90px,17vw,190px); accent-color:var(--accent) }
+output { min-width:4ch; font-variant-numeric:tabular-nums }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:11px; background:var(--panel) }
+.controls label { display:flex; align-items:center; gap:6px }
+.controls .group { display:flex; flex-wrap:wrap; gap:5px }
+.shell { border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-top:17px }
+.split { display:grid; grid-template-columns:minmax(0,1fr) 296px }
+#stage { position:relative; height:clamp(400px,56vh,650px); overflow:hidden; background:radial-gradient(ellipse at 47% 42%,#293e49,#172832 68%,#15232a) }
+#stage canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab }
+#stage canvas:active { cursor:grabbing }
+#labels { position:absolute; inset:0; pointer-events:none }
+#labels .lead { stroke:#bfd3d7; stroke-width:1; opacity:.8 }
+.tag { position:absolute; transform:translate(-50%,-50%); font-size:12px; white-space:nowrap; padding:2px 7px; color:var(--text); background:#17262e; border:1px solid var(--border); border-radius:4px; pointer-events:auto }
+.tag.active { color:var(--gold); border-color:#977849 }
+.hint { position:absolute; color:var(--muted); font-size:12px; pointer-events:none }
+#orbit-hint { top:9px; left:12px }
+#gap-hint { bottom:9px; left:12px }
+aside { border-left:1px solid var(--border); padding:14px; background:#122029; min-width:0 }
+#dial { display:block; width:100%; height:208px }
+.readout { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:5px 0 11px }
+.readout span { color:var(--muted); font-size:12px }
+.readout b { display:block; color:var(--gold); font-size:23px; font-variant-numeric:tabular-nums }
+aside button { width:100% }
+aside p { font-size:13px; margin-top:9px }
+#angle-control { border-top:1px solid var(--border) }
+#angle-control input { width:clamp(120px,33vw,350px) }
+.parts { border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--panel) }
+.parts div { padding:13px; min-width:0 }
+.parts div+div { border-left:1px solid var(--border) }
+.parts h2 { margin-bottom:3px }
+.parts p { font-size:13px }
+.parts div.active { box-shadow:inset 0 2px var(--gold) }
+footer { font-size:13px; margin-top:11px }
+#error { color:#ffb6a7; padding:8px 0 }
+[hidden] { display:none!important }
+@media(max-width:790px) {
+ .split { grid-template-columns:1fr }
+ aside { border-left:0; border-top:1px solid var(--border) }
+ #stage { height:clamp(330px,48vh,490px) }
+ #dial { height:180px }
+ .parts { grid-template-columns:1fr 1fr }
+ .parts div:nth-child(n+3) { border-top:1px solid var(--border) }
+ .parts div:nth-child(3) { border-left:0 }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>AS5048A 轴端编码器</h1>
+  <p>V7 变焦侧 · 轴端磁铁跟着转，编码器小板固定在 C5 上。</p>
+</header>
+<div class="shell">
+  <div class="controls" aria-label="装配状态和观察方向">
+    <div class="group">
+      <button type="button" id="together" aria-pressed="false">装好</button>
+      <button type="button" id="apart" aria-pressed="true">拉开看</button>
+    </div>
+    <label>分离量 <input id="spread" type="range" min="0" max="100" value="100"></label>
+    <div class="group">
+      <button type="button" id="iso">斜看</button>
+      <button type="button" id="side">侧视</button>
+      <button type="button" id="face">看芯片正面</button>
+    </div>
+  </div>
+  <div class="split">
+    <div id="stage">
+      <div id="labels">
+        <svg width="100%" height="100%" aria-hidden="true"></svg>
+      </div>
+      <div class="hint" id="orbit-hint">拖动旋转 · 滚轮缩放</div>
+      <div class="hint" id="gap-hint">拉开状态 · 实装气隙约 1.2 mm</div>
+    </div>
+    <aside>
+      <h2>从芯片方向看磁铁</h2>
+      <canvas id="dial" role="img" aria-label="径向磁铁的 N 极和 S 极随轴旋转，四个霍尔感应位置保持固定"></canvas>
+      <div class="readout" aria-label="模拟读数">
+        <div><span>读到的角度</span><b id="reading"></b></div>
+        <div><span>SPI 原始码</span><b id="raw"></b></div>
+      </div>
+      <button type="button" id="power">模拟断电</button>
+      <p id="read-note">磁铁的 N、S 极在圆片的两侧。霍尔元件感应磁场方向，算出轴当前的单圈角度。</p>
+    </aside>
+  </div>
+  <div class="controls" id="angle-control">
+    <label for="angle">转动光轴</label>
+    <input id="angle" type="range" min="0" max="359.9" step=".1" value="35">
+    <output id="shaft-angle" for="angle"></output>
+  </div>
+  <div class="parts" aria-label="零件与安装关系">
+    <div data-part="shaft"><h2>光轴</h2><p>银色轴从黄色 50T 齿轮伸出。磁铁粘在露出来的轴端。</p></div>
+    <div data-part="magnet"><h2>轴端磁铁</h2><p>Ø6 × 2.5 mm 径向充磁圆片，居中平贴轴端，和轴一起转。</p></div>
+    <div data-part="chip"><h2>AS5048A 芯片</h2><p>绿板磁铁侧的黑色方块。芯片中心、磁铁中心和光轴在同一条线上。</p></div>
+    <div data-part="bridge"><h2>C5 桥盖</h2><p>青色打印件。桥盖固定在 C2 上，绿板用螺钉装在桥盖前面。</p></div>
+  </div>
+</div>
+<p id="error" role="alert" hidden></p>
+<footer><p>C5 使用 V7 STL。电路板、芯片和光轴局部为装配示意。1.2 mm 是磁铁端面到芯片表面的名义气隙。</p></footer>
+</main>
+<script>/* THREE */</script>
+<script>/* BRIDGE */</script>
+<script>
+const $ = id => document.getElementById(id);
+const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+const gap = 1.2;
+const projected = V();
+const state = { spread:1, angle:35, powered:true, part:'chip' };
+const scene = new THREE.Scene();
+const shaft = new THREE.Group();
+const magnet = new THREE.Group();
+const pcb = new THREE.Group();
+const bridge = new THREE.Group();
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,700);
+const view = V(1,.48,-.48).normalize();
+const tags = [];
+const parts = new Map([
+  ['shaft',shaft], ['magnet',magnet], ['chip',pcb], ['bridge',bridge]
+]);
+let renderer, width=0, height=0, zoom=1;
+
+function paint(color, extra={}) {
+  return new THREE.MeshStandardMaterial({color,roughness:.62,metalness:.07,...extra});
+}
+function add(group, geometry, material, x=0,y=0,z=0) {
+  const mesh = new THREE.Mesh(geometry,material);
+  mesh.position.set(x,y,z);
+  group.add(mesh);
+  return mesh;
+}
+const box = (group,w,h,d,material,x,y,z) => add(group,new THREE.BoxGeometry(w,h,d),material,x,y,z);
+function ring(group,outer,inner,depth,material,z,teeth=0) {
+  const outline = new THREE.Shape();
+  const count = teeth ? 4*teeth : 64;
+  for(let i=0;i<count;i++) {
+    const a=i*2*Math.PI/count;
+    const r=teeth&&i%4!==1&&i%4!==2?outer-1.6:outer;
+    const x=r*Math.cos(a), y=r*Math.sin(a);
+    if(i===0) outline.moveTo(x,y); else outline.lineTo(x,y);
+  }
+  outline.closePath();
+  if(inner>0) {
+    const hole = new THREE.Path();
+    hole.absarc(0,0,inner,0,2*Math.PI,true);
+    outline.holes.push(hole);
+  }
+  const geometry = new THREE.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:32});
+  geometry.translate(0,0,-depth/2);
+  return add(group,geometry,material,0,0,z);
+}
+function line(vertices, color, dashed=false) {
+  const Material = dashed ? THREE.LineDashedMaterial : THREE.LineBasicMaterial;
+  const material = new Material(dashed ? {color,dashSize:1.2,gapSize:.9} : {color});
+  const item = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vertices),material);
+  item.computeLineDistances();
+  return item;
+}
+async function bridgeGeometry() {
+  const compressed = Uint8Array.from(atob(BRIDGE.compressed), c=>c.charCodeAt(0));
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const view = new DataView(await new Response(stream).arrayBuffer());
+  const count = view.getUint32(80,true);
+  const xyz = new Float32Array(count*9);
+  for(let face=0;face<count;face++) {
+    for(let i=0;i<9;i++) xyz[face*9+i]=view.getFloat32(96+face*50+i*4,true);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+  geometry.computeVertexNormals();
+  geometry.applyMatrix4(new THREE.Matrix4().set(...BRIDGE.matrix));
+  geometry.translate(-67.2,0,-160);
+  return geometry;
+}
+async function makeParts() {
+  const silver=paint(0xc0ccd7);
+  const brass=paint(0xb99a5a);
+  const board=paint(0x27735f);
+  const shaftCylinder=add(shaft,new THREE.CylinderGeometry(3,3,27,48),silver,0,0,-16);
+  shaftCylinder.rotation.x=Math.PI/2;
+  box(shaft,.48,.65,14,paint(0x3d8d97),2.93,0,-18.5);
+  ring(shaft,20.8,3,5,brass,-6.5,50);
+  ring(shaft,13,3,8.5,brass,-13.25);
+  for(const [index,color] of [0xd35d5d,0x407ac7].entries()) {
+    const shape = new THREE.CylinderGeometry(3,3,2.5,36,1,false,index*Math.PI,Math.PI);
+    add(magnet,shape,paint(color),0,0,-1.25).rotation.x=Math.PI/2;
+  }
+  const bridgeMaterial=paint(0x54aab2,{transparent:true,opacity:.78,depthWrite:false});
+  add(bridge,await bridgeGeometry(),bridgeMaterial);
+
+  const shape=new THREE.Shape();
+  shape.moveTo(-12,-12); shape.lineTo(12,-12); shape.lineTo(12,12); shape.lineTo(-12,12); shape.closePath();
+  for(const x of [-8.5,8.5]) for(const y of [-8.5,8.5]) {
+    const hole=new THREE.Path();
+    hole.absarc(x,y,1.15,0,2*Math.PI,true); shape.holes.push(hole);
+  }
+  add(pcb,new THREE.ExtrudeGeometry(shape,{depth:1.6,bevelEnabled:false}),board,0,0,4);
+  const dark=paint(0x141c22);
+  box(pcb,5.6,5.2,4-gap,dark,0,0,(4+gap)/2);
+  const tin=paint(0xc8d2d7);
+  for(let i=0;i<7;i++) {
+    const y=(i-3)*.68;
+    for(const x of [-3.05,3.05]) box(pcb,.8,.29,.12,tin,x,y,3.96);
+  }
+  const gold=paint(0xe5bb61);
+  box(pcb,16.5,3,1.6,dark,0,8.2,6.2);
+  for(let i=0;i<6;i++) box(pcb,.62,.7,4.5,gold,(i-2.5)*2.54,8.2,8.1);
+  for(const [id,object] of parts) {
+    object.userData.part=id;
+    scene.add(object);
+  }
+}
+
+const axis = line([V(0,0,-29),V(0,0,48)],0x97b9c6,true);
+const ruler = new THREE.Group();
+const measureX = 4.6;
+ruler.add(
+  line([V(3.05,0,0),V(5.2,0,0)],0xffcf78),
+  line([V(3.05,0,gap),V(5.2,0,gap)],0xffcf78),
+  line([V(measureX,0,0),V(measureX,0,gap)],0xffcf78)
+);
+scene.add(axis,ruler);
+
+const labels=[
+  ['shaft','光轴',V(0,0,-25),[-23,113]],
+  ['magnet','轴端磁铁',V(0,0,-1.25),[-16,-100]],
+  ['chip','芯片朝向磁铁',V(0,0,gap),[20,98]],
+  ['bridge','C5 桥盖',V(24,0,-1),[10,-82]]
+];
+function setupLabels() {
+  const svg=$('labels').querySelector('svg');
+  for(const [id,title,point,offset] of labels) {
+    const leader=document.createElementNS('http://www.w3.org/2000/svg','line');
+    leader.setAttribute('class','lead');
+    svg.append(leader);
+    const tag=document.createElement('button');
+    tag.type='button'; tag.className='tag'; tag.textContent=title;
+    tag.dataset.id=id;
+    tag.onclick=()=>select(id);
+    $('labels').append(tag);
+    tags.push({id,point,offset,leader,tag});
+  }
+}
+function updateLabels() {
+  for(const {id,point,offset,leader,tag} of tags) {
+    const anchor=parts.get(id).localToWorld(point.clone());
+    projected.copy(anchor).project(camera);
+    const x=(projected.x+1)*width/2;
+    const y=(1-projected.y)*height/2;
+    const tx=Math.max(54,Math.min(width-54,x+offset[0]));
+    const ty=Math.max(40,Math.min(height-48,y+offset[1]));
+    const hidden=x<-5||x>width+5||y<-5||y>height+5;
+    tag.hidden=hidden;
+    leader.style.display=hidden?'none':'';
+    tag.style.left=tx+'px'; tag.style.top=ty+'px';
+    leader.setAttribute('x1',x); leader.setAttribute('y1',y);
+    leader.setAttribute('x2',tx); leader.setAttribute('y2',ty);
+    tag.classList.toggle('active',state.part===id);
+  }
+}
+function draw() {
+  if(!width||!height) return;
+  renderer.render(scene,camera);
+  $('stage').dataset.triangles=renderer.info.render.triangles;
+  updateLabels();
+}
+function frame() {
+  width=$('stage').clientWidth; height=$('stage').clientHeight;
+  if(!width||!height) return;
+  renderer.setSize(width,height,false);
+  const bounds=new THREE.Box3();
+  for(const part of parts.values()) bounds.expandByObject(part);
+  const center=bounds.getCenter(V());
+  camera.position.copy(center).addScaledVector(view,190);
+  camera.lookAt(center);
+  camera.updateMatrixWorld();
+  const aligned=new THREE.Box3();
+  for(const x of [bounds.min.x,bounds.max.x]) {
+    for(const y of [bounds.min.y,bounds.max.y]) {
+      for(const z of [bounds.min.z,bounds.max.z]) {
+        aligned.expandByPoint(V(x,y,z).applyMatrix4(camera.matrixWorldInverse));
+      }
+    }
+  }
+  const extent=aligned.getSize(V()), mid=aligned.getCenter(V());
+  const aspect=width/height;
+  const h=Math.max(extent.y/2,extent.x/(2*aspect))*1.17/zoom;
+  camera.left=mid.x-h*aspect; camera.right=mid.x+h*aspect;
+  camera.bottom=mid.y-h; camera.top=mid.y+h;
+  camera.updateProjectionMatrix();
+  draw();
+}
+function select(id) {
+  state.part=id;
+  for(const entry of document.querySelectorAll('[data-part]')) {
+    entry.classList.toggle('active',entry.dataset.part===id);
+  }
+  draw();
+}
+function setSpread(value) {
+  state.spread=value/100;
+  $('spread').value=value;
+  $('together').setAttribute('aria-pressed',String(value===0));
+  $('apart').setAttribute('aria-pressed',String(value===100));
+  shaft.position.z=-4*state.spread;
+  magnet.position.z=4*state.spread;
+  bridge.position.y=-17*state.spread;
+  pcb.position.z=34*state.spread;
+  bridge.children[0].material.opacity=.17+.61*state.spread;
+  axis.visible=value!==0;
+  ruler.visible=value===0;
+  $('gap-hint').textContent=value===0?'名义气隙 · 磁铁端面到芯片表面约 1.2 mm':'沿轴拉开 · 电路板内侧的芯片面朝磁铁';
+  frame();
+}
+
+function dial() {
+  const canvas=$('dial');
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h) return;
+  const scale=Math.min(devicePixelRatio,2);
+  canvas.width=Math.round(w*scale);
+  canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const x=w/2,y=h*.49,r=Math.min(58,h*.29);
+  const a=state.angle*Math.PI/180;
+  for(const [index,color] of ['#c65960','#386db3'].entries()) {
+    const start=a-Math.PI/2+index*Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.arc(x,y,r,start,start+Math.PI);
+    ctx.closePath();
+    ctx.fillStyle=color; ctx.fill();
+  }
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='bold 15px Inter, sans-serif';
+  ctx.fillStyle='#fff4e7';
+  for(const [label,direction] of [['N',a],['S',a+Math.PI]]) {
+    ctx.fillText(label,x+Math.cos(direction)*r*.70,y+Math.sin(direction)*r*.70);
+  }
+  ctx.beginPath();
+  ctx.moveTo(x-Math.cos(a)*r*.4,y-Math.sin(a)*r*.4);
+  const tx=x+Math.cos(a)*r*.43,ty=y+Math.sin(a)*r*.43;
+  ctx.lineTo(tx,ty);
+  ctx.lineTo(tx-7*Math.cos(a+.5),ty-7*Math.sin(a+.5));
+  ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-7*Math.cos(a-.5),ty-7*Math.sin(a-.5));
+  ctx.strokeStyle='#fff1c7'; ctx.lineWidth=2; ctx.stroke();
+  for(let i=0;i<4;i++) {
+    const q=i*Math.PI/2+Math.PI/4;
+    ctx.beginPath();
+    ctx.arc(x+Math.cos(q)*(r+15),y+Math.sin(q)*(r+15),4.4,0,Math.PI*2);
+    ctx.fillStyle=state.powered?'#8ce0d5':'#536573';
+    ctx.fill();
+  }
+  ctx.fillStyle='#acc0c9'; ctx.font='12px "Microsoft YaHei UI", sans-serif';
+  ctx.fillText('霍尔感应位置固定 · 示意',x,Math.min(h-9,y+r+34));
+}
+function updateAngle() {
+  state.angle=Number($('angle').value);
+  const a=-state.angle*Math.PI/180;
+  shaft.rotation.z=a; magnet.rotation.z=a;
+  $('shaft-angle').textContent=state.angle.toFixed(1)+'°';
+  $('reading').textContent=state.powered?state.angle.toFixed(1)+'°':'—';
+  $('raw').textContent=state.powered?Math.floor(state.angle*16384/360):'—';
+  dial();
+  draw();
+}
+
+function setupOrbit() {
+  const canvas=renderer.domElement;
+  let last=null;
+  canvas.addEventListener('pointerdown',e=>{
+    last={x:e.clientX,y:e.clientY,dragged:false};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!last) return;
+    const dx=e.clientX-last.x, dy=e.clientY-last.y;
+    if(!dx&&!dy) return;
+    last={x:e.clientX,y:e.clientY,dragged:true};
+    const angles=new THREE.Spherical().setFromVector3(view);
+    angles.theta-=dx*.008;
+    angles.phi=Math.min(Math.PI-.04,Math.max(.04,angles.phi-dy*.008));
+    view.setFromSpherical(angles);
+    frame();
+  });
+  canvas.addEventListener('pointercancel',()=>{last=null;});
+  canvas.addEventListener('pointerup',e=>{
+    if(!last) return;
+    const dragged=last.dragged;
+    last=null;
+    if(dragged) return;
+    const r=canvas.getBoundingClientRect();
+    const mouse=new THREE.Vector2((e.clientX-r.x)*2/width-1,1-(e.clientY-r.y)*2/height);
+    const ray=new THREE.Raycaster();
+    ray.setFromCamera(mouse,camera);
+    const hit=ray.intersectObjects([...parts.values()],true)[0];
+    if(!hit) return;
+    select(hit.object.parent.userData.part);
+  });
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    zoom=Math.min(4,Math.max(.65,zoom*Math.exp(-e.deltaY*.0017)));
+    frame();
+  },{passive:false});
+}
+function direction(x,y,z) {
+  view.set(x,y,z).normalize();
+  zoom=1;
+  frame();
+}
+async function start() {
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+  renderer.domElement.setAttribute('aria-label','可旋转的轴端磁铁、C5 桥盖和编码器小板');
+  $('stage').prepend(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xddefff,0x7494a6,2.25));
+  const light=new THREE.DirectionalLight(0xffeed4,2.2);
+  light.position.set(45,65,-45); scene.add(light);
+  await makeParts();
+  setupLabels();
+  setupOrbit();
+  $('spread').oninput=e=>setSpread(Number(e.target.value));
+  $('together').onclick=()=>{setSpread(0);direction(1,.11,-.10);};
+  $('apart').onclick=()=>{setSpread(100);direction(1,.48,-.48);};
+  $('iso').onclick=()=>direction(1,.48,-.48);
+  $('side').onclick=()=>direction(1,0,0);
+  $('face').onclick=()=>{setSpread(100);direction(.51,.19,-1);select('chip');};
+  $('angle').oninput=updateAngle;
+  $('power').onclick=()=>{
+    state.powered=!state.powered;
+    $('power').textContent=state.powered?'模拟断电':'恢复供电';
+    $('read-note').textContent=state.powered
+      ?'上电后，芯片按此刻的磁场方向读出当前角度。'
+      :'断电期间读数暂停。转动光轴，再按「恢复供电」。';
+    updateAngle();
+  };
+  new ResizeObserver(frame).observe($('stage'));
+  new ResizeObserver(dial).observe($('dial'));
+  setSpread(100);
+  select('chip');
+  updateAngle();
+  document.documentElement.dataset.ready='true';
+}
+start().catch(error=>{
+  $('error').textContent='模型加载失败。'+error.message;
+  $('error').hidden=false;
+  document.documentElement.dataset.ready='error';
+  console.error(error);
+});
+</script>
+</body>
+</html>

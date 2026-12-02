@@ -1,0 +1,1224 @@
+<!doctype html>
+<!-- V7.2 Simplified High-Leverage Step-by-Step 3D Assembly Viewer (9 STLs, Zero Narrow Nut Slots) -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nikon 70-200 + MARS-6500 V7.2 简化版顺序装配 3D 查看器</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--background,#0f161b);color:var(--foreground,#edf3f5);font:14px/1.55 "Microsoft YaHei UI","Inter",system-ui,sans-serif}
+  button,input{font:inherit;color:inherit}
+  .wrap{max-width:1680px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}
+  .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--card,#162129);border:1px solid var(--border,#2d3f4a);border-radius:10px}
+  .title-main{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+  .title-sub{font-size:12px;color:var(--muted-foreground,#9ab0bc)}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border,#2d3f4a)}
+  .badge-s1{background:#213a31;color:#8be2b8;border-color:#356956}
+  .badge-s2{background:#233548;color:#8cc8ff;border-color:#3a5f82}
+  .stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  @media(max-width:1100px){.stepper{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .step-pill{text-align:left;padding:6px 8px;border-radius:8px;border:1px solid var(--border,#2d3f4a);background:var(--card,#162129);cursor:pointer;transition:background .15s,border-color .15s}
+  .step-pill:hover{background:#1f2f39}
+  .step-pill.done{border-color:#355d53}
+  .step-pill.active{background:#233b47;border-color:#5ec4d4;box-shadow:0 0 0 1px #5ec4d4 inset}
+  .step-pill .sp-num{font-size:11px;color:var(--muted-foreground,#8ca4b0);display:flex;justify-content:space-between;gap:4px}
+  .step-pill.active .sp-num{color:#7de0ee}
+  .step-pill .sp-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .main-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:stretch}
+  @media(max-width:1080px){.main-grid{grid-template-columns:1fr}}
+  .stage-card{display:flex;flex-direction:column;background:var(--card,#162129);border:1px solid var(--border,#2d3f4a);border-radius:10px;overflow:hidden}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border,#2d3f4a);font-size:12px}
+  .btn{padding:5px 10px;border-radius:6px;border:1px solid var(--border,#364a56);background:transparent;cursor:pointer;font-size:12px}
+  .btn:hover{background:#243540}
+  .btn-pri{background:#1d5e6e;border-color:#4ba8be;color:#f2fcff;font-weight:600}
+  .btn-pri:hover{background:#247386}
+  .chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--muted-foreground,#b8cad3)}
+  .chk input{accent-color:#5ec4d4;cursor:pointer}
+  #canvas-host{position:relative;height:clamp(500px,64vh,740px);background:radial-gradient(ellipse at 50% 45%,#223440 0%,#152129 66%,#10191f 100%);overflow:hidden}
+  #canvas-host canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  #canvas-host canvas:active{cursor:grabbing}
+  .hud-top-left{position:absolute;left:12px;top:10px;padding:6px 10px;border-radius:7px;background:rgba(16,25,31,0.78);border:1px solid rgba(94,196,212,0.35);font-size:12px;pointer-events:none;max-width:65%}
+  .hud-bot-left{position:absolute;left:12px;bottom:10px;padding:4px 9px;border-radius:6px;background:rgba(16,25,31,0.72);font-size:11px;color:#b2c4cd;pointer-events:none}
+  .hud-bot-right{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .hud-legend{position:absolute;right:12px;top:10px;padding:6px 9px;border-radius:7px;background:rgba(16,25,31,0.76);border:1px solid rgba(255,255,255,0.12);font-size:11px;color:#c7d7df;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+  .lg-row{display:flex;align-items:center;gap:6px}
+  .lg-dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .animbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:9px 12px;border-top:1px solid var(--border,#2d3f4a);font-size:12px}
+  .animbar input[type=range]{accent-color:#5ec4d4;width:165px;vertical-align:middle}
+  .inspector{display:flex;flex-direction:column;gap:10px;background:var(--card,#162129);border:1px solid var(--border,#2d3f4a);border-radius:10px;padding:14px;max-height:clamp(580px,74vh,820px);overflow-y:auto}
+  .ins-sec{border-top:1px solid var(--border,#2d3f4a);padding-top:10px}
+  .ins-h3{font-size:13px;font-weight:700;color:#ffd08a;margin:0 0 6px}
+  .ins-ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted-foreground,#c6d4dc)}
+  .ins-ul li b{color:var(--foreground,#f4f8fa)}
+  .warn-box{padding:8px 10px;border-radius:7px;background:#2a2216;border:1px solid #755628;font-size:12px;color:#f5d59c}
+  .ok-box{padding:8px 10px;border-radius:7px;background:#172a24;border:1px solid #2e6954;font-size:12px;color:#aee6cb}
+  .pick-card{padding:8px 10px;border-radius:7px;background:#1c2b34;border:1px solid #355262;font-size:12px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="title-main">Nikon 70–200mm f/2.8E FL + MARS-6500 V7.2 简化版顺序装配 3D 查看器</div>
+      <div class="title-sub">9 个免支撑 STL（每件各打 1 个）· 零封闭窄螺母槽 · 全程仅需 L 型内六角与打印指扳手 T1 · 坐标系：F 卡口 (0,0,0)，面包板 Y = −100 mm</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="btn-prev">← 上一步</button>
+      <span class="mono" id="step-counter" style="font-size:13px;font-weight:700">Step 0 (1 / 12)</span>
+      <button type="button" class="btn btn-pri" id="btn-next">下一步 →</button>
+    </div>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+
+  <div class="main-grid">
+    <div class="stage-card">
+      <div class="toolbar">
+        <button type="button" class="btn" id="btn-replay">重播本步装入</button>
+        <label>装入进度 <input type="range" id="rng-anim" min="0" max="100" value="100"> <span class="mono" id="lbl-anim">100%</span></label>
+        <label class="chk"><input type="checkbox" id="chk-ghost">半透明打印件（透视内部）</label>
+        <label class="chk"><input type="checkbox" id="chk-tools" checked>显示 L 型扳手 / T1 示意</label>
+        <label class="chk"><input type="checkbox" id="chk-autocam" checked>切步自动对焦特写</label>
+        <label style="margin-left:auto">齿轮试转 <input type="range" id="rng-spin" min="-90" max="90" value="0" style="width:95px"> <span class="mono" id="lbl-spin">0°</span></label>
+      </div>
+
+      <div id="canvas-host">
+        <div class="hud-top-left" id="hud-step-banner">正在解码 9 个 STL 网格...</div>
+        <div class="hud-legend">
+          <div class="lg-row"><span class="lg-dot" style="background:#e6a634"></span>本步前已装好 PLA 件</div>
+          <div class="lg-row"><span class="lg-dot" style="background:#4be0ef"></span>本步正在装入件 / 紧固件</div>
+          <div class="lg-row"><span class="lg-dot" style="background:#54eb9b"></span>L 型内六角 / 打印防转指扳手 T1</div>
+          <div class="lg-row"><span class="lg-dot" style="background:#c69b49"></span>金属硬件（齿轮 / 轴 / 轴承 / 螺丝）</div>
+        </div>
+        <div class="hud-bot-left">左键拖动旋转 · 右键或 Shift+左键平移 · 滚轮缩放 · 点击任意 3D 零件查看尺寸 · 可用键盘 ← / → 切步</div>
+        <div class="hud-bot-right">
+          <button type="button" class="btn" data-cam="focus">本步特写</button>
+          <button type="button" class="btn" data-cam="iso">等轴总览</button>
+          <button type="button" class="btn" data-cam="top">俯视</button>
+          <button type="button" class="btn" data-cam="side">侧视</button>
+          <button type="button" class="btn" data-cam="front">正视</button>
+          <button type="button" class="btn" data-cam="under">底仰视看 C3</button>
+        </div>
+      </div>
+
+      <div class="animbar">
+        <span style="color:var(--muted-foreground,#9ab0bc)">面包板 Z 相位示例：</span>
+        <span class="mono">φ_X = 0（光轴对准中间孔列）· X = ±25, ±50, ±100 · C3 占 Z = 25, 50 · C4 占 Z = −75 · C1L 占 Z = −25 · C1R 占 Z = +50</span>
+      </div>
+    </div>
+
+    <aside class="inspector">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="badge badge-s1" id="ins-phase">阶段 1</span>
+        <span class="mono" style="font-size:12px;color:var(--muted-foreground,#9ab0bc)" id="ins-where">安装位置</span>
+      </div>
+      <h2 id="ins-title" style="margin:0;font-size:17px;font-weight:700">加载中</h2>
+      <p id="ins-summary" style="margin:0;font-size:13px;color:var(--muted-foreground,#c6d4dc)"></p>
+
+      <div class="ins-sec">
+        <div class="ins-h3">1. 本步件号、紧固件与工具</div>
+        <ul class="ins-ul" id="ins-parts"></ul>
+      </div>
+
+      <div class="ins-sec">
+        <div class="ins-h3">2. 两者之间如何装配</div>
+        <ul class="ins-ul" id="ins-how"></ul>
+      </div>
+
+      <div id="ins-alert" class="warn-box"></div>
+
+      <div class="ins-sec">
+        <div class="ins-h3">当前点选零件详情</div>
+        <div class="pick-card" id="ins-pick">在左侧三维画布中点击任意零件、螺钉或扳手查看详细规格。</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>/*__THREE_LIB__*/</script>
+<script>/*__PRINTED_STLS__*/</script>
+<script>
+(() => {
+'use strict';
+if (typeof THREE === 'undefined') {
+  document.getElementById('hud-step-banner').textContent = 'Three.js 未打包进来，无法初始化 3D 画布。';
+  return;
+}
+
+const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
+const el = id => document.getElementById(id);
+const subEase = (p, t0=0, t1=1) => {
+  const u = Math.max(0, Math.min(1, (p - t0) / Math.max(1e-6, t1 - t0)));
+  return 1 - Math.pow(1 - u, 3);
+};
+
+const STEPS = [
+  {
+    id: 0, code: '0', phase: 1, tag: '面包板基准',
+    title: '步骤 0：摆正 25 mm / M6 光学面包板并对齐 X = 0 孔列',
+    where: '基准平台 Y = −100 mm',
+    summary: '先把光学面包板平放稳固。V7.2 所有打印件的 M6 槽已放宽至 6.80 mm、垫圈槽放宽至 17.0 mm，按 25 mm 整数倍列距排布，装配第一步是选定板上一条纵向 M6 孔列作为光轴投影基准线 X = 0。',
+    parts: [
+      '<b>25 mm / M6 光学面包板</b>（图示示意 300 × 360 mm 局部，板厚 12 mm，顶面 Y = −100）',
+      '<b>主装孔列</b>：X = 0（中心基准）、X = ±25（C3 镜头脚座）、X = ±50（C4 后托与 C1 内侧）、X = ±100（C1 外侧）'
+    ],
+    how: [
+      '沿着面包板纵向中心挑一排通长 M6 螺孔作为光轴 X = 0 对中列。',
+      '沿 Z 方向无需挑特定孔位，所有槽口在 X = 0 对中前提下已通过全部 Z 相位 [0, 25) mm 的 Ø16 mm 垫圈完整落座验证。'
+    ],
+    alert: 'V7.2 简化说明：已按普通 0.4 mm PLA 打印机实测精度放宽全部孔径与滑槽，取消所有封闭窄螺母槽、C4 螺柱滚花轮和 C1/C2 侧向顶丝，全套仅 9 个文件各打 1 件。',
+    alertType: 'ok',
+    cam: { theta: 0.72, phi: 0.58, dist: 390, target: [0, -70, 20] }
+  },
+  {
+    id: 1, code: '1', phase: 1, tag: '台下套齿圈',
+    title: '步骤 1：在台下把 2 条 Tilta 无缝齿圈套上镜头',
+    where: '桌面装配（镜头前口推入）',
+    summary: '先把镜头和 MARS-6500 相机卡口对接稳妥，趁还没上支架前，从镜头最前端 Ø88.5 mm 防撞框把两只封闭无缝橡胶齿圈分别滑入对焦环与变焦环中线。',
+    parts: [
+      '<b>相机 + 镜头</b>：MARS-6500-18GTM-TF（85×85）接 AF-S 70–200mm f/2.8E FL',
+      '<b>Tilta TA-FGR-8587</b> × 2 条（85–87 mm 档，m0.8 模数、8 mm 齿宽，Ø95.6 mm 齿顶圆）'
+    ],
+    how: [
+      '第 1 条推过前端防撞胶皮，居中套在 <b>Z = 93.5 mm 对焦环</b>（Ø86.5 mm 橡胶环中央，避开左侧对焦开关窗）。',
+      '第 2 条居中套在 <b>Z = 153.5 mm 变焦环</b>（Ø87.4 mm 粗棱橡胶环中央）。套入后绕一圈按平，避免单边翘起。'
+    ],
+    alert: '到货实测项：70–200 变焦环实测外径 Ø87.4~87.5 mm，略超 TA-FGR-8587 标称上限 87 mm；装机后在 Step 8/9 按整圈最紧啮合点调好中心距再锁紧滑槽。',
+    alertType: 'warn',
+    cam: { theta: 0.85, phi: 0.36, dist: 310, target: [0, 0, 105] }
+  },
+  {
+    id: 2, code: '2', phase: 1, tag: '锁 C3 脚座',
+    title: '步骤 2：台下把 C3 转接座先锁紧到尼康原厂脚座',
+    where: '桌面翻转施工（镜头未落板前）',
+    summary: '尼康原厂脚座底面有两枚朝下开口的 1/4"-20 英制螺孔，落到面包板上之后底部会被挡住。因此在落地前于台下把 C3 向上锁紧到脚座。',
+    parts: [
+      '<b>C3 打印件</b> × 1（76 × 80 × 22.50 mm，底沉孔放宽至 Ø17.0 mm，通孔放宽至 Ø7.0 mm）',
+      '<b>英制杯头螺钉</b>：304 不锈钢 <b>1/4"-20 × 3/4" (19 mm)</b> 或 <b>5/8" (16 mm)</b> × 2 颗（按实测盲孔深选用）',
+      '<b>防蠕变大平垫</b>：<b>6.5 × 16 × 1.5 mm</b> × 2 片（内径必须 ≥6.5 mm 才套得进 6.35 mm 螺杆）',
+      '<b>工具</b>：L 型 <b>3/16" 英制</b>内六角（若改买摄影 1/4"-20 螺丝则用 4 mm 公制 L 型内六角）'
+    ],
+    how: [
+      '先空拧 1/4"-20 进尼康脚座量出可用牙深；C3 沉孔底壁厚 <b>11.30 mm</b> + 1.5 mm 平垫 = 12.80 mm，选 3/4" (19.05 mm) 拧入约 6.25 mm、5/8" (15.88 mm) 拧入约 3.08 mm。',
+      '套上 6.5×16×1.5 大平垫从 C3 底面 Ø17.0 沉孔向上穿过对齐 Z=15 与 Z=45 脚座孔，交叉拧紧。'
+    ],
+    alert: 'L 型扳手提醒：确认手头全套 L 型内六角里是否有英制 3/16"；若只有公制，下单时顺手加一支 3/16" 扳手或改买配 4 mm 内六角孔的 1/4"-20 摄影螺丝。',
+    alertType: 'warn',
+    cam: { theta: 0.78, phi: -0.35, dist: 235, target: [0, 12, 30] }
+  },
+  {
+    id: 3, code: '3', phase: 1, tag: '主镜落板',
+    title: '步骤 3：整组落上光学面包板并锁死 C3 底槽',
+    where: 'X = ±25 mm 列 · Z = 4.3..55.7 覆盖',
+    summary: '把带着相机与 C3 的镜头组竖直放到面包板上，使 C3 两条 X = ±25 mm 宽槽对准预留的 M6 孔列，由上往下穿过 M6×20 与 Ø16 垫圈锁紧。',
+    parts: [
+      '<b>M6×20 杯头内六角</b> × 4 颗（任意 Z 相位左右每侧各 2 颗，例如 Z = 25 与 Z = 50）',
+      '<b>大平垫圈</b>：<b>6.5 × 16 × 1.5 mm</b> × 4 片（轻松落入 17.0 mm 宽沉槽，配 M6×20 入板 6.9 mm）',
+      '<b>工具</b>：<b>5 mm 公制 L 型内六角扳手</b>（上方直入）'
+    ],
+    how: [
+      '先把 4 片 Ø16×1.5 大垫圈平放入 C3 两侧宽 17.0 mm 槽底（Y = −88.4）。',
+      '将镜头沿面包板孔列摆正后，从上方垂直拧入 4 颗 M6×20 对角压紧。此时光轴高度精确位于面包板上 H = 100.0 mm。'
+    ],
+    alert: '检查点：C3 沉台深度 11.6 mm，拧紧后 M6 杯头顶面低于 C3 凸台底端，不会顶到上方尼康脚座金属柄。',
+    alertType: 'ok',
+    cam: { theta: 0.80, phi: 0.42, dist: 310, target: [0, -55, 30] }
+  },
+  {
+    id: 4, code: '4', phase: 1, tag: '滑入 C4 + EVA',
+    title: '步骤 4：滑入一体实心 C4 后托锁板，贴 3 mm EVA 轻托相机并测 VR',
+    where: 'Z = −89..−41 mm · X = ±50 mm 列（0 桥接一体件）',
+    summary: '彻底取消旧版螺柱、滚花轮与浮板。C4 改为高度 54.5 mm 的一体实心底座，顶面天然比相机底（Y = −42.5）低 3.0 mm，直接滑入锁板绝不撬动卡口，最后在顶面贴一条 2~3 mm 自粘 EVA 泡棉轻贴相机底即可。',
+    parts: [
+      '<b>C4 一体实心后托</b> × 1（124 × 48 × 54.5 mm，顶面 Y = −45.5，0 桥接、0 悬垂、0 螺母槽）',
+      '<b>底锁紧固件</b>：M6×20 杯头 × 2 颗 + <b>6.5×16×1.5 大平垫</b> × 2 片（锁 X = ±50, Z = −75）',
+      '<b>缓冲垫</b>：<b>2~3 mm 自粘 EVA 泡棉带</b>（实测空隙若偏大再补贴 0.5~1 mm 卡片或一层 EVA）',
+      '<b>工具</b>：<b>5 mm 公制 L 型内六角扳手</b>（上方直下，距 C4 立柱净空 11 mm）'
+    ],
+    how: [
+      '<b>动作 1 [0~38%]</b>：沿面包板平面把实心 C4 从侧面平行滑进相机壳底正下方对准 X = 0。顶面（−45.5）与相机底（−42.5）间有清晰可见的 <b>3.0 mm 净空缝</b>，推入绝不蹭刮镜头或撬动 F 卡口。',
+      '<b>动作 2 [38~78%]</b>：在 C4 两翼 X = ±50 mm 沉槽放入 Ø16 平垫与 M6×20，用 5 mm L 型内六角从上方直下锁死。',
+      '<b>动作 3 [74~100%]</b>：将 2~3 mm EVA 泡棉垫片贴/塞在 C4 顶面（72×34 mm 大平面），刚好温柔吃住相机重量但肉眼不把 F 卡口向上顶歪即可。',
+      '<b>阶段 1 必做验收（5 分钟断电 VR 测试）</b>：先只打 C3 + C4 装好相机，断电拍棋盘格并轻敲镜筒或俯仰复位复拍，确认 VR 漂移 < 0.05 view px 后再继续阶段 2。'
+    ],
+    alert: '散热与实机公差安全：C4 后沿停在 Z = −89.0 mm（距尾部 TEC 散热鳍片 −112.6 前移 23.6 mm）；即使打印与实测叠加 ±1 mm 误差，3.0 mm 预留缝仍保证滑入无干涉，用廉价 EVA 垫片直接填平。',
+    alertType: 'ok',
+    cam: { theta: -1.12, phi: 0.16, dist: 215, target: [-10, -60, -65] }
+  },
+  {
+    id: 5, code: '5', phase: 2, tag: '先锁 C1 立架',
+    title: '步骤 5：先把左右两侧 C1L / C1R 立架锁到面包板（务必先于挂电机）',
+    where: '−X (对焦 Z∈[−37.5,21.5]) · +X (变焦 Z∈[22.5,81.5])',
+    summary: '左右两只 ZWO EAFN 装到 C2 后会悬挑在 C1 底座螺钉孔正上方挡住内六角通道，因此必须先落板固定 C1。新版 C1 已取消侧顶丝与埋入螺母槽，仅留 4 条 5.6 mm 宽 M5 滑槽与平滑斜筋。',
+    parts: [
+      '<b>C1L（对焦侧 −X）</b> 与 <b>C1R（变焦侧 +X）</b> 各 1 件（75 × 77.5 × 59.0 mm，严格手性不可对调）',
+      '<b>底锁紧固件</b>：M6×20 × 4 颗 + <b>6.5×16×1.5 mm 平垫</b> × 4 片',
+      '<b>工具</b>：<b>5 mm L 型内六角扳手</b>'
+    ],
+    how: [
+      'C1L 摆在 −X 侧（X = −118..−43，正面墙在 Z = +21.5），C1R 摆在 +X 侧（X = +43..+118，正面墙在 Z = +81.5）。检查两侧与 C3 留有 5.0 mm、C1L 与 C4 留有 3.5 mm 间距。',
+      '各放 2 片 Ø16×1.5 平垫穿过 M6×20 锁入 X = ±50, ±100 列（底板 M6 槽已放宽至 6.8 mm，全 Z 相位满承 Ø16 垫圈）。'
+    ],
+    alert: '简化收益：取消侧面顶丝机构后，C1 正面变为无缺口整板 + 平整斜向三角筋，刚度更高、外观平整且无需提前塞防退螺母。',
+    alertType: 'ok',
+    cam: { theta: 0.70, phi: 0.44, dist: 340, target: [0, -55, 30] }
+  },
+  {
+    id: 6, code: '6', phase: 2, tag: '台下装 C2 轴系',
+    title: '步骤 6：台下组装双侧 C2 轴承座、双 626ZZ、光轴、8 mm 限位环与 50T 齿轮',
+    where: '桌面悬停预装（已取消止推销）',
+    summary: '在桌面上把双 626ZZ 轴承、Ø6×60 光轴、MUH Ø12×8 mm 限位环、6×9×1 内圈垫片和 50T 齿轮预装进 C2。新版 C2 取消了中心止推销与 Voron 水平桥，改用 Ø19.30 宽松轴承孔与 43° 自承倒角挡肩。',
+    parts: [
+      '<b>C2L / C2R</b>（59 × 78.75 × 58 mm，全件 0 水平桥接）+ <b>626ZZ 轴承</b> × 4 颗（前 52..58、后 38..44）',
+      '<b>旋转轴系</b>：Ø6×60 mm 光轴 × 2 + <b>MUH Ø6×Ø12×8 mm 限位环</b> × 2 + <b>6×9×1 mm 内圈垫片</b> × 4 + <b>0.8M 50T 黄铜凸台齿轮</b> × 2（轮毂朝内）',
+      '<b>工具</b>：<b>2 mm L 型内六角</b>（锁齿轮顶丝）'
+    ],
+    how: [
+      '<b>轴承落座</b>：从前向后装入前 626ZZ 至 p=52 mm 抵平肩；从后向前装入后 626ZZ 至 p=44 mm 抵住 43° 锥形自承挡肩。孔径名义 Ø19.30 mm 已给普通 0.4 mm PLA 留足缩水余量；若实打略松，在轴承外圈绕 1 圈透明胶带或点 2 滴 502 即可稳固，绝不会胀裂外壳。',
+      '<b>主轴叠装</b>：把 Ø6×60 光轴穿过后 8 mm 限位环、1 片 6×9×1 内圈垫片、后 626ZZ、前 626ZZ、前内圈垫片（凑到前端露出齿轮端面 1.5 mm），套上轮毂朝后（−Z）的 50T 齿轮。',
+      '<b>防夹死游隙</b>：先只拧紧 50T 齿轮轮毂顶丝，8 mm 限位环暂留松动待 Step 7 接完电机再调轻游隙。'
+    ],
+    alert: '内圈垫片提醒：严禁使用外径 >9.5 mm 的普通 M6 垫圈替代 6×9×1 内圈垫片，否则会顶住 626ZZ 金属防尘盖导致卡滞。',
+    alertType: 'warn',
+    cam: { theta: 0.72, phi: 0.34, dist: 230, target: [68, 105, 118] }
+  },
+  {
+    id: 7, code: '7', phase: 2, tag: '对接 EAFN 电机',
+    title: '步骤 7：把 4→6 联轴器与 ZWO EAFN 电机接入 C2 并调好轴向轻游隙',
+    where: '桌面驱动单元合体',
+    summary: '先把 EAFN 原配 4→6 mm 弹性联轴器套入电机 Ø4 D 型出轴，紧贴 C2 后端耳板锁好两颗 M4 螺钉（孔径已放宽至 Ø4.7 mm），再通过 C2 顶部敞开窗锁紧联轴器 Ø6 端与 8 mm 限位环顶丝。',
+    parts: [
+      '<b>ZWO EAFN</b> × 2 台 + <b>原配 4→6 mm 弹性联轴器</b> × 2 只',
+      '<b>紧固件</b>：M4×10（或原盒自带 M4×8）× 4 颗 + <b>4×9×0.8 平垫</b> × 4 片',
+      '<b>工具</b>：长端 <b>3 mm L 型内六角</b>（锁 M4）+ <b>2 mm L 型内六角</b>（从顶部敞开窗垂直锁顶丝）'
+    ],
+    how: [
+      '把 4→6 mm 联轴器先装在电机 Ø4 出轴（顶丝对准 D 型扁位）留约 0.5 mm 端面隙，用 2 mm L 型内六角锁好电机端顶丝。',
+      '把 EAFN 对准 C2 背面，正前方用长臂 3 mm L 型内六角穿入 C2 通孔拧紧 M4×10 + 4×9 平垫（Type-C 插口朝向背离镜头外侧）。',
+      '光轴后端伸入联轴器 Ø6 孔 12 mm 后从顶部窗锁紧联轴器 Ø6 端顶丝；轻扶 8 mm 限位环压着 6×9×1 垫片抵向后轴承，保留 <b>0.1~0.2 mm 极轻轴向游隙</b>（手拨齿轮顺滑无阻）后锁紧限位环顶丝。'
+    ],
+    alert: '限位环空间核查：联轴器前端约在 z_p = 28 mm，后轴承在 38 mm，扣除 8 mm 环 + 1 mm 垫片后剩约 1 mm 间隙；若实购联轴器偏长 1~2 mm，在 M4 螺钉与 EAFN 前板之间各垫 1~2 片 M4 垫片后移电机即可。',
+    alertType: 'ok',
+    cam: { theta: 0.65, phi: 0.48, dist: 230, target: [68, 105, 86] }
+  },
+  {
+    id: 8, code: '8', phase: 2, tag: '装对焦模组 (−X)',
+    title: '步骤 8：对焦侧驱动模组上台与 Tilta 对焦齿圈啮合并锁紧 4 颗 M5×35',
+    where: '−X 侧 C1L ↔ C2L （Z_gear = 93.5）',
+    summary: '把组装好的 C2L 对焦驱动模组贴上 C1L，穿好 4 颗 M5×35 与 8 片 Ø12 平垫，水平推近镜头使 50T 齿轮与 Tilta 橡胶齿圈顺滑轻贴，再用打印指扳手 T1 捏住背面 M5 螺母、正面 4 mm L 型内六角交错锁死。',
+    parts: [
+      '<b>对焦侧总成</b>（C2L + EAFN + 轴系 + 50T 齿轮），50T 中心对准 Z = 93.5 mm、X_shaft ∈ [−74, −62]（名义 −67.2 mm）',
+      '<b>夹紧联接</b>：<b>M5×35 杯头</b> × 4 颗 + <b>5×12×1.0 平垫</b> × 8 片（正反各一）+ M5 螺母 × 4',
+      '<b>工具</b>：前方 <b>4 mm L 型内六角</b> + 后方打印 <b>T1 8.50 mm 防转指扳手</b>（带首层倒角，免金属开口扳手）'
+    ],
+    how: [
+      '把 C2L 贴合到 C1L 正面（Z = +21.5 mm），C1L 顶沿（Y = −22.5）比上方 EAFN 底面（Y = −20.5）低 <b>2.00 mm</b>，完全不顶电机。',
+      '从正面穿入 4 颗 M5×35 + 前后共 8 片 Ø12 平垫，背面旋上 M5 螺母保持微松，方便水平滑移调节中心距。',
+      '边手转 50T 齿轮边把 C2L 往镜头方向轻轻推近，找到整圈手动试转最紧点依然顺滑无发卡的位置。',
+      '用 <b>T1</b>（5.8 mm 侧滑开口端）从背面卡住 M5 螺母防转，正面用 <b>4 mm L 型内六角</b>对角锁死 4 颗 M5×35。'
+    ],
+    alert: '力学说明：驱动镜头环的齿轮径向分离推力仅约 3~4 N，4 颗 M5×35 加双侧钢垫圈锁紧后的静摩擦力超过 750 N（即使按 50% 蠕变折减仍超 200 倍安全系数），因此已彻底砍掉多余的侧面防退顶丝。',
+    alertType: 'ok',
+    cam: { theta: -0.78, phi: 0.36, dist: 240, target: [-72, -10, 48] }
+  },
+  {
+    id: 9, code: '9', phase: 2, tag: '装变焦模组 (+X)',
+    title: '步骤 9：变焦侧驱动模组上台与 Tilta 变焦齿圈啮合并锁紧 4 颗 M5×35',
+    where: '+X 侧 C1R ↔ C2R （Z_gear = 153.5）',
+    summary: '对称在右侧（+X）安装变焦侧 C2R 驱动模组，操作与 Step 8 完全一致。至此两路步进电机均已通电可控，可先跑一轮全焦段电动变焦/对焦顺畅度验证（可用上方“齿轮试转”滑块预览啮合）。',
+    parts: [
+      '<b>变焦侧总成</b>（C2R + EAFN + 轴系 + 50T 齿轮），50T 中心对准 Z = 153.5 mm、X_shaft ∈ [62, 74]（名义 +67.2 mm）',
+      '<b>夹紧联接</b>：<b>M5×35 杯头</b> × 4 + <b>5×12×1.0 平垫</b> × 8 + M5 螺母 × 4',
+      '<b>工具</b>：<b>4 mm L 型内六角</b> + 背面 <b>T1 8.50 mm 指扳手</b>防转'
+    ],
+    how: [
+      '将 C2R 贴合 C1R 正面（Z = +81.5），穿好 4 套 M5×35 与 Ø12 平垫保持预紧；微推向镜头使 50T 对准 Z = 153.5 变焦齿圈顺滑啮合。',
+      '转动变焦环核实全行程最紧位置无顶齿后，用 <b>T1</b> 背面托住 M5 螺母配合正面 <b>4 mm L 型内六角</b>对角锁死 4 颗 M5×35 与 C1R 底座 M6×20。'
+    ],
+    alert: '接线留空检查：ZWO EAFN 尾端 Type-C 插口中心距离相机侧面约 26 mm，理线时先沿 −Z 顺出再向后自然弯曲。',
+    alertType: 'ok',
+    cam: { theta: 0.78, phi: 0.36, dist: 240, target: [72, -10, 108] }
+  },
+  {
+    id: 10, code: '10', phase: 2, tag: '粘径向磁铁',
+    title: '步骤 10：在双光轴前端露出端面中心平粘 Ø6 × 2.5 mm 径向充磁磁铁',
+    where: '光轴前端面 G + 4.0 mm → 磁铁端面 G + 6.5 mm',
+    summary: '在扣上 C5 桥盖前，用酒精清洁两根 Ø6×60 光轴前端露出齿轮的 1.5 mm 端面，点少许乐泰 401/502 快干胶把两颗径向充磁 N52 磁铁同轴平粘上去。',
+    parts: [
+      '<b>径向充磁 N52 圆柱磁铁</b> × 2 颗（尺寸 Ø6.0 × 2.5 mm，N/S 极在直径左右两侧）',
+      '<b>胶黏剂</b>：乐泰 401 / 502 快干胶或结构胶少许（只涂轴端面，勿溢出粘住前轴承防尘盖）'
+    ],
+    how: [
+      '两颗磁铁互靠确认是侧吸翻转（径向充磁），普通两面平吸的轴向磁铁无法给 AS5048A 测角。',
+      '光轴端面脱脂擦净后同心压实 30 秒固化，粘完手转一圈目视磁铁无明显偏摆。'
+    ],
+    alert: '实物兼容性提示：已拍光轴为 45# 镀铬钢，正式磁编码器闭环请优先换上无磁黄铜 50T 齿轮，并实测 AS5048A 磁场强度与角度线性度。',
+    alertType: 'warn',
+    cam: { theta: 0.55, phi: 0.25, dist: 165, target: [67, 0, 154] }
+  },
+  {
+    id: 11, code: '11', phase: 2, tag: '扣 C5 与编码器',
+    title: '步骤 11：把 M3 螺母放进 C2 敞口窗，直拧 M3×40 装上 C5 桥盖与编码器',
+    where: 'C2 前端面 Z = G − 14.0 → 芯片名义气隙 1.2 mm',
+    summary: '新版 C5 砍掉了难打印的深沉孔与桥接层，改为 2 层直通 Ø3.6 孔；C2 外侧也把窄槽放大成 6.2 × 10.4 mm 敞口手指窗（41° 自承顶，零桥接）。手指捏着 M3 螺母放进侧窗，从 C5 平整正面直拧 M3×40 + Ø7 平垫即可锁紧。',
+    parts: [
+      '<b>C5L / C5R 编码器桥盖</b> 各 1 件（42.5 × 36 × 24.5 mm，0 桥接直通孔，支腿让开 50T 齿 1.39 mm）',
+      '<b>桥盖锁紧</b>：<b>M3×40 杯头</b> × 4 颗 + <b>3×7×0.5 平垫</b> × 4 片 + <b>M3 螺母</b> × 4 颗（从 C2 外侧 6.2×10.4 mm 敞口窗直接放入）',
+      '<b>编码器安装</b>：AS5048A 模块 × 2 块（芯片朝向 −Z 探入中心 Ø11.0 mm 窗）+ M2.5×8 螺钉/螺母 × 8 套',
+      '<b>工具</b>：<b>2.5 mm L 型内六角扳手</b>（正面直拧 M3×40，螺杆露出螺母 5.4 mm 且距窗底留 3.0 mm 余量）'
+    ],
+    how: [
+      '把 C5 桥盖扣在 C2 前端，从 C5 平整正面放上 3×7×0.5 mm 钢垫圈并穿入 <b>M3×40</b> 杯头螺钉。',
+      '用手指把 M3 螺母从 C2 外侧宽敞的 <b>6.20 × 10.4 mm 敞口窗</b>放入，螺母宽度 5.5 mm 轻松滑入且被 6.20 mm 侧壁自动止转，正面用 2.5 mm L 型内六角轻轻带紧即可（桥盖仅承重十几克，勿大力猛拧）。',
+      '把 AS5048A 板对角孔套进 C5 的 4 条 2.9 mm 长槽（兼容 12×12 ~ 24×24 mm 正方四孔板），芯片朝内正对 Ø11.0 mm 中心窗，确认背面螺杆尾端不碰前方 50T 齿轮。'
+    ],
+    alert: '为何改用 M3×40 直通 + 敞口窗：复盘上次动态台架打印件可知，普通 0.4 mm 打印机打封闭窄螺母槽极易下垂卡死；放宽到 6.2×10.4 mm 并改 41° 自承斜顶后，C2 与 C5 均实现 0 水平桥接，实装零返工。',
+    alertType: 'ok',
+    cam: { theta: 0.62, phi: 0.24, dist: 170, target: [70, 0, 148] }
+  }
+];
+
+const PART_INFO = {
+  board: { name: '25 mm / M6 光学面包板', spec: '局部示意 300 × 360 × 12 mm · 顶面 Y = −100.0 mm', note: '光轴须以 X = 0 对准中心 M6 孔列，Z 向支持全部 [0, 25) mm 网格相位。' },
+  camera: { name: 'MARS-6500-18GTM-TF 相机', spec: '85 × 85 × 141.2 mm · 前筒 29.1 mm · 尾部 TEC 散热区 Z ∈ [−141.2, −112.6]', note: 'C4 后托停在 Z = −89 mm，前移 23.60 mm 避开尾部散热气流与排线口。' },
+  lens: { name: 'Nikon 70–200mm f/2.8E FL + 原厂脚座', spec: '前口 Ø88.5 · 对焦环 Ø86.5 (Z=79.5..107.5) · 变焦环 Ø87.4 (Z=136.5..170.5) · 原厂脚座 ΔH=35.0 mm / 孔距 30 mm', note: '完成 Step 4 后先在静态机架上做 5 分钟断电 VR 稳定性测试再进行阶段 2。' },
+  tiltaFocus: { name: 'Tilta TA-FGR-8587（对焦环）', spec: '85–87 mm 无缝硫化橡胶齿圈 · m0.8 · 齿宽 8 mm · 中心 Z = 93.5 mm', note: '由前口向后弹性套入；软件标定时采用统一单方向过冲再回推消除约 0.1°~0.2° 橡胶齿滞后。' },
+  tiltaZoom: { name: 'Tilta TA-FGR-8587（变焦环）', spec: '85–87 mm 无缝硫化橡胶齿圈 · m0.8 · 齿宽 8 mm · 中心 Z = 153.5 mm', note: '从前口套入至粗棱变焦环正中；实装后手动转一圈按最紧啮合点锁死滑槽。' },
+  C3: { name: 'C3 镜头脚座垫高块 (PLA)', spec: '76.00 × 80.00 × 22.50 mm · 体积 89.12 cm³ · 光轴高 H = 100.0 mm', note: '底部 Ø17.0 沉孔 + Ø7.0 孔向上锁 1/4"-20；两侧 6.8 mm 宽 M6 槽 + 17.0 mm 宽垫圈沉槽保任意 Z 相位每侧 ≥2 颗 M6×20。' },
+  C4: { name: 'C4 相机后托一体实心底座 (PLA)', spec: '124.00 × 48.00 × 54.50 mm · 体积 175.18 cm³ · 0 桥接 0 悬垂', note: '顶面位于 Y = −45.5 mm（比相机底低 3.0 mm），锁板后贴 2~3 mm EVA 泡棉即无应力承托，彻底取消螺柱与滚花轮。' },
+  evaPad: { name: '3 mm 自粘 EVA 泡棉垫片', spec: '约 70 × 32 × 3.0 mm · 填平 C4 顶面 (−45.5) 至相机底 (−42.5) 净空', note: '实测空隙若略有增减，可叠加 0.5~1 mm 卡片或胶片微调，温柔吃住重量且绝不顶歪卡口。' },
+  C1L: { name: 'C1L 对焦侧面包板立架 (PLA)', spec: '75.00 × 77.50 × 59.00 mm · 体积 110.42 cm³ · −X 侧手性件', note: '仅留 4 条 5.6 mm 宽 M5 滑槽 + 平整斜向三角筋；顶沿 Y = −22.5 避让 EAFN 2.0 mm；底脚 59 mm 保全相位满承 Ø16 垫。' },
+  C1R: { name: 'C1R 变焦侧面包板立架 (PLA)', spec: '75.00 × 77.50 × 59.00 mm · 体积 110.42 cm³ · +X 侧手性件', note: '结构镜像于 C1L，4 条 M5 滑槽覆盖 X_shaft ∈ [62, 74] mm 中心距调节。' },
+  C2L: { name: 'C2L 对焦侧电机与双轴承座 (PLA)', spec: '59.00 × 78.75 × 58.00 mm · 体积 104.41 cm³ · 全件 0 水平桥接', note: 'Ø19.30 宽松轴承孔 + 43° 自承倒角挡肩 + 8 mm 限位环空间 + 侧面 6.2×10.4 mm 敞口 M3 螺母手指窗（41° 自承顶）。' },
+  C2R: { name: 'C2R 变焦侧电机与双轴承座 (PLA)', spec: '59.00 × 78.75 × 58.00 mm · 体积 104.41 cm³ · 全件 0 水平桥接', note: '同轴一次竖印，已取消止推销沉孔与狭窄螺母槽，普通 0.4 mm 喷头免支撑稳打。' },
+  bearing: { name: '626ZZ 深沟球轴承', spec: 'Ø6 × Ø19 × 6 mm · 每侧前 (52..58) 后 (38..44) 各 1 颗', note: 'C2 轴承孔已放宽至 Ø19.30 mm；若打印实件略松，外圈绕一圈胶带或点两滴 502 即可稳固，避免硬敲裂壳。' },
+  shaft: { name: 'Ø6 × 60 mm 精密光轴', spec: '实购 MUH 45# 镀铬软轴 Ø6×60 mm · 后端入联轴器 12 mm，前端露齿轮 1.5 mm', note: '穿过双 626ZZ 与 50T 齿轮；若编码器受磁干扰再按预算换 304 无磁轴。' },
+  collar: { name: 'MUH 顶丝型光轴限位环', spec: '实购 Ø6 内径 × Ø12 外径 × 8 mm 厚 · 居于 C2 内 Ø21.0 mm 腔内', note: '通过 C2 顶部敞开窗垂伸 2 mm L 型内六角锁紧顶丝，经 6×9×1 内圈垫片轻限位。' },
+  shim: { name: '6×9×1 mm 轴承内圈垫片', spec: '实购 304 不锈钢 DIN 988 · 外径 9.0 mm 严格小于防尘盖内径', note: '置于 8 mm 限位环↔后 626ZZ 与前 626ZZ↔50T 轮毂之间。' },
+  pinion: { name: '0.8 模 50 齿凸台直齿轮', spec: '齿顶圆 Ø41.6 mm · 轮毂朝 −Z 电机侧', note: '正式磁编码器闭环优先装无磁黄铜齿轮，到货先卡尺核实齿宽 b ≤ 5~6 mm。' },
+  coupler: { name: 'ZWO 原配 4→6 mm 弹性联轴器', spec: '连电机 Ø4 D 轴与 Ø6×60 传动光轴 · 名义占据 z_p ≈ 1..28 mm', note: '电机侧顶丝必须压紧在 EAFN 出轴扁平切面上。' },
+  eafn: { name: 'ZWO EAFN 普通版步进减速电机', spec: '52.0 × 41.0 × 59.5 mm + 10.8 mm 轴 · 1:128 减速 · 5V Type-C', note: '正面用 2 × M4×10 穿过 Ø4.7 mm 耳孔锁紧，与下方 C1 顶沿保持 2.00 mm 隔离。' },
+  magnet: { name: 'Ø6 × 2.5 mm 径向充磁 N52 磁铁', spec: 'N / S 两极位于直径左右两侧 · 用 401/502 粘于光轴端面中心', note: '普通轴向磁铁不可用，到货必须互靠测试确保是径向充磁。' },
+  C5L: { name: 'C5L 对焦编码器桥盖 (PLA)', spec: '42.50 × 36.00 × 24.50 mm · 体积 9.64 cm³ · 仅 2 层结构 0 桥接', note: '取消深沉孔，改为 Ø3.6 直通孔从正面用 M3×40 + Ø7 平垫直锁入 C2 侧窗螺母；单支腿让开 50T 齿 1.39 mm。' },
+  C5R: { name: 'C5R 变焦编码器桥盖 (PLA)', spec: '42.50 × 36.00 × 24.50 mm · 体积 9.64 cm³ · 仅 2 层结构 0 桥接', note: '若副厂 AS5048A 孔距不在 12×12~24×24 mm 正方形内，按实物仅花 20 分钟重打一对小盖。' },
+  pcb: { name: 'AS5048A 14-bit 绝对磁编码器模块', spec: 'SPI 连续绝对角度读出 · 芯片表面与磁铁表面名义气隙 1.2 mm', note: '绕开 EAFN 齿轮箱自身约 30~80 步空回，每圈不回零直接读绝对角。' },
+  fastener: { name: '紧固件 / 垫圈 / 螺母', spec: '推荐 304 不锈钢；大平垫严选 6.5×16×1.5 mm', note: 'V7.2 已砍掉 M6×30、M6 螺母、M5×20、M5×35 全牙，C5 改用直通 M3×40。' },
+  wrench: { name: 'L 型内六角扳手 / T1 打印指扳手', spec: 'T1 对边放宽至 8.50 mm 并带首层 0.6 mm 防象脚倒角，侧滑口宽 5.8 mm', note: '配合 2 / 2.5 / 3 / 4 / 5 mm 公制与 3/16" 英制 L 型内六角即可独立完成全部装配。' }
+};
+
+// ---------------- Three.js Scene Construction ----------------
+const host = el('canvas-host');
+const scene = new THREE.Scene();
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+}
+host.prepend(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(36, 1, 1, 3500);
+scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x455866, 2.2));
+const dLight1 = new THREE.DirectionalLight(0xfff5e4, 1.9);
+dLight1.position.set(180, 260, 220);
+scene.add(dLight1);
+const dLight2 = new THREE.DirectionalLight(0xbbe0ff, 1.05);
+dLight2.position.set(-220, -140, -180);
+scene.add(dLight2);
+
+const matCache = new Map();
+function getMat(color, opts={}) {
+  const key = color + '_' + JSON.stringify(opts);
+  if (matCache.has(key)) return matCache.get(key);
+  const m = new THREE.MeshStandardMaterial({
+    color,
+    roughness: opts.roughness ?? 0.56,
+    metalness: opts.metalness ?? 0.14,
+    transparent: !!opts.transparent,
+    opacity: opts.opacity ?? 1.0
+  });
+  matCache.set(key, m);
+  return m;
+}
+function tagPick(obj, pid) {
+  obj.traverse(c => { if (c.isMesh && !c.userData.pid) c.userData.pid = pid; });
+  return obj;
+}
+function mkBox(w, h, d, x, y, z, col, pid, opts) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), getMat(col, opts));
+  m.position.set(x, y, z);
+  return tagPick(m, pid);
+}
+function mkCylZ(r, len, x, y, z, col, pid, seg=36, opts) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), getMat(col, opts));
+  m.rotation.x = Math.PI / 2;
+  m.position.set(x, y, z);
+  return tagPick(m, pid);
+}
+function mkRingZ(ro, ri, len, x, y, z, col, pid, teeth=0, pitch=ro, opts) {
+  const sh = new THREE.Shape();
+  const n = teeth ? teeth * 4 : 64;
+  for (let i = 0; i < n; i++) {
+    const a = (i * Math.PI * 2) / n;
+    const tip = !teeth || i % 4 === 1 || i % 4 === 2;
+    const rad = tip ? ro : pitch - 0.85;
+    const px = rad * Math.cos(a), py = rad * Math.sin(a);
+    if (i === 0) sh.moveTo(px, py); else sh.lineTo(px, py);
+  }
+  sh.closePath();
+  if (ri > 0) {
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, ri, 0, Math.PI * 2, true);
+    sh.holes.push(hole);
+  }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: len, curveSegments: 24, bevelEnabled: false });
+  g.translate(0, 0, -len / 2);
+  const m = new THREE.Mesh(g, getMat(col, opts));
+  m.position.set(x, y, z);
+  return tagPick(m, pid);
+}
+function mkWasher(ro, ri, thk, x, y, z, rx, pid, col=0xd2dce2) {
+  const w = mkRingZ(ro, ri, thk, x, y, z, col, pid, 0, ro, { metalness: 0.65, roughness: 0.35 });
+  w.rotation.x = rx;
+  return w;
+}
+function mkHexNut(af, thk, x, y, z, rx, pid, col=0xb6c4ce) {
+  const sh = new THREE.Shape();
+  const r = (af / 2) / Math.cos(Math.PI / 6);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    if (i === 0) sh.moveTo(r * Math.cos(a), r * Math.sin(a));
+    else sh.lineTo(r * Math.cos(a), r * Math.sin(a));
+  }
+  sh.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, af * 0.28, 0, Math.PI * 2, true);
+  sh.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: thk, bevelEnabled: false });
+  g.translate(0, 0, -thk / 2);
+  const m = new THREE.Mesh(g, getMat(col, { metalness: 0.65, roughness: 0.38 }));
+  m.position.set(x, y, z);
+  m.rotation.x = rx;
+  return tagPick(m, pid);
+}
+function mkBolt(d, len, x, y, z, dirVec, pid, col=0xcfd8df) {
+  const grp = new THREE.Group();
+  grp.position.set(x, y, z);
+  const q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), dirVec.clone().normalize());
+  grp.quaternion.copy(q);
+  const shank = new THREE.Mesh(new THREE.CylinderGeometry(d/2, d/2, len, 18), getMat(col, { metalness: 0.72, roughness: 0.32 }));
+  shank.rotation.x = Math.PI / 2;
+  shank.position.z = len / 2;
+  grp.add(shank);
+  const headH = d * 0.85;
+  const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(d*0.82, d*0.82, headH, 20), getMat(col, { metalness: 0.72, roughness: 0.30 }));
+  headMesh.rotation.x = Math.PI / 2;
+  headMesh.position.z = -headH / 2;
+  grp.add(headMesh);
+  return tagPick(grp, pid);
+}
+function mkWrenchL(shaftLen, footLen, radius, x, y, z, dirAlongShaft, bendDir, pid) {
+  const grp = new THREE.Group();
+  grp.position.set(x, y, z);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x3be891, roughness: 0.32, metalness: 0.18, transparent: true, opacity: 0.78
+  });
+  const d1 = dirAlongShaft.clone().normalize();
+  const s1 = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 6), mat);
+  s1.quaternion.setFromUnitVectors(V(0, 1, 0), d1);
+  s1.position.copy(d1).multiplyScalar(shaftLen / 2);
+  grp.add(s1);
+  if (footLen > 0 && bendDir) {
+    const d2 = bendDir.clone().normalize();
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.05, 10, 8), mat);
+    elbow.position.copy(d1).multiplyScalar(shaftLen);
+    grp.add(elbow);
+    const s2 = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, footLen, 6), mat);
+    s2.quaternion.setFromUnitVectors(V(0, 1, 0), d2);
+    s2.position.copy(d1).multiplyScalar(shaftLen).addScaledVector(d2, footLen / 2);
+    grp.add(s2);
+  }
+  grp.userData.baseQuat = grp.quaternion.clone();
+  grp.userData.rotAxis = d1.clone();
+  return tagPick(grp, pid);
+}
+function mkGuideLine(p1, p2, col=0x4be0ef) {
+  const g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+  const m = new THREE.LineDashedMaterial({ color: col, dashSize: 4, gapSize: 3, transparent: true, opacity: 0.78 });
+  const l = new THREE.Line(g, m);
+  l.computeLineDistances();
+  return l;
+}
+
+const actors = [];
+const printedNodes = [];
+const spinDrivers = { focusRing: null, zoomRing: null, focusSpin: [], zoomSpin: [] };
+let camLensGroup = null;
+let focusModGroup = null;
+let zoomModGroup = null;
+
+function regActor(obj, minStep, animStep, animOffset, opts={}) {
+  const basePos = obj.position.clone();
+  const a = {
+    obj, basePos, minStep, animStep,
+    animOffset: animOffset ? animOffset.clone() : V(),
+    t0: opts.t0 ?? 0,
+    t1: opts.t1 ?? 1,
+    spinT0: opts.spinT0 ?? 0.4,
+    spinT1: opts.spinT1 ?? 1.0,
+    spinTurns: opts.spinTurns ?? 0,
+    isTool: !!opts.isTool,
+    isPrinted: !!opts.isPrinted
+  };
+  actors.push(a);
+  if (opts.isPrinted) {
+    obj.traverse(n => { if (n.isMesh) printedNodes.push({ mesh: n, actor: a }); });
+  }
+  return a;
+}
+
+async function loadPrintedStls() {
+  const map = new Map();
+  await Promise.all(PRINTED.map(async ({ id, matrix, compressed }) => {
+    const rawBin = Uint8Array.from(atob(compressed), c => c.charCodeAt(0));
+    const ds = new DecompressionStream('gzip');
+    const buf = await new Response(new Blob([rawBin]).stream().pipeThrough(ds)).arrayBuffer();
+    const dv = new DataView(buf);
+    const triCount = dv.getUint32(80, true);
+    const pos = new Float32Array(triCount * 9);
+    const nrm = new Float32Array(triCount * 9);
+    for (let f = 0; f < triCount; f++) {
+      const off = 84 + f * 50;
+      const nx = dv.getFloat32(off, true), ny = dv.getFloat32(off + 4, true), nz = dv.getFloat32(off + 8, true);
+      for (let v = 0; v < 3; v++) {
+        const vo = off + 12 + v * 12;
+        pos[f * 9 + v * 3]     = dv.getFloat32(vo, true);
+        pos[f * 9 + v * 3 + 1] = dv.getFloat32(vo + 4, true);
+        pos[f * 9 + v * 3 + 2] = dv.getFloat32(vo + 8, true);
+        nrm[f * 9 + v * 3]     = nx; nrm[f * 9 + v * 3 + 1] = ny; nrm[f * 9 + v * 3 + 2] = nz;
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geo.applyMatrix4(new THREE.Matrix4().set(...matrix));
+    map.set(id, geo);
+  }));
+  return map;
+}
+
+function makePrintMesh(geoMap, id, color, pid) {
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.06 });
+  const m = new THREE.Mesh(geoMap.get(id), mat);
+  m.userData.pid = pid;
+  return m;
+}
+
+function buildAssemblyWorld(geoMap) {
+  const t1SlotGeo = geoMap.get('T1').clone().translate(-25.8, 0.0, -2.5);
+  function mkT1Tool(x, y, z, rz=0) {
+    const m = new THREE.Mesh(t1SlotGeo, new THREE.MeshStandardMaterial({ color: 0x3be891, roughness: 0.35, metalness: 0.12, transparent: true, opacity: 0.78 }));
+    m.position.set(x, y, z);
+    m.rotation.z = rz;
+    m.userData.pid = 'wrench';
+    return m;
+  }
+
+  // ---- Step 0: Breadboard ----
+  const bbGroup = new THREE.Group();
+  bbGroup.add(mkBox(300, 12, 360, 0, -106, 25, 0x374650, 'board', { roughness: 0.7, metalness: 0.35 }));
+  const keyCols = new Set([-100, -50, -25, 0, 25, 50, 100]);
+  for (let gx = -125; gx <= 125; gx += 25) {
+    for (let gz = -125; gz <= 175; gz += 25) {
+      const holeRing = mkRingZ(3.3, 2.5, 0.25, gx, -99.85, gz, keyCols.has(gx) ? (gx === 0 ? 0x67dbe8 : 0xe9b659) : 0x647885, 'board', 0, 3.3);
+      holeRing.rotation.x = -Math.PI / 2;
+      bbGroup.add(holeRing);
+      const holeCore = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.3, 14), getMat(0x162027));
+      holeCore.position.set(gx, -99.88, gz);
+      bbGroup.add(holeCore);
+    }
+  }
+  bbGroup.add(mkGuideLine(V(0, -99.6, -140), V(0, -99.6, 195), 0x67dbe8));
+  scene.add(bbGroup);
+  regActor(bbGroup, 0, 0, V(0, -35, 0));
+
+  // ---- Steps 1..3: Camera + Lens + Foot + Tilta + C3 subassembly ----
+  camLensGroup = new THREE.Group();
+  scene.add(camLensGroup);
+  const camSub = new THREE.Group();
+  camSub.add(
+    mkBox(85, 85, 26, 0, 0, -43.1, 0x353f46, 'camera'),
+    mkBox(85.2, 85.2, 26, 0, 0, -69.1, 0x2a668d, 'camera'),
+    mkBox(85, 85, 30.5, 0, 0, -97.35, 0x323b42, 'camera'),
+    mkBox(78, 78, 28.6, 0, 0, -126.9, 0x52616c, 'camera'),
+    mkCylZ(30.5, 30.1, 0, 0, -15.05, 0x454e54, 'camera')
+  );
+  const lensSegs = [
+    [0, 11, 30.5, 0x5e6c75], [11, 22, 37.5, 0x394248], [22, 38, 41.6, 0x465059],
+    [38, 79.5, 40.2, 0x343d44], [79.5, 107.5, 43.25, 0x22292f], [107.5, 136.5, 41.2, 0x394248],
+    [136.5, 170.5, 43.7, 0x22292f], [170.5, 187, 43.7, 0x3e474e], [187, 202.5, 44.25, 0x4d5960]
+  ];
+  for (const [z0, z1, r, col] of lensSegs) {
+    if (z1 === 202.5) camSub.add(mkRingZ(r, 38.3, z1 - z0, 0, 0, 0.5*(z0+z1), col, 'lens'));
+    else camSub.add(mkCylZ(r, z1 - z0, 0, 0, 0.5*(z0+z1), col, 'lens', 48));
+  }
+  camSub.add(
+    mkBox(8, 18, 32, -39, 4, 55, 0x1c2429, 'lens'),
+    mkBox(11, 7.6, 15, 1, 39, 59, 0x233842, 'lens'),
+    mkBox(30, 34, 22, 0, -56, 30, 0x424e57, 'lens'),
+    mkBox(25, 8, 52, 0, -73.5, 30, 0x56646e, 'lens')
+  );
+  camLensGroup.add(camSub);
+  regActor(camSub, 1, 1, V(0, 35, 0));
+
+  const tiltaF = mkRingZ(47.6, 43.26, 8, 0, 0, 93.5, 0x2aa08b, 'tiltaFocus', 118, 47.2);
+  tiltaF.add(mkBox(2, 5, 8.2, 0, 47.5, 0, 0xa8fff0, 'tiltaFocus'));
+  camLensGroup.add(tiltaF);
+  regActor(tiltaF, 1, 1, V(0, 0, 128), { t0: 0.15, t1: 0.72 });
+  spinDrivers.focusRing = tiltaF;
+
+  const tiltaZ = mkRingZ(47.8, 43.71, 8, 0, 0, 153.5, 0x2aa08b, 'tiltaZoom', 118, 47.2);
+  tiltaZ.add(mkBox(2, 5, 8.2, 0, 47.7, 0, 0xa8fff0, 'tiltaZoom'));
+  camLensGroup.add(tiltaZ);
+  regActor(tiltaZ, 1, 1, V(0, 0, 72), { t0: 0.42, t1: 1.00 });
+  spinDrivers.zoomRing = tiltaZ;
+
+  // Step 2: C3 + 2x 1/4"-20 + Ø16 washers + L-key
+  const c3Mesh = makePrintMesh(geoMap, 'C3', 0xe6a634, 'C3');
+  camLensGroup.add(c3Mesh);
+  regActor(c3Mesh, 2, 2, V(0, -48, 0), { isPrinted: true, t0: 0.0, t1: 0.35 });
+
+  for (const zf of [15, 45]) {
+    const w = mkWasher(8.0, 3.25, 1.5, 0, -89.55, zf, Math.PI/2, 'fastener');
+    const b = mkBolt(6.35, 19.05, 0, -90.3, zf, V(0, 1, 0), 'fastener', 0xdce4ea);
+    const wr = mkWrenchL(48, 22, 2.4, 0, -95.5, zf, V(0, -1, 0), V(1, 0, 0), 'wrench');
+    const gl = mkGuideLine(V(0, -145, zf), V(0, -88, zf));
+    camLensGroup.add(w, b, wr, gl);
+    regActor(w, 2, 2, V(0, -42, 0), { t0: 0.25, t1: 0.55 });
+    regActor(b, 2, 2, V(0, -52, 0), { t0: 0.45, t1: 0.78 });
+    regActor(wr, 2, 2, V(0, -40, 0), { isTool: true, t0: 0.70, t1: 0.85, spinT0: 0.85, spinT1: 1.00, spinTurns: 0.65 });
+    regActor(gl, 2, 2, V(0, 0, 0), { isTool: true, t0: 0.25, t1: 0.78 });
+  }
+
+  // Step 3: 4x M6x20 + 4x Ø16 washers + vertical 5 mm L-key dropping onto C3
+  for (const xb of [-25, 25]) {
+    for (const zb of [25, 50]) {
+      const w = mkWasher(8.0, 3.25, 1.5, xb, -87.65, zb, Math.PI/2, 'fastener');
+      const b = mkBolt(6.0, 20.0, xb, -86.9, zb, V(0, -1, 0), 'fastener');
+      scene.add(w, b);
+      regActor(w, 3, 3, V(0, 48, 0), { t0: 0.40, t1: 0.64 });
+      regActor(b, 3, 3, V(0, 62, 0), { t0: 0.58, t1: 0.82 });
+    }
+    const wr = mkWrenchL(55, 20, 2.5, xb, -81, 50, V(0, 1, 0), V(1, 0, 0), 'wrench');
+    const gl = mkGuideLine(V(xb, -20, 50), V(xb, -90, 50));
+    scene.add(wr, gl);
+    regActor(wr, 3, 3, V(0, 55, 0), { isTool: true, t0: 0.76, t1: 0.90, spinT0: 0.88, spinT1: 1.00, spinTurns: -0.60 });
+    regActor(gl, 3, 3, V(0, 0, 0), { isTool: true, t0: 0.40, t1: 0.82 });
+  }
+
+  // ---- Step 4: Solid C4 (54.5 mm) slides in -> 2x M6x20 + 5 mm L-key -> 3 mm EVA foam pad slips on top ----
+  const c4Mesh = makePrintMesh(geoMap, 'C4', 0xd4922c, 'C4');
+  scene.add(c4Mesh);
+  regActor(c4Mesh, 4, 4, V(-110, 0, 0), { isPrinted: true, t0: 0.00, t1: 0.38 });
+
+  for (const xc of [-50, 50]) {
+    const w = mkWasher(8.0, 3.25, 1.5, xc, -88.25, -75, Math.PI/2, 'fastener');
+    const b = mkBolt(6.0, 20.0, xc, -87.5, -75, V(0, -1, 0), 'fastener');
+    const wr4 = mkWrenchL(58, 22, 2.5, xc, -81.0, -75, V(0, 1, 0), V(xc < 0 ? -1 : 1, 0, 0), 'wrench');
+    const gl4 = mkGuideLine(V(xc, -20, -75), V(xc, -90, -75));
+    scene.add(w, b, wr4, gl4);
+    regActor(w, 4, 4, V(0, 52, 0), { t0: 0.38, t1: 0.56 });
+    regActor(b, 4, 4, V(0, 66, 0), { t0: 0.46, t1: 0.64 });
+    regActor(wr4, 4, 4, V(0, 54, 0), { isTool: true, t0: 0.58, t1: 0.68, spinT0: 0.66, spinT1: 0.80, spinTurns: -0.58 });
+    regActor(gl4, 4, 4, V(0, 0, 0),  { isTool: true, t0: 0.38, t1: 0.72 });
+  }
+
+  const evaPad = mkBox(70.0, 3.0, 32.0, 0, -44.0, -65.0, 0x3b484f, 'evaPad', { roughness: 0.88, metalness: 0.02 });
+  scene.add(evaPad);
+  regActor(evaPad, 4, 4, V(-75, 0, 0), { t0: 0.74, t1: 1.00 });
+
+  // ---- Step 5: Clean C1L + C1R + 4x M6x20 + 4x Ø16 washers ----
+  for (const [key, sgn, col, pid, boardZ] of [
+    ['C1L', -1, 0xebb242, 'C1L', -25],
+    ['C1R',  1, 0xebb242, 'C1R',  50]
+  ]) {
+    const c1m = makePrintMesh(geoMap, key, col, pid);
+    scene.add(c1m);
+    regActor(c1m, 5, 5, V(sgn * 38, 44, 0), { isPrinted: true, t0: 0.0, t1: 0.36 });
+    for (const xc of [sgn * 50, sgn * 100]) {
+      const w = mkWasher(8.0, 3.25, 1.5, xc, -87.25, boardZ, Math.PI/2, 'fastener');
+      const b = mkBolt(6.0, 20.0, xc, -86.5, boardZ, V(0, -1, 0), 'fastener');
+      scene.add(w, b);
+      regActor(w, 5, 5, V(0, 52, 0), { t0: 0.32, t1: 0.62 });
+      regActor(b, 5, 5, V(0, 66, 0), { t0: 0.46, t1: 0.78 });
+    }
+    const wr5 = mkWrenchL(58, 22, 2.5, sgn * 50, -81, boardZ, V(0, 1, 0), V(sgn, 0, 0), 'wrench');
+    scene.add(wr5);
+    regActor(wr5, 5, 5, V(0, 50, 0), { isTool: true, t0: 0.72, t1: 0.86, spinT0: 0.84, spinT1: 1.00, spinTurns: -0.5 });
+  }
+
+  // ---- Build left (-X Focus) and right (+X Zoom) C2 subassembly groups (Steps 6..11) ----
+  function makeDriveModule(sideName, sgn, zg, c2Key, c5Key, c2Pid, c5Pid, mountStep) {
+    const sx = sgn * 67.2;
+    const grp = new THREE.Group();
+    scene.add(grp);
+    const spinArr = sideName === 'focus' ? spinDrivers.focusSpin : spinDrivers.zoomSpin;
+
+    // Step 6: C2 + 2x 626ZZ + Ø6x60 shaft + 8 mm collar + shims + 50T gear (zero pusher pin!)
+    const c2m = makePrintMesh(geoMap, c2Key, 0xf4982a, c2Pid);
+    grp.add(c2m);
+    regActor(c2m, 6, 6, V(sgn * 25, 0, 0), { isPrinted: true, t0: 0.0, t1: 0.25 });
+
+    const brgFront = mkRingZ(9.5, 3.0, 6.0, sx, 0, zg - 17.0, 0xb8c5cf, 'bearing', 0, 9.5, { metalness: 0.72, roughness: 0.25 });
+    const brgRear  = mkRingZ(9.5, 3.0, 6.0, sx, 0, zg - 31.0, 0xb8c5cf, 'bearing', 0, 9.5, { metalness: 0.72, roughness: 0.25 });
+    grp.add(brgFront, brgRear);
+    regActor(brgFront, 6, 6, V(0, 0, 36), { t0: 0.22, t1: 0.48 });
+    regActor(brgRear,  6, 6, V(0, 0, -40), { t0: 0.22, t1: 0.48 });
+
+    const shaftGrp = new THREE.Group();
+    shaftGrp.position.set(sx, 0, zg - 26.0);
+    shaftGrp.add(mkCylZ(3.0, 60.0, 0, 0, 0, 0xc9d4dc, 'shaft', 28, { metalness: 0.85, roughness: 0.2 }));
+    shaftGrp.add(mkBox(1.0, 1.0, 22.0, 2.7, 0, 8.0, 0x3b7b88, 'shaft'));
+    grp.add(shaftGrp);
+    regActor(shaftGrp, 6, 6, V(0, 0, -56), { t0: 0.48, t1: 0.82 });
+    spinArr.push(shaftGrp);
+
+    const shimR = mkWasher(4.5, 3.0, 1.0, sx, 0, zg - 34.5, 0, 'shim', 0xe5c770);
+    const shimF = mkWasher(4.5, 3.0, 1.0, sx, 0, zg - 12.5, 0, 'shim', 0xe5c770);
+    const col8  = mkRingZ(6.0, 3.0, 8.0, sx, 0, zg - 39.0, 0x4c6273, 'collar', 0, 6.0, { metalness: 0.55, roughness: 0.4 });
+    grp.add(shimR, shimF, col8);
+    regActor(shimR, 6, 6, V(0, 0, -48), { t0: 0.42, t1: 0.72 });
+    regActor(shimF, 6, 6, V(0, 0, 42), { t0: 0.54, t1: 0.78 });
+    regActor(col8,  6, 6, V(0, 0, -54), { t0: 0.42, t1: 0.74 });
+    spinArr.push(col8);
+
+    const pinGrp = new THREE.Group();
+    pinGrp.position.set(sx, 0, zg);
+    pinGrp.add(mkRingZ(20.8, 3.0, 5.0, 0, 0, 0, 0xd1a449, 'pinion', 50, 20.0, { metalness: 0.68, roughness: 0.3 }));
+    pinGrp.add(mkRingZ(14.5, 3.0, 9.0, 0, 0, -7.0, 0xc3943e, 'pinion', 0, 14.5, { metalness: 0.68, roughness: 0.35 }));
+    grp.add(pinGrp);
+    regActor(pinGrp, 6, 6, V(0, 0, 54), { t0: 0.68, t1: 1.00 });
+    spinArr.push(pinGrp);
+
+    // Step 7: 4->6 coupler + ZWO EAFN + 2x M4x10 + 3mm & 2mm L-keys
+    const cplGrp = new THREE.Group();
+    cplGrp.position.set(sx, 0, zg - 57.5);
+    cplGrp.add(mkRingZ(9.2, 3.0, 24.0, 0, 0, 0, 0x5c6e7b, 'coupler', 0, 9.2, { metalness: 0.55, roughness: 0.38 }));
+    grp.add(cplGrp);
+    regActor(cplGrp, 7, 7, V(0, 0, -35), { t0: 0.0, t1: 0.38 });
+    spinArr.push(cplGrp);
+
+    const eafGrp = new THREE.Group();
+    eafGrp.add(
+      mkBox(52.0, 41.0, 59.5, sx + sgn * 11.5, 0, zg - 101.75, 0xc23c45, 'eafn', { roughness: 0.42, metalness: 0.28 }),
+      mkBox(51.4, 40.4, 2.2, sx + sgn * 11.5, 0, zg - 73.1, 0x899299, 'eafn'),
+      mkCylZ(2.0, 10.8, sx, 0, zg - 66.6, 0xd4dde3, 'eafn', 20)
+    );
+    grp.add(eafGrp);
+    regActor(eafGrp, 7, 7, V(0, 0, -52), { t0: 0.22, t1: 0.62 });
+
+    for (const my of [-9, 9]) {
+      const m4w = mkWasher(4.5, 2.1, 0.8, sx + sgn * 33.5, my, zg - 67.6, 0, 'fastener');
+      const m4b = mkBolt(4.0, 10.0, sx + sgn * 33.5, my, zg - 67.2, V(0, 0, -1), 'fastener');
+      grp.add(m4w, m4b);
+      regActor(m4w, 7, 7, V(0, 0, 32), { t0: 0.46, t1: 0.72 });
+      regActor(m4b, 7, 7, V(0, 0, 42), { t0: 0.52, t1: 0.80 });
+    }
+    const wrM4  = mkWrenchL(58, 18, 1.5, sx + sgn * 33.5, 9, zg - 65, V(0, 0, 1), V(sgn, 0, 0), 'wrench');
+    const wrCol = mkWrenchL(42, 16, 1.1, sx, 7, zg - 39.0, V(0, 1, 0), V(sgn, 0, 0), 'wrench');
+    const glCol = mkGuideLine(V(sx, 5, zg - 39.0), V(sx, 50, zg - 39.0));
+    grp.add(wrM4, wrCol, glCol);
+    regActor(wrM4, 7, 7, V(0, 0, 48), { isTool: true, t0: 0.72, t1: 0.90 });
+    regActor(wrCol, 7, 7, V(0, 45, 0), { isTool: true, t0: 0.78, t1: 0.98 });
+    regActor(glCol, 7, 7, V(0, 0, 0), { isTool: true, t0: 0.65, t1: 0.98 });
+
+    // Step 8 / 9 (mountStep = 8 / 9): Mount C2 onto C1 with ONLY 4x M5x35 + 8x Ø12 washers + 4x M5 nuts + T1
+    for (const [lx, ly] of [[-10, -29.5], [-10, -51.0], [28, -29.5], [28, -51.0]]) {
+      const px = sx + sgn * lx;
+      const b5  = mkBolt(5.0, 35.0, px, ly, zg - 59.0, V(0, 0, -1), 'fastener');
+      const wf  = mkWasher(6.0, 2.65, 1.0, px, ly, zg - 59.5, 0, 'fastener');
+      const wb  = mkWasher(6.0, 2.65, 1.0, px, ly, zg - 84.5, 0, 'fastener');
+      const n5  = mkHexNut(8.0, 4.0, px, ly, zg - 87.0, 0, 'fastener');
+      grp.add(b5, wf, wb, n5);
+      regActor(b5, mountStep, mountStep, V(0, 0, 45), { t0: 0.42, t1: 0.72 });
+      regActor(wf, mountStep, mountStep, V(0, 0, 36), { t0: 0.36, t1: 0.64 });
+      regActor(wb, mountStep, mountStep, V(0, 0, -25), { t0: 0.45, t1: 0.72 });
+      regActor(n5, mountStep, mountStep, V(0, 0, -34), { t0: 0.48, t1: 0.76 });
+    }
+    const wrM5 = mkWrenchL(54, 18, 2.0, sx + sgn * 28, -29.5, zg - 57, V(0, 0, 1), V(0, -1, 0), 'wrench');
+    const glM5 = mkGuideLine(V(sx + sgn * 28, -29.5, zg - 58), V(sx + sgn * 28, -29.5, zg + 10));
+    const t1Back = mkT1Tool(sx + sgn * 28, -29.5, zg - 87.0, sgn < 0 ? (Math.PI / 6) : (5 * Math.PI / 6));
+    grp.add(wrM5, glM5, t1Back);
+    regActor(wrM5, mountStep, mountStep, V(0, 0, 40), { isTool: true, t0: 0.72, t1: 0.90, spinT0: 0.88, spinT1: 1.00, spinTurns: 0.5 });
+    regActor(glM5, mountStep, mountStep, V(0, 0, 0),  { isTool: true, t0: 0.45, t1: 0.90 });
+    regActor(t1Back, mountStep, mountStep, V(sgn * 28, 0, 0), { isTool: true, t0: 0.65, t1: 0.85 });
+
+    // Step 10: Ø6 x 2.5 mm diametral magnet glued at shaft tip G+4.0 .. G+6.5
+    const magGrp = new THREE.Group();
+    magGrp.position.set(sx, 0, zg + 5.25);
+    const halfN = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 2.5, 28, 1, false, 0, Math.PI), getMat(0x4c9be0, { metalness: 0.45, roughness: 0.3 }));
+    const halfS = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 2.5, 28, 1, false, Math.PI, Math.PI), getMat(0xe05d5d, { metalness: 0.45, roughness: 0.3 }));
+    halfN.rotation.x = Math.PI / 2; halfS.rotation.x = Math.PI / 2;
+    magGrp.add(tagPick(halfN, 'magnet'), tagPick(halfS, 'magnet'));
+    const glMag = mkGuideLine(V(sx, 0, zg + 5.25), V(sx, 0, zg + 48));
+    grp.add(magGrp, glMag);
+    regActor(magGrp, 10, 10, V(0, 0, 42));
+    regActor(glMag, 10, 10, V(0, 0, 0), { isTool: true });
+    spinArr.push(magGrp);
+
+    // Step 11: M3 nuts into C2 open side finger windows + C5 cap + M3x40 + Ø7 washers on flat front + 2.5 mm L-key + AS5048A PCB
+    for (const cy of [-13, 13]) {
+      const m3n = mkHexNut(5.5, 2.4, sx + sgn * 23.6, cy, zg - 22.4, 0, 'fastener');
+      const m3w = mkWasher(3.5, 1.6, 0.5, sx + sgn * 23.6, cy, zg + 10.75, 0, 'fastener');
+      const m3b = mkBolt(3.0, 40.0, sx + sgn * 23.6, cy, zg + 11.0, V(0, 0, -1), 'fastener');
+      grp.add(m3n, m3w, m3b);
+      regActor(m3n, 11, 11, V(sgn * 26, 0, 0), { t0: 0.00, t1: 0.28 });
+      regActor(m3w, 11, 11, V(0, 0, 36), { t0: 0.45, t1: 0.68 });
+      regActor(m3b, 11, 11, V(0, 0, 44), { t0: 0.52, t1: 0.78 });
+    }
+    const c5m = makePrintMesh(geoMap, c5Key, 0x3ea8b2, c5Pid);
+    grp.add(c5m);
+    regActor(c5m, 11, 11, V(0, 0, 48), { isPrinted: true, t0: 0.20, t1: 0.54 });
+
+    const wrM3 = mkWrenchL(48, 16, 1.25, sx + sgn * 23.6, 13, zg + 13.5, V(0, 0, 1), V(sgn, 0, 0), 'wrench');
+    const glC5 = mkGuideLine(V(sx + sgn * 23.6, 13, zg - 14), V(sx + sgn * 23.6, 13, zg + 56));
+    grp.add(wrM3, glC5);
+    regActor(wrM3, 11, 11, V(0, 0, 45), { isTool: true, t0: 0.70, t1: 0.88, spinT0: 0.85, spinT1: 1.00, spinTurns: 0.5 });
+    regActor(glC5, 11, 11, V(0, 0, 0),  { isTool: true, t0: 0.20, t1: 0.88 });
+
+    const pcbGrp = new THREE.Group();
+    pcbGrp.position.set(sx, 0, zg + 11.3);
+    pcbGrp.add(
+      mkBox(24, 24, 1.6, 0, 0, 0, 0x1e6f56, 'pcb'),
+      mkBox(5.2, 6.2, 1.2, 0, 0, -1.4, 0x1a2229, 'pcb')
+    );
+    for (let k = 0; k < 6; k++) pcbGrp.add(mkBox(0.7, 2.2, 6.5, -6.35 + k * 2.54, 9.5, 3.6, 0xd4aa5a, 'pcb'));
+    for (const px of [-8.5, 8.5]) for (const py of [-8.5, 8.5]) {
+      pcbGrp.add(mkBolt(2.2, 6.0, px, py, 0.8, V(0, 0, -1), 'fastener'));
+    }
+    grp.add(pcbGrp);
+    regActor(pcbGrp, 11, 11, V(0, 0, 62), { t0: 0.72, t1: 1.00 });
+
+    return grp;
+  }
+
+  focusModGroup = makeDriveModule('focus', -1, 93.5, 'C2L', 'C5L', 'C2L', 'C5L', 8);
+  zoomModGroup  = makeDriveModule('zoom',   1, 153.5, 'C2R', 'C5R', 'C2R', 'C5R', 9);
+}
+
+// ---- Orbit Camera & State Management ----
+let currentStep = 0;
+let animProg = 1.0;
+let isAnimating = false;
+let lastTs = 0;
+let ghostMode = false;
+let showTools = true;
+let autoCam = true;
+let spinDeg = 0;
+
+const camState = { theta: 0.72, phi: 0.58, dist: 390, target: V(0, -70, 20) };
+const camGoal  = { theta: 0.72, phi: 0.58, dist: 390, target: V(0, -70, 20), active: false };
+
+function updateCameraTransform() {
+  const cp = Math.cos(camState.phi), sp = Math.sin(camState.phi);
+  const st = Math.sin(camState.theta), ct = Math.cos(camState.theta);
+  camera.position.set(
+    camState.target.x + camState.dist * cp * st,
+    camState.target.y + camState.dist * sp,
+    camState.target.z + camState.dist * cp * ct
+  );
+  camera.lookAt(camState.target);
+}
+
+function applyPreset(name) {
+  const s = STEPS[currentStep];
+  let g = { ...s.cam };
+  if (name === 'iso')   g = { theta: 0.74, phi: 0.44, dist: 420, target: [0, -28, 30] };
+  if (name === 'top')   g = { theta: 0.001, phi: 1.54, dist: 410, target: [0, 0, 32] };
+  if (name === 'side')  g = { theta: Math.PI / 2, phi: 0.02, dist: 370, target: [0, -22, 32] };
+  if (name === 'front') g = { theta: 0.0, phi: 0.04, dist: 320, target: [0, -25, 25] };
+  if (name === 'under') g = { theta: -0.78, phi: -0.35, dist: 235, target: [0, -72, 10] };
+  camGoal.theta = g.theta; camGoal.phi = g.phi; camGoal.dist = g.dist;
+  camGoal.target.set(g.target[0], g.target[1], g.target[2]);
+  camGoal.active = true;
+}
+
+function applyAssemblyState() {
+  const p = animProg;
+
+  // Camera+Lens elevation (Steps 1..2 bench -> Step 3 lowers onto board)
+  let camY = 0;
+  if (currentStep < 3) camY = 92;
+  else if (currentStep === 3) camY = 92 * (1 - subEase(p, 0.0, 0.42));
+  if (camLensGroup) camLensGroup.position.set(0, camY, 0);
+
+  // C2 Focus & Zoom bench -> board elevation (Steps 6..7 bench, Steps 8/9 mount)
+  let focY = 0, focX = 0;
+  if (currentStep < 8) { focY = 105; focX = 0; }
+  else if (currentStep === 8) {
+    const um = subEase(p, 0.0, 0.44);
+    focY = 105 * (1 - um); focX = -6.8 * (1 - um);
+  }
+  if (focusModGroup) focusModGroup.position.set(focX, focY, 0);
+
+  let zomY = 0, zomX = 0;
+  if (currentStep < 9) { zomY = 105; zomX = 0; }
+  else if (currentStep === 9) {
+    const um = subEase(p, 0.0, 0.44);
+    zomY = 105 * (1 - um); zomX = 6.8 * (1 - um);
+  }
+  if (zoomModGroup) zoomModGroup.position.set(zomX, zomY, 0);
+
+  // Per-actor visibility & staggered animation + wrench spin
+  for (const a of actors) {
+    const visible = currentStep >= a.minStep;
+    const waitStart = (currentStep === a.animStep && a.t0 > 0) ? (p >= a.t0 - 0.02) : true;
+    const toolKeep = a.isTool ? (showTools && currentStep === a.animStep && waitStart) : true;
+    a.obj.visible = visible && waitStart && toolKeep;
+    if (!a.obj.visible) continue;
+    if (currentStep === a.animStep) {
+      const se = subEase(p, a.t0, a.t1);
+      a.obj.position.copy(a.basePos).addScaledVector(a.animOffset, 1 - se);
+      if (a.spinTurns !== 0 && a.obj.userData.baseQuat) {
+        const spU = subEase(p, a.spinT0, a.spinT1);
+        const qSpin = new THREE.Quaternion().setFromAxisAngle(a.obj.userData.rotAxis, a.spinTurns * Math.PI * 2 * spU);
+        a.obj.quaternion.copy(a.obj.userData.baseQuat).premultiply(qSpin);
+      }
+    } else {
+      a.obj.position.copy(a.basePos);
+      if (a.obj.userData.baseQuat) a.obj.quaternion.copy(a.obj.userData.baseQuat);
+    }
+  }
+
+  // Printed X-Ray ghost mode + highlight current step's added printed pieces
+  for (const pn of printedNodes) {
+    const isNow = (pn.actor.animStep === currentStep);
+    pn.mesh.material.transparent = ghostMode;
+    pn.mesh.material.opacity = ghostMode ? (isNow ? 0.56 : 0.34) : 1.0;
+    pn.mesh.material.depthWrite = !ghostMode;
+    pn.mesh.renderOrder = ghostMode ? 2 : 0;
+    if (isNow && animProg < 0.99) {
+      pn.mesh.material.emissive.setHex(0x1b5c66);
+      pn.mesh.material.emissiveIntensity = 0.55;
+    } else if (isNow) {
+      pn.mesh.material.emissive.setHex(0x16444b);
+      pn.mesh.material.emissiveIntensity = 0.28;
+    } else {
+      pn.mesh.material.emissive.setHex(0x000000);
+      pn.mesh.material.emissiveIntensity = 0;
+    }
+  }
+
+  // Gear spin linkage test
+  const radS = (spinDeg * Math.PI) / 180;
+  const radRing = -radS * (50 / 118);
+  for (const s of spinDrivers.focusSpin) s.rotation.z = radS;
+  for (const s of spinDrivers.zoomSpin)  s.rotation.z = radS;
+  if (spinDrivers.focusRing) spinDrivers.focusRing.rotation.z = radRing;
+  if (spinDrivers.zoomRing)  spinDrivers.zoomRing.rotation.z = radRing;
+}
+
+function updateUI() {
+  const s = STEPS[currentStep];
+  el('step-counter').textContent = `Step ${s.code} (${currentStep + 1} / ${STEPS.length})`;
+  el('btn-prev').disabled = currentStep === 0;
+  el('btn-next').disabled = currentStep === STEPS.length - 1;
+  el('hud-step-banner').innerHTML = `<b>${s.title}</b><br><span style="color:#a7bcc6">${s.where}</span>`;
+
+  const pills = el('stepper').children;
+  for (let i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle('active', i === currentStep);
+    pills[i].classList.toggle('done', i < currentStep);
+  }
+
+  const phEl = el('ins-phase');
+  phEl.textContent = s.phase === 1 ? '阶段 1 · 主机架与 VR 判定' : '阶段 2 · 双轴驱动与编码器';
+  phEl.className = 'badge ' + (s.phase === 1 ? 'badge-s1' : 'badge-s2');
+  el('ins-where').textContent = s.where;
+  el('ins-title').textContent = s.title;
+  el('ins-summary').textContent = s.summary;
+  el('ins-parts').innerHTML = s.parts.map(x => `<li>${x}</li>`).join('');
+  el('ins-how').innerHTML = s.how.map(x => `<li>${x}</li>`).join('');
+  const al = el('ins-alert');
+  al.textContent = s.alert;
+  al.className = s.alertType === 'ok' ? 'ok-box' : 'warn-box';
+
+  el('rng-anim').value = Math.round(animProg * 100);
+  el('lbl-anim').textContent = `${Math.round(animProg * 100)}%`;
+}
+
+function selectStep(idx, autoPlay=true, overrideAnim=null) {
+  currentStep = Math.max(0, Math.min(STEPS.length - 1, idx));
+  isAnimating = false;
+  if (overrideAnim !== null) {
+    animProg = Math.max(0, Math.min(1, overrideAnim));
+  } else if (autoPlay) {
+    animProg = 0.0;
+    isAnimating = true;
+    lastTs = performance.now();
+  } else {
+    animProg = 1.0;
+  }
+  if (autoCam) applyPreset('focus');
+  applyAssemblyState();
+  updateUI();
+}
+
+const stepperHost = el('stepper');
+for (const s of STEPS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'step-pill';
+  b.innerHTML = `<div class="sp-num"><span>Step ${s.code}</span><span>阶段 ${s.phase}</span></div><div class="sp-name">${s.tag}</div>`;
+  b.addEventListener('click', () => selectStep(s.id, true));
+  stepperHost.appendChild(b);
+}
+
+el('btn-prev').addEventListener('click', () => selectStep(currentStep - 1, true));
+el('btn-next').addEventListener('click', () => selectStep(currentStep + 1, true));
+el('btn-replay').addEventListener('click', () => selectStep(currentStep, true));
+el('rng-anim').addEventListener('input', e => {
+  isAnimating = false;
+  animProg = Number(e.target.value) / 100;
+  applyAssemblyState();
+  updateUI();
+});
+el('chk-ghost').addEventListener('change', e => {
+  ghostMode = e.target.checked;
+  applyAssemblyState();
+});
+el('chk-tools').addEventListener('change', e => {
+  showTools = e.target.checked;
+  applyAssemblyState();
+});
+el('chk-autocam').addEventListener('change', e => {
+  autoCam = e.target.checked;
+});
+el('rng-spin').addEventListener('input', e => {
+  spinDeg = Number(e.target.value);
+  el('lbl-spin').textContent = `${spinDeg}°`;
+  applyAssemblyState();
+});
+document.querySelectorAll('[data-cam]').forEach(btn => {
+  btn.addEventListener('click', () => applyPreset(btn.dataset.cam));
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') selectStep(currentStep + 1, true);
+  if (e.key === 'ArrowLeft') selectStep(currentStep - 1, true);
+});
+
+let dragMode = null, downX = 0, downY = 0, moved = false;
+const raycaster = new THREE.Raycaster();
+const domCvs = renderer.domElement;
+domCvs.addEventListener('contextmenu', e => e.preventDefault());
+domCvs.addEventListener('pointerdown', e => {
+  camGoal.active = false;
+  dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+  downX = e.clientX; downY = e.clientY; moved = false;
+  domCvs.setPointerCapture(e.pointerId);
+});
+domCvs.addEventListener('pointermove', e => {
+  if (!dragMode) return;
+  const dx = e.clientX - downX, dy = e.clientY - downY;
+  if (Math.hypot(dx, dy) > 3) moved = true;
+  if (dragMode === 'orbit') {
+    camState.theta -= dx * 0.0075;
+    camState.phi = Math.max(-1.45, Math.min(1.52, camState.phi + dy * 0.0075));
+  } else {
+    const scale = camState.dist * 0.0014;
+    const right = new THREE.Vector3().crossVectors(camera.getWorldDirection(V()), camera.up).normalize();
+    const up = camera.up.clone().normalize();
+    camState.target.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
+  }
+  downX = e.clientX; downY = e.clientY;
+});
+domCvs.addEventListener('pointerup', e => {
+  if (!moved && dragMode === 'orbit') {
+    const rect = domCvs.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((e.clientX - rect.left)/rect.width)*2 - 1, -((e.clientY - rect.top)/rect.height)*2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(scene.children, true).filter(h => h.object.visible && h.object.userData.pid);
+    if (hits.length) {
+      const info = PART_INFO[hits[0].object.userData.pid];
+      if (info) {
+        el('ins-pick').innerHTML = `<div style="font-weight:700;color:#7de0ee">${info.name}</div><div class="mono" style="margin:3px 0">${info.spec}</div><div style="color:#c4d4dc">${info.note}</div>`;
+      }
+    }
+  }
+  dragMode = null;
+});
+domCvs.addEventListener('wheel', e => {
+  e.preventDefault();
+  camGoal.active = false;
+  camState.dist = Math.max(95, Math.min(950, camState.dist * Math.exp(e.deltaY * 0.001)));
+}, { passive: false });
+
+function onResize() {
+  const w = host.clientWidth || 960, h = host.clientHeight || 600;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+
+function animate(ts) {
+  requestAnimationFrame(animate);
+  if (isAnimating) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    animProg = Math.min(1.0, animProg + dt / 1.55);
+    if (animProg >= 1.0) isAnimating = false;
+    applyAssemblyState();
+    el('rng-anim').value = Math.round(animProg * 100);
+    el('lbl-anim').textContent = `${Math.round(animProg * 100)}%`;
+  }
+  if (camGoal.active) {
+    camState.theta += (camGoal.theta - camState.theta) * 0.16;
+    camState.phi   += (camGoal.phi   - camState.phi)   * 0.16;
+    camState.dist  += (camGoal.dist  - camState.dist)  * 0.16;
+    camState.target.lerp(camGoal.target, 0.16);
+    if (Math.abs(camGoal.theta - camState.theta) < 1e-3 && Math.abs(camGoal.dist - camState.dist) < 0.2) camGoal.active = false;
+  }
+  updateCameraTransform();
+  renderer.render(scene, camera);
+}
+
+(async function boot() {
+  onResize();
+  const geoMap = await loadPrintedStls();
+  buildAssemblyWorld(geoMap);
+
+  const qp = new URLSearchParams(window.location.search);
+  let initIdx = 0;
+  if (qp.has('step')) {
+    const qVal = qp.get('step');
+    const byCode = STEPS.findIndex(x => x.code === qVal);
+    initIdx = byCode >= 0 ? byCode : Number(qVal);
+  }
+  const initAnim = qp.has('anim') ? Number(qp.get('anim')) : null;
+  if (qp.get('ghost') === '1') {
+    ghostMode = true;
+    el('chk-ghost').checked = true;
+  }
+  selectStep(initIdx, initAnim === null, initAnim);
+  if (qp.has('cam')) {
+    const p = qp.get('cam').split(',').map(Number);
+    if (p.length === 6 && p.every(Number.isFinite)) {
+      camGoal.theta = p[0]; camGoal.phi = p[1]; camGoal.dist = p[2];
+      camGoal.target.set(p[3], p[4], p[5]);
+    }
+  }
+  if (initAnim !== null) {
+    camState.theta = camGoal.theta; camState.phi = camGoal.phi; camState.dist = camGoal.dist;
+    camState.target.copy(camGoal.target); camGoal.active = false;
+    updateCameraTransform();
+  }
+  requestAnimationFrame(animate);
+})();
+})();
+</script>
+</body>
+</html>

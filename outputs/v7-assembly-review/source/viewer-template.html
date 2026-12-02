@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V7 双 EAFN · 装配查看器</title>
+<style>
+:root { color-scheme:light; --ink:#172b38; --sub:#486170; --line:#cfdae0; --blue:#145979; --wash:#e7eff3; font-family:Inter,"Microsoft YaHei UI",sans-serif; font-size:14px; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#f8fafb; }
+header { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:12px; max-width:1760px; padding:24px 26px 18px; margin:auto; }
+h1 { font-size:clamp(23px,3vw,35px); line-height:1.24; letter-spacing:-.035em; margin:0 0 6px; }
+p { margin:0; line-height:1.55; }
+.muted { color:var(--sub); }
+.status { font-size:12px; letter-spacing:.035em; font-weight:700; color:#895017; }
+main { max-width:1760px; margin:auto; padding:0 26px 20px; }
+.controls, .control-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.controls { justify-content:space-between; padding:12px; background:white; border:1px solid var(--line); border-radius:10px 10px 0 0; }
+button { font:inherit; color:inherit; cursor:pointer; border:1px solid var(--line); border-radius:6px; background:#fff; min-height:35px; padding:6px 11px; }
+button:hover { background:#edf4f7; }
+button[aria-pressed="true"] { background:var(--blue); color:#fff; border-color:var(--blue); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid #197ca6; outline-offset:2px; }
+label { display:inline-flex; gap:8px; align-items:center; }
+input[type="range"] { accent-color:var(--blue); width:112px; }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,317px); border:1px solid var(--line); border-top:0; border-radius:0 0 10px 10px; overflow:hidden; background:#fff; }
+.viewport { height:clamp(470px,73vh,850px); background:#edf3f6; position:relative; overflow:hidden; }
+.viewport canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+.viewport canvas:active { cursor:grabbing; }
+.labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.pin { position:absolute; display:grid; place-items:center; height:23px; min-width:23px; padding:0 4px; background:#fff; border:1.5px solid #335166; color:#183345; border-radius:13px; transform:translate(-50%,-50%); font:bold 12px Inter, sans-serif; }
+.pin.above::after { content:""; width:1px; height:17px; background:#607d8e; position:absolute; top:100%; left:50%; }
+.axes { position:absolute; bottom:12px; left:14px; color:#425863; font-size:11px; pointer-events:none; }
+.hint { position:absolute; top:12px; left:14px; color:#314c5b; font-size:12px; pointer-events:none; }
+aside { border-left:1px solid var(--line); min-width:0; padding:15px; }
+aside h2 { font-size:15px; margin:0 0 7px; }
+#part-detail { min-height:86px; padding:11px 11px 10px; background:#f3f7f9; border-left:3px solid #57839a; line-height:1.5; }
+#part-detail strong { display:block; margin-bottom:3px; }
+#parts { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:3px; }
+#parts button { width:100%; text-align:left; display:flex; align-items:center; gap:8px; border-color:transparent; padding:4px 7px; min-height:29px; }
+.swatch { width:10px; height:10px; flex:0 0 10px; border-radius:2px; background:var(--swatch); }
+footer { max-width:1760px; margin:auto; padding:0 26px 24px; }
+details { color:var(--sub); max-width:1000px; }
+details p { margin:7px 0; }
+summary { cursor:pointer; color:var(--blue); }
+#error { color:#9b2e26; padding:12px; }
+[hidden] { display:none !important; }
+#sheet { background:white; width:100%; }
+.sheetpage { break-inside:avoid; }
+.shead { padding:20px 30px 13px; border-bottom:1px solid var(--line); }
+.shead h1 { margin-bottom:6px; }
+.fig { padding:13px 30px 0; }
+.fig h2 { font-size:20px; margin:0 0 6px; }
+.fig .viewport { border:1px solid var(--line); border-radius:6px; }
+.fig .system { height:448px; }
+.fig .drive { height:320px; }
+.fig p { font-size:14px; color:var(--sub); }
+.fig .key { display:grid; grid-template-columns:repeat(4,1fr); margin:10px 0 12px; padding:0; list-style:none; column-gap:15px; row-gap:7px; }
+.fig li { display:flex; gap:7px; align-items:baseline; line-height:1.35; }
+.fig li b { display:inline-grid; place-items:center; color:#224559; width:21px; min-width:21px; height:21px; font-size:11px; border:1px solid #8198a6; border-radius:50%; }
+.snote { padding:12px 30px 15px; border-top:1px solid var(--line); color:var(--sub); font-size:13px; }
+@media (max-width:860px) {
+  header {padding:15px 12px 11px} main,footer {padding-left:12px;padding-right:12px}
+  .layout {grid-template-columns:1fr} aside {border-left:0;border-top:1px solid var(--line)}
+  .viewport {height:clamp(350px,57vh,630px)} #parts {grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="normal">
+<header>
+  <div><h1>V7 双 EAFN 装配查看器</h1><p class="muted">Nikon 70–200mm f/2.8E FL × MARS-6500</p></div>
+  <span class="status">CONCEPT VIEWER — NOT FOR MANUFACTURING</span>
+</header>
+<main>
+  <div class="controls">
+    <div class="control-group" role="group" aria-label="显示范围">
+      <button data-scope="all" aria-pressed="true">整机</button>
+      <button data-scope="focus" aria-pressed="false">对焦轴系</button>
+      <button data-scope="zoom" aria-pressed="false">变焦轴系</button>
+    </div>
+    <div class="control-group">
+      <button id="assembled" aria-pressed="true">装配</button>
+      <button id="exploded" aria-pressed="false">爆炸</button>
+      <label>分离量 <input id="spread" type="range" min="0" max="100" value="0"><output id="percent">0%</output></label>
+      <label><input id="ghost" type="checkbox">透视 C2 / C5</label>
+    </div>
+    <div class="control-group" role="group" aria-label="观察方向">
+      <button data-view="iso">等轴</button>
+      <button data-view="top">俯视</button>
+      <button data-view="side">侧视</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="viewport" id="interactive"><div class="hint">拖动旋转 · 滚轮缩放 · 点击零件</div><div class="axes">原点 F 卡口中心　+Y 向上　+Z 朝镜口　+X 变焦侧</div><div class="labels"></div></div>
+    <aside>
+      <h2 id="parts-heading">装配关系</h2>
+      <div id="part-detail" aria-live="polite"></div>
+      <ul id="parts" aria-labelledby="parts-heading"></ul>
+    </aside>
+  </div>
+</main>
+<footer>
+  <details><summary>尺寸来源与装配待确认项</summary>
+  <p>打印件采用 Carbon V7 的 9 个 STL 和 manifest 装配坐标。+Z 朝物方。面包板顶面在 Y = −100 mm，采用 25 mm / M6 网格示意。对焦环中心 Z = 93.5 mm，变焦环中心 Z = 153.5 mm。</p>
+  <p>EAFN 外廓据所附尺寸图，包含 Ø4 × 10.8 mm 出轴和两颗 M4 安装螺钉。镜头、相机、齿圈、联轴器和编码器模块使用示意外形。</p>
+  <p>图中主动齿轮按 V7 的 5 mm 齿宽绘制。若采购齿宽 8 mm 的版本，实装核对轴端露出量、轮毂位置和 C5 净空。联轴器插入深度、前垫片叠厚和芯片气隙均依实物确认。</p>
+  <p>对焦与变焦的有效行程沿用 V7 估计的约 120° 和 90°。初装后手动跑行程，再确认软件限位。轴端编码器记录主动齿轮角度，齿圈啮合间隙与环滑移仍需实测。</p>
+  </details>
+</footer>
+</div>
+<div id="sheet" hidden>
+  <div class="shead">
+    <div class="status">CONCEPT VIEWER — NOT FOR MANUFACTURING</div>
+    <h1>V7 双 EAFN · 机械安装爆炸图</h1>
+    <p class="muted">Nikon 70–200mm f/2.8E FL × MARS-6500　｜　原点 F 卡口中心　｜　+Z 朝镜口</p>
+  </div>
+  <section class="fig">
+    <h2>整机安装</h2>
+    <div class="viewport system" id="sheet-system"><div class="labels"></div></div>
+    <ol class="key" id="system-key"></ol>
+  </section>
+  <section class="fig">
+    <h2>单侧驱动轴系 · 由电机到编码器</h2>
+    <div class="viewport drive" id="sheet-drive"><div class="labels"></div></div>
+    <ol class="key" id="drive-key"></ol>
+  </section>
+  <p class="snote">两侧轴系相同，C1 / C2 / C5 左右镜像。打印件沿用 Carbon V7 的 STL。成品外形与垫片堆叠为装配示意，联轴器插入深度、前垫片厚度和芯片气隙依实物确认。</p>
+</div>
+<p id="error" hidden role="alert"></p>
+<script>/* THREE */</script>
+<script>/* MESHES */</script>
+<script>/* APP */</script>
+</body>
+</html>

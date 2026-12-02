@@ -1,0 +1,255 @@
+[
+  {
+    "name": "C1_main_body",
+    "file": "C1_main_body.stl",
+    "qty": 1,
+    "note": "2.4 mm unsplit 360-deg flange + upper +-30-deg V-saddle (z_lens=16.6 M5)",
+    "dims_mm": [
+      133.0,
+      110.0,
+      26.4
+    ],
+    "brep_vol_cm3": 41.1,
+    "stl_vol_cm3": 41.07,
+    "vol_err_pct": 0.0634,
+    "mass_g": 40.8,
+    "triangles": 6976,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.7071
+    }
+  },
+  {
+    "name": "C4_lower_clamp_jaw",
+    "file": "C4_lower_clamp_jaw.stl",
+    "qty": 1,
+    "note": "Matching lower +-30-deg V-jaw (2x M5x35 middle-third kernel)",
+    "dims_mm": [
+      133.0,
+      46.2,
+      23.6
+    ],
+    "brep_vol_cm3": 19.63,
+    "stl_vol_cm3": 19.6,
+    "vol_err_pct": 0.1532,
+    "mass_g": 19.5,
+    "triangles": 1876,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.7071
+    }
+  },
+  {
+    "name": "C2_front_slot_cover",
+    "file": "C2_front_slot_cover.stl",
+    "qty": 1,
+    "note": "Symmetric front U-channel slot cover + top baffle lip (4x M2.5)",
+    "dims_mm": [
+      122.0,
+      112.2,
+      3.2
+    ],
+    "brep_vol_cm3": 21.29,
+    "stl_vol_cm3": 21.3,
+    "vol_err_pct": 0.0119,
+    "mass_g": 21.1,
+    "triangles": 3612,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.707
+    }
+  },
+  {
+    "name": "M1_ap35mm",
+    "file": "M1_ap35mm.stl",
+    "qty": 1,
+    "note": "Ø35.0 mm aperture (~F/5.7 @ 200 mm, 1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 12.32,
+    "stl_vol_cm3": 12.32,
+    "vol_err_pct": 0.0043,
+    "mass_g": 15.3,
+    "triangles": 5990,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.1017
+    }
+  },
+  {
+    "name": "M2_ap25mm",
+    "file": "M2_ap25mm.stl",
+    "qty": 1,
+    "note": "Ø25.0 mm aperture (~F/8.0 @ 200 mm, 1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 12.99,
+    "stl_vol_cm3": 12.99,
+    "vol_err_pct": 0.0018,
+    "mass_g": 16.1,
+    "triangles": 4336,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.1008
+    }
+  },
+  {
+    "name": "M3_ap18mm",
+    "file": "M3_ap18mm.stl",
+    "qty": 1,
+    "note": "Ø18.0 mm aperture (~F/11 @ 200 mm, 1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 13.33,
+    "stl_vol_cm3": 13.33,
+    "vol_err_pct": 0.0013,
+    "mass_g": 16.5,
+    "triangles": 6056,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.1238
+    }
+  },
+  {
+    "name": "M4_half_L",
+    "file": "M4_half_L.stl",
+    "qty": 1,
+    "note": "Half-pupil LEFT (-X) open (1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 10.63,
+    "stl_vol_cm3": 10.63,
+    "vol_err_pct": 0.0097,
+    "mass_g": 13.2,
+    "triangles": 980,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": 0.0
+    }
+  },
+  {
+    "name": "M5_half_R",
+    "file": "M5_half_R.stl",
+    "qty": 1,
+    "note": "Half-pupil RIGHT (+X) open (1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 10.63,
+    "stl_vol_cm3": 10.63,
+    "vol_err_pct": 0.0098,
+    "mass_g": 13.2,
+    "triangles": 2104,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.0588
+    }
+  },
+  {
+    "name": "M6_half_TOP",
+    "file": "M6_half_TOP.stl",
+    "qty": 1,
+    "note": "Half-pupil TOP (+Y) open (1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 10.63,
+    "stl_vol_cm3": 10.63,
+    "vol_err_pct": 0.0104,
+    "mass_g": 13.2,
+    "triangles": 4512,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.1195
+    }
+  },
+  {
+    "name": "M7_half_BOT",
+    "file": "M7_half_BOT.stl",
+    "qty": 1,
+    "note": "Half-pupil BOT (-Y) open (1.40 mm solid)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 10.62,
+    "stl_vol_cm3": 10.63,
+    "vol_err_pct": 0.0103,
+    "mass_g": 13.2,
+    "triangles": 5482,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.0675
+    }
+  },
+  {
+    "name": "M8_dark_cap",
+    "file": "M8_dark_cap.stl",
+    "qty": 1,
+    "note": "Solid 1.40 mm 100%-infill dark/daily cap (0.20 mm/side slip fit)",
+    "dims_mm": [
+      92.0,
+      104.5,
+      3.2
+    ],
+    "brep_vol_cm3": 13.69,
+    "stl_vol_cm3": 13.69,
+    "vol_err_pct": 0.0,
+    "mass_g": 17.0,
+    "triangles": 2722,
+    "watertight": true,
+    "winding_ok": true,
+    "overhang_audit": {
+      "overhang_gt47deg_area_mm2": 0.0,
+      "horiz_bridge_area_mm2": 0.0,
+      "min_nz_above_bed": -0.0757
+    }
+  }
+]

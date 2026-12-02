@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V7 单侧传动查看器</title>
+<style>
+:root{
+  color-scheme:dark;
+  --base:#10171c; --panel:#172229; --view:#131e26; --ink:#eff4f4; --sub:#afc1c7;
+  --line:#354851; --gold:#ffcb82; --blue:#74d9d3; --orange:#f5a15c;
+  font:15px/1.55 "Inter","Microsoft YaHei UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--base)}
+button,input{font:inherit}
+button{
+  cursor:pointer;color:var(--ink);padding:.42em .79em;background:transparent;border:1px solid var(--line);
+  border-radius:5px;min-height:37px;
+}
+button:hover{background:#24343c}
+button[aria-pressed="true"]{background:#294047;color:#d5ffff;border-color:#58787b}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{accent-color:var(--blue);min-width:72px}
+a{color:var(--blue);text-underline-offset:.2em}
+p,h1,h2,h3{margin:0}
+header,main,footer{max-width:1600px;margin:auto;padding-inline:clamp(14px,3vw,36px)}
+header{padding-block:25px 16px}
+h1{font-size:clamp(24px,3.4vw,40px);line-height:1.16;letter-spacing:-.045em}
+header p{color:var(--sub);margin-top:7px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding-block:6px 12px;border-bottom:1px solid var(--line)}
+nav button{border-color:transparent}
+nav button[aria-pressed="true"]{border-color:var(--line);background:#233640}
+nav button span{color:var(--sub)}
+.workspace{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,325px);
+  border:1px solid var(--line);border-top:0;min-width:0;
+}
+.workspace[hidden], [hidden]{display:none!important}
+.main-column{min-width:0;background:var(--view)}
+.inspector{padding:19px;min-width:0;border-left:1px solid var(--line);background:var(--panel)}
+.inspector h2{font-size:1.3rem;margin-bottom:.3em}
+.inspector h3{font-size:.95rem;margin-top:.95em;color:var(--gold)}
+.inspector p{margin-top:.25em;color:var(--sub)}
+.small{font-size:.84rem;color:var(--sub)}
+.controls{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.controls label,.motion label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.controls input[type=range]{width:clamp(76px,10vw,133px)}
+.controls input[type=checkbox]{min-width:0;width:16px;height:16px}
+#stage{
+  position:relative;height:clamp(392px,57vh,640px);
+  background:radial-gradient(ellipse at 48% 45%,#263843 0%,#172731 63%,#142028 100%);overflow:hidden;
+}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#scene-labels{position:absolute;inset:0;pointer-events:none}
+.scene-label{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  padding:3px 7px;border:1px solid #a57a4d;border-radius:4px;color:#ffe7c1;
+  background:#252321;font-size:.83rem;
+}
+#stage .stage-note{position:absolute;left:12px;top:8px;pointer-events:none}
+#stage .orientation{position:absolute;left:12px;bottom:8px;pointer-events:none}
+.motion{display:flex;align-items:center;gap:10px 15px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+.motion input[type=range]{width:clamp(88px,20vw,240px)}
+.reads{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;color:var(--sub);font-size:.84rem}
+.reads b,.stat b,output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:14px 0 0}
+.pieces button{text-align:left;font-size:.82rem;padding:.28em .52em}
+.part-copy{min-height:150px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.part-copy p{font-size:.92rem}
+#bearing-canvas{display:block;width:100%;height:160px;margin-top:9px}
+.principle{padding:14px;min-width:0}
+.principle canvas{display:block;width:100%;height:360px}
+.statline{display:flex;gap:10px 28px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px}
+.stat{color:var(--sub);font-size:.85rem}
+.stat b{display:block;color:var(--gold);font-size:1.2rem}
+footer{padding-block:13px 28px;color:var(--sub);font-size:.82rem}
+footer p+p{margin-top:5px}
+#error{padding:14px;color:#ffb0a0}
+@media(max-width:850px){
+  .workspace{grid-template-columns:1fr}
+  .inspector{border-left:0;border-top:1px solid var(--line)}
+  #stage{height:clamp(332px,55vh,490px)}
+  .principle canvas{height:375px}
+  .part-copy{min-height:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>V7 单侧传动查看器</h1>
+  <p>变焦侧装配 · ZWO EAFN · AS5048A</p>
+</header>
+<main>
+  <nav aria-label="查看原理">
+    <button type="button" data-panel="mechanical" aria-pressed="true">传动与装配</button>
+    <button type="button" data-panel="motor" aria-pressed="false">步进电机</button>
+    <button type="button" data-panel="encoder" aria-pressed="false">磁编码器</button>
+  </nav>
+  <section class="workspace" id="mechanical" aria-label="机械轴系">
+    <div class="main-column">
+      <div class="controls">
+        <button type="button" id="assembly" aria-pressed="true">装配</button>
+        <button type="button" id="explode" aria-pressed="false">爆炸</button>
+        <label>分离量 <input id="spread" type="range" min="0" max="100" value="0"></label>
+        <label><input type="checkbox" id="ghost" checked>透视座体</label>
+        <button type="button" id="load" aria-pressed="false">侧向受力</button>
+        <button type="button" id="side">侧视</button>
+        <button type="button" id="iso">等轴</button>
+      </div>
+      <div id="stage">
+        <div class="stage-note small">拖动旋转 · 滚轮缩放 · 点击零件</div>
+        <div class="orientation small">EAFN → 联轴器 → 光轴 → 50T 齿轮 → 镜头齿圈</div>
+        <div id="scene-labels"></div>
+      </div>
+      <div class="motion">
+        <button type="button" id="play" aria-pressed="false">播放传动</button>
+        <label>出轴转角 <input type="range" id="angle" min="0" max="210" step="1" value="35"></label>
+        <div class="reads"><span>光轴 <b id="shaft-value"></b></span><span>镜头齿圈 <b id="ring-value"></b></span></div>
+      </div>
+    </div>
+    <aside class="inspector">
+      <div class="part-copy" aria-live="polite">
+        <h2 id="part-name"></h2>
+        <p id="part-purpose"></p>
+        <h3 id="installation-heading">安装位置</h3>
+        <p id="part-assembly"></p>
+        <canvas id="bearing-canvas" hidden role="img" aria-label="轴承去盖示意，外圈固定，钢珠滚动，内圈和光轴同转"></canvas>
+      </div>
+      <div class="pieces" id="pieces" aria-label="选择零件"></div>
+    </aside>
+  </section>
+  <section class="workspace" id="motor" hidden aria-label="步进电机原理">
+    <div class="main-column">
+      <div class="controls">
+        <button type="button" id="step-back">反向一步</button>
+        <button type="button" id="step-forward">正向一步</button>
+        <button type="button" id="step-play" aria-pressed="false">连续走步</button>
+        <button type="button" id="step-reset">归零示意</button>
+      </div>
+      <div class="principle"><canvas id="motor-canvas" role="img" aria-label="电机线圈依次通电，带动转子转动，转子经 1 比 128 减速箱带动输出轴"></canvas></div>
+      <div class="statline" aria-live="polite">
+        <div class="stat">示意步数 <b id="motor-steps">0</b></div>
+        <div class="stat">转子角度 <b id="rotor-value">0.0°</b></div>
+        <div class="stat">减速后出轴角度 <b id="motor-output">0.000°</b></div>
+      </div>
+    </div>
+    <aside class="inspector">
+      <h2>EAFN 步进电机</h2>
+      <h3>线圈怎么让它转</h3>
+      <p>电脑通过 USB 发位置指令。驱动板依次给定子线圈通电，磁场方向随通电顺序变化，转子就一格一格地跟过去。倒过来走通电顺序，转子就反转。</p>
+      <h3>为什么出轴转得慢</h3>
+      <p>电机内部再接一组 128∶1 减速齿轮。按手册的 7.5° 电机步距，图中每步出轴约转 0.0586°，转速降低，输出扭矩增大。</p>
+      <h3>和 V7 怎么接</h3>
+      <p>机壳锁在 C2 上，Ø4 mm 出轴穿进 4→6 mm 联轴器。图中线圈、转子和齿轮箱为原理示意。</p>
+      <p><a href="https://i.zwoastro.com/wp-content/uploads/2025/06/c525d089e50b794856dde6f15ae11882.pdf" target="_blank" rel="noopener">ZWO EAF 手册</a></p>
+    </aside>
+  </section>
+  <section class="workspace" id="encoder" hidden aria-label="磁编码器原理">
+    <div class="main-column">
+      <div class="controls">
+        <label>手动转轴 <input id="encoder-angle" type="range" min="0" max="359.9" step="0.1" value="35"></label>
+        <button type="button" id="encoder-power" aria-pressed="true">模拟断电</button>
+      </div>
+      <div class="principle"><canvas id="encoder-canvas" role="img" aria-label="径向充磁磁铁随轴转，固定的 AS5048A 芯片检测磁场方向并输出单圈绝对角"></canvas></div>
+      <div class="statline" aria-live="polite">
+        <div class="stat">芯片电源 <b id="power-value">上电</b></div>
+        <div class="stat">读到的轴角 <b id="encoder-read"></b></div>
+        <div class="stat">SPI 原始码 <b id="encoder-code"></b></div>
+      </div>
+    </div>
+    <aside class="inspector">
+      <h2>AS5048A 磁编码器</h2>
+      <h3>为什么磁铁要径向充磁</h3>
+      <p>圆片磁铁的 N、S 极在直径两边。它贴在光轴端面，磁场方向随轴一起转。焊在电路板上的芯片位置固定，用霍尔元件测磁场分布并换算成角度。</p>
+      <h3>断电转动再上电</h3>
+      <p>点「模拟断电」，拖动轴，再恢复供电。芯片按此刻磁场方向读出新角度。它每圈输出 0–16383，跨过一整圈会回到 0。</p>
+      <h3>角度反馈怎么用</h3>
+      <p>电脑经 SPI 读数模块获取 50T 光轴角，再通过 USB 给 EAFN 下指令。镜头焦距和轴角的对应关系要实测，齿隙和齿圈滑移位于编码器之后。</p>
+      <p><a href="https://look.ams-osram.com/m/287d7ad97d1ca22e/original/AS5048-DS000298%20Datasheet" target="_blank" rel="noopener">ams OSRAM AS5048A 数据手册</a></p>
+    </aside>
+  </section>
+  <p id="error" role="alert" hidden></p>
+</main>
+<footer>
+  <p>机械布局采用 Carbon V7 打印件与名义装配坐标。主动齿轮齿宽按 5 mm 绘制。垫片叠厚、联轴器插入量和编码器实际气隙用实物确认。</p>
+  <p>转角与受力均为示意。齿圈转角按名义齿径估算，实际行程与角度对应关系以装机测量为准。</p>
+</footer>
+<script>/* THREE */</script>
+<script>/* MESHES */</script>
+<script>/* GEOMETRY */</script>
+<script>/* DRIVE */</script>
+</body>
+</html>
