@@ -12,10 +12,10 @@
 | DS-20260526_2 | 50 | 28.854 | 80.64（user_confirmed） | 3494.9 | -3495 | 79.3 | 1.016 | 938 | 0.911 |
 | DS-20260526 | 25 | 28.854 | 80.64（user_confirmed） | 705.9 | -706 | 98.2 | 0.821 | 1098 | 0.784 |
 | DS-20260524 | 50 | 21.624 | 38.92（assumed: MLA F-number = main-lens F-number） | 6334.8 | -6335 | 43.8 | 0.889 | 1412 | 0.827 |
-| DS-MER3-20261012-checker ±1 horizontal | 25 | 19.179 | 27.0（user_confirmed） | 520.1 | -1.040 | 171.7 | 0.157 |  |  |
-| DS-MER3-20261012-checker ±1 vertical | 25 | 19.179 | 27.0（user_confirmed） | 577.7 | -1.155 | 154.6 | 0.175 |  |  |
-| DS-MER3-20261012-checker ±2 horizontal | 25 | 19.179 | 27.0（user_confirmed） | 370.7 | -1.483 | 240.9 | 0.112 |  |  |
-| DS-MER3-20261012-checker ±2 vertical | 25 | 19.179 | 27.0（user_confirmed） | 491.1 | -1.965 | 181.8 | 0.149 |  |  |
+| DS-MER3-20261012-checker ±1 horizontal | 25 | 19.179 | 26.85（user_confirmed） | 520.1 | -1.040 | 171.7 | 0.156 |  |  |
+| DS-MER3-20261012-checker ±1 vertical | 25 | 19.179 | 26.85（user_confirmed） | 577.7 | -1.155 | 154.6 | 0.174 |  |  |
+| DS-MER3-20261012-checker ±2 horizontal | 25 | 19.179 | 26.85（user_confirmed） | 370.7 | -1.483 | 240.9 | 0.111 |  |  |
+| DS-MER3-20261012-checker ±2 vertical | 25 | 19.179 | 26.85（user_confirmed） | 491.1 | -1.965 | 181.8 | 0.148 |  |  |
 
 同一MLA换镜头的标度检查（与MLA焦距无关）：
 

@@ -1,7 +1,7 @@
 # 硬件组件登记（试点）。相机、MLA、主镜头分开登记；数据批次在 datasets.yaml 中逐项绑定并注明证据等级。
 # 规格数值只记录来源，不由日期或像素焦距反推身份。证据等级词表见 README.md。
 schema: lf-registry/hardware/v0.1
-updated: 2026-10-12
+updated: 2026-12-02
 
 cameras:
   - id: CAM-MARS-GMAX3265
@@ -14,8 +14,11 @@ cameras:
     mount: F
     known_defects: 坏点与胶水残留
     spec_grade: user_confirmed
-    spec_basis: 用户2026-10-12确认6500万9×9与13×13两条线均为GMAX3265、3.2µm像元；其余规格见 docs/dataset_inventory.md 硬件平台
-    notes: 旧代码 pixelpitch=3.4µm 与3.2µm冲突，仅作遗留常数登记（families.md §3）
+    spec_basis: 用户2026-10-12确认6500万9×9与13×13两条线均为GMAX3265、3.2µm像元；2026-12-01用户再次确认在役仅此两台唯一实体机身：9×9 为 SN CFR24070002（与2026-10-15 W01/E48 五档光圈数据同机身）、13×13 为 SN CFR24070004；其余规格见 docs/dataset_inventory.md 硬件平台
+    unique_units:
+      - {sn: CFR24070002, mla_id: MLA-65MP-9x9, chrome: true, flip180_on_rig: false, note: "唯一在役 65MP 9×9 实体机身；含 2026-10-15 W01/E48 105 mm F2.8–F16 五档白场与 2026-12-01 双机联采"}
+      - {sn: CFR24070004, mla_id: MLA-65MP-13x13, chrome: false, flip180_on_rig: true, note: "唯一在役 65MP 13×13 实体机身；电动变焦台架主线（2026-11-25起）"}
+    notes: 旧代码 pixelpitch=3.4µm 与3.2µm冲突，仅作遗留常数登记（families.md §3）；bit_depth=8 为历史批次口径，2026-11-25起电动变焦台架在役机身均锁定 Mono12（12-bit 右对齐存 uint16、BL=80、Gain=0 dB）：13×13 SN CFR24070004（TEC 0.0°C、180°物理倒装）、9×9 SN CFR24070002（TEC 3.4–3.8°C、正立），见 motorized_rig_manual.md
 
   - id: CAM-MER2-IMX183
     label: 2000万小面阵（大恒MERCURY2 MER2-2000-19U3M / Sony IMX183）
@@ -45,6 +48,7 @@ cameras:
 mlas:
   - id: MLA-65MP-9x9
     label: 6500万线9×9微透镜阵列
+    camera_sn: CFR24070002
     nnum: 9
     lattice_wh: [1038, 777]
     pitch_raw_px: 9.017
@@ -52,12 +56,14 @@ mlas:
     design_pitch_um: 28.8
     f_number: 2.8
     focal_um: 80.64
+    chrome: true
     spec_grade: user_confirmed
-    spec_basis: 用户2026-10-12确认MLA为F/2.8、配3.2µm像元9×9；design_pitch_um=9×3.2µm、focal_um=2.8×28.8µm为推算；实测格距9.017raw px见E42；0526/0526_2两镜头802125格最近索引一致（E42）
-    notes: 实测格距（28.85µm）比设计节距大约0.19%，量级与主光线放大一致，未单独认证
+    spec_basis: 用户2026-10-12确认MLA为F/2.8、配3.2µm像元9×9，2026-12-01确认其已镀铬且唯一实体机身为 SN CFR24070002（与 2026-10-15 W01/E48 105 mm F2.8–F16 五档白场为同一台机身，W01 中心 9,308 颗去重微透镜在 F2.8–F16 四条有符号对角线整数偏移 k=0–4 px 上均严格单调递减，F4–F16 四角均值 13.08 / 5.82 / 2.66 / 0.66 DN；W01 无存档暗帧或黑电平记录）；design_pitch_um=9×3.2µm、focal_um=2.8×28.8µm为推算；实测格距9.017raw px见E42（1222/W01 为 9.010 px，2026-11-30 200 mm 为 9.005–9.010 px）
+    notes: 已镀铬（chrome=true，ER-16）；实测格距比设计节距大约0.1–0.2%，量级与主光线放大一致；模型侧锁死 t_gap=0，在 2026-12-01/12-02 白场与前置遮挡离焦斜边冻结主候选比较中，双尺度有效宽尾（15×15 发射支持）综合预测误差最低、可作白光前向算子候选基线（归档 rw=2.57 μm 参数组不适合作遮挡一阶预测基线）；同机身 105 mm 与 70–200 mm 跨镜头白场均观测到机身关联的 (+u, -v) 分布不对称与轴向高于对角；微透镜外缘 WLI 面形、机身内部物理分层、光谱迁移及训练适用性统一归入实验报告未定项
 
   - id: MLA-65MP-13x13
     label: 6500万线13×13微透镜阵列（户外支线）
+    camera_sn: CFR24070004
     nnum: 13
     lattice_wh: null
     pitch_raw_px: null
@@ -65,8 +71,9 @@ mlas:
     f_number: 2.8
     focal_um: 116.48
     spec_grade: user_confirmed
-    spec_basis: 用户09/30确认户外主要为13×13；2026-10-12确认同为GMAX3265 3.2µm、MLA F/2.8；节距13×3.2µm与焦距2.8×41.6µm为推算
-    notes: E31登记13×13保存处理族；1021/1029的MLA和镜头由用户确认，其他早期会话不因169页自动继承硬件身份
+    chrome: false
+    spec_basis: 用户09/30确认户外主要为13×13；2026-10-12确认同为GMAX3265 3.2µm、MLA F/2.8；节距13×3.2µm与焦距2.8×41.6µm为推算；41.6µm周期上39.6µm圆口径，透镜间隙不镀铬、只镀增透（evidence/20261022_13x13_mla_reanalysis/REPORT.md）
+    notes: E31登记13×13保存处理族；1021/1029的MLA和镜头由用户确认，其他早期会话不因169页自动继承硬件身份；2026-11-25/27 电动变焦台架 200 mm 白场解码正立格点为 716×537（实测节距 13.011–13.015 raw px），详见 motorized_rig_manual.md
 
   - id: MLA-20MP-9x9
     label: 2000万小面阵9×9微透镜阵列
@@ -84,15 +91,18 @@ mlas:
     nnum: 7
     lattice_wh: [643, 642]
     pitch_raw_px: 6.9997
-    pitch_um: 19.0
+    pitch_um: 19.18
     design_pitch_um: 19.18
     f_number: 1.4
-    focal_um: 27.0
-    substrate_mm: 0.6
+    focal_um: 26.85
+    substrate_mm: 0.5
+    material: quartz
+    fill: square_full
+    chrome: false
     array_mm: [13.36, 13.36]
     part_label: MLA-0.019-0.027-C / IMX541_F1.4_7x7
     spec_grade: user_confirmed
-    spec_basis: 器件参数由用户提供（M05；2026-10-12补器件标注与13.36×13.36×0.6mm尺寸）；design_pitch_um=7×2.74µm按“7x7”设计意图推算，标注0.019mm为取整；实测格距6.99918/7.00020 raw px（≈19.18µm）与642×643格点见M01/M08
+    spec_basis: 规格以M13“用户提供的规格”为准：石英，节距19.18µm，焦距26.85µm（=19.18×1.4），基片0.5mm，方形满布，不镀铬，双面400–700nm增透；标注0.019/0.027mm为取整；实测格距6.99918/7.00020 raw px（≈19.18µm）与642×643格点见M01/M08。2026-11-16改正：此前登记的19.0µm/27.0µm/0.6mm来自M05的取整值（errata ER-11）
     notes: 小光圈孔径像格距7.0069 raw px，与宽白场相位格点全场P95差2.826px（M08），两种中心定义不同
 
 lenses:
@@ -117,10 +127,14 @@ lenses:
     spec_grade: historical_config
     spec_basis: dataset_inventory.md（0524）；0319配置亦为50mm
   - id: LENS-NIKON-70-200
+    model: Nikon AF-S 70-200mm f/2.8E FL ED VR
     focal_mm: 200
-    f_number: null
+    focal_range_mm: [70, 200]
+    f_number: 2.8
+    aperture_control: electronic_em_diaphragm_locked_open
     spec_grade: user_confirmed
-    spec_basis: 用户确认户外尼康70–200通常设200mm；实际zoom未知
+    spec_basis: 用户确认户外尼康70–200通常设200mm（历史批次实际zoom未知）；2026-11-25起确认为 AF-S 70-200mm f/2.8E FL ED VR，加装双 ZWO EAFN + Tilta TA-FGR-8587 橡胶齿圈实现变焦/对焦电控（软限位 zoom [35150, 38300] 跨 3150 步、overshoot_safe_max=38050，focus [31820, 36860] 跨 5040 步）
+    notes: E型电子电磁光圈，脱离尼康机身断电状态下锁死全开 F2.8 且 VR 未通电，当前装配不可扫光圈；对焦环内置摩擦滑环须走软限位，变焦齿轮在 P16Gen2 rig_devices.json 登记空程 50 步、须单向 +250 步过冲回位，详见 motorized_rig_manual.md
   - id: LENS-35
     focal_mm: 35
     f_number: null
@@ -129,5 +143,6 @@ lenses:
   - id: LENS-25-F1.4
     focal_mm: 25
     f_number: 1.4
+    system_equivalent_f_number_open: 1.6
     spec_grade: user_confirmed
-    spec_basis: 用户提供（M05）；无转接环
+    spec_basis: 用户提供（M05）；无转接环；f_number为标称值。system_equivalent_f_number_open是M17（2026-11-16）经MLA和像素测得的系统等效值（模糊增长F1.57–1.62），不是镜头单独的F数；光圈环F2/F2.8与测量相差5%以内；同一镜头在10/12装配读数F1.48（errata ER-11）

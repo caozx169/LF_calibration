@@ -1,0 +1,118 @@
+# 电动变焦光场移动台架空间布局、物理隔断与热流/风道底账
+# 用途：作为项目物理常识真源，约束后续关于近场热流、风道、遮挡、外参粗几何与台架微振的物理假设。
+# 修改本文件后运行 scripts/tools/render_rig_layout.py 自动重绘 docs/calibration/assets/rig_layout/rig_layout_schematic.png。
+
+schema: lf-registry/rig-layout/v0.1
+layout_id: CART-4040-MBB3030-20261202
+updated: 2026-12-02
+status: active
+supersedes: null
+invalidated_when:
+  - 迁离 600x600 推车并改用 ZWO AM5N 侧挂云台
+  - 拆除 Titan M1-R 雷达或白色 C7 龙门架
+  - 调整笔记本朝向/层位或更换顶层面包板布局
+
+coordinate_frame:
+  origin: "推车底面（地面）后沿中心 (X=0, Y=0, Z=0)"
+  axes:
+    X: "朝右为正（沿光轴前看右手方向），mm"
+    Y: "竖直向上为正（距地面高度），mm"
+    Z: "沿主镜头光轴向前为正（推车后沿 Z=0 -> 前沿 Z=600），mm"
+  precision_note: "MBB-3030（300x300, 25 mm 孔阵）、V7.2 光轴高度（100.0 mm）与 C7A/C7B 龙门架高度（167.5+14.0 mm）为精确 CAD/标称值；推车外廓（600x600x800）、中层高度（400）、MBB-3030 居中靠后与笔记本朝前排风（+Z）均已于 2026-12-02 结合 8 张实拍图经用户确认（user_confirmed）；电源块包络为照片孔阵估算（photo_est）。"
+
+structure_and_barriers:
+  - id: CART-FRAME
+    label: "4040 黑色铝型材双层移动推车（4 只带锁万向脚轮）"
+    bbox_mm: {x: [-300, 300], y: [0, 800], z: [0, 600]}
+    grade: user_confirmed
+    mechanical_note: "底部框架镂空无下层板，整车通过 4 只带锁万向脚轮接地；长焦测距时脚轮橡胶/立柱柔度与约 1–2 urad 低频慢俯仰相容，但不耦合进光场视差 D。"
+
+  - id: TOP-BREADBOARD-6060
+    label: "顶层整块 600x600 黑色光学面包板（25 mm M6 孔阵）"
+    bbox_mm: {x: [-300, 300], y: [782, 800], z: [0, 600]}
+    grade: user_confirmed
+    is_thermal_barrier: true
+    barrier_note: "整块实体金属面板将中层（笔记本+电源块）与顶层光学系统上下完全物理隔断，中层热空气无法垂直穿透到镜头下方。"
+
+  - id: MID-SHELF
+    label: "中层实体黑色隔板（承载采集笔记本与电源适配器）"
+    bbox_mm: {x: [-260, 260], y: [390, 405], z: [20, 580]}
+    grade: user_confirmed
+    is_thermal_barrier: true
+
+  - id: SUB-MBB3030
+    label: "麓邦 MBB-3030 独立光学面包板（300x300, 12x12 M6 孔）"
+    bbox_mm: {x: [-150, 150], y: [800, 813], z: [25, 325]}
+    grade: user_confirmed
+    note: "位于顶层面包板后半段（距后沿约 1 孔 = 25 mm，前沿距推车前沿留有约 275 mm 空白面板），横向基本居中（左右各留约 150 mm）。"
+
+optical_and_sensing:
+  - id: CAMERA-MARS6500
+    label: "MARS-6500 光场相机（9x9 SN CFR24070002 或 13x13 SN CFR24070004）"
+    bbox_mm: {x: [-43, 43], y: [870, 956], z: [35, 130]}
+    optical_axis_xy_mm: [0, 913]
+    grade: cad_plus_user_confirmed
+    cad_basis: "V7.2 光轴高于 MBB-3030 顶面精确 100.0 mm（813 + 100 = 913 mm）；C4 实心底座承托，尾部预留 23.6 mm 避热空间。"
+    thermal:
+      power_class: "low_to_mod (~10–25 W, TEC 控温)"
+      intake: "机身两侧鳍片自然进气"
+      exhaust_origin_mm: [0, 913, 35]
+      exhaust_dir_unit: [0.0, 0.0, -1.0]
+      exhaust_note: "尾部圆形风扇直接朝正后方（-Z）排出推车外部，距镜头前口约 320 mm 且中间被镜筒与龙门架隔开，不进入前方光路。"
+
+  - id: LENS-70-200E
+    label: "Nikon AF-S 70-200mm f/2.8E + 双侧 ZWO EAFN/黄铜齿轮 + 前置光瞳遮挡槽"
+    bbox_mm: {x: [-45, 45], y: [868, 958], z: [130, 355]}
+    front_element_z_mm: 355
+    pupil_diameter_mm: 71.4
+    grade: cad_plus_user_confirmed
+    motors_layout:
+      focus_motor: "-X 侧（后镜环，C1L/C2L + 黄铜 50T 齿轮）"
+      zoom_motor: "+X 侧（前镜环，C1R/C2R + 黄铜 50T 齿轮）"
+    front_overhang_note: "镜头前口含黑色方形光瞳插槽位于 Z≈355 mm，缩进推车前沿（Z=600 mm）约 245 mm；光轴高于顶层面包板（Y=800）113 mm，200 mm 长焦下缘光线在 Z=600 处高于桌面约 64 mm、70 mm 广角端高于桌面约 39 mm，顶板前半区严禁堆放高于 35 mm 的杂物。"
+
+  - id: LIDAR-TITAN-M1R
+    label: "Neuvition Titan M1-R 激光雷达（架于白色 PLA C7 龙门架）"
+    bbox_mm: {x: [-85, 85], y: [995, 1058], z: [105, 275]}
+    window_center_mm: [0, 1026, 275]
+    offset_from_lens_front_mm: {dx: 0, dy: 113, dz: -80}
+    grade: cad_plus_user_confirmed
+    cad_basis: "C7A 侧板高 167.5 mm + C7B 横梁厚 14.0 mm = 雷达底面高于 MBB-3030 顶面 181.5 mm（Y≈994.5 mm）。"
+    thermal:
+      power_class: "mod (~15–25 W 铝合金被动/侧槽散热)"
+      exhaust_origin_mm: [0, 1058, 190]
+      exhaust_dir_unit: [0.0, 1.0, 0.0]
+      exhaust_note: "位于镜头正上方约 113 mm，铝壳热量向上浮升（+Y），远离下方光路。"
+
+compute_and_power:
+  - id: LAPTOP-P16GEN2
+    label: "ThinkPad P16 Gen 2 采集主机（中层后半区，开盖操作）"
+    bbox_mm: {x: [-180, 180], y: [405, 625], z: [40, 300]}
+    grade: user_confirmed
+    orientation: "键盘面朝后（-Z），屏幕在 Z≈290 mm 竖直展开，机身后沿红色出风口朝前（+Z，与镜头拍摄方向同向）对着中层前半区的电源适配器群。"
+    thermal:
+      power_class: "idle_capture (~20–35 W, GPU 0%, 44 C) / heavy_gpu (~100–170 W)"
+      intake: "底部与键盘面（-Z/下侧）"
+      exhaust_origin_mm: [0, 425, 300]
+      exhaust_dir_unit: [0.0, 0.0, 1.0]
+      exhaust_note: "常规轻载采图时风速弱、被前方电源块与线缆打散且上方有 600x600 实体顶板阻隔（2026-12-02 三楼 11.2→45.1 m 实测已排除贴镜头 <0.5 m 薄层为主导湍流源）；但因排风朝向 +Z（与拍摄同向），若未来在推车上边采图边跑 >100 W 重度 GPU 推理，强热风可能绕过 Z=600 推车前沿上升穿过镜头前 25 cm 光路，届时应将笔记本掉头 180° 改为朝后（-Z）排风。"
+
+  - id: POWER-BRICKS-AND-HUB
+    label: "电源适配器群（3–4 只黑色电源块 + USB Hub，中层前半区）"
+    bbox_mm: {x: [-120, 200], y: [405, 455], z: [320, 555]}
+    grade: photo_est
+    thermal:
+      power_class: "low (~10–20 W 合计温升)"
+      exhaust_origin_mm: [40, 455, 440]
+      exhaust_dir_unit: [0.0, 0.6, 0.8]
+      exhaust_note: "位于顶层整块 600x600 面包板正下方（垂直相隔约 345 mm），热量被顶板底面阻隔后再向四周缓慢溢出。"
+
+cabling_paths:
+  - "相机 GigE（蓝）+ 相机供电（黑）+ 雷达 GigE（青）+ 雷达供电（黑）：全部从推车正后方（-Z）下垂绕入中层主机，不经镜头前侧。"
+  - "220V 电源线组：从中层前右侧（+Z/+X）垂落地面接插排，移动推车或排查低频微振时须确认线缆无拉扯悬吊。"
+
+physics_priors_for_agents:
+  - "相机 TEC 排风严格朝正后方（-Z），雷达位于镜头正上方（+Y 浮升），两者均无直吹镜头前口的热风路径。"
+  - "笔记本与电源块位于 Y=400 mm 中层，上方被 600x600 实体光学面包板（Y=800 mm）完全隔断；轻载采图时禁止无依据臆测电脑热气直冲镜头口，但若未来在推车上开展 >100 W 重度 GPU 实时推理，因笔记本红色排风口朝前（+Z，与镜头拍摄同向），须防范强热风绕过 Z=600 推车前沿上升进入前方光路。"
+  - "镜头前口缩进推车前沿约 245 mm，顶板前半区（Z=355..600 mm）保持物高 <35 mm 净空即不会遮挡 70–200 mm 全焦段光锥。"
+  - "雷达光窗相对主镜头前口约 (dX≈0, dY≈+113 mm, dZ≈-80 mm)，仅作点云初筛与视角粗对准参考，精确外参以标定 JSON 为准。"

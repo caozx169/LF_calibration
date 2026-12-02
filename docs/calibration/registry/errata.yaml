@@ -1,0 +1,106 @@
+# Retired phrases and identifiers. A line that contains one must also cite its errata id (ER-xx).
+# Checked by scripts/calibration_validation/errata_check.py. Book: docs/calibration/errata.md
+scan:
+  - {root: docs/calibration, glob: "**/*.md"}
+  - {root: scripts, glob: "**/*.py"}
+exclude:
+  - docs/calibration/errata.md
+  - docs/calibration/changelog.md
+  - docs/calibration/evidence/
+  - docs/calibration/audits/
+  - docs/calibration/registry/HANDOFF_PROMPT.md
+  - scripts/calibration_validation/errata_check.py
+  - scripts/tools/mla13_reanalysis/   # the 2026-10-22 reanalysis: tests and rejects these models by name
+entries:
+  - id: ER-01
+    title: 白场边角/外圈亮度读成不带角度信息的光的占比
+    patterns:
+      - "底光"
+      - "无角度"
+      - "没有角度选择"
+      - "约六成"
+      - "平台带走"
+      - "白场平台"
+      - "unselective"
+      - "angle-uniform"
+      - "floor_over_"
+      - "corner_floor"
+      - "kappa_prediction"
+      - "plateau_"
+      - "fit_floor"
+  - id: ER-02
+    title: 未会聚光当成零视差、按比例稀释
+    patterns:
+      - "按比例稀释"
+      - "不加任何稀释"
+      - "视差稀释"
+      - "视差为零的成分"
+      - "diluted"
+  - id: ER-03
+    title: MER3镀铬与否不适用；MLA不合格；探测前被物理混合
+    patterns:
+      - "镀铬与否不适用"
+      - "面形不合格"
+      - "被物理地混合"
+      - "被摊开"
+  - id: ER-04
+    title: M13由无数据区推出的结论
+    patterns:
+      - "打散"
+      - "不是f=26.85 μm透镜"
+  - id: ER-05
+    title: E07旧S2失败读成混深度窗口
+    patterns:
+      - "近距混深度突出"
+      - "在混深度窗口失败"
+  - id: ER-07
+    title: E33的418帧都按每帧姿态验证
+    patterns:
+      - "用保存的每帧姿态重投影"
+  - id: ER-09
+    title: E18的0901标签、误差结构分组、前端质量与0524反例
+    patterns:
+      - "13×13户外线(与0820同观测族)"
+      - "0524首个反例"
+      - "，收益差异不由前端质量解释"
+      - "校正策略应按误差结构分组"
+  - id: ER-10
+    title: E13的field符号由D空间残差确认
+    patterns:
+      - "符号经D空间残差确认"
+  - id: ER-11
+    title: MER3 MLA规格19/27 μm、0.6 mm
+    patterns:
+      - "节距19 μm、焦距27 μm"
+      - "19 μm节距、27 μm焦距"
+      - "0.6 mm基片"
+      - "19.0, 27.0"
+  - id: ER-12
+    title: 模型2x2尚未执行
+    patterns:
+      - "模型2x2本轮尚未执行"
+  - id: ER-15
+    title: 13×13退化算子报告初稿未通过复核的九条说法
+    patterns:
+      - "亮盘的亮度不均"
+      - "算子完全正确时"
+      - "参数全部找回"
+      - "光瞳节点离散的上界"
+      - "不是对称的核拖尾"
+      - "fixed_pinhole"
+      - "pinhole_matched"
+  - id: ER-16
+    title: 65MP 9×9（CFR24070002）已镀铬且已有同机身 W01 五档光圈白场，不得再标为镀铬待测/未定
+    patterns:
+      - "镀铬状态待实测验收"
+      - "镀铬状态未定"
+      - "表面是否镀铬"
+      - "不能确定 `9×9` MLA 表面镀铬状态"
+      - "判别间隙是否镀铬"
+  - id: ER-17
+    title: chunk1 白场缓存未减暗原始 ADU 误标已扣 BL=80 导致 11/30 六焦步白场拟合偏置
+    patterns:
+      - "BL=80 already subtracted"
+      - "ts=7.57 px"
+      - "5.12% / 5.54%"
+      - "3.61% / 2.39%"
