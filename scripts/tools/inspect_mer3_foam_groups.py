@@ -26,6 +26,11 @@ def periodic_width(profile, threshold):
 
 
 def measure_zone(raw,grid,fy,fx):
+    """local_template plus periodic half-modulation widths and valley/peak ratios.
+
+    Reading limit: this is a zeroth moment (how much light lands where). It cannot tell whether that light
+    carries angular information or what share of the total it is; see AGENTS.md "观测量能说明什么".
+    """
     z,_=local_template(raw,grid,fy,fx)
     t=np.array(z['peak_centered_template_dn'])
     threshold=(t.min()+t.max())/2

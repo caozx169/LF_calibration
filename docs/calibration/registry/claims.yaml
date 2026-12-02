@@ -257,6 +257,7 @@ claims:
     next: 见X-01：同一名义模型在9×9线上是否成立
     revisions:
       - {date: 2026-10-13, change: 措辞改为结论先行；范围与状态不变}
+      - {date: 2026-11-16, change: 'M17（2026-11-16，未登记）后来测得MLA–CMOS间距短于焦距（宽度上界22–23μm，设计26.85μm）、经整个系统的全开等效光圈约F1.6（镜头本身未测）；本条描述的是10/12装配，名义值按旧规格19/27μm计算（errata ER-11）。状态不变'}
 
   - id: MR-03
     cluster: mer3
@@ -315,6 +316,7 @@ claims:
       - {date: 2026-10-12, change: 试点初版以F数匹配推算MLA焦距，状态hypothesis}
       - {date: 2026-10-12, change: 用户确认6500万线MLA F/2.8；加入Z0对焦修正；状态改为supported_in_scope}
       - {date: 2026-10-13, change: 措辞改为结论先行并补入支持数字；范围与状态不变}
+      - {date: 2026-11-16, change: 'M17（2026-11-16，未登记）后来测得MER3的MLA–CMOS间距短于焦距、经整个系统的全开等效光圈约F1.6（镜头本身未测）；MER3一项描述的是10/12装配。hardware.yaml的MER3 MLA改为19.18/26.85μm、0.5mm（errata ER-11），视图里的f_MLA随之由27.0改为26.85，实测/名义约小0.6%。状态不变'}
 
   # ===================== 参考链 / K-D / 外参簇（2026-10-12转换） =====================
   - id: RC-01
@@ -1131,35 +1133,34 @@ known_issues:
   - id: KI-07
     title: E18误差模式表中0901深度跨度写作1152mm
     file: docs/calibration/experiments/20261005_cross_family_e18.md
-    present_pattern: "| 20250901 | 条件 | 13×13户外线(与0820同观测族) | 36 | 1152 |"
+    present_pattern: "| 20250901 | 条件 | 9×9产物、室内(与0820同观测族) | 36 | 1152 |"
     detail: 源per_batch_modes.csv为1151.38mm，四舍五入应为1151；其余25行全部一致。不影响任何结论
     suggested_fix: 改为1151
-    resolution: 2026-10-12 用户授权后E18表改为1151并在表后加更正注
+    resolution: 2026-10-12 用户授权后E18表改为1151并在表后加更正注。2026-11-16该行家族标签“13×13户外线”在正文原位改为“9×9产物、室内”（原文移到errata ER-09），匹配规则随新标签更新
 
   - id: KI-08
     title: E26资产表中0526的401.60ppm缺少解读
     file: docs/calibration/experiments/20261009_historical_frontend_checks_e26.md
-    absent_pattern: "2026-10-12补注（[E47]"
+    absent_pattern: "0526的401.60ppm不是传感器缺陷率（[E47]"
     detail: E47表明这些像素是渐晕区微像间隙的未受光像素，不是传感器缺陷；原表没有说明，易被当作缺陷率比较
     suggested_fix: 在表后加日期补注并链接E47，保留原数值
-    resolution: 2026-10-12 用户授权后在E26表后加补注
+    resolution: 2026-10-12 用户授权后在E26表后加补注。2026-11-16正文原位改正：表格单元注明渐晕间隙、补注并入正文（原文移到errata ER-08），匹配规则改为检查并入后的说明
 
   - id: KI-09
     title: E10同帧配对表PnP/SL均值差符号错误
     file: docs/calibration/experiments/20261002_model_2x2_column.md
-    original_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |'
-    absent_pattern: '2026-10-12更正：上表角点prefield、pnp/sl格的帧均MAE差原写+0.101mm，按本表“模型−对照”定义应为−0.101mm'
+    present_pattern: '| −0.131 | 2.714 | 2.957 | +0.101 |'
     detail: 报告定义为|dz|模型−对照，pnp/sl原源diff_mean=-0.101387；主表13.951−14.052同样为负。逐帧CSV均值差也为-0.101387。该格应-0.101，其余配对格与源一致；幅度与帧级p=0.93不变，不改变总体接近结论。
     suggested_fix: 保留原值并加2026-10-12更正注
-    resolution: 2026-10-12 用户授权后在E10配对表后加日期更正注，原表保留；结果行reported改取更正值−0.101，并在revisions保留原+0.101。自动状态按更正注判断，不再按保留的原表判断。
+    resolution: 2026-10-12 用户授权后在E10配对表后加日期更正注，原表保留；结果行reported改取更正值−0.101，并在revisions保留原+0.101。自动状态按更正注判断，不再按保留的原表判断。2026-11-16正文原位改正：表格改为−0.101、更正注删除（原文移到errata ER-06），匹配规则改为错误单元格不再出现
 
   - id: KI-10
     title: E33的418副本帧未区分412帧姿态绑定覆盖
     file: docs/calibration/experiments/20261009_historical_field_asset_identity_e33.md
-    absent_pattern: '2026-10-12补注：418帧为五个数值副本的总规模；姿态重投影约定检查实际绑定412/418帧'
+    present_pattern: '用保存的每帧姿态重投影区分'
     detail: ubuntu_numeric_copy_checks.json的n_frames合计418，pose_binding.n合计412；0709为92/95，0811为65/68，其余143/143、95/95、17/17。报告“418帧”是副本规模，五会话pixel约定结论仍有支持；“每帧姿态”未说明6帧无绑定，不应读成418/418均已姿态验证。
     suggested_fix: 保留418帧规模，加2026-10-12日期补注：姿态绑定412/418，0709与0811各3帧未绑定；其余normD检查覆盖副本保存字段。
-    resolution: 2026-10-12 用户授权后在E33第3节首段后加日期补注，保留418帧原数值，明确412/418姿态覆盖及0709/0811各3帧未绑定。
+    resolution: 2026-10-12 用户授权后在E33第3节首段后加日期补注，保留418帧原数值，明确412/418姿态覆盖及0709/0811各3帧未绑定。2026-11-16正文原位改正：首段直接写412/418帧姿态绑定、补注并入（原文移到errata ER-07），匹配规则改为原句不再出现
 
 count_checks:
   - {id: CC-LM-85, claim: LM-15, text: 早期双倍角步chosen页面内容绑定数, rows: {evidence: E31, metric: source_set_coverage}, where: [[chosen_multiplier, "==", 2]], numerator: [], sum_fields: {numerator: matched, denominator: evaluated}, reported: "12/12"}

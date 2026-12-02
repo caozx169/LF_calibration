@@ -34,6 +34,12 @@ def half_width(profile, threshold):
 
 
 def local_template(raw, centers, fy, fx):
+    """7x7 mean brightness around integer-rounded centres of 12x12 lenslets at a field position.
+
+    Reading limit: this is a zeroth moment (how much light lands where). It cannot tell whether that light
+    carries angular information or what share of the total it is; see AGENTS.md "观测量能说明什么".
+    Integer rounding also means the template is sampled at this patch's fixed sub-pixel lattice phase.
+    """
     rows, cols = centers.shape[:2]
     row, col = round(fy * (rows - 1)), round(fx * (cols - 1))
     points = np.rint(centers[row - 6:row + 6, col - 6:col + 6]).astype(np.int32)

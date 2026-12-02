@@ -1,0 +1,752 @@
+{
+ "a14": {
+  "valid_fraction": 0.9997252760730176,
+  "pitch_x_y_px": [
+   7.001525402069092,
+   7.001570224761963
+  ],
+  "local_minus_ideal_rms_px": 0.08681263029575348,
+  "vs_20261110_ideal": {
+   "difference": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     -0.2464599609375,
+     -0.083984375
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.26301288907443887,
+     0.3496550355028528,
+     0.37210787210673213,
+     0.3903982742830398
+    ],
+    "norm_rms_sensor_px": 0.26816070959184485
+   },
+   "center_delta_xy_sensor_px": [
+    -0.246337890625,
+    -0.083984375
+   ],
+   "nine_field_differences": [
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.34295654296875,
+      -0.07208251953125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.2978515625,
+      -0.10296630859375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.252685546875,
+      -0.13385009765625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.29168701171875,
+      -0.05322265625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.24658203125,
+      -0.083984375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.201416015625,
+      -0.114990234375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.24017333984375,
+      -0.034423828125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.195068359375,
+      -0.065185546875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.14990234375,
+      -0.095947265625
+     ]
+    }
+   ],
+   "reference_pitch_column_row_sensor_px": [
+    7.00132286732679,
+    7.0014852126020894
+   ],
+   "pitch_delta_column_row_sensor_px": [
+    0.0002024319552811349,
+    8.496996326812223e-05
+   ],
+   "relative_affine_xy": [
+    [
+     1.000028913678224,
+     3.2995818467381534e-05
+    ],
+    [
+     -1.977502124581846e-05,
+     1.0000121356432843
+    ]
+   ],
+   "relative_rotation_deg": -0.0015117421701178553,
+   "after_removing_uniform_translation": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     -0.0001220703125,
+     0.0
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.056485988552842314,
+     0.10865245302734146,
+     0.12555884266244938,
+     0.13931600603680372
+    ],
+    "norm_rms_sensor_px": 0.06404270718701366
+   }
+  },
+  "vs_ring_F2.8": {
+   "difference": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     -0.1015625,
+     -0.000244140625
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.12239051069220429,
+     0.2979299373381936,
+     0.33577566006346726,
+     0.3672268553897355
+    ],
+    "norm_rms_sensor_px": 0.16789037286075392
+   },
+   "center_delta_xy_sensor_px": [
+    -0.1015625,
+    -0.00048828125
+   ],
+   "nine_field_differences": [
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      6.103515625e-05,
+      0.083984375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.14306640625,
+      0.05523681640625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.2861328125,
+      0.0264892578125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      0.0413818359375,
+      0.028564453125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.1015625,
+      0.0
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.244873046875,
+      -0.02880859375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      0.0828857421875,
+      -0.027099609375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.06005859375,
+      -0.0556640625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.203369140625,
+      -0.08447265625
+     ]
+    }
+   ],
+   "reference_pitch_column_row_sensor_px": [
+    7.002166928280972,
+    7.001819583799261
+   ],
+   "pitch_delta_column_row_sensor_px": [
+    -0.0006416289989008561,
+    -0.00024940123390315705
+   ],
+   "relative_affine_xy": [
+    [
+     0.9999083672226873,
+     2.6568706394482764e-05
+    ],
+    [
+     -1.840693742956339e-05,
+     0.9999643802270773
+    ]
+   ],
+   "relative_rotation_deg": -0.0012885392707376558,
+   "after_removing_uniform_translation": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     0.0,
+     0.000244140625
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.11727570266080004,
+     0.21640459574419507,
+     0.24393002823010168,
+     0.266598991143497
+    ],
+    "norm_rms_sensor_px": 0.13363219051602657
+   }
+  }
+ },
+ "a20": {
+  "valid_fraction": 0.9996811240133241,
+  "pitch_x_y_px": [
+   7.001572608947754,
+   7.001613140106201
+  ],
+  "local_minus_ideal_rms_px": 0.09077280759811401,
+  "vs_20261110_ideal": {
+   "difference": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     -0.126708984375,
+     -0.0537109375
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.14200531847657977,
+     0.2147088546349122,
+     0.23317994638399825,
+     0.24815154455862923
+    ],
+    "norm_rms_sensor_px": 0.14851256992304798
+   },
+   "center_delta_xy_sensor_px": [
+    -0.126708984375,
+    -0.053466796875
+   ],
+   "nine_field_differences": [
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.20361328125,
+      -0.0679931640625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.14794921875,
+      -0.0821533203125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.09228515625,
+      -0.0963134765625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.18243408203125,
+      -0.03955078125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.126953125,
+      -0.0537109375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.071044921875,
+      -0.06787109375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.16107177734375,
+      -0.010986328125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.10546875,
+      -0.025146484375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.0498046875,
+      -0.0390625
+     ]
+    }
+   ],
+   "reference_pitch_column_row_sensor_px": [
+    7.00132286732679,
+    7.0014852126020894
+   ],
+   "pitch_delta_column_row_sensor_px": [
+    0.00024962995480226624,
+    0.0001281230349841067
+   ],
+   "relative_affine_xy": [
+    [
+     1.0000356548122658,
+     1.3660911360104606e-05
+    ],
+    [
+     -9.065885854450486e-06,
+     1.000018299383015
+    ]
+   ],
+   "relative_rotation_deg": -0.0006510572174596939,
+   "after_removing_uniform_translation": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     0.0,
+     -0.000244140625
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.050127404903427264,
+     0.08925054674833006,
+     0.10172024727230641,
+     0.1120251651210366
+    ],
+    "norm_rms_sensor_px": 0.05589833180566739
+   }
+  },
+  "vs_ring_F2.8": {
+   "difference": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     0.01806640625,
+     0.0301513671875
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.10779752074284518,
+     0.1985939196739963,
+     0.21321456488460958,
+     0.22465593879648246
+    ],
+    "norm_rms_sensor_px": 0.1220295175412119
+   },
+   "center_delta_xy_sensor_px": [
+    0.01806640625,
+    0.030029296875
+   ],
+   "nine_field_differences": [
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      0.139404296875,
+      0.08807373046875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      0.0068359375,
+      0.0760498046875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.125732421875,
+      0.06402587890625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      0.150634765625,
+      0.042236328125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      0.01806640625,
+      0.0302734375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.114501953125,
+      0.018310546875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      0.1619873046875,
+      -0.003662109375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      0.029541015625,
+      -0.015625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      -0.103271484375,
+      -0.027587890625
+     ]
+    }
+   ],
+   "reference_pitch_column_row_sensor_px": [
+    7.002166928280972,
+    7.001819583799261
+   ],
+   "pitch_delta_column_row_sensor_px": [
+    -0.0005944309993797248,
+    -0.00020624816218717257
+   ],
+   "relative_affine_xy": [
+    [
+     0.9999151075177268,
+     7.234679310843972e-06
+    ],
+    [
+     -7.699084531948629e-06,
+     0.999970543603649
+    ]
+   ],
+   "relative_rotation_deg": -0.0004278452820247031,
+   "after_removing_uniform_translation": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     0.0,
+     0.0001220703125
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.10315180668489765,
+     0.1852811472284219,
+     0.19749735381206807,
+     0.21147835705642898
+    ],
+    "norm_rms_sensor_px": 0.1168446481310861
+   }
+  }
+ },
+ "a28": {
+  "valid_fraction": 0.999901884311792,
+  "pitch_x_y_px": [
+   7.002166748046875,
+   7.001819610595703
+  ],
+  "local_minus_ideal_rms_px": 0.11742639541625977,
+  "vs_20261110_ideal": {
+   "difference": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     -0.144775390625,
+     -0.083740234375
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.19005777533291396,
+     0.400964736171624,
+     0.43586485614152204,
+     0.4675436564259487
+    ],
+    "norm_rms_sensor_px": 0.23686508057714573
+   },
+   "center_delta_xy_sensor_px": [
+    -0.144775390625,
+    -0.08349609375
+   ],
+   "nine_field_differences": [
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.343017578125,
+      -0.15606689453125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.15478515625,
+      -0.158203125
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.15,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      0.033447265625,
+      -0.16033935546875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.33306884765625,
+      -0.081787109375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.14501953125,
+      -0.083984375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.5,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      0.04345703125,
+      -0.086181640625
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.15
+     ],
+     "delta_xy_sensor_px": [
+      -0.32305908203125,
+      -0.00732421875
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.5
+     ],
+     "delta_xy_sensor_px": [
+      -0.135009765625,
+      -0.009521484375
+     ]
+    },
+    {
+     "field_fraction_yx": [
+      0.85,
+      0.85
+     ],
+     "delta_xy_sensor_px": [
+      0.053466796875,
+      -0.011474609375
+     ]
+    }
+   ],
+   "reference_pitch_column_row_sensor_px": [
+    7.00132286732679,
+    7.0014852126020894
+   ],
+   "pitch_delta_column_row_sensor_px": [
+    0.000844060954181991,
+    0.0003343711971712793
+   ],
+   "relative_affine_xy": [
+    [
+     1.0001205575388497,
+     6.426432096749153e-06
+    ],
+    [
+     -1.3659133747050367e-06,
+     1.0000477572355995
+    ]
+   ],
+   "relative_rotation_deg": -0.00022321546877933243,
+   "after_removing_uniform_translation": {
+    "count": 407682,
+    "median_xy_sensor_px": [
+     0.0,
+     -0.000244140625
+    ],
+    "norm_p50_p95_p99_max_sensor_px": [
+     0.14886248760046383,
+     0.26360500461968067,
+     0.2809046067522739,
+     0.30201459791249047
+    ],
+    "norm_rms_sensor_px": 0.16765013287911695
+   }
+  }
+ },
+ "frozen": "centers_ideal.npy = ring F2.8 lattice, float32 [638,639,(y,x)], already cropped"
+}

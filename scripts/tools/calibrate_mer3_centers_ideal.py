@@ -42,6 +42,39 @@ def locate_cores(image, prediction):
     return local
 
 
+def ideal_from_white(mean):
+    """White mean (native 4504x4504) -> affine ideal lattice [638,639,(y,x)] and its diagnostics.
+
+    Fourier phase grid on the historical identity rectangle, cropped once by
+    [2:-2,2:-2], native half-modulation bright-core centroids, robustly clipped
+    global affine fit. Shared by every MER3 white stack since 2026-11-10.
+    """
+    old_dir = Path("runs/mer3_7x7_20261010/capture_20261010_162124/white_analysis")
+    old = np.load(old_dir/"mla_centers_white_candidate_yx.npy")
+    old_meta = json.loads((old_dir/"white_lattice_candidate.json").read_text(encoding="utf-8"))
+    indices = np.rint(old[..., ::-1] @ np.array(old_meta["reciprocal_vectors_cycles_per_pixel_xy"]).T
+                     + old_meta["phase_offset_cycles"])
+    balanced, parity_means = balance_parities(mean)
+    phase_full, phase_report, _, _ = estimate_grid(balanced, old, indices)
+    # Use exactly this crop once; exported ideal centers are ready for +/-3.
+    phase = phase_full[2:-2, 2:-2].copy()
+    local = locate_cores(balanced, phase)
+    initial_valid = np.isfinite(local).all(axis=-1)
+    filtered = local.copy()
+    for _ in range(3):
+        ideal, parameters = fit_global_lattice(filtered, "affine")
+        residual = np.linalg.norm(local-ideal, axis=-1)
+        values = residual[initial_valid]
+        median = np.median(values)
+        mad = np.median(np.abs(values-median))
+        keep = initial_valid & (residual < max(.6, median+5*1.4826*mad))
+        filtered[~keep] = np.nan
+    ideal, parameters = fit_global_lattice(filtered, "affine")
+    valid = np.isfinite(filtered).all(axis=-1)
+    return {"ideal": ideal, "parameters": parameters, "filtered": filtered, "phase": phase, "valid": valid,
+            "local": local, "parity_means": parity_means, "phase_report": phase_report, "old": old, "indices": indices}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--capture", type=Path, required=True)
@@ -69,28 +102,9 @@ def main():
     if not np.array_equal(mean, cv2.imread(str(args.capture/"white_mean.tif"), -1)):
         raise ValueError("Stored mean does not equal the native stack arithmetic mean")
 
-    old_dir = Path("runs/mer3_7x7_20261010/capture_20261010_162124/white_analysis")
-    old = np.load(old_dir/"mla_centers_white_candidate_yx.npy")
-    old_meta = json.loads((old_dir/"white_lattice_candidate.json").read_text(encoding="utf-8"))
-    indices = np.rint(old[..., ::-1] @ np.array(old_meta["reciprocal_vectors_cycles_per_pixel_xy"]).T
-                     + old_meta["phase_offset_cycles"])
-    balanced, parity_means = balance_parities(mean)
-    phase_full, phase_report, _, _ = estimate_grid(balanced, old, indices)
-    # Use exactly this crop once; exported ideal centers are ready for +/-3.
-    phase = phase_full[2:-2, 2:-2].copy()
-    local = locate_cores(balanced, phase)
-    initial_valid = np.isfinite(local).all(axis=-1)
-    filtered = local.copy()
-    for _ in range(3):
-        ideal, parameters = fit_global_lattice(filtered, "affine")
-        residual = np.linalg.norm(local-ideal, axis=-1)
-        values = residual[initial_valid]
-        median = np.median(values)
-        mad = np.median(np.abs(values-median))
-        keep = initial_valid & (residual < max(.6, median+5*1.4826*mad))
-        filtered[~keep] = np.nan
-    ideal, parameters = fit_global_lattice(filtered, "affine")
-    valid = np.isfinite(filtered).all(axis=-1)
+    fit = ideal_from_white(mean)
+    ideal, parameters, filtered, phase, valid, local = (fit[k] for k in ("ideal", "parameters", "filtered", "phase", "valid", "local"))
+    parity_means, phase_report, old, indices = (fit[k] for k in ("parity_means", "phase_report", "old", "indices"))
     if valid.mean() < .99:
         raise ValueError("Insufficient stable native bright-core centers")
     nearest = np.rint(ideal).astype(np.int32)
@@ -117,7 +131,8 @@ def main():
     result = {
         "status": "WHITE_CENTER_LATTICE_READY_FOR_NATIVE_CFA_EXTRACTION",
         "camera": {k: features[k] for k in ("DeviceModelName", "DeviceSerialNumber", "Width", "Height", "PixelFormat", "ExposureTime", "Gain")},
-        "optics_user_confirmed": {"main_lens_mm": 25, "f_number": 1.4, "only_mla_sensor_gap_changed": True},
+        # f_number is the ring's nominal value; M17 (2026-11-16) reads about F1.6 wide open through MLA and pixels (system-equivalent; lens alone not measured) (errata ER-11).
+        "optics_user_confirmed": {"main_lens_mm": 25, "f_number_nominal": 1.4, "only_mla_sensor_gap_changed": True},
         "coordinates": "native full-frame sensor, zero based; float32 [lenslet row,lenslet col,(y,x)]",
         "centers_file": "mla_centers_ideal.npy", "centers_sha256": sha(args.output/"mla_centers_ideal.npy"),
         "shape_rows_cols_yx": list(ideal.shape), "angular_size": 7,

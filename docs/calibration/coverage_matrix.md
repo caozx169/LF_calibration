@@ -382,7 +382,7 @@ M=元数据/表示复核，H=历史数值，E=已执行注明子集，R=输入�
 - [E45](experiments/20261011_angular_field_e45.md)：20251222。冻结E41/E43编码core9与参考K/T/Z；160主index5/depth3加150整帧/角圈双重留出拟合、55冻结场模式诊断。50参数线性场保住多数194参数自由场深度收益，1031/1222/0526_2双向角圈有配对收益；0526压缩有代价，二次角域项改善二维但不统一改善Z。十字角域不辨识uxuy，原生/每角步、普通场景重复折及巨大正Z分报；无RAW重提/K/T重标/推理，不替换生产。
 - [E46](experiments/20261011_texture_angular_e46.md)：20251222。两协议分别记账：原E38 MAT/LK五批389源帧，free/角域linear九分支225参数包与150次180迭代优化；固定J.05联合权重方案五批场景有配对收益、棋盘代价并报，非光度单独贡献；同权重J5收益小，640配对逐值复核。另E43编码角点20真正象限组16可执行、5512唯一测试点。整块无观测时bilinear节点欠约束，只作最小范数外推诊断；poly2全局先验四批有收益，0526深度/空间同时外推且尾误差增大。原K/T/Z冻结，非全链独立公制认证；0524旧小面阵异常不削弱一般空间标定，不改生产。
 
-原有限定：70棋盘、61fieldaccepted、Z1249.9–2338.7；pointboard36有MPDAT，00033排除。本轮SL原生坐标长度中位25.08051mm对名义25；44 LF帧/3863角点完整5折整帧留出radial2 Z逐帧等权MAE7.425mm。无认证长度标准；近重复物理姿态和同session系统误差未证明独立。storedKD_trainT 7.490mm与存量KD/T同批3.191mm均仅诊断，不能按完整留出精度比较。旧scaled-to-SL PnP非独立，旧2x2撤回，模型2x2本轮尚未执行。
+原有限定：70棋盘、61fieldaccepted、Z1249.9–2338.7；pointboard36有MPDAT，00033排除。本轮SL原生坐标长度中位25.08051mm对名义25；44 LF帧/3863角点完整5折整帧留出radial2 Z逐帧等权MAE7.425mm。无认证长度标准；近重复物理姿态和同session系统误差未证明独立。storedKD_trainT 7.490mm与存量KD/T同批3.191mm均仅诊断，不能按完整留出精度比较。旧scaled-to-SL PnP非独立，旧2x2撤回；模型2x2已执行，范围由E09/E10及E30名册限定。
 
 ### 0319 — 20260319小面阵
 
@@ -506,7 +506,14 @@ M=元数据/表示复核，H=历史数值，E=已执行注明子集，R=输入�
 - [M01](experiments/20261010_mer3_7x7_white_initial.md)–[M02](experiments/20261010_mer3_7x7_foam_exposure_dark.md)：白场格点初始化、9档泡沫白场与盖帽暗场。
 - [M03](experiments/20261010_mer3_7x7_checkerboard_trial.md)/[M04](experiments/20261012_mer3_7x7_checkerboard_batch.md)：49视图试检测与20张棋盘批次。
 - [M05](experiments/20261012_mer3_assembly_check_protocol.md)–[M07](experiments/20261012_mer3_pupil_mask_sweep.md)：装配检查、收光圈与卡片遮挡。
-- [M08](experiments/20261012_mer3_centers_geometry_validation.md)/[M09](experiments/20261012_mer3_disparity_theory_comparison.md)：两种中心定义、中心十字距离规律与名义理论（约10–17%）。
+- [M08](experiments/20261012_mer3_centers_geometry_validation.md)/[M09](experiments/20261012_mer3_disparity_theory_comparison.md)：两种中心定义、中心十字距离规律与名义理论（10/12装配约10–17%）。
+
+后续报告（采集2026-10-15、11-10、11-16，尚未进入登记）：
+
+- [M10](experiments/20261015_mer3_stopped_checkerboards.md)/[M11](experiments/20261015_mer3_foam_and_batch2.md)：F2–F2.8新棋盘的逆距离规律与理论幅度；近F2.8两档泡沫微像、24张棋盘与三格点对照。
+- [M12](experiments/20261015_mer3_angular_mixing.md)/[M13](experiments/20261015_mer3_mla_surface.md)：10/15旧装配各视角实际入瞳位置只有名义的14–22%；MLA白光干涉截图，圆丘之外焦度不足且未镀铬。
+- [M14](experiments/20261110_mer3_centers_ideal_and_remap.md)/[M15](experiments/20261110_mer3_checkerboard_disparity.md)：11/10重装后的centers ideal与固定remap提取；中心±1基线2.48 mm/步（名义97%），±2未翻倍、±3塌缩。
+- [M16](experiments/20261110_mer3_fnumber_and_gap.md)/[M17](experiments/20261116_mer3_aperture_series.md)：系统等效全开约F1.6（镜头本身未测）；MLA–CMOS间距比焦距短（宽度上界22–23 μm）。
 
 原有限定：对焦在白场与棋盘之间改变；无SL参考；受限中心K无留出；空间标定未做（登记SF-11）。
 

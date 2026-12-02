@@ -58,8 +58,11 @@ def main():
     center_index = audit["sampled_offsets_dv_du"].index([0, 0])
     square_mm = audit["declared_by_user"]["checker_square_mm"]
     # User-supplied objective and MLA specifications, not fitted sensor gaps.
+    # Lens: nominal F1.4; system-equivalent wide-open reading about F1.6 through MLA and pixels; lens alone not measured (M17, 2026-11-16).
+    # MLA per M13 spec: quartz, pitch 19.18 um, focal 26.85 um, substrate 0.5 mm. The archived
+    # 2026-10-12 output (M04) was computed with the rounded 19.0 / 27.0 / 0.6 (errata ER-11).
     main_f_mm, main_f_number, pixel_um = 25.0, 1.4, 2.74
-    mla_pitch_um, mla_f_um, substrate_mm = 19.0, 27.0, 0.6
+    mla_pitch_um, mla_f_um, substrate_mm = 19.18, 26.85, 0.5
     zero_disparity_m = 1.0  # Illustrative use of user's approximate focus observation.
     spatial_pitch_mm = pitch_sensor_px * pixel_um / 1000
     f_nominal_px = main_f_mm / spatial_pitch_mm

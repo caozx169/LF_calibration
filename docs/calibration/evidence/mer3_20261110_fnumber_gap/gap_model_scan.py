@@ -1,3 +1,6 @@
+# 2026-11-16: superseded by scripts/tools/mer3_mixing_model.ray_white. The column that scaled the baseline by
+# I/(I+offset), i.e. treated un-focused light as zero-parallax, was removed: docs/calibration/errata.md ER-02.
+# The fitted constant is a nuisance offset, not a share of the light (ER-01).
 import numpy as np
 rng=np.random.default_rng(2)
 ps=2.74; p=19.18; f=26.85; L=25e3
@@ -12,10 +15,10 @@ for N in [1.57,1.65]:
     m=(np.abs(ix)<=3)&(np.abs(iy)<=3)
     Hm=np.zeros((7,7)); np.add.at(Hm,(iy[m]+3,ix[m]+3),1); Hm/=Hm[3,3]
     A=np.c_[np.ones(49),Hm.ravel()]; coef,*_=np.linalg.lstsq(A,meas.ravel(),rcond=None)
-    rms=np.sqrt(np.mean((A@coef-meas.ravel())**2)); fl=coef[0]/coef[1]
-    I0=Hm[3,3]; pure=[]; dil=[]
+    rms=np.sqrt(np.mean((A@coef-meas.ravel())**2))
+    pure=[]
     for u in (1,2,3):
         s=(ix==u)&(iy==0); Xc=-X[s].mean()/1e3 if s.sum() else 0
-        pure.append(Xc); I=Hm[3,3+u]; dil.append(Xc*I/(I+fl))
+        pure.append(Xc)
     c0=(ix==0)&(iy==0); foot=X[c0].std()/X.std()
-    print(f'F{N} b={b:4.1f} whiteRMS={rms:.3f} floor={coef[0]:.2f} X+1/+2/+3 pure={np.round(pure,2)} diluted={np.round(dil,2)} footprint(c/full)={foot:.2f}')
+    print(f'F{N} b={b:4.1f} whiteRMS={rms:.3f} offset={coef[0]:.2f} X+1/+2/+3={np.round(pure,2)} footprint(c/full)={foot:.2f}')

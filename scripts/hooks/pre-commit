@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks a commit when a retired wording reappears, an entry page falls behind the reports,
+# or the registry check fails. Enable once per clone:  git config core.hooksPath scripts/hooks
+PY="${LF_PYTHON:-python}"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+"$PY" scripts/calibration_validation/errata_check.py || exit 1
+"$PY" scripts/calibration_validation/doc_state_check.py || exit 1
+"$PY" scripts/calibration_validation/registry_check.py | grep -q "^V1 errors=0" || { echo "registry_check reports errors"; exit 1; }

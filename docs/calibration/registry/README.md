@@ -1,6 +1,6 @@
 # 标定知识登记（试点）
 
-返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX）、模型观察器簇（MO）、曲线/资产身份簇（CI）、LF-only/其他模态簇（LM），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** E01–E47与M01–M09均已有证据登记；E17仍为未执行的未来可选项。登记不替代原报告，也不自动改写历史结论。
+返回 [标定研究大本营](../README.md)。本目录把分散在大本营、家族登记、持续结论、综合讨论和各实验报告中的事实，拆成四层可交叉校验的登记，再由脚本生成视图。**已转换：空间标定簇（SF）、MER3 7×7新硬件线（MR）、参考链/K-D/外参簇（RC）、前端/White/MLA簇（FE）、纹理/光度簇（TX）、模型观察器簇（MO）、曲线/资产身份簇（CI）、LF-only/其他模态簇（LM），以及跨硬件派生检查X-01（名义模型）、X-02（镜头指纹）、X-03（中心定义）、X-04（SR-01独立判据）。** 登记覆盖E01–E47与M01–M09；M10–M17、E48与W01尚未登记，MER3在10/12之后的装配与光圈结论（M14–M17）只在报告、实验索引和覆盖矩阵里。E17仍为未执行的未来可选项。登记不替代原报告，也不自动改写历史结论。
 
 转换报告：[试点（SF/MR）](pilot_report_20261012.md)、[参考链簇（RC）](cluster_reference_chain_20261012.md)、[前端簇（FE）](cluster_frontend_20261012.md)、[纹理簇（TX）](cluster_texture_20261012.md)、[模型观察器簇（MO）](cluster_model_observer_20261012.md)、[曲线/资产身份簇（CI）](cluster_curve_identity_20261012.md)、[LF-only/其他模态簇（LM）](cluster_lf_other_modality_20261012.md)。[转换收口](rollout_review_20261012.md)汇总覆盖、跨硬件认识与已执行的变更（KI-09/10补注、证据版本化、大本营瘦身）。
 
@@ -56,7 +56,7 @@ C:/Users/Admin/.conda/envs/soap/python.exe -X utf8 scripts/calibration_validatio
 ## 维护规则
 
 1. 新实验先写报告，再在 evidence.yaml 登记；关键数值进 results.yaml 并尽量给 check 取数规则。
-2. 结论变化改 claims.yaml 的 status 并追加 revisions，不删旧记录；撤回用 withdrawn。
+2. 结论变化改 claims.yaml 的 status 并追加 revisions，不删旧记录；撤回用 withdrawn。2026-11-16起，报告正文里的错误说法原位替换为现行说法，原文存档在[错题本](../errata.md)；known_issues 的匹配规则随之改为检查改正后的正文。
 3. 排除某些批次时写成 scope_rules：判据、记录日期、与结果先后关系、可检验方式。
 4. 发现文档表述过期或不一致，登记到 known_issues；修正原文后重跑脚本确认 resolved。
 5. 生成视图不手改；README/结论类正文需要的表格逐步改为引用视图。

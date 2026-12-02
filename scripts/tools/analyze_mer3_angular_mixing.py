@@ -10,6 +10,12 @@ Stages:
 
 Reads source RAW and earlier grids only; writes under --out. No calibration is
 published and no camera setting is touched.
+
+f_number_from_blur_growth is a ratio to the 10/12 batch scaled by 1.4: it assumes
+that batch was exactly F1.4. Its absolute reading is F1.48, and the system-equivalent wide-open reading is about
+F1.6 (M17, errata ER-11; the lens alone was not measured). For absolute F-numbers use the synthetic-disc calibration
+in measure_mer3_fnumber_blur_growth.py (F_absolute_25mm), which reproduced the ring
+at F2 and F2.8 on 2026-11-16.
 """
 from __future__ import annotations
 
@@ -43,11 +49,28 @@ CASES = {
                white='runs/mer3_20261015_2/source_raw/Pic_202610152330*.raw',
                grid='runs/mer3_20261015_2/foam_analysis/centers_batch2_foam_yx.npy', colors=['G', 'R', 'B']),
 }
+# 2026-11-16 aperture series on the 11/10 reassembly: ring at F1.4 / F2 / F2.8, one exposure,
+# one lattice for all three (analyze_mer3_aperture_series grid stage; already cropped).
+S16 = 'runs/mer3_7x7_20261116'
+CASES.update({k: dict(label=f'11/16 ring {r}', boards=f'{S16}/source_raw/{r}/checker/*.raw',
+                      white=f'{S16}/source_raw/{r}/white/*.raw', grid=f'{S16}/aperture_series/centers_ideal.npy',
+                      crop=0, colors=['G']) for k, r in [('a14', 'F1.4'), ('a20', 'F2'), ('a28', 'F2.8')]})
+ACTIVE = ['o12', 'b1', 'b2']  # --cases
+REFERENCE = Path('runs/mer3_20261015_angular/analysis.json')  # o12 (recorded F1.4) when it is not re-run
 PARITY = (np.arange(4504)[:, None] % 2) * 2 + (np.arange(4504)[None] % 2)  # 0 R, 1/2 G, 3 B
 
 
+def _finite(o):
+    """NaN (a frame or view without a detection) becomes null; everything else is unchanged."""
+    if isinstance(o, dict):
+        return {k: _finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_finite(v) for v in o]
+    return None if isinstance(o, float) and not np.isfinite(o) else o
+
+
 def dump(path, obj):
-    path.write_text(json.dumps(obj, indent=1, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+    path.write_text(json.dumps(_finite(obj), indent=1, ensure_ascii=False, allow_nan=False), encoding='utf-8')
 
 
 def read_raw(f):
@@ -61,7 +84,8 @@ def frames(pattern):
 
 
 def grid_of(case):
-    g = np.rint(np.load(CASES[case]['grid'])[2:-2, 2:-2]).astype(np.int32)
+    g, crop = np.load(CASES[case]['grid']), CASES[case].get('crop', 2)
+    g = np.rint(g[crop:-crop, crop:-crop] if crop else g).astype(np.int32)
     assert g.shape == (H_VIEW, W_VIEW, 2) and g.min() >= 3 and g.max() <= 4500
     return g
 
@@ -121,7 +145,8 @@ def detect_frame(args):
 
 
 def stage_detect(out):
-    for case, cfg in CASES.items():
+    for case in ACTIVE:
+        cfg = CASES[case]
         files = frames(cfg['boards'])
         for color in cfg['colors']:
             with ProcessPoolExecutor(24) as ex:
@@ -256,8 +281,13 @@ def vfit(x, y):
             'k_se': float(np.sqrt(cov[1, 1])), 'x0_se': float(np.sqrt(cov[2, 2])), 'rms_px': float(np.sqrt(np.mean(s.fun ** 2)))}
 
 
-def kernel_comparison(meas, n_by_case):
-    """Fit one shared kernel family + gap b to W, baselines, footprint ratio and harmonics of all apertures."""
+def kernel_comparison(meas, n_by_case, b_bounds=(18., 40.)):
+    """Fit one shared kernel family + gap b to W, baselines, footprint ratio and harmonics of all apertures.
+
+    These families are symmetric mixing kernels. They cannot represent un-focused light transmitted by the
+    un-chromed part of a cell (it comes from the opposite side of the pupil), so their weights are not light
+    fractions and the fitted gap is only a model coordinate (docs/calibration/errata.md ER-01, ER-03).
+    """
     families = {
         'gauss': (lambda p: mm.gauss(p[0]), [2.0], [.3], [5.]),
         'square': (lambda p: mm.square(p[0]), [6.], [1.], [9.]),
@@ -283,7 +313,8 @@ def kernel_comparison(meas, n_by_case):
                 r += list(((P_['W'] - M['W']) / .03).ravel()) + list(((P_['B'] - M['B']) / .1).ravel())
                 r += [(P_['fp'] - M['fp']) / .05, (P_['h'][0] - M['m1']) / .02, (P_['h'][1] - M['m2']) / .01]
             return np.array(r)
-        s = least_squares(resid, x0 + [27.], bounds=(lo + [18.], hi + [40.]), diff_step=1e-3)
+        s = least_squares(resid, x0 + [float(np.clip(27., *b_bounds))], bounds=(lo + [b_bounds[0]], hi + [b_bounds[1]]),
+                          diff_step=1e-3)
         pr = predict(kfun, s.x)
         out[name] = {'params': s.x[:-1].tolist(), 'gap_b_um': float(s.x[-1]), 'half_chi2': float(s.cost), 'cases': {
             c: {'W_rms': float(np.sqrt(np.mean((pr[c]['W'] - meas[c]['W']) ** 2))),
@@ -294,12 +325,13 @@ def kernel_comparison(meas, n_by_case):
     return out
 
 
-def stage_analyze(out):
+def stage_analyze(out, b_bounds=(18., 40.)):
     res = {'cases': {}, 'notes': [
         'Beff = inverse-depth slope / fitted central focal length: baseline on the entrance pupil, mm.',
         'Nominal step F*pixel/f_MLA = 25*2.74/27 = 2.537 mm per sensor px.',
         'PnP depths are inferred, not independent ground truth; LOO not repeated here (see M10/M11).']}
-    for case, cfg in CASES.items():
+    for case in ACTIVE:
+        cfg = CASES[case]
         r = {'label': cfg['label'], 'colors': {}}
         for color in cfg['colors']:
             c = np.load(out / f'corners49_{case}_{color}.npy')
@@ -343,17 +375,24 @@ def stage_analyze(out):
                       'colour_m1_m2_centre': colour_modulation(img)}
         res['cases'][case] = r
     # Aperture from full-aperture blur growth, scaled so that the 10/12 batch is F1.4.
-    k_ref = res['cases']['o12']['colors']['G']['blur_vs_defocus']['vfit']['full49']['k_px_m']
-    n_by_case = {c: 1.4 * k_ref / res['cases'][c]['colors']['G']['blur_vs_defocus']['vfit']['full49']['k_px_m'] for c in CASES}
+    # Relative only (ER-11): the 10/12 batch reads F1.48 absolute, so these values are ~5% low.
+    # The absolute scale is F_absolute_25mm in measure_mer3_fnumber_blur_growth.py.
+    ref = (res['cases'] if 'o12' in ACTIVE else json.loads(REFERENCE.read_text(encoding='utf-8'))['cases'])['o12']['colors']['G']
+    k_ref = ref['blur_vs_defocus']['vfit']['full49']['k_px_m']
+    n_by_case = {c: 1.4 * k_ref / res['cases'][c]['colors']['G']['blur_vs_defocus']['vfit']['full49']['k_px_m'] for c in ACTIVE}
     res['f_number_from_blur_growth'] = n_by_case
+    # k scales with entrance pupil x view focal length, so the like-for-like ratio divides by fview.
+    res['f_number_from_blur_growth_fx_normalised'] = {
+        c: n_by_case[c] * res['cases'][c]['colors']['G']['fview_px'] / ref['fview_px'] for c in ACTIVE}
     meas = {}
-    for c in CASES:
+    for c in ACTIVE:
         G = res['cases'][c]['colors']['G']
         v = G['blur_vs_defocus']['vfit']
         meas[c] = dict(W=np.array(res['cases'][c]['white']['W_view_norm']), B=np.array(G['beff_mm']).reshape(7, 7, 2),
                        fp=v['c']['k_px_m'] / v['full49']['k_px_m'], m1=res['cases'][c]['white']['m1_median'],
                        m2=res['cases'][c]['white']['m2_median'])
-    res['kernel_models'] = kernel_comparison(meas, n_by_case)
+    res['kernel_models'] = kernel_comparison(meas, n_by_case, b_bounds)
+    res['kernel_models_gap_bounds_um'] = list(b_bounds)
     ideal = {}
     for c, N in n_by_case.items():
         W, X = mm.views(NOMINAL_B_UM / (2 * N * PIX_UM), mm.gauss(.3))
@@ -368,12 +407,12 @@ def stage_figures(out):
     import matplotlib.pyplot as plt
     res = json.loads((out / 'analysis.json').read_text(encoding='utf-8'))
     ink, ink2, grid_c, surf = '#0b0b0b', '#52514e', '#d9d8d4', '#fcfcfb'
-    col = {'o12': '#2a78d6', 'b1': '#eb6834', 'b2': '#1baf7a'}
+    col = {'o12': '#2a78d6', 'b1': '#eb6834', 'b2': '#1baf7a', 'a14': '#2a78d6', 'a20': '#eb6834', 'a28': '#1baf7a'}
     Nb = res['f_number_from_blur_growth']
     plt.rcParams.update({'font.size': 9, 'axes.edgecolor': ink2, 'axes.labelcolor': ink, 'xtick.color': ink2,
                          'ytick.color': ink2, 'axes.facecolor': surf, 'figure.facecolor': surf, 'axes.grid': True,
                          'grid.color': grid_c, 'grid.linewidth': .6})
-    order = ['o12', 'b1', 'b2']
+    order = [c for c in CASES if c in res['cases']]
     # 1. effective entrance-pupil positions of all 49 views
     fig, axs = plt.subplots(1, 3, figsize=(12, 4.3), constrained_layout=True)
     for ax, c in zip(axs, order):
@@ -409,8 +448,8 @@ def stage_figures(out):
     fig, axs = plt.subplots(1, 3, figsize=(12, 3.8), constrained_layout=True, sharey=True)
     for ax, c in zip(axs, order):
         bd = res['cases'][c]['colors']['G']['blur_vs_defocus']
-        x = np.array(bd['inv_z_minus_inv_z0'])
-        xs = np.linspace(x.min() - .02, x.max() + .02, 200)
+        x = np.array(bd['inv_z_minus_inv_z0'], dtype=float)  # null (frame without a board) -> nan
+        xs = np.linspace(np.nanmin(x) - .02, np.nanmax(x) + .02, 200)
         for key, colr, lab in [('full49', '#9b9a96', 'sum of all 49 pixels'), ('c', col[c], 'centre view only')]:
             y = np.array([r.get(key, np.nan) for r in bd['rise_px']])
             v = bd['vfit'][key]
@@ -422,12 +461,12 @@ def stage_figures(out):
         ax.set(xlabel='1/Z - 1/Z0(zero disparity)  (1/m)', title=res['cases'][c]['label'])
         ax.legend(fontsize=7, frameon=False, loc='upper center')
     axs[0].set_ylabel('edge rise 10-90% (view px)')
-    fig.suptitle('A single view blurs as fast as the full aperture (dotted: zero disparity; dashed: sharpest plane)', color=ink)
+    fig.suptitle('Edge rise against defocus: all 49 pixels and the centre view (dotted: zero disparity; dashed: sharpest plane)', color=ink)
     fig.savefig(out / 'fig3_blur_vs_defocus.png', dpi=150)
     plt.close(fig)
     # 4. field map of micro-image modulation (b2) with regional baselines
     fig, axs = plt.subplots(1, 2, figsize=(10, 4.4), constrained_layout=True)
-    for ax, c in zip(axs, ['b1', 'b2']):
+    for ax, c in zip(axs, order[-2:]):
         m1 = np.array(res['cases'][c]['white']['m1_map'])
         im = ax.imshow(m1, cmap='Blues', extent=(0, 4480, 4480, 0), vmin=0)
         plt.colorbar(im, ax=ax, label='1st-harmonic modulation of micro-image lattice')
@@ -448,12 +487,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--out', type=Path, default=Path('runs/mer3_20261015_angular'))
     p.add_argument('--stage', choices=['detect', 'analyze', 'figures', 'all'], required=True)
+    p.add_argument('--cases', default=','.join(ACTIVE), help='comma list from ' + ','.join(CASES))
+    p.add_argument('--gap-bounds', type=float, nargs=2, default=[18., 40.], help='kernel-model gap bounds, um')
     a = p.parse_args()
+    ACTIVE[:] = a.cases.split(',')
+    assert all(c in CASES for c in ACTIVE), ACTIVE
     a.out.mkdir(parents=True, exist_ok=True)
     if a.stage in ['detect', 'all']:
         stage_detect(a.out)
     if a.stage in ['analyze', 'all']:
-        stage_analyze(a.out)
+        stage_analyze(a.out, tuple(a.gap_bounds))
     if a.stage in ['figures', 'all']:
         stage_figures(a.out)
 

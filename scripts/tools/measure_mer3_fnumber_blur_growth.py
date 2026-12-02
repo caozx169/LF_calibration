@@ -5,9 +5,13 @@ lenslet and whose aperture is the whole main-lens pupil, independent of the
 MLA-sensor gap. Its edge rise grows with defocus as rise^2 = b0^2 + k^2 (1/Z - 1/Z0)^2.
 
 Two readings of k:
-  relative  same estimator re-run on the 10/12 batch (recorded as F1.4): N = 1.4 k_ref / k
+  relative  same estimator re-run on the 10/12 batch (recorded as F1.4): N = 1.4 k_ref / k.
+            This is a ratio to the 10/12 batch, not an F-number: that batch's
+            absolute reading is F1.48 (M17, errata ER-11).
   absolute  synthetic boards blurred by a uniform disk give rise per blur-disk
-            diameter; disk diameter = D fx |1/Z - 1/Z0| (thin lens, entrance pupil D)
+            diameter; disk diameter = D fx |1/Z - 1/Z0| (thin lens, entrance pupil D).
+            This is the validated scale: on 2026-11-16 it read the ring's F2 and
+            F2.8 as 2.00-2.08 and 2.83-2.94 (M17).
 
 Reuses the estimator of analyze_mer3_angular_mixing (native integer green views,
 cv2.estimateChessboardSharpness on the 49-view mean, restricted central PnP).
@@ -35,6 +39,11 @@ SETS = {
                 grid='runs/mer3_7x7_20261010/capture_20261010_162124/white_analysis/mla_centers_white_candidate_yx.npy',
                 crop=2),
 }
+# 2026-11-16 aperture series (same assembly as n10): ring at F1.4 / F2 / F2.8, one exposure.
+S16 = 'runs/mer3_7x7_20261116'
+SETS.update({k: dict(label=f'11/16 ring {r}', boards=f'{S16}/source_raw/{r}/checker/*.raw',
+                     grid=f'{S16}/aperture_series/centers_ideal.npy', crop=0)
+             for k, r in [('a14', 'F1.4'), ('a20', 'F2'), ('a28', 'F2.8')]})
 TRACK = {'c': 24, 'u-1': 23, 'u+1': 25, 'v-1': 17, 'v+1': 31}
 
 
@@ -124,13 +133,17 @@ def analyze(key, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='runs/mer3_7x7_20261110/fnumber_blur_growth')
-    out = Path(ap.parse_args().out)
+    ap.add_argument('--sets', default='n10,o12', help='comma list from ' + ','.join(SETS) + '; o12 is the F1.4 reference')
+    a = ap.parse_args()
+    out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    res = {'sets': {k: analyze(k, out) for k in SETS}, 'synthetic': synthetic_rise_per_diameter()}
+    res = {'sets': {k: analyze(k, out) for k in a.sets.split(',')}, 'synthetic': synthetic_rise_per_diameter()}
     a = res['synthetic']['rise_per_diameter']
     for k, r in res['sets'].items():
         kf = r['vfit']['full49']['k_px_m']
+        # Ratio to the 10/12 batch times 1.4 (ER-11): that batch is F1.48 absolute; use F_absolute_25mm.
         r['F_relative_to_o12'] = 1.4 * res['sets']['o12']['vfit']['full49']['k_px_m'] / kf
+        r['F_relative_to_o12_fx_normalised'] = r['F_relative_to_o12'] * r['fx_px'] / res['sets']['o12']['fx_px']
         D_mm = kf / a / r['fx_px'] * 1000
         r['entrance_pupil_mm_absolute'] = D_mm
         r['F_absolute_25mm'] = 25.0 / D_mm
@@ -140,7 +153,7 @@ def main():
     for k, r in res['sets'].items():
         f = r['vfit']['full49']
         print(f"{k}: frames {r['frames']} fx {r['fx_px']:.1f} Z0 {r['z0_used_m']:.3f} m  full49 k={f['k_px_m']:.2f}±{f['k_se']:.2f} "
-              f"x0={f['x0_inv_m']:.3f} rms={f['rms_px']:.3f}  F_rel={r['F_relative_to_o12']:.2f}  "
+              f"x0={f['x0_inv_m']:.3f} rms={f['rms_px']:.3f}  F_rel={r['F_relative_to_o12']:.2f} (fx-norm {r['F_relative_to_o12_fx_normalised']:.2f})  "
               f"F_abs={r['F_absolute_25mm']:.2f} (D={r['entrance_pupil_mm_absolute']:.1f} mm)  "
               f"view/full={ {n: round(v, 2) for n, v in r['view_over_full_growth'].items()} }")
 

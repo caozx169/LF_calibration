@@ -1,4 +1,11 @@
-"""13x13 angular-mixing test on the 2026-10-19 white RAW (M12 method, 13x13 geometry).
+"""13x13 white micro-image on the 2026-10-19 white RAW: pooled shape and corner brightness.
+
+Status 2026-11-16: the interpretation this script was written for is RETIRED
+(docs/calibration/errata.md ER-01). Brightness at the cell corners is a zeroth moment;
+it is not a fraction of light without angular information and cannot predict kappa.
+On this MLA the corners are lit by the un-chromed area between the round lenslets.
+The decomposition and the kappa prediction were removed; the pooling and the plain
+brightness ratios remain. Use scripts/tools/mla13_reanalysis/ for interpretation.
 
 Pools native pixels by their continuous offset from the white-derived lattice
 centre (no interpolation) to obtain the mean micro-image at 0.25 px resolution,
@@ -7,12 +14,10 @@ then compares it with an ideal plenoptic micro-image: a uniform pupil disk
 
 Outputs per field zone: 13x13 view intensities relative to the centre view, the
 light level at the cell corners (outside the pupil image, where an ideal camera
-has almost none), the radial profile, and the first-harmonic modulation.  A
-"core + angularly unselective floor" decomposition predicts the centroid baseline
-fraction kappa for the +/-1, +/-2 views, to be compared with probe P1.
+has almost none if the whole cell focused), the radial profile, and the first-harmonic modulation.
 
 The same pooling is applied to bright-disk interiors of the local circle-target
-RAW, so the floor can be attributed to the camera rather than to the white source.
+RAW, so the corner brightness can be attributed to the camera rather than to the white source.
 
 Read-only: RAW and calibration assets are not modified.
 """
@@ -87,15 +92,15 @@ def metrics(mi: np.ndarray) -> dict:
     centre = np.nanmean(mi[rr <= .5])
     pupil = np.nanmean(mi[rr <= 5.5])
     corner = (np.abs(np.abs(xx) - PITCH / 2) <= .75) & (np.abs(np.abs(yy) - PITCH / 2) <= .75)
-    floor = np.nanmean(mi[corner])
+    corner_dn = np.nanmean(mi[corner])
     vm = view_map(mi)
     radial = [float(np.nanmean(mi[(rr >= a) & (rr < a + .5)])) for a in np.arange(0, 6.5, .5)]
     axis = [float(np.nanmean(mi[(np.abs(yy) <= .5) & (np.abs(np.abs(xx) - a) <= .25)])) for a in np.arange(0, 9.5, .5)]
     # toward the cell corners: |x| ~ |y| within 0.35 px, distance from centre in 0.5 px steps up to 9.2 px
     diag_band = np.abs(np.abs(xx) - np.abs(yy)) <= .5
     diag = [float(np.nanmean(mi[diag_band & (np.abs(rr - a) <= .25)])) for a in np.arange(0, 9.5, .5)]
-    return dict(centre=float(centre), pupil_mean=float(pupil), corner_floor=float(floor),
-                floor_over_pupil=float(floor / pupil), floor_over_centre=float(floor / centre),
+    return dict(centre=float(centre), pupil_mean=float(pupil), corner_brightness=float(corner_dn),
+                corner_over_pupil=float(corner_dn / pupil), corner_over_centre=float(corner_dn / centre),
                 view_map_rel=(vm / vm[6, 6]).tolist(), radial_profile_0_to_6p5=radial,
                 axis_profile_0_to_9=axis, diagonal_profile_0_to_9=diag)
 
@@ -113,11 +118,11 @@ def modulation(image: np.ndarray, y0: int, x0: int, size: int = 140) -> float:
     return float(np.mean(vals))
 
 
-def ideal_microimage(radius: float, floor: float = 0.0, ss: int = 8) -> np.ndarray:
+def ideal_microimage(radius: float, ss: int = 8) -> np.ndarray:
     """Periodic F-matched pupil disks * lenslet diffraction * pixel box, on the pooling grid.
 
-    floor adds an angularly unselective component as a uniform fraction of the
-    mean cell irradiance (the 'halo' limit that carries no pupil position).
+    Reference for a cell that focuses over its whole area. It does not describe this MLA
+    (39.6 um round apertures on a 41.6 um pitch, un-chromed in between).
     """
     n = int(2 * 20 * ss)
     step = 1 / ss
@@ -133,23 +138,11 @@ def ideal_microimage(radius: float, floor: float = 0.0, ss: int = 8) -> np.ndarr
     tri = lambda f: np.clip(1 - np.abs(f) * LAMBDA_N_PX, 0, None)   # OTF of sinc^2 with first zero at lambda*N
     otf = tri(FX) * tri(FY) * np.sinc(FX) * np.sinc(FY)
     img = np.real(np.fft.ifft2(np.fft.fft2(img) * otf))
-    mean_cell = img[(np.abs(xx) < PITCH / 2) & (np.abs(yy) < PITCH / 2)].mean()
-    img = (1 - floor) * img + floor * mean_cell
     out = np.full((NB, NB), np.nan)
     gb = -HALF + BIN * (np.arange(NB) + .5)
     ix = np.clip(np.round((gb - g[0]) / step).astype(int), 0, n - 1)
     out[:] = img[np.ix_(ix, ix)]
     return out
-
-
-def kappa_prediction(floor_fraction: float, radius: float) -> dict:
-    """Centroid baseline fraction for views +/-1, +/-2 under core + unselective floor.
-
-    Pixel s receives core light from pupil position ~s (narrow kernel) and a floor
-    that carries the pupil-mean position (0).  E[m | s] = (core * s + floor * 0)/(core + floor).
-    """
-    core = 1 - floor_fraction
-    return {f"u={u}": float(core / (core + floor_fraction)) for u in (1, 2)}
 
 
 def scene_pool(centers, raw_path: Path, circle: dict):
@@ -178,7 +171,7 @@ def plot(out: Path):
     for ax, img, title in [(axes[0, 0], measured / np.nanmean(measured[np.hypot(*np.meshgrid(
             *(2 * [-HALF + BIN * (np.arange(NB) + .5)]))) <= 5.5]), "实测：视场中心90×90颗微透镜的平均微像"),
                            (axes[0, 1], ideal / np.nanmean(ideal[np.hypot(*np.meshgrid(
-            *(2 * [-HALF + BIN * (np.arange(NB) + .5)]))) <= 5.5]), "理想：F数匹配光瞳圆盘⊗微透镜衍射⊗像元")]:
+            *(2 * [-HALF + BIN * (np.arange(NB) + .5)]))) <= 5.5]), "全单元会聚的参照（不适用于本MLA）")]:
         im = ax.imshow(img, extent=ext, cmap="Blues", vmin=0, vmax=1.4)
         for k in (-PITCH / 2, PITCH / 2):
             ax.axhline(k, color="#52514e", linewidth=.6, linestyle=":"); ax.axvline(k, color="#52514e", linewidth=.6, linestyle=":")
@@ -201,16 +194,16 @@ def plot(out: Path):
     ax.legend(frameon=False, fontsize=8, loc="lower left")
     ax = axes[1, 1]
     names = [a + b for a in "TMB" for b in "LCR"]
-    grid = np.array([res["zones"][n]["floor_over_pupil"] for n in names]).reshape(3, 3)
+    grid = np.array([res["zones"][n]["corner_over_pupil"] for n in names]).reshape(3, 3)
     mod = np.array([res["zones"][n]["modulation"] for n in names]).reshape(3, 3)
     im = ax.imshow(grid, cmap="Oranges", vmin=0, vmax=1)
     for i in range(3):
         for j in range(3):
-            ax.text(j, i, f"底光 {grid[i, j]:.2f}\n调制 {mod[i, j]:.2f}", ha="center", va="center", fontsize=8,
+            ax.text(j, i, f"四角 {grid[i, j]:.2f}\n调制 {mod[i, j]:.2f}", ha="center", va="center", fontsize=8,
                     color="#0b0b0b")
     ax.set_xticks(range(3), ["左", "中", "右"]); ax.set_yticks(range(3), ["上", "中", "下"])
     ax.set_title("视场分区：单元四角亮度/光瞳内平均（理想%.3f）与调制度（理想%.2f）" % (
-        res["ideal"]["r=6.5"]["floor_over_pupil"], res["ideal"]["r=6.5"]["modulation"]))
+        res["ideal"]["r=6.5"]["corner_over_pupil"], res["ideal"]["r=6.5"]["modulation"]))
     fig.colorbar(im, ax=ax, fraction=.046)
     fig.tight_layout()
     fig.savefig(out / "white_mixing.png", dpi=150, facecolor=fig.get_facecolor())
@@ -243,29 +236,23 @@ def main():
             m["lenslet_rows_cols"] = [r0, r0 + 90, c0, c0 + 90]
             zones[zy + zx] = m
             np.save(args.out / f"white_microimage_{zy}{zx}.npy", mi)
-            print(zy + zx, "floor/pupil %.3f  floor/centre %.3f  mod %.3f  view(6,6)/centre %.3f" % (
-                m["floor_over_pupil"], m["floor_over_centre"], m["modulation"], m["view_map_rel"][12][12]), flush=True)
+            print(zy + zx, "corner/pupil %.3f  corner/centre %.3f  mod %.3f  view(6,6)/centre %.3f" % (
+                m["corner_over_pupil"], m["corner_over_centre"], m["modulation"], m["view_map_rel"][12][12]), flush=True)
 
-    # ideal reference: corner floor, view intensities, profiles and analytic first-harmonic modulation
+    # full-cell-focusing reference: corner brightness, view intensities, profiles and analytic first-harmonic modulation
     from scipy.special import j1
     ideal = {}
     for radius in (6.25, 6.5, 6.75):
         mm = metrics(ideal_microimage(radius))
         x = 2 * np.pi * radius / PITCH
         mod = 2 * abs(2 * j1(x) / x) * (1 - LAMBDA_N_PX / PITCH) * np.sinc(1 / PITCH)
-        ideal[f"r={radius}"] = dict(floor_over_pupil=mm["floor_over_pupil"], floor_over_centre=mm["floor_over_centre"],
+        ideal[f"r={radius}"] = dict(corner_over_pupil=mm["corner_over_pupil"], corner_over_centre=mm["corner_over_centre"],
                                     view_6_6=mm["view_map_rel"][12][12], view_6_0=mm["view_map_rel"][6][12],
                                     modulation=float(mod), pupil_mean=mm["pupil_mean"],
                                     axis_profile_0_to_9=mm["axis_profile_0_to_9"],
                                     diagonal_profile_0_to_9=mm["diagonal_profile_0_to_9"])
     print("ideal", {k: {kk: round(vv, 4) for kk, vv in v.items() if not isinstance(vv, list)} for k, v in ideal.items()}, flush=True)
 
-    # angularly unselective floor fraction: measured corner floor minus ideal corner floor,
-    # expressed as a fraction of the pupil-mean irradiance
-    mc = zones["MC"]
-    ideal_floor = ideal["r=6.5"]["floor_over_pupil"]
-    floor_fraction = (mc["floor_over_pupil"] - ideal_floor) / (1 - ideal_floor)
-    pred = kappa_prediction(floor_fraction, 6.5)
     p1 = json.loads(P1_RESULTS.read_text(encoding="utf-8")) if P1_RESULTS.exists() else None
 
     # scene check: bright-disk interiors of the local circle-target RAW
@@ -283,30 +270,28 @@ def main():
             sel = (rho <= .62 * circle["r"]) & (np.abs(cols_ - circle["cx"]) > arm) & (np.abs(rows_ - circle["cy"]) > arm)
             wmi = pool_pairs(white, centers, rows_[sel], cols_[sel])
             wm = metrics(wmi)
-            scene[str(row["point"])] = dict(lenslets=n, scene_floor_over_pupil=sm["floor_over_pupil"],
-                                            white_same_field_floor_over_pupil=wm["floor_over_pupil"],
-                                            scene_floor_over_centre=sm["floor_over_centre"],
-                                            white_same_field_floor_over_centre=wm["floor_over_centre"],
+            scene[str(row["point"])] = dict(lenslets=n, scene_corner_over_pupil=sm["corner_over_pupil"],
+                                            white_same_field_corner_over_pupil=wm["corner_over_pupil"],
+                                            scene_corner_over_centre=sm["corner_over_centre"],
+                                            white_same_field_corner_over_centre=wm["corner_over_centre"],
                                             scene_axis_profile=sm["axis_profile_0_to_9"],
                                             white_axis_profile=wm["axis_profile_0_to_9"])
             np.save(args.out / f"scene_microimage_p{row['point']:02d}.npy", smi)
-            print("scene", row["point"], n, "floor/pupil scene %.3f white %.3f" % (
-                sm["floor_over_pupil"], wm["floor_over_pupil"]), flush=True)
+            print("scene", row["point"], n, "corner/pupil scene %.3f white %.3f" % (
+                sm["corner_over_pupil"], wm["corner_over_pupil"]), flush=True)
 
     result = dict(
-        purpose="13x13 white angular-mixing test; independent check of the core + wide-halo reading of P1",
+        purpose="13x13 white micro-image shape and corner brightness (zeroth moment; docs/calibration/errata.md ER-01)",
         white_frames=[p.name for p in whites], white_fraction_ge_250=sat,
         pooling=dict(bin_px=BIN, half_window_px=HALF, zone_lenslets="90x90 per zone (sub-pixel lattice phase coverage > 1 px)", pitch_px=PITCH),
         corner_definition="bins within 0.75 px of the four cell corners (|dx|,|dy| ~ pitch/2)",
         ideal_model="periodic uniform pupil disks (F-matched radius ~6.5 px) * square-lenslet diffraction (lambda*N=%.3f px) * 1 px pixel box" % LAMBDA_N_PX,
         zones=zones, ideal=ideal,
-        unselective_floor_fraction_centre=float(floor_fraction),
-        kappa_prediction_core_plus_floor=pred,
         p1_centroid_kappa_range=[0.36, 0.40],
         scene_check=scene,
     )
     (args.out / "white_mixing.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
-    print(json.dumps(dict(floor_fraction=floor_fraction, kappa_pred=pred), indent=1))
+    print("corner/pupil centre zone %.3f" % zones["MC"]["corner_over_pupil"])
 
 
 if __name__ == "__main__":

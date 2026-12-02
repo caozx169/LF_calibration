@@ -229,7 +229,16 @@ def pair_detect_frames(det_frames, refs5, fold_of, ds):
 def pair_rows_to_frames(im_rows, refs5, fold_of):
     """Match mat rows to roster frames via the reference-chain corner xy
     (center view). Returns frames list (each with pts in ref-corner order and
-    ref_idx) and matching diagnostics."""
+    ref_idx) and matching diagnostics.
+
+    Not a general pairing interface (errata ER-13). Rows are pooled across frames,
+    so with missing detections a frame can take rows from a near-identical pose:
+    on 20260319 this gave 37 frames at 0.744 px instead of the anchored 33 (E23).
+    E33 confirmed that its output on the four production MAT chains (1222, 0524,
+    0526_2, 0526) is identical to strict per-source-file pairing, so it is kept
+    only for those chains and for reproducing archived results. Detection-source
+    families use pair_detect_frames; any new family must bind each roster key to
+    its source file first and match only within that block (E33 section 4)."""
     center_xy = im_rows[:, :, C.CENTER_LOCAL]        # (N,2)
     pool = np.arange(im_rows.shape[0])
     frames = []

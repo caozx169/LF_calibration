@@ -11,10 +11,16 @@ against permutation nulls. Reads source caches only; writes only to --out.
 
 Historical reproduction note (2026-10-09, E29): this file deliberately retains
 the original S2 IRLS implementation, whose RHS weights were squared. S0/S1 and
-the archived E06 outputs remain reproducible. New S2 assessments must use
+the archived E07 outputs remain reproducible. New S2 assessments must use
 sl_native_residual_all_history.py, which preserves S2_legacy alongside the
 correct weighted least-squares result. Do not interpret legacy S2 failures as
 physical depth discontinuities.
+
+Retired (errata ER-05): the `S2_affine11` values and its failure label
+"mixed_depth_window_rms_gt_1mm" are kept unchanged only so the archived E07
+summary reproduces byte for byte. They are not a valid S2 measurement and the
+label does not mean a mixed-depth window: in 0526_2 all 475 extra failures come
+from the double weighting and disappear in the corrected solve (E29).
 """
 from __future__ import annotations
 
@@ -104,10 +110,12 @@ def sample_strategies(xyz, valid, xy):
             scale = np.median(rs) * 1.4826 + 1e-9
             wgt = np.minimum(1.0, (2.5 * scale) / np.maximum(rs, 1e-9))
             Aw = A * wgt[:, None]
+            # Retired, ER-05: RHS is A^T W^2 B (weights applied twice); correct WLS is A^T W B.
+            # Left as is to reproduce E07; the corrected solve lives in sl_native_residual_all_history.py.
             coef, *_ = np.linalg.lstsq(Aw.T @ A, Aw.T @ (B * wgt[:, None]), rcond=None)
         rms = float(np.sqrt(np.median(((B - A @ coef) ** 2).sum(1))))
         if rms > AFFINE_RMS_FAIL_MM:
-            fail["S2_affine11"][i] = "mixed_depth_window_rms_gt_1mm"
+            fail["S2_affine11"][i] = "mixed_depth_window_rms_gt_1mm"  # legacy label (ER-05): mostly a double-weighting artefact, not mixed depth
             continue
         out["S2_affine11"][i] = coef[2]  # value at (x,y): the constant term
     return out, fail

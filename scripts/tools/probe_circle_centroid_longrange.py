@@ -80,13 +80,12 @@ def measure(frames, cache: Path, partial: bool = False):
 
 
 def add_white_kappa(table):
-    """Normalise the centroid disparity by the white-image angular selectivity at the target.
+    """Empirical field normalisation of the centroid disparity by white corner brightness.
 
-    Theory (imaging_framework.md section 3.5): the centroid baseline fraction is
-    kappa = 1 - f, f = unselective corner floor of the white micro-image.  f is
-    measured on the 1020 white over the 40x40 lenslets centred on each target;
-    D / s with s = (1 - f) / mean_train(1 - f) removes the field dependence of
-    kappa without any fitted parameter.
+    f = corner brightness / pupil mean of the 1020 white over the 40x40 lenslets centred
+    on each target; D / s with s = (1 - f) / mean_train(1 - f). The premise it was built
+    on (kappa = 1 - f, corner light carrying no angle) is retired: docs/calibration/errata.md
+    ER-01. Kept only so the archived P11 row can be reproduced; do not use it as a model.
     """
     from analyze_13x13_white_mixing import metrics, pool
     centers = np.load(RUN / "white/centers_ideal_yx.npy")
@@ -94,10 +93,10 @@ def add_white_kappa(table):
     for t in table:
         col = int(round((t["x_norm"] + .5) * X_SCALE))
         row = int(round(t["y_px"]))
-        t["white_floor"] = metrics(pool(white, centers, np.arange(row - 20, row + 20), np.arange(col - 20, col + 20)))["floor_over_pupil"]
-    mean_sel = np.mean([1 - t["white_floor"] for t in table if 1 <= int(t["group"]) <= 21])
+        t["white_corner_over_pupil"] = metrics(pool(white, centers, np.arange(row - 20, row + 20), np.arange(col - 20, col + 20)))["corner_over_pupil"]
+    mean_sel = np.mean([1 - t["white_corner_over_pupil"] for t in table if 1 <= int(t["group"]) <= 21])
     for t in table:
-        t["kappa_scale"] = (1 - t["white_floor"]) / mean_sel
+        t["kappa_scale"] = (1 - t["white_corner_over_pupil"]) / mean_sel
         t["centroid_rawcorr_whitekappa_D"] = t["centroid_raw_gaincorr_D"] / t["kappa_scale"]
     return table
 
