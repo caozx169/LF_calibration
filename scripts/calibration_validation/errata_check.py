@@ -1,10 +1,12 @@
 """Fail when a retired phrase or identifier reappears without citing its errata entry.
 
-Reads docs/calibration/registry/errata.yaml. A hit is accepted only when the same line
-cites an errata id (ER-xx). Run from the repository root:
+Reads docs/calibration/registry/errata.yaml (or --config / LF_ERRATA_YAML). A hit is
+accepted only when the same line cites an errata id (ER-xx). Run from the repository root:
 
     python scripts/calibration_validation/errata_check.py
 """
+import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -14,8 +16,17 @@ import yaml
 CFG = Path('docs/calibration/registry/errata.yaml')
 
 
-def main():
-    cfg = yaml.safe_load(CFG.read_text(encoding='utf-8'))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--config',
+        default=None,
+        help='Path to errata.yaml (default: LF_ERRATA_YAML env or docs/calibration/registry/errata.yaml)',
+    )
+    args = parser.parse_args(argv)
+    cfg_path = Path(args.config) if args.config else Path(os.environ.get('LF_ERRATA_YAML') or CFG)
+
+    cfg = yaml.safe_load(cfg_path.read_text(encoding='utf-8'))
     exclude = [e.replace('\\', '/') for e in cfg['exclude']]
     pats = [(e['id'], re.compile('|'.join(re.escape(p) for p in e['patterns']))) for e in cfg['entries']]
     cited = re.compile(r'ER-\d\d')

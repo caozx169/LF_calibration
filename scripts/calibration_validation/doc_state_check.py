@@ -8,6 +8,8 @@ Checks, from the repository root:
 
 Exit code 1 on any error; orphan reports are reported as errors too.
 """
+import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -15,7 +17,29 @@ from pathlib import Path
 D = Path('docs/calibration')
 
 
-def main():
+def _load_baseline_errors(path: Path) -> set[str]:
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if isinstance(data, list):
+        return {str(item) for item in data}
+    if isinstance(data, dict) and isinstance(data.get('errors'), list):
+        return {str(item) for item in data['errors']}
+    raise ValueError(f'Unsupported baseline JSON format in {path}')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--baseline-json',
+        default=None,
+        help='Optional JSON file of pre-existing baseline errors; exit 0 if current errors are a subset.',
+    )
+    parser.add_argument(
+        '--dump-errors',
+        default=None,
+        help='Optional output path to write current errors as JSON.',
+    )
+    args = parser.parse_args(argv)
+
     errors = []
     index = (D / 'experiments/README.md').read_text(encoding='utf-8')
     home = (D / 'README.md').read_text(encoding='utf-8')
@@ -38,9 +62,32 @@ def main():
         cells = [c.strip() for c in rest.strip().strip('|').split('|')]
         if len(cells) < 4 or not cells[-1]:  # a pending row needs a last cell saying why it is still open
             errors.append(f'errata.md: {pid} is still pending without a stated reason')
+
+    newest_str = ', '.join(f'{s}{n:02d}' for s, (n, _) in sorted(newest.items()))
+    if args.dump_errors:
+        dump_path = Path(args.dump_errors)
+        dump_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            'error_count': len(errors),
+            'newest_ids': {s: f'{s}{n:02d}' for s, (n, _) in sorted(newest.items())},
+            'errors': errors,
+        }
+        dump_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+    if args.baseline_json:
+        baseline = _load_baseline_errors(Path(args.baseline_json))
+        new_errors = [e for e in errors if e not in baseline]
+        for e in new_errors:
+            print(e)
+        print(
+            f'doc_state_check: {len(new_errors)} new error(s) '
+            f'(total {len(errors)}, baseline {len(baseline)}); newest ids {newest_str}'
+        )
+        return 1 if new_errors else 0
+
     for e in errors:
         print(e)
-    print(f'doc_state_check: {len(errors)} error(s); newest ids ' + ', '.join(f'{s}{n:02d}' for s, (n, _) in sorted(newest.items())))
+    print(f'doc_state_check: {len(errors)} error(s); newest ids {newest_str}')
     return 1 if errors else 0
 
 

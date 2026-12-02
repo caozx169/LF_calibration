@@ -62,3 +62,13 @@ runs/
 !/archive/debug_probes_202605/block_granularity_probe/
 !/archive/debug_probes_202605/block_granularity_probe/summary.json
 /archive/diagnostics_202605/**/
+
+# Python bytecode, test cache, coverage, and build artifacts.
+__pycache__/
+.pytest_cache/
+*.pyo
+*.pyd
+.coverage
+htmlcov/
+*.egg-info/
+
