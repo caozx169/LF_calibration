@@ -1290,6 +1290,11 @@ def _write_text_atomic(path: Path, text: str) -> None:
 
 def _write_staging_readme(staging_dir: Path, manifest: dict[str, Any]) -> None:
     items = [i for i in manifest.get("items", []) if i.get("status", "staged") in ("staged", "restoring")]
+    anomalous = [
+        i
+        for i in manifest.get("items", [])
+        if i.get("status", "staged") not in ("staged", "restoring", "restored", "purged")
+    ]
     total_bytes = sum(int(i["size_bytes"]) for i in items)
     root_str = manifest.get("root", str(DEFAULT_ROOT))
     readme_lines = [
@@ -1319,6 +1324,18 @@ def _write_staging_readme(staging_dir: Path, manifest: dict[str, Any]) -> None:
         readme_lines.append(
             f"| `{it['rel_path']}` | {it.get('status', 'staged')} | {it['size_bytes']:,} | {it['staged_at_utc']} | {it['review_after_utc']} | {it['reason']} |"
         )
+    if anomalous:
+        readme_lines += [
+            "",
+            "## Incomplete / Anomalous Items",
+            "",
+            "| Relative Path | Status | Original Size (B) | Staged At (UTC) | Review After (UTC) | Reason |",
+            "|---|---|---:|---|---|---|",
+        ]
+        for it in anomalous:
+            readme_lines.append(
+                f"| `{it.get('rel_path', '')}` | {it.get('status', 'unknown')} | {int(it.get('size_bytes', 0)):,} | {it.get('staged_at_utc', '')} | {it.get('review_after_utc', '')} | {it.get('reason', '')} |"
+            )
     _write_text_atomic(staging_dir / "README.md", "\n".join(readme_lines) + "\n")
 
 
@@ -1527,11 +1544,18 @@ def _reconcile_manifest(
                         },
                     )
             else:
-                reverted = dict(entry)
-                reverted["status"] = "staged"
-                active_staged.append(reverted)
-                remaining_items.append(reverted)
-                changed = True
+                # Deletion had already started before interruption/failure; payload may be
+                # partially deleted on disk, so never revert 'purging' back to 'staged'.
+                anomalies.append({
+                    "rel_path": entry["rel_path"],
+                    "status": status,
+                    "issue": "purge_incomplete",
+                    "detail": (
+                        "Purge started but staged payload still exists on disk (deletion incomplete; "
+                        "not restorable; re-run --purge-expired --confirm-purge to finish cleanup)."
+                    ),
+                })
+                remaining_items.append(entry)
         elif status in ("restored", "purged"):
             changed = True
             if mutate:
@@ -1690,7 +1714,14 @@ def get_status(
         else "All staged items are still within the retention window; remember to review before purging."
     )
     if anomalies:
-        reminder = f"{reminder} ({len(anomalies)} manifest anomaly/anomalies require inspection)"
+        incomplete_purges = [a for a in anomalies if a.get("issue") == "purge_incomplete"]
+        if incomplete_purges:
+            reminder = (
+                f"{reminder} ({len(anomalies)} manifest anomaly/anomalies require inspection: "
+                f"{len(incomplete_purges)} incomplete purge(s); run --purge-expired --confirm-purge to finish cleanup)"
+            )
+        else:
+            reminder = f"{reminder} ({len(anomalies)} manifest anomaly/anomalies require inspection)"
     return {
         "staging_dir": str(staging_dir),
         "manifest_exists": True,
@@ -1733,9 +1764,27 @@ def restore_items(
         if changed:
             _save_manifest(staging_dir, manifest)
 
+        blocking_anomalies = [a for a in anomalies if a.get("issue") != "purge_incomplete"]
+        purge_anomalies = [a for a in anomalies if a.get("issue") == "purge_incomplete"]
+        active_rels = {norm_rel(i["rel_path"]) for i in active_items}
+
         if item_selector is not None:
             sel_norm = norm_rel(item_selector).casefold()
             sel_abs = os.path.abspath(item_selector).casefold()
+            for it in manifest.get("items", []):
+                orig_p, staged_p = _reconstruct_item_paths(it, approved_root, staging_payload)
+                assert orig_p is not None
+                if (
+                    norm_rel(it["rel_path"]).casefold() == sel_norm
+                    or os.path.abspath(orig_p).casefold() == sel_abs
+                    or os.path.abspath(staged_p).casefold() == sel_abs
+                ):
+                    if norm_rel(it["rel_path"]) not in active_rels:
+                        st_val = it.get("status", "unknown")
+                        raise RuntimeError(
+                            f"Refusing to restore {item_selector!r}: item is in non-restorable state {st_val!r} "
+                            "(incomplete purge cannot be restored; run --purge-expired --confirm-purge to finish cleanup)."
+                        )
             selected = []
             for i in active_items:
                 orig_p, staged_p = _reconstruct_item_paths(i, approved_root, staging_payload)
@@ -1748,10 +1797,12 @@ def restore_items(
                     selected.append(i)
             if not selected:
                 raise KeyError(f"No staged item matched --item={item_selector!r}")
+            skipped_anomalies: list[dict[str, Any]] = []
         else:
-            if anomalies:
-                raise RuntimeError(f"Unresolved staging manifest anomalies detected: {anomalies[0]}")
+            if blocking_anomalies:
+                raise RuntimeError(f"Unresolved staging manifest anomalies detected: {blocking_anomalies[0]}")
             selected = list(active_items)
+            skipped_anomalies = list(purge_anomalies)
 
         # Validate all reconstructed sources/destinations and full ancestor chains before moving anything.
         validated_pairs: list[tuple[dict[str, Any], Path, Path]] = []
@@ -1794,7 +1845,11 @@ def restore_items(
             _save_manifest(staging_dir, manifest)
             restored.append(restored_record)
 
-    return {"restored_count": len(restored), "restored": restored}
+    return {
+        "restored_count": len(restored),
+        "restored": restored,
+        "skipped_anomalies": skipped_anomalies,
+    }
 
 
 restore_staged = restore_items
@@ -1823,35 +1878,46 @@ def purge_expired(
         active_items, anomalies, changed = _reconcile_manifest(manifest, staging_dir, approved_root, mutate=confirm_purge)
         if confirm_purge and changed:
             _save_manifest(staging_dir, manifest)
-        if anomalies:
-            raise RuntimeError(f"Unresolved staging manifest anomalies detected: {anomalies[0]}")
+
+        blocking_anomalies = [a for a in anomalies if a.get("issue") != "purge_incomplete"]
+        if blocking_anomalies:
+            raise RuntimeError(f"Unresolved staging manifest anomalies detected: {blocking_anomalies[0]}")
 
         expired = [i for i in active_items if now_dt >= parse_utc(i["review_after_utc"])]
+        incomplete_purging: list[dict[str, Any]] = []
+        for it in manifest.get("items", []):
+            if it.get("status") == "purging":
+                _, sp = _reconstruct_item_paths(it, approved_root, staging_payload)
+                if os.path.lexists(sp):
+                    incomplete_purging.append(it)
+        targets = [*expired, *incomplete_purging]
 
         # Always reconstruct & validate payload boundaries/ancestors even for dry purge listing.
         validated_targets: list[tuple[dict[str, Any], Path]] = []
-        for it in expired:
+        for it in targets:
             _, sp = _reconstruct_item_paths(it, approved_root, staging_payload)
             _assert_no_nested_reparse(sp)
             validated_targets.append((it, sp))
 
         if not confirm_purge:
             return {
-                "expired_count": len(expired),
+                "expired_count": len(targets),
                 "purged_count": 0,
-                "expired": expired,
+                "expired": targets,
                 "confirmed": False,
+                "resumed_purging_count": len(incomplete_purging),
             }
 
         purged: list[dict[str, Any]] = []
         for it, sp in validated_targets:
             _, sp = _reconstruct_item_paths(it, approved_root, staging_payload)
             _assert_no_nested_reparse(sp)
-            it["status"] = "purging"
-            _save_manifest(staging_dir, manifest)
+            if it.get("status") != "purging":
+                it["status"] = "purging"
+                _save_manifest(staging_dir, manifest)
 
             if os.path.lexists(sp):
-                if sp.is_dir():
+                if sp.is_dir() and not is_reparse_point(sp):
                     shutil.rmtree(sp)
                 else:
                     sp.unlink()
@@ -1871,10 +1937,11 @@ def purge_expired(
             purged.append(purged_record)
 
     return {
-        "expired_count": len(expired),
+        "expired_count": len(targets),
         "purged_count": len(purged),
-        "expired": expired,
+        "expired": targets,
         "confirmed": True,
+        "resumed_purging_count": len(incomplete_purging),
     }
 
 
@@ -1907,18 +1974,26 @@ def main(argv: list[str] | None = None) -> int:
             f"({st['total_gib']:.4f} GiB) expired={st['expired_count']} active={st['active_count']}\n"
             f"reminder: {st['reminder']}"
         )
+        for anom in st["pending_anomalies"]:
+            print(f"anomaly: rel_path={anom.get('rel_path')} status={anom.get('status')} issue={anom.get('issue')}")
         return 0
 
     if args.restore:
         res = restore_items(args.staging_dir, item_selector=args.item, root=effective_root)
         print(f"restored {res['restored_count']} item(s) from {args.staging_dir}")
+        for anom in res.get("skipped_anomalies", []):
+            print(
+                f"skipped anomaly: rel_path={anom.get('rel_path')} status={anom.get('status')} "
+                f"issue={anom.get('issue')} (run --purge-expired --confirm-purge to finish cleanup)"
+            )
         return 0
 
     if args.purge_expired:
         res = purge_expired(args.staging_dir, confirm_purge=args.confirm_purge, now=now_dt, root=args.root)
         print(f"expired={res['expired_count']} purged={res['purged_count']} confirmed={res['confirmed']}")
         for it in res["expired"]:
-            print(f"  - {it['rel_path']} ({it['size_bytes']} B, review_after={it['review_after_utc']})")
+            status_note = f", status={it['status']}" if it.get("status") == "purging" else ""
+            print(f"  - {it['rel_path']} ({it['size_bytes']} B, review_after={it['review_after_utc']}{status_note})")
         if res["expired_count"] > 0 and not args.confirm_purge:
             print("Dry listing only: pass --confirm-purge to permanently delete expired items.")
         return 0

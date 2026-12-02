@@ -780,14 +780,8 @@ def test_purge_manifest_write_failure_reconciles_purging_and_preserves_siblings(
     purged_rels = [h["rel_path"] for h in mf_after["history"] if h["status"] == "purged"]
     assert len(purged_rels) == 2
     assert len(set(purged_rels)) == 2
-
-    # Also verify pre-delete 'purging' state with payload still on disk reverts to 'staged'.
     assert len(mf_after["items"]) == 1
-    mf_after["items"][0]["status"] = "purging"
-    rld._save_manifest(staging, mf_after)
-    st_pre_del = rld.get_status(staging, now=t_mid, root=repo)
-    assert st_pre_del["pending_anomalies"] == []
-    assert st_pre_del["staged_count"] == 1
+    assert mf_after["items"][0]["status"] == "staged"
 
     # Sibling non-expired item remains intact and restorable via --restore.
     restore_proc = subprocess.run(
@@ -1004,4 +998,210 @@ def test_lfdisp_causes_py_and_docs_not_in_safe_delete(tmp_path: Path) -> None:
     assert not tif_cache.exists()
     assert not npz_cache.exists()
     assert not bin_cache.exists()
+
+
+def test_partial_purge_failure_keeps_purging_blocks_restore_preserves_sibling_and_resumes_purge(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = tmp_path / "repo"
+    staging = tmp_path / "staging"
+    repo.mkdir()
+    repo_root = Path(__file__).resolve().parents[1]
+
+    partial_rel = "tmp/mer3_20261116_check"
+    sibling_rel = "tmp/mer3_warm_raw_reference"
+    partial_dir = repo / partial_rel
+    partial_dir.mkdir(parents=True)
+    for fname, payload in (("a.txt", b"AAAAA"), ("b.txt", b"BBBBB"), ("c.txt", b"CCCCC")):
+        (partial_dir / fname).write_bytes(payload)
+
+    t0 = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
+    res1 = rld.apply_staging(repo, staging, retention_days=1, now=t0)
+    assert res1["staged_count"] == 1
+
+    sib_dir = repo / sibling_rel
+    sib_dir.mkdir(parents=True)
+    sib_payload = b"SIBLING_INTACT_PAYLOAD"
+    (sib_dir / "keep.bin").write_bytes(sib_payload)
+    res2 = rld.apply_staging(repo, staging, retention_days=14, now=t0)
+    assert res2["staged_count"] == 1
+
+    staged_partial_dir = staging / "payload" / partial_rel
+    staged_c = staged_partial_dir / "c.txt"
+    t_exp = t0 + timedelta(days=2)
+
+    # Trigger a real partial shutil.rmtree failure: delete a.txt and b.txt, fail on c.txt.
+    if os.name == "nt":
+        with open(staged_c, "rb"):
+            with pytest.raises(PermissionError):
+                rld.purge_expired(staging, confirm_purge=True, now=t_exp, root=repo)
+    else:
+        real_rmtree = rld.shutil.rmtree
+
+        def _partial_rmtree(path, *args, **kwargs):
+            p = Path(path)
+            if p == staged_partial_dir:
+                (p / "a.txt").unlink(missing_ok=True)
+                (p / "b.txt").unlink(missing_ok=True)
+                raise PermissionError("Simulated partial rmtree failure on c.txt")
+            return real_rmtree(path, *args, **kwargs)
+
+        monkeypatch.setattr(rld.shutil, "rmtree", _partial_rmtree)
+        with pytest.raises(PermissionError, match="c.txt"):
+            rld.purge_expired(staging, confirm_purge=True, now=t_exp, root=repo)
+        monkeypatch.undo()
+
+    # After lock/error clears: a.txt & b.txt are gone, c.txt remains, manifest stays 'purging'.
+    assert not (staged_partial_dir / "a.txt").exists()
+    assert not (staged_partial_dir / "b.txt").exists()
+    assert staged_c.exists()
+    raw_mf = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    partial_entry = next(it for it in raw_mf["items"] if it["rel_path"] == partial_rel)
+    assert partial_entry["status"] == "purging"
+    assert not any(h["rel_path"] == partial_rel for h in raw_mf["history"])
+
+    # get_status() must NOT revert 'purging' to 'staged' or count its stale 15 bytes.
+    st = rld.get_status(staging, now=t_exp, root=repo)
+    assert st["staged_count"] == 1
+    assert st["total_bytes"] == len(sib_payload)
+    assert st["active_count"] == 1
+    assert st["expired_count"] == 0
+    assert len(st["pending_anomalies"]) == 1
+    assert st["pending_anomalies"][0]["rel_path"] == partial_rel
+    assert st["pending_anomalies"][0]["status"] == "purging"
+    assert st["pending_anomalies"][0]["issue"] == "purge_incomplete"
+    assert "incomplete purge" in st["reminder"].lower()
+
+    st_cli = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "scripts.maintenance.reorganize_local_data",
+            "--root",
+            str(repo),
+            "--staging-dir",
+            str(staging),
+            "--status",
+            "--now-utc",
+            rld.format_utc(t_exp),
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert st_cli.returncode == 0, st_cli.stderr
+    assert "staged=1 " in st_cli.stdout
+    assert "anomaly:" in st_cli.stdout
+    assert "issue=purge_incomplete" in st_cli.stdout
+
+    # Explicitly selecting the partial 'purging' item for restore must refuse.
+    with pytest.raises(RuntimeError, match="non-restorable state 'purging'"):
+        rld.restore_items(staging, item_selector=partial_rel, root=repo)
+    assert not (repo / partial_rel).exists()
+
+    # Sibling restoration with explicit --item succeeds independently while partial item stays 'purging'.
+    res_sib = rld.restore_items(staging, item_selector=sibling_rel, root=repo)
+    assert res_sib["restored_count"] == 1
+    assert (repo / sibling_rel / "keep.bin").read_bytes() == sib_payload
+    assert not (repo / partial_rel).exists()
+
+    # Verify history has zero 'restored' entries for partial_rel so far.
+    mf_mid = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    assert not any(h["rel_path"] == partial_rel and h["status"] == "restored" for h in mf_mid["history"])
+
+    # Restore-all when ONLY the partial 'purging' item remains does NOT restore c.txt or log 'restored'.
+    res_only_partial = rld.restore_items(staging, root=repo)
+    assert res_only_partial["restored_count"] == 0
+    assert len(res_only_partial["skipped_anomalies"]) == 1
+    assert res_only_partial["skipped_anomalies"][0]["rel_path"] == partial_rel
+    assert staged_c.exists()
+    assert not (repo / partial_rel).exists()
+    mf_after_restore = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    assert not any(h["rel_path"] == partial_rel and h["status"] == "restored" for h in mf_after_restore["history"])
+    assert any(it["rel_path"] == partial_rel and it["status"] == "purging" for it in mf_after_restore["items"])
+
+    # Dry purge listing includes interrupted 'purging' item even before review_after_utc.
+    dry_resume = rld.purge_expired(staging, confirm_purge=False, now=t0, root=repo)
+    assert dry_resume["expired_count"] == 1
+    assert dry_resume["purged_count"] == 0
+    assert dry_resume["resumed_purging_count"] == 1
+    assert dry_resume["expired"][0]["rel_path"] == partial_rel
+
+    # Confirmed purge resumes cleanup, deletes c.txt and directory, and transitions cleanly to 'purged'.
+    res_resume = rld.purge_expired(staging, confirm_purge=True, now=t0, root=repo)
+    assert res_resume["expired_count"] == 1
+    assert res_resume["purged_count"] == 1
+    assert res_resume["resumed_purging_count"] == 1
+    assert not staged_partial_dir.exists()
+
+    st_final = rld.get_status(staging, now=t_exp, root=repo)
+    assert st_final["staged_count"] == 0
+    assert st_final["pending_anomalies"] == []
+
+    mf_final = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    assert mf_final["items"] == []
+    partial_hist = [h for h in mf_final["history"] if h["rel_path"] == partial_rel]
+    assert len(partial_hist) == 1
+    assert partial_hist[0]["status"] == "purged"
+
+
+def test_restore_all_preserves_healthy_sibling_while_skipping_partial_purging(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    staging = tmp_path / "staging"
+    repo.mkdir()
+
+    partial_rel = "tmp/mer3_20261116_check"
+    sibling_rel = "tmp/mer3_warm_raw_reference"
+    (repo / partial_rel).mkdir(parents=True)
+    for fname, payload in (("a.txt", b"111"), ("b.txt", b"222"), ("c.txt", b"333")):
+        (repo / partial_rel / fname).write_bytes(payload)
+    t0 = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
+    assert rld.apply_staging(repo, staging, retention_days=1, now=t0)["staged_count"] == 1
+
+    sib_data = b"HEALTHY_SIBLING_BYTES"
+    (repo / sibling_rel).mkdir(parents=True)
+    (repo / sibling_rel / "sib.bin").write_bytes(sib_data)
+    assert rld.apply_staging(repo, staging, retention_days=14, now=t0)["staged_count"] == 1
+
+    staged_c = staging / "payload" / partial_rel / "c.txt"
+    t_exp = t0 + timedelta(days=2)
+    if os.name == "nt":
+        with open(staged_c, "rb"):
+            with pytest.raises(PermissionError):
+                rld.purge_expired(staging, confirm_purge=True, now=t_exp, root=repo)
+    else:
+        (staging / "payload" / partial_rel / "a.txt").unlink()
+        (staging / "payload" / partial_rel / "b.txt").unlink()
+        mf = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+        for it in mf["items"]:
+            if it["rel_path"] == partial_rel:
+                it["status"] = "purging"
+        rld._save_manifest(staging, mf)
+
+    # Restore-all without --item must restore the healthy sibling cleanly and skip the partial 'purging' item.
+    res = rld.restore_items(staging, root=repo)
+    assert res["restored_count"] == 1
+    assert res["restored"][0]["rel_path"] == sibling_rel
+    assert (repo / sibling_rel / "sib.bin").read_bytes() == sib_data
+    assert len(res["skipped_anomalies"]) == 1
+    assert res["skipped_anomalies"][0]["rel_path"] == partial_rel
+    assert not (repo / partial_rel).exists()
+    assert staged_c.exists()
+
+    mf_after = json.loads((staging / "TRASH_MANIFEST.json").read_text(encoding="utf-8"))
+    assert [h["rel_path"] for h in mf_after["history"] if h["status"] == "restored"] == [sibling_rel]
+    assert len(mf_after["items"]) == 1
+    assert mf_after["items"][0]["rel_path"] == partial_rel
+    assert mf_after["items"][0]["status"] == "purging"
+
+    # apply_staging refuses new staging while partial 'purging' anomaly remains unresolved,
+    # and succeeds once confirmed purge finishes cleanup.
+    with pytest.raises(RuntimeError, match="Unresolved staging manifest anomalies"):
+        rld.apply_staging(repo, staging, retention_days=14, now=t0)
+    assert rld.purge_expired(staging, confirm_purge=True, now=t0, root=repo)["purged_count"] == 1
+    assert rld.apply_staging(repo, staging, retention_days=14, now=t0)["staged_count"] == 1
+
 
