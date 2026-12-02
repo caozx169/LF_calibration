@@ -1,0 +1,109 @@
+{
+  "note": "center view upright 180deg, dark-subtracted, CLAHE+SB (8x5)",
+  "groups": {
+    "00_baseline": {
+      "n": 3,
+      "files": [
+        "base_00.tif",
+        "base_01.tif",
+        "base_02.tif"
+      ],
+      "raw_means": [
+        1253.404,
+        1249.331,
+        1248.519
+      ],
+      "within_rms_view_px": 0.0151,
+      "board_ctr_xy": [
+        286.703,
+        289.453
+      ],
+      "sq_px": 24.8922,
+      "d_ctr_vs_base_xy": [
+        0.0,
+        0.0
+      ],
+      "d_ctr_vs_base_r": 0.0,
+      "corner_rms_vs_base_view_px": 0.0,
+      "scale_delta_vs_base_pct": 0.0
+    },
+    "01_after_tap": {
+      "n": 3,
+      "files": [
+        "tap_00.tif",
+        "tap_01.tif",
+        "tap_02.tif"
+      ],
+      "raw_means": [
+        1085.433,
+        1092.135,
+        1099.354
+      ],
+      "within_rms_view_px": 0.0508,
+      "board_ctr_xy": [
+        286.599,
+        289.432
+      ],
+      "sq_px": 24.9073,
+      "d_ctr_vs_base_xy": [
+        -0.1038,
+        -0.021
+      ],
+      "d_ctr_vs_base_r": 0.1059,
+      "corner_rms_vs_base_view_px": 0.1354,
+      "scale_delta_vs_base_pct": 0.0608
+    },
+    "02_post_replug_static": {
+      "n": 3,
+      "files": [
+        "replug_static_00.tif",
+        "replug_static_01.tif",
+        "replug_static_02.tif"
+      ],
+      "raw_means": [
+        1296.638,
+        1298.173,
+        1297.818
+      ],
+      "within_rms_view_px": 0.0186,
+      "board_ctr_xy": [
+        286.626,
+        289.425
+      ],
+      "sq_px": 24.9094,
+      "d_ctr_vs_base_xy": [
+        -0.0771,
+        -0.0287
+      ],
+      "d_ctr_vs_base_r": 0.0823,
+      "corner_rms_vs_base_view_px": 0.0987,
+      "scale_delta_vs_base_pct": 0.0692
+    },
+    "03_post_replug_roundtrip": {
+      "n": 3,
+      "files": [
+        "replug_rt_00.tif",
+        "replug_rt_01.tif",
+        "replug_rt_02.tif"
+      ],
+      "raw_means": [
+        1296.203,
+        1295.922,
+        1296.044
+      ],
+      "within_rms_view_px": 0.0152,
+      "board_ctr_xy": [
+        286.858,
+        289.559
+      ],
+      "sq_px": 24.8908,
+      "d_ctr_vs_base_xy": [
+        0.1547,
+        0.1054
+      ],
+      "d_ctr_vs_base_r": 0.1872,
+      "corner_rms_vs_base_view_px": 0.1898,
+      "scale_delta_vs_base_pct": -0.0056
+    }
+  }
+}

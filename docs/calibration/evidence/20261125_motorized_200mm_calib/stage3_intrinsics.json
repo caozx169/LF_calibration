@@ -1,0 +1,74 @@
+{
+  "primary_selected": "K_nom194_k1opt",
+  "pitch_mm": 0.041646,
+  "image_hw": [
+    537,
+    716
+  ],
+  "n_frames": 63,
+  "n_stations": 16,
+  "fronto_parallel_degeneracy_note": "Unconstrained cv2.calibrateCamera collapses in focal length due to near-fronto-parallel boards (med tilt ~6 deg; original run fx=2337 px / ~97 mm, local OpenCV 5.0 rerun ~133 mm); anchoring f to 194 mm exposes radial pincushion k1=+2.892 +- 0.055 (station Z CV drops 12.7x from 0.8783% to 0.0694%).",
+  "f194_nodist": {
+    "reproj_rms_px": 0.1435,
+    "station_Z_CV_mean_max_pct": [
+      0.8783,
+      1.679
+    ]
+  },
+  "f194_k1opt": {
+    "f_mm": 194.0,
+    "fx_px": 4658.3,
+    "cx": 357.5,
+    "cy": 268.0,
+    "k1": 2.8923,
+    "k1_se": 0.0551,
+    "edge_pincushion_px": 6.09,
+    "edge_pincushion_pct": 1.703,
+    "reproj_rms_px": 0.1145,
+    "pve_p50_max": [
+      0.0725,
+      0.309
+    ],
+    "station_Z_CV_mean_max_pct": [
+      0.0694,
+      0.238
+    ],
+    "Z_range_m": [
+      18.55,
+      45.99
+    ],
+    "tilt_deg_p50_p95_max": [
+      6.14,
+      17.06,
+      20.21
+    ]
+  },
+  "f200_k1opt": {
+    "f_mm": 200.0,
+    "fx_px": 4802.37,
+    "cx": 357.5,
+    "cy": 268.0,
+    "k1": 3.0838,
+    "k1_se": 0.0611,
+    "edge_pincushion_px": 6.11,
+    "edge_pincushion_pct": 1.709,
+    "reproj_rms_px": 0.1146,
+    "pve_p50_max": [
+      0.0733,
+      0.309
+    ],
+    "station_Z_CV_mean_max_pct": [
+      0.069,
+      0.2381
+    ],
+    "Z_range_m": [
+      19.12,
+      47.41
+    ],
+    "tilt_deg_p50_p95_max": [
+      6.06,
+      16.95,
+      20.12
+    ]
+  }
+}

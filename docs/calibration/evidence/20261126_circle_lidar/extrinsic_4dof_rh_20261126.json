@@ -1,0 +1,68 @@
+{
+  "note": "4-DOF extrinsic (roll=0, tz=0 fixed due to 1D corridor trajectory conditioning cond_6dof=32076 vs cond_4dof=86.2). Verified visually on full-corridor projection.",
+  "intrinsics_used": "deg2_fixpp (2026-11-25 200mm)",
+  "K": {
+    "fx": 4823.09,
+    "fy": 4823.09,
+    "cx": 357.5,
+    "cy": 268.0,
+    "k1": 2.9901
+  },
+  "lidar_sdk_to_rh": "P_rh = (-x_sdk, +y_sdk, +z_sdk)",
+  "euler_xyz_deg": [
+    0.6761,
+    0.2368,
+    0.0
+  ],
+  "t_m": [
+    -0.13678,
+    0.09903,
+    0.0
+  ],
+  "R_rh_to_cam": [
+    [
+      0.9999915,
+      4.88e-05,
+      0.0041335
+    ],
+    [
+      0.0,
+      0.9999304,
+      -0.0118
+    ],
+    [
+      -0.0041338,
+      0.0117999,
+      0.9999218
+    ]
+  ],
+  "T_sdk_to_cam_4x4": [
+    [
+      -0.9999915,
+      4.88e-05,
+      0.0041335,
+      -0.1367831
+    ],
+    [
+      -0.0,
+      0.9999304,
+      -0.0118,
+      0.0990257
+    ],
+    [
+      0.0041338,
+      0.0117999,
+      0.9999218,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "train_24_rmse_px": 1.0562,
+  "test_7_rmse_px": 0.6945,
+  "test_7_rmse_mrad": 0.144
+}

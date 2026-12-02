@@ -1,0 +1,20 @@
+# capture_note.txt - Dark Field Calibration (2026-11-25)
+date_start: 2026-11-25 12:59:15
+date_end: 2026-11-25 13:06:04
+host: LAPTOP-UT6VA9I1 (P16Gen2)
+camera: MARS-6500-18GTM-TF (SN: CFR24070004)
+mla: 13x13 (41.6 um pitch, unchromed, FFT measured ~12.96 px)
+lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (electronic diaphragm unpowered -> wide open f/2.8; VR unpowered)
+pixel_format: Mono12 (stored as uncompressed Baseline TIFF 6.0 uint16, right-aligned 0..4095)
+black_level: 80.0 (BlackLevelAuto=Off; ~59-60 ADU dark pedestal, 0.000% zero-clipped)
+gain_db: 0.0 (GainAuto=Off)
+exposure_auto: Off
+trigger_mode: Off
+tec_temperature_c: 0.0 (camera powered on continuously >10 hours, thermally stabilized)
+lens_and_mla_state: undisturbed after C1/C2 M5 washer retightening & limit calibration; entire rig covered with opaque black cloth
+motor_zoom_step: 36722 (soft_limits=[35150, 38300], temp=26.4 C)
+motor_focus_step: 32830 (soft_limits=[31820, 36860], temp=30.6 C)
+exposures_ms: [5, 10, 20, 50, 80, 200, 500]
+frames_per_exposure: 10
+total_raw_frames: 70
+light_leak_check: under black cloth, full-frame OLS slope is 2.031 ADU/s (intercept 59.219 ADU; 3.048 ADU/s excluding 500 ms); center-minus-corners difference decreases from +2.382 ADU (5 ms) to +2.034 ADU (500 ms, slope -0.808 ADU/s); no unshrouded control captured

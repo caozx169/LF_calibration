@@ -1,0 +1,16 @@
+# capture_note.txt - Fixed Checkerboard Study (2026-11-25)
+completed_at: 2026-11-25 15:43:01
+host: LAPTOP-UT6VA9I1 (P16Gen2)
+camera: MARS-6500-18GTM-TF (SN: CFR24070004)
+pixel_format: Mono12 (uncompressed uint16 TIFF, right-aligned 0..4095)
+black_level: 80.0 (BlackLevelAuto=Off)
+gain_db: 0.0 (GainAuto=Off)
+exposure_ms: 50 (matches dark/masters/master_dark_exp050ms_mean_f32.npy)
+reverse_xy: False / False (sensor mounted 180 deg inverted; match dark/white raw coords)
+tec_temperature_c: 0.0 (continuously powered on >12 hours)
+lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (wide open f/2.8, VR unpowered)
+board: checkerboard_1000x700mm_9x6_grid100mm (9x6 squares = 8x5=40 internal corners, 100mm nominal pitch, portrait, fixed at ~18.5 m in 50 m corridor)
+group_a_focus_sweep_200mm: z=35150, 7 focus stops [31820, 32344(100m_est), 32440(50m_wall), 32760(18.5m_cb), 32960, 33210, 33510] x 2 frames = 14 TIFFs
+group_b_zoom_sweep_9stops: 9 zoom stops [38300..35150] matching white/zoom_sweep with per-stop autofocus x 2 frames = 18 TIFFs (3 pedestrian-affected stops reshot cleanly)
+group_c_repeatability_200mm: z=35150, f=32760 -> 5 static + 5 zoom_rep (35150<->36725) + 5 focus_rep (32760<->33560) = 15 TIFFs
+all_47_frames_verified: 40/40 (8x5) corners detected on all 47 frames; static RMS=0.0136 view_px, zoom_rep RMS=0.0213 view_px (scale_std=0.0091%), focus_rep RMS=0.0480 view_px
