@@ -20,44 +20,46 @@ Run with --mock to verify the full algorithm offline without hardware.
 from __future__ import annotations
 
 import argparse
-import ctypes
 import datetime
 import json
 import math
-import os
 import pathlib
 import sys
 import time
-import types
 from typing import Any
 
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None
+from lf_common.camera import (  # noqa: E402
+    CameraBackend,
+    DahengCameraBackend,
+    configure_mars_mono12,
+)
+from lf_common.io import macro_upright, write_json_atomic  # noqa: E402
+from lf_common.rig import (  # noqa: E402
+    CFG_PATH as _CFG_PATH,
+    DLL_PATH as _DLL_PATH,
+    EAF_ERROR_MSG,
+    EAF_ID,
+    EAFBackend,
+    RealRigHardware as _BaseRealRigHardware,
+    SDK_DIR as _SDK_DIR,
+)
 
-SDK_DIR = pathlib.Path(r"C:\Users\Thinkpad\zwo_eaf_sdk")
-DEFAULT_CFG_PATH = SDK_DIR / "rig_devices.json"
-DEFAULT_DLL_PATH = SDK_DIR / "EAF_focuser.dll"
+SDK_DIR = pathlib.Path(_SDK_DIR)
+DEFAULT_CFG_PATH = pathlib.Path(_CFG_PATH)
+DEFAULT_DLL_PATH = pathlib.Path(_DLL_PATH)
 
 DEFAULT_ZOOM_SN = "60008053e069f0dc"
 DEFAULT_FOCUS_SN = "6000c49e7e82a410"
-
-
-class EAF_ID(ctypes.Structure):
-    _fields_ = [("id", ctypes.c_ubyte * 8)]
-
-
-class EAF_ERROR_MSG(ctypes.Structure):
-    _fields_ = [("motor_error_code", ctypes.c_char * 3), ("battery_error_code", ctypes.c_char * 3)]
 
 
 def robust_mad(a: np.ndarray, b: np.ndarray, crop: float = 0.15, keep_frac: float = 0.85) -> float:
@@ -125,159 +127,86 @@ def est_scale(ref: np.ndarray, cur: np.ndarray, s_lo: float = 0.90, s_hi: float 
 
 
 class RealRigHardware:
-    def __init__(self, zoom_sn: str, focus_sn: str, mla_block: int = 13, exp_ms: float | None = None, dll_path: pathlib.Path = DEFAULT_DLL_PATH):
-        if gx is None:
-            raise RuntimeError("gxipy SDK is not installed")
+    def __init__(
+        self,
+        zoom_sn: str,
+        focus_sn: str,
+        mla_block: int = 13,
+        exp_ms: float | None = None,
+        dll_path: pathlib.Path = DEFAULT_DLL_PATH,
+        *,
+        rig_backend: EAFBackend | None = None,
+        cam_backend: CameraBackend | None = None,
+    ):
         self.mla_block = int(mla_block)
-        self.eaf = ctypes.CDLL(str(dll_path))
-        self.handles: dict[str, int] = {}
-        self._open_motors(zoom_sn, focus_sn)
-        self.dm = None
-        self.cam = None
+        self._rig = _BaseRealRigHardware(
+            zoom_sn=zoom_sn,
+            focus_sn=focus_sn,
+            backend=rig_backend,
+            dll_path=dll_path,
+        )
+        self.handles: dict[str, int] = self._rig.handles
+        self._cam: CameraBackend = cam_backend if cam_backend is not None else DahengCameraBackend()
         self.cam_meta: dict[str, Any] = {}
-        self._open_camera(exp_ms)
-
-    def _open_motors(self, zoom_sn: str, focus_sn: str) -> None:
-        n = self.eaf.EAFGetNum()
-        sn_map: dict[str, int] = {}
-        for i in range(n):
-            did = ctypes.c_int(-1)
-            assert self.eaf.EAFGetID(i, ctypes.byref(did)) == 0
-            assert self.eaf.EAFOpen(did.value) == 0
-            sn = EAF_ID()
-            assert self.eaf.EAFGetSerialNumber(did.value, ctypes.byref(sn)) == 0
-            sn_map[bytes(sn.id).hex()] = did.value
-        for role, target_sn in (("zoom", zoom_sn), ("focus", focus_sn)):
-            if target_sn not in sn_map:
-                raise RuntimeError(f"Motor '{role}' SN={target_sn} not found; detected={list(sn_map.keys())}")
-            self.handles[role] = sn_map[target_sn]
-        for sn_k, did in sn_map.items():
-            if sn_k not in (zoom_sn, focus_sn):
-                self.eaf.EAFClose(did)
+        try:
+            self._open_camera(exp_ms)
+        except BaseException:
+            self.close()
+            raise
 
     def _open_camera(self, exp_ms: float | None) -> None:
-        self.dm = gx.DeviceManager()
-        dev_num, dev_infos = self.dm.update_device_list()
-        if dev_num < 1:
-            raise RuntimeError("No Daheng camera detected")
-        chosen = dev_infos[0]
-        for info in dev_infos:
-            if "MARS" in str(info.get("model_name", "")).upper():
-                chosen = info
-                break
-        sn = str(chosen.get("sn", "") or "")
-        cam = self.dm.open_device_by_sn(sn) if sn else self.dm.open_device_by_index(1)
-        self.cam = cam
-        if cam.PixelFormat.is_implemented():
-            cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-        if cam.BlackLevelAuto.is_implemented():
-            cam.BlackLevelAuto.set(0)
-        if cam.BlackLevel.is_implemented():
-            cam.BlackLevel.set(80.0)
-        if cam.GainAuto.is_implemented():
-            cam.GainAuto.set(0)
-        if cam.Gain.is_implemented():
-            cam.Gain.set(0.0)
-        if cam.ExposureAuto.is_implemented():
-            cam.ExposureAuto.set(0)
-        if cam.TriggerMode.is_implemented():
-            cam.TriggerMode.set(0)
-        if cam.ReverseX.is_implemented():
-            cam.ReverseX.set(False)
-        if cam.ReverseY.is_implemented():
-            cam.ReverseY.set(False)
-
-        init_exp = float(exp_ms) if exp_ms is not None else 30.0
-        cam.ExposureTime.set(init_exp * 1000.0)
-        if exp_ms is None:
-            # Auto-tune exposure into comfortable unsaturated Mono12 range [1400, 3100] p99
-            for _ in range(5):
-                arr = self._grab_raw()
-                p99 = float(np.percentile(arr[::8, ::8], 99))
-                if 1400.0 <= p99 <= 3100.0:
-                    break
-                cur_us = float(cam.ExposureTime.get())
-                ratio = 2200.0 / max(p99 - 80.0, 50.0)
-                ratio = max(0.25, min(4.0, ratio))
-                new_us = max(2000.0, min(250000.0, cur_us * ratio))
-                cam.ExposureTime.set(new_us)
-            # Snap >=10 ms exposures to integer multiples of 10 ms to suppress 50 Hz AC flicker
-            cur_ms = float(cam.ExposureTime.get()) / 1000.0
-            if cur_ms >= 10.0:
-                snapped_ms = max(10.0, round(cur_ms / 10.0) * 10.0)
-                cam.ExposureTime.set(snapped_ms * 1000.0)
-
+        info = self._cam.open(model_contains="MARS", allow_index_fallback=True)
+        meta = configure_mars_mono12(
+            self._cam,
+            exp_ms=exp_ms,
+            black_level=80.0,
+            gain_db=0.0,
+            reverse_xy=False,
+            auto_expose=(exp_ms is None),
+        )
         self.cam_meta = {
-            "model": str(cam.DeviceModelName.get()) if cam.DeviceModelName.is_implemented() else str(chosen.get("model_name", "")),
-            "sn": str(cam.DeviceSerialNumber.get()) if cam.DeviceSerialNumber.is_implemented() else sn,
-            "width": int(cam.Width.get()),
-            "height": int(cam.Height.get()),
-            "exp_ms": round(float(cam.ExposureTime.get()) / 1000.0, 2),
+            "model": meta.get("model") or str(info.get("model_name", "")),
+            "sn": meta.get("sn") or str(info.get("sn", "")),
+            "width": int(meta.get("width", info.get("width", 0))),
+            "height": int(meta.get("height", info.get("height", 0))),
+            "exp_ms": round(float(meta["exp_ms"]), 2),
         }
 
     def _grab_raw(self) -> np.ndarray:
-        self.cam.stream_on()
+        self._cam.stream_on()
         try:
-            raw = self.cam.data_stream[0].get_image(timeout=3000)
-            if raw is None or raw.get_status() != gx.GxFrameStatusList.SUCCESS:
+            res = self._cam.get_image(timeout_ms=3000)
+            if res.is_timeout or res.is_incomplete or res.data is None:
                 raise RuntimeError("Failed to grab frame from MARS-6500")
-            return raw.get_numpy_array().copy()
+            return res.data.copy()
         finally:
-            self.cam.stream_off()
+            self._cam.stream_off()
 
     def grab_macro(self) -> np.ndarray:
         arr = self._grab_raw()
-        p = self.mla_block
-        h, w = (arr.shape[0] // p) * p, (arr.shape[1] // p) * p
-        return arr[:h, :w].reshape(h // p, p, w // p, p).mean(axis=(1, 3))
+        return macro_upright(arr, p=self.mla_block, flip180=False)
 
     def get_pos(self, role: str) -> int:
-        p = ctypes.c_int(-1)
-        assert self.eaf.EAFGetPosition(self.handles[role], ctypes.byref(p)) == 0
-        return int(p.value)
+        return self._rig.get_pos(role)
 
     def reset_pos(self, role: str, value: int) -> int:
-        assert self.eaf.EAFResetPosition(self.handles[role], int(value)) == 0
-        return self.get_pos(role)
+        return self._rig.reset_pos(role, value)
 
     def get_temp(self, role: str) -> float:
-        t = ctypes.c_float(-999.0)
-        self.eaf.EAFGetTemp(self.handles[role], ctypes.byref(t))
-        return round(float(t.value), 2)
+        return self._rig.get_temp(role)
 
     def move_sync(self, role: str, target: int, timeout_s: float = 20.0) -> tuple[int, str]:
-        did = self.handles[role]
-        target = int(max(0, min(60000, target)))
-        assert self.eaf.EAFMove(did, target) == 0
-        t0 = time.time()
-        mv, hc = ctypes.c_bool(True), ctypes.c_bool(False)
-        while time.time() - t0 < timeout_s:
-            self.eaf.EAFIsMoving(did, ctypes.byref(mv), ctypes.byref(hc))
-            if not mv.value:
-                break
-            time.sleep(0.04)
-        else:
-            self.eaf.EAFStop(did)
-            raise TimeoutError(f"{role} move timeout to {target}")
-        err = EAF_ERROR_MSG()
-        self.eaf.EAFGetErrorCode(did, ctypes.byref(err))
-        time.sleep(0.10)
-        return self.get_pos(role), err.motor_error_code.decode("ascii", errors="replace")
+        return self._rig.move_sync(role, target, timeout_s=timeout_s)
 
     def close(self) -> None:
-        if self.cam is not None:
-            try:
-                self.cam.close_device()
-            except Exception:
-                pass
-            self.cam = None
-        self.dm = None
-        for did in list(self.handles.values()):
-            try:
-                self.eaf.EAFClose(did)
-            except Exception:
-                pass
-        self.handles.clear()
+        try:
+            self._cam.close()
+        except Exception:
+            pass
+        try:
+            self._rig.close()
+        except Exception:
+            pass
 
 
 class MockRigHardware:
@@ -842,20 +771,17 @@ def main() -> int:
 
         if args.report:
             rp = pathlib.Path(args.report)
-            rp.parent.mkdir(parents=True, exist_ok=True)
-            rp.write_text(
-                json.dumps(
-                    {
-                        "counter_reset": {"zoom": z_center, "focus": f_center},
-                        "static_mad_dn": round(static_mad, 4),
-                        "gate_passed": len(gate_errors) == 0,
-                        "gate_errors": gate_errors,
-                        "config": new_cfg,
-                    },
-                    indent=2,
-                    ensure_ascii=False,
-                ),
-                encoding="utf-8",
+            write_json_atomic(
+                rp,
+                {
+                    "counter_reset": {"zoom": z_center, "focus": f_center},
+                    "static_mad_dn": round(static_mad, 4),
+                    "gate_passed": len(gate_errors) == 0,
+                    "gate_errors": gate_errors,
+                    "config": new_cfg,
+                },
+                allow_nan=False,
+                indent=2,
             )
             print(f"Saved report to {rp}")
 
@@ -870,10 +796,7 @@ def main() -> int:
                 bak = cfg_path.with_name(cfg_path.stem + "_bak_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S") + ".json")
                 bak.write_text(cfg_path.read_text(encoding="utf-8"), encoding="utf-8")
                 print(f"Backed up old config to {bak}")
-            tmp = cfg_path.with_suffix(".json.tmp")
-            cfg_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp.write_text(json.dumps(new_cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            os.replace(tmp, cfg_path)
+            write_json_atomic(cfg_path, new_cfg, allow_nan=False, indent=2)
             print(f"Updated {cfg_path}")
         else:
             print("(Dry run: pass --write to update rig_devices.json)")

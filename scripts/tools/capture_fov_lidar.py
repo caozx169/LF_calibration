@@ -20,32 +20,29 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
-import math
 import pathlib
 import shutil
 import sys
 import threading
 import time
-import types
 from typing import Any
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
-
-sys.path.insert(0, r"C:\Users\Thinkpad\zwo_eaf_sdk")
-sys.path.insert(0, r"C:\Users\Thinkpad\lidar_tools")
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
 import calibrate_rig_limits as crl  # noqa: E402
 import capture_white_matrix as cwm  # noqa: E402
 import lf_lidar_viewer as llv  # noqa: E402
-from rig_control import DualRigController  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
+from lf_common.rig import DualRigController  # noqa: E402
 
 
 DEFAULT_ZOOM_200 = 33738
@@ -343,7 +340,9 @@ def write_session_capture_note(session_dir: pathlib.Path, summary: dict[str, Any
         f"Thermal state: TEC=0.0 C\n"
         f"Stations ({len(summary.get('stations', []))}):\n" + "\n".join(st_lines) + "\n"
     )
-    (session_dir / "capture_note.txt").write_text(note, encoding="utf-8")
+    tmp_note = session_dir / f".capture_note.txt.tmp"
+    tmp_note.write_text(note, encoding="utf-8")
+    tmp_note.replace(session_dir / "capture_note.txt")
 
 
 def cmd_check_lidar(args: argparse.Namespace) -> int:
@@ -557,7 +556,8 @@ def cmd_capture(args: argparse.Namespace) -> int:
                 f"ten={ten:8.1f} gMAD={g_mad:.2f} tMAD={t_mad:.2f}(r={retries}) T={temps['sensor_temp_c']}C"
             )
 
-        assert lidar_res is not None
+        if lidar_res is None:
+            raise RuntimeError("Missing LiDAR capture result for station")
         pts, fidx, per_frame_counts = pack_lidar_frames(lidar_res["frames"])
         save_lidar_npz(st_root / "lidar_points.npz", pts, fidx)
         c30 = summarize_corridor_30m_lidar(pts)
@@ -567,7 +567,8 @@ def cmd_capture(args: argparse.Namespace) -> int:
         if lidar_rgb is not None:
             cv2.imwrite(str(st_root / "lidar_rgb.png"), lidar_rgb)
 
-        assert f0_macro_for_qa is not None
+        if f0_macro_for_qa is None:
+            raise RuntimeError("Missing f0 macro frame for station QA")
         lf_title = (
             f"{station_name} | z={args.zoom} f={args.f0} | max={f0_raw_stats['max_adu_full']} "
             f"sat={f0_raw_stats['sat_pct_full']:.4f}% T={temps0['sensor_temp_c']}C"
@@ -623,7 +624,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
                 "corridor_30m": c30,
             },
         }
-        (st_root / "station_meta.json").write_text(json.dumps(station_meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_json_atomic(st_root / "station_meta.json", station_meta, allow_nan=False, indent=2)
 
         # Update unified session summary + capture_note.txt
         sum_path = session_dir / "fov_lidar_summary.json"
@@ -643,7 +644,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
         summary["stations"] = [s for s in summary.get("stations", []) if s.get("station") != station_name]
         summary["stations"].append(station_meta)
         summary["updated_at"] = datetime.datetime.now().isoformat(timespec="seconds")
-        sum_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_json_atomic(sum_path, summary, allow_nan=False, indent=2)
         write_session_capture_note(session_dir, summary)
 
         print(
@@ -668,7 +669,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Synchronized Board 2 FoV + Titan M1-R LiDAR capture")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check-lidar", action="store_true", help="Test Titan M1-R streaming & 30m depth (no camera/motor access)")
-    group.add_argument("--preview", action="store_true", help="Grab 1 upright LF frame with 50%/70% FoV guide overlay")
+    group.add_argument("--preview", action="store_true", help="Grab 1 upright LF frame with 50%%/70%% FoV guide overlay")
     group.add_argument("--capture", action="store_true", help="Run synchronized LF + LiDAR capture for one station")
 
     parser.add_argument("--station", type=str, default="center", help="Station name (center/left/right/up/down/...)")

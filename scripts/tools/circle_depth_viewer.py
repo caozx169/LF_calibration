@@ -1,4 +1,8 @@
-"""Record a laser reference, capture a fresh RAW, and independently measure the target."""
+"""Record a laser reference, capture a fresh RAW, and independently measure the target.
+
+Migrated onto ``lf_common.camera`` / ``lf_common.io`` / ``lf_common.viewer``;
+intentionally adds strict ``restore_settings`` verification on camera shutdown.
+"""
 import argparse
 from contextlib import asynccontextmanager
 import csv
@@ -6,13 +10,11 @@ from datetime import datetime, timezone
 import io
 import json
 import math
-import os
 from pathlib import Path
 import sys
 import threading
 import time
 import traceback
-import types
 
 import cv2
 import numpy as np
@@ -21,22 +23,28 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 import uvicorn
 
-from measure_20261020_target import TargetMeter, read_mono8
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.camera import load_gxipy, restore_settings, snapshot_settings  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
+from lf_common.viewer import encode_jpg  # noqa: E402
+from measure_20261020_target import TargetMeter, read_mono8  # noqa: E402
 
 APP_ID = 'circle-depth-viewer-20261020'
 
 
 def save_json(path, data):
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
-    temporary.replace(path)
+    write_json_atomic(path, data, allow_nan=False, indent=2)
 
 
 def jpeg(image):
-    ok, encoded = cv2.imencode('.jpg', image, [cv2.IMWRITE_JPEG_QUALITY, 90])
-    if not ok:
-        raise RuntimeError('Image encoding failed')
-    return encoded.tobytes()
+    return encode_jpg(image, quality=90)
 
 
 class Camera:
@@ -81,7 +89,7 @@ class Camera:
     def _run(self):
         camera = None
         streaming = False
-        handles = []
+        orig_settings = {}
         try:
             if self.replay:
                 raw = read_mono8(self.replay)
@@ -90,18 +98,7 @@ class Camera:
                     self._publish(raw, self.sequence + 1)
                     self.stop_event.wait(.4)
                 return
-            sdk = Path('C:/Program Files/Daheng Imaging/GalaxySDK')
-            for path in sdk.rglob('GxIAPI.dll'):
-                if 'win64' in str(path).lower():
-                    handles.append(os.add_dll_directory(str(path.parent)))
-                    os.environ['PATH'] = str(path.parent) + ';' + os.environ['PATH']
-            sys.path.insert(0, str(sdk/'Development/Samples/Python'))
-            if 'numpy.compat' not in sys.modules:
-                compat = types.ModuleType('numpy.compat')
-                compat.long = int
-                sys.modules['numpy.compat'] = compat
-                np.compat = compat
-            import gxipy as gx
+            gx = load_gxipy()
             manager = gx.DeviceManager()
             _, devices = manager.update_all_device_list(2000)
             if not any(d['sn'] == self.serial for d in devices):
@@ -109,18 +106,19 @@ class Camera:
             camera = manager.open_device_by_sn(self.serial)
             names = ['DeviceModelName', 'DeviceSerialNumber', 'Width', 'Height', 'PixelFormat',
                      'ExposureTime', 'Gain', 'ExposureAuto', 'GainAuto', 'TriggerMode', 'AcquisitionMode']
-            self.settings = {name: getattr(camera, name).get() for name in names}
+            self.settings = snapshot_settings(camera, names)
             if (self.settings['Height'], self.settings['Width']) != (7000, 9344):
                 raise RuntimeError('Camera must use full 9344x7000 resolution')
             if self.settings['PixelFormat'][1] != 'Mono8':
                 raise RuntimeError('Camera pixel format must be Mono8')
             if self.settings['TriggerMode'][1] != 'Off' or self.settings['AcquisitionMode'][1] != 'Continuous':
                 raise RuntimeError('Camera must use continuous acquisition with TriggerMode Off')
+            orig_settings = snapshot_settings(camera, ['ExposureAuto', 'GainAuto', 'ExposureTime', 'Gain'])
             camera.ExposureAuto.set(0)
             camera.GainAuto.set(0)
             camera.ExposureTime.set(self.exposure_us)
             camera.Gain.set(self.gain_db)
-            self.settings = {name: getattr(camera, name).get() for name in names}
+            self.settings = snapshot_settings(camera, names)
             if abs(self.settings['ExposureTime']-self.exposure_us)>1 or abs(self.settings['Gain']-self.gain_db)>.01:
                 raise RuntimeError('Camera exposure/gain readback differs from the requested settings')
             camera.stream_on()
@@ -139,6 +137,16 @@ class Camera:
                 try:
                     if streaming:
                         camera.stream_off()
+                    if orig_settings:
+                        restore_settings(
+                            camera,
+                            orig_settings,
+                            ['ExposureTime', 'Gain', 'ExposureAuto', 'GainAuto'],
+                            verify=True,
+                        )
+                except Exception as exc:
+                    with self.condition:
+                        self.error = self.error or f'Settings restore failed: {exc}'
                 finally:
                     camera.close_device()
             with self.condition:

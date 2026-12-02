@@ -17,37 +17,35 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
-import math
-import os
 import pathlib
 import sys
 import time
-import types
 from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
-sys.path.insert(0, r"C:\Users\Thinkpad\zwo_eaf_sdk")
-
-import gxipy as gx  # noqa: E402
-from rig_control import DualRigController  # noqa: E402
-
-try:
-    import tifffile  # type: ignore
-except ImportError:
-    tifffile = None
-
-try:
-    import cv2  # type: ignore
-except ImportError:
-    cv2 = None
+from lf_common.camera import (  # noqa: E402
+    configure_mars_mono12,
+    load_gxipy,
+    read_camera_temps as _read_camera_temps,
+)
+from lf_common.io import (  # noqa: E402
+    compute_u16_histogram_stats,
+    macro_upright as _macro_upright,
+    write_capture_note,
+    write_json_atomic,
+    write_tiff_u16_atomic,
+)
+from lf_common.rig import DualRigController  # noqa: E402
 
 
 def build_white_grid(rig: DualRigController, compact: bool = False) -> tuple[list[tuple[int, float]], list[int], list[int], tuple[int, int]]:
@@ -87,73 +85,17 @@ def build_white_grid(rig: DualRigController, compact: bool = False) -> tuple[lis
 
 
 def save_mono12_tiff(path: pathlib.Path, arr: np.ndarray) -> None:
-    arr16 = np.ascontiguousarray(arr, dtype=np.uint16)
-    if tifffile is not None:
-        tifffile.imwrite(str(path), arr16, compression=None)
-    elif cv2 is not None:
-        ok = cv2.imwrite(str(path), arr16)
-        if not ok:
-            raise RuntimeError(f"cv2.imwrite failed for {path}")
-    else:
-        Image.fromarray(arr16).save(str(path))
+    write_tiff_u16_atomic(path, arr, compute_sha256=False)
 
 
 def read_camera_temps(cam) -> dict[str, Any]:
-    out: dict[str, Any] = {
-        "sensor_temp_c": None,
-        "mainboard_temp_c": None,
-        "tec_enable": None,
-    }
-    try:
-        if hasattr(cam, "DeviceTemperatureSelector") and cam.DeviceTemperatureSelector.is_implemented():
-            rng = cam.DeviceTemperatureSelector.get_range()
-            entries: list[tuple[str, int]] = []
-            if isinstance(rng, dict):
-                for k, v in rng.items():
-                    if isinstance(v, int):
-                        entries.append((str(k), v))
-                    elif isinstance(k, int):
-                        entries.append((str(v), k))
-            if not entries:
-                entries = [("Sensor", 1), ("Mainboard", 2)]
-            for name, code in entries:
-                try:
-                    cam.DeviceTemperatureSelector.set(code)
-                    val = round(float(cam.DeviceTemperature.get()), 2)
-                    low = name.lower()
-                    if "sensor" in low:
-                        out["sensor_temp_c"] = val
-                    elif "main" in low or "board" in low:
-                        out["mainboard_temp_c"] = val
-                except Exception:
-                    pass
-    except Exception:
-        pass
-    try:
-        out["tec_enable"] = bool(gx.BoolFeature(cam._Device__dev_handle, gx.GxFeatureID.BOOL_TEC_ENABLE).get())
-    except Exception:
-        pass
-    return out
+    return _read_camera_temps(cam)
 
 
 def compute_mono12_stats(arr: np.ndarray, flip180: bool = True) -> dict[str, Any]:
     """Fast exact 65MP Mono12 statistics + upright corner vignetting ratios."""
     h, w = arr.shape
-    total = int(arr.size)
-    max_v = int(arr.max())
-    min_v = int(arr.min())
-    sat_px = int(np.count_nonzero(arr >= 4095))
-    zero_px = int(np.count_nonzero(arr == 0))
-    if max_v <= 4095:
-        hist = np.bincount(arr.ravel(), minlength=4096)
-        csum = np.cumsum(hist)
-        p01 = int(np.searchsorted(csum, int(math.ceil(0.01 * total))))
-        p50 = int(np.searchsorted(csum, int(math.ceil(0.50 * total))))
-        p995 = int(np.searchsorted(csum, int(math.ceil(0.995 * total))))
-        mean_v = float(np.dot(hist.astype(np.float64), np.arange(4096, dtype=np.float64)) / total)
-    else:
-        p01, p50, p995 = [float(x) for x in np.percentile(arr[::4, ::4], [1, 50, 99.5])]
-        mean_v = float(arr.mean())
+    st = compute_u16_histogram_stats(arr, sat_threshold=4095, clip_to_4095=True)
 
     ps = 500
     cy, cx = h // 2, w // 2
@@ -170,14 +112,14 @@ def compute_mono12_stats(arr: np.ndarray, flip180: bool = True) -> dict[str, Any
         c_br = float(arr[h - ps : h, w - ps : w].mean())
     denom = max(ctr, 1.0)
     return {
-        "mean": round(mean_v, 2),
-        "min": min_v,
-        "p01": int(p01),
-        "p50": int(p50),
-        "p995": int(p995),
-        "max": max_v,
-        "sat_px": sat_px,
-        "zero_px": zero_px,
+        "mean": st["mean_adu"],
+        "min": st["min_adu"],
+        "p01": st["p01_adu"],
+        "p50": st["p50_adu"],
+        "p995": st["p995_adu"],
+        "max": st["max_adu"],
+        "sat_px": st["sat_cnt"],
+        "zero_px": st["zero_cnt"],
         "ctr": round(ctr, 2),
         "corner_ratios_upright": {
             "TL": round(c_tl / denom, 3),
@@ -189,9 +131,7 @@ def compute_mono12_stats(arr: np.ndarray, flip180: bool = True) -> dict[str, Any
 
 
 def macro_upright(arr: np.ndarray, p: int = 13, flip180: bool = True) -> np.ndarray:
-    h, w = (arr.shape[0] // p) * p, (arr.shape[1] // p) * p
-    m = arr[:h, :w].reshape(h // p, p, w // p, p).mean(axis=(1, 3))
-    return m[::-1, ::-1] if flip180 else m
+    return _macro_upright(arr, p=p, flip180=flip180)
 
 
 def make_preview_qa(arr: np.ndarray, stats: dict[str, Any], title: str, out_path: pathlib.Path, mla_block: int = 13, flip180: bool = True) -> None:
@@ -253,8 +193,12 @@ def make_post_qa_montage(tiles_data: list[tuple[np.ndarray, str]], out_path: pat
 
 
 def open_mars6500() -> tuple[Any, Any, dict[str, Any]]:
+    gx = load_gxipy()
     dm = gx.DeviceManager()
-    dev_num, dev_infos = dm.update_device_list()
+    if hasattr(dm, "update_all_device_list"):
+        dev_num, dev_infos = dm.update_all_device_list(2000)
+    else:
+        dev_num, dev_infos = dm.update_device_list()
     if dev_num < 1:
         raise RuntimeError("No Daheng camera detected")
     chosen = dev_infos[0]
@@ -264,31 +208,27 @@ def open_mars6500() -> tuple[Any, Any, dict[str, Any]]:
             break
     sn = str(chosen.get("sn", "") or "")
     cam = dm.open_device_by_sn(sn) if sn else dm.open_device_by_index(1)
-    cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-    cam.BlackLevelAuto.set(0)
-    cam.BlackLevel.set(80.0)
-    cam.GainAuto.set(0)
-    cam.Gain.set(0.0)
-    cam.ExposureAuto.set(0)
-    cam.TriggerMode.set(0)
-    if cam.ReverseX.is_implemented():
-        cam.ReverseX.set(False)
-    if cam.ReverseY.is_implemented():
-        cam.ReverseY.set(False)
-    meta = {
-        "model": str(cam.DeviceModelName.get()),
-        "sn": str(cam.DeviceSerialNumber.get()),
-        "width": int(cam.Width.get()),
-        "height": int(cam.Height.get()),
+    meta = configure_mars_mono12(
+        cam,
+        exp_ms=20.0,
+        black_level=80.0,
+        gain_db=0.0,
+        reverse_xy=False,
+    )
+    return dm, cam, {
+        "model": meta["model"],
+        "sn": meta["sn"],
+        "width": meta["width"],
+        "height": meta["height"],
         "pixel_format": "Mono12",
         "black_level": 80.0,
         "gain_db": 0.0,
         "reverse_xy": False,
     }
-    return dm, cam, meta
 
 
 def grab_burst(cam, n_frames: int) -> list[np.ndarray]:
+    gx = load_gxipy()
     frames: list[np.ndarray] = []
     cam.stream_on()
     try:
@@ -536,23 +476,30 @@ def main() -> int:
             "rig_config_calibrated_at": rig.cfg.get("calibrated_at"),
             "stations": stations,
         }
-        (out_dir / "white_matrix_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_atomic(out_dir / "white_matrix_summary.json", summary, allow_nan=False, indent=2)
 
         orient_str = "180-deg inverted" if flip180 else "0-deg upright"
-        note_lines = [
-            f"Session: {out_dir.name}",
-            f"Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (P16Gen2 local UTC+8)",
-            f"Camera: {cam_meta['model']} (SN: {cam_meta['sn']}), 9344x7000, Mono12 (uint16 right-aligned), {orient_str}",
-            f"Exposure: {exp_ms:.2f} ms | Gain: 0.0 dB | BlackLevel: 80.0 | ReverseXY: False",
-            f"TEC: Enable={temps_end['tec_enable']}, SensorTemp={temps0['sensor_temp_c']} -> {temps_end['sensor_temp_c']} C",
-            "Lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (electronic EM diaphragm locked open at F2.8, VR unpowered)",
-            f"MLA: {args.mla_block}x{args.mla_block} (grid calibrated_at={rig.cfg.get('calibrated_at')})",
-            "Light source: MacBook Air IPS LCD full white (~45-50% brightness, auto-brightness & sleep disabled), vertical 15-20 cm in front of lens",
-            f"Matrix ({tag_grid}): zooms [{z_wide}..{z_tele}] x focuses [{f_near}..{f_inf}] (200mm z={z_tele} dense x5f; others x3f) + end repeat anchor {anchor_pair} x5f",
-            f"Totals: {len(stations)} stations, {total_frames} frames, duration={total_elapsed:.1f}s",
-            f"QA summary: max_sat_px_any_frame={max_sat}, max_flicker_pct={max_flk:.3f}%, anchor_drift_pct={drift_pct:+.3f}%",
-        ]
-        (out_dir / "capture_note.txt").write_text("\n".join(note_lines) + "\n", encoding="utf-8")
+        write_capture_note(
+            out_dir / "capture_note.txt",
+            session=out_dir.name,
+            camera_model=str(cam_meta["model"]),
+            camera_sn=str(cam_meta["sn"]),
+            pixel_format=f"Mono12 (uint16 right-aligned), {orient_str}",
+            resolution=f"{cam_meta['width']}x{cam_meta['height']}",
+            exposure_ms=exp_ms,
+            gain_db=0.0,
+            black_level_sdk_units=80.0,
+            measured_dark_mean_dn=None,
+            aperture_note="Nikon AF-S 70-200mm f/2.8E FL ED VR (electronic EM diaphragm locked open at F2.8, VR unpowered)",
+            lens_mla_moved=f"MLA {args.mla_block}x{args.mla_block} (grid calibrated_at={rig.cfg.get('calibrated_at')}); motorized sweep",
+            extra_lines=[
+                f"TEC: Enable={temps_end['tec_enable']}, SensorTemp={temps0['sensor_temp_c']} -> {temps_end['sensor_temp_c']} C",
+                "Light source: MacBook Air IPS LCD full white (~45-50% brightness, auto-brightness & sleep disabled), vertical 15-20 cm in front of lens",
+                f"Matrix ({tag_grid}): zooms [{z_wide}..{z_tele}] x focuses [{f_near}..{f_inf}] (200mm z={z_tele} dense x5f; others x3f) + end repeat anchor {anchor_pair} x5f",
+                f"Totals: {len(stations)} stations, {total_frames} frames, duration={total_elapsed:.1f}s",
+                f"QA summary: max_sat_px_any_frame={max_sat}, max_flicker_pct={max_flk:.3f}%, anchor_drift_pct={drift_pct:+.3f}%",
+            ],
+        )
         print(f"DONE! Saved summary, capture_note.txt, and {qa_jpg}")
     finally:
         cam.close_device()

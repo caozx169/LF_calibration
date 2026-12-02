@@ -2,12 +2,21 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import sys
-import types
 
 import numpy as np
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.camera import load_gxipy, restore_settings, snapshot_settings  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
 
 
 def main():
@@ -17,19 +26,7 @@ def main():
     parser.add_argument('--reference-m', type=float, required=True)
     parser.add_argument('--exposure-us', type=float, help='Temporary exposure for this capture; restored afterwards')
     args = parser.parse_args()
-    sdk = Path('C:/Program Files/Daheng Imaging/GalaxySDK')
-    dll_handles = []
-    for path in sdk.rglob('GxIAPI.dll'):
-        if 'win64' in str(path).lower():
-            dll_handles.append(os.add_dll_directory(str(path.parent)))
-            os.environ['PATH'] = str(path.parent)+';'+os.environ['PATH']
-    sys.path.insert(0, str(sdk/'Development/Samples/Python'))
-    if 'numpy.compat' not in sys.modules:
-        compat = types.ModuleType('numpy.compat')
-        compat.long = int
-        sys.modules['numpy.compat'] = compat
-        np.compat = compat
-    import gxipy as gx
+    gx = load_gxipy()
     manager = gx.DeviceManager()
     count, devices = manager.update_all_device_list(2500)
     matches = [d for d in devices if d['sn'] == args.serial]
@@ -44,13 +41,16 @@ def main():
                  'PixelFormat','ExposureTime','ExposureAuto','Gain','GainAuto','TriggerMode',
                  'TriggerSource','AcquisitionMode','AcquisitionFrameRate','GevSCPSPacketSize']
         if args.exposure_us is not None:
-            assert args.exposure_us > 0 and camera.ExposureAuto.get()[1] == 'Off'
+            if args.exposure_us <= 0 or camera.ExposureAuto.get()[1] != 'Off':
+                raise RuntimeError('Temporary exposure requires positive exposure_us and ExposureAuto==Off')
             camera.ExposureTime.set(args.exposure_us)
-        settings = {name: getattr(camera,name).get() for name in names}
-        assert (settings['Height'],settings['Width']) == (7000,9344)
-        assert settings['PixelFormat'][1] == 'Mono8'
-        assert settings['TriggerMode'][1] == 'Off'
-        assert settings['AcquisitionMode'][1] == 'Continuous'
+        settings = snapshot_settings(camera, names)
+        if (settings['Height'],settings['Width']) != (7000,9344):
+            raise RuntimeError(f"Expected 9344x7000, got {settings['Width']}x{settings['Height']}")
+        if settings['PixelFormat'][1] != 'Mono8':
+            raise RuntimeError(f"Expected Mono8, got {settings['PixelFormat']!r}")
+        if settings['TriggerMode'][1] != 'Off' or settings['AcquisitionMode'][1] != 'Continuous':
+            raise RuntimeError('Expected TriggerMode Off and AcquisitionMode Continuous')
         camera.stream_on()
         streaming = True
         attempts = []
@@ -70,11 +70,12 @@ def main():
             if streaming:
                 camera.stream_off()
             if args.exposure_us is not None:
-                camera.ExposureTime.set(original_exposure)
+                restore_settings(camera, {'ExposureTime': original_exposure}, ['ExposureTime'], verify=False)
             restored_exposure = camera.ExposureTime.get()
         finally:
             camera.close_device()
-    assert raw.shape == (7000,9344) and raw.dtype == np.uint8
+    if raw.shape != (7000,9344) or raw.dtype != np.uint8:
+        raise RuntimeError(f'Unexpected frame shape/dtype: {raw.shape} {raw.dtype}')
     out = args.out_root/('capture_'+captured.strftime('%Y%m%dT%H%M%S_%fZ'))
     out.mkdir(parents=True,exist_ok=False)
     raw.tofile(out/'frame.raw')
@@ -85,7 +86,7 @@ def main():
                   reference_source='User-provided laser reading; not an electronic instrument readout',
                   exposure_before_us=original_exposure,exposure_restored_us=restored_exposure,
                   directory=str(out),raw_file=str(out/'frame.raw'),camera_released=True)
-    (out/'capture.json').write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')
+    write_json_atomic(out/'capture.json', result, allow_nan=False, indent=2)
     print(json.dumps(result,indent=2,allow_nan=False))
 
 

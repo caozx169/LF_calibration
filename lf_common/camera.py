@@ -95,6 +95,9 @@ class CameraBackend(Protocol):
         index: int | None = None,
         model_contains: str | None = None,
         allow_index_fallback: bool = False,
+        force_ip: str | None = None,
+        netmask: str = "255.255.255.0",
+        gateway: str = "0.0.0.0",
     ) -> dict[str, Any]: ...
     def close(self) -> None: ...
     def stream_on(self) -> None: ...
@@ -187,6 +190,9 @@ class DahengCameraBackend:
         index: int | None = None,
         model_contains: str | None = None,
         allow_index_fallback: bool = False,
+        force_ip: str | None = None,
+        netmask: str = "255.255.255.0",
+        gateway: str = "0.0.0.0",
     ) -> dict[str, Any]:
         self._ensure_sdk()
         devices = self.enumerate_devices()
@@ -197,6 +203,25 @@ class DahengCameraBackend:
             model_contains=model_contains,
             allow_index_fallback=allow_index_fallback,
         )
+        if force_ip is not None and str(force_ip).strip() != "":
+            target_ip = str(force_ip).strip()
+            parts = target_ip.split(".")
+            subnet_prefix = ".".join(parts[:3]) + "." if len(parts) == 4 else target_ip
+            cur_ip = str(chosen.get("ip", "") or "").strip()
+            mac = chosen.get("mac")
+            if mac and hasattr(self._dm, "gige_force_ip") and (
+                cur_ip.startswith("169.254.") or not cur_ip.startswith(subnet_prefix)
+            ):
+                self._dm.gige_force_ip(mac, target_ip, str(netmask), str(gateway))
+                time.sleep(1.0)
+                devices = self.enumerate_devices()
+                chosen = _select_device_from_list(
+                    devices,
+                    serial=serial,
+                    index=index,
+                    model_contains=model_contains,
+                    allow_index_fallback=allow_index_fallback,
+                )
         sn = str(chosen.get("sn", "") or "").strip()
         if serial is not None and str(serial).strip() != "":
             self._cam = self._dm.open_device_by_sn(str(serial).strip())
@@ -465,6 +490,14 @@ def _read_gxipy_temps(cam: Any, gx_mod: Any = None) -> dict[str, Any]:
     except Exception:
         pass
 
+    if out["tec_enable"] is None:
+        try:
+            feat_ctrl = getattr(cam, "_Device__remote_device_feature_control", None)
+            if feat_ctrl is not None and feat_ctrl.is_implemented("TecEnable"):
+                out["tec_enable"] = bool(feat_ctrl.get_bool_feature("TecEnable").get())
+        except Exception:
+            pass
+
     try:
         if hasattr(cam, "TecTargetTemperature") and cam.TecTargetTemperature.is_implemented():
             if cam.TecTargetTemperature.is_readable():
@@ -610,6 +643,7 @@ class MockCameraBackend:
             "ReverseX": False,
             "ReverseY": False,
             "AcquisitionMode": (2, "Continuous"),
+            "AcquisitionFrameRateMode": (1, "On"),
             "TriggerMode": (0, "Off"),
             "TriggerSource": (0, "Software"),
             "BinningHorizontal": 1,
@@ -638,6 +672,7 @@ class MockCameraBackend:
             "BlackLevelAuto": {0: (0, "Off"), 2: (2, "Continuous")},
             "BalanceWhiteAuto": {0: (0, "Off"), 1: (1, "Once"), 2: (2, "Continuous")},
             "AcquisitionMode": {0: (0, "SingleFrame"), 1: (1, "MultiFrame"), 2: (2, "Continuous")},
+            "AcquisitionFrameRateMode": {0: (0, "Off"), 1: (1, "On")},
             "TriggerMode": {0: (0, "Off"), 1: (1, "On")},
             "TriggerSource": {0: (0, "Software"), 1: (1, "Line0")},
             "DeviceTemperatureSelector": {1: (1, "Sensor"), 2: (2, "Mainboard")},
@@ -654,6 +689,7 @@ class MockCameraBackend:
         self.streaming = False
         self.open_count = 0
         self.close_count = 0
+        self.force_ip_calls: list[tuple[str, str, str]] = []
         self.stream_on_count = 0
         self.stream_off_count = 0
         self.flush_count = 0
@@ -680,6 +716,9 @@ class MockCameraBackend:
         index: int | None = None,
         model_contains: str | None = None,
         allow_index_fallback: bool = False,
+        force_ip: str | None = None,
+        netmask: str = "255.255.255.0",
+        gateway: str = "0.0.0.0",
     ) -> dict[str, Any]:
         chosen = _select_device_from_list(
             self._devices,
@@ -692,6 +731,8 @@ class MockCameraBackend:
             self.opened = True
             self.closed = False
             self.open_count += 1
+            if force_ip:
+                self.force_ip_calls.append((str(force_ip), str(netmask), str(gateway)))
             self._features["DeviceSerialNumber"] = chosen.get("sn", self._features["DeviceSerialNumber"])
             self._features["DeviceModelName"] = chosen.get("model_name", self._features["DeviceModelName"])
         return {
@@ -1002,6 +1043,7 @@ def configure_mars_mono12(
     newest_only: bool = True,
     buffer_count: int = 2,
     auto_expose: bool = False,
+    disable_frame_rate_limit: bool = False,
 ) -> dict[str, Any]:
     """Explicitly configure a MARS-6500 camera for Mono12 capture."""
     if _backend_is_implemented(cam, "PixelFormat"):
@@ -1018,6 +1060,11 @@ def configure_mars_mono12(
         _backend_set(cam, "ExposureAuto", 0)
     if _backend_is_implemented(cam, "TriggerMode"):
         _backend_set(cam, "TriggerMode", 0)
+    if disable_frame_rate_limit and _backend_is_implemented(cam, "AcquisitionFrameRateMode"):
+        try:
+            _backend_set(cam, "AcquisitionFrameRateMode", 0)
+        except Exception:
+            pass
     if _backend_is_implemented(cam, "ReverseX"):
         _backend_set(cam, "ReverseX", bool(reverse_xy))
     if _backend_is_implemented(cam, "ReverseY"):
@@ -1075,6 +1122,8 @@ class BurstRequest:
     req_id: int
     target_n: int
     deadline_mono: float
+    min_interval_s: float = 0.0
+    last_accept_mono: float = -1e9
     frames: list[np.ndarray] = dataclasses.field(default_factory=list)
     ts_list: list[float] = dataclasses.field(default_factory=list)
     mono_ns_list: list[int] = dataclasses.field(default_factory=list)
@@ -1100,12 +1149,16 @@ class CameraStreamWorker:
         index: int | None = None,
         model_contains: str | None = "MARS",
         allow_index_fallback: bool = True,
+        force_ip: str | None = None,
+        netmask: str = "255.255.255.0",
+        gateway: str = "0.0.0.0",
         exp_ms: float = 20.0,
         black_level: float = 80.0,
         gain_db: float = 0.0,
         reverse_xy: bool = False,
         newest_only: bool = True,
         buffer_count: int = 2,
+        disable_frame_rate_limit: bool = False,
         configure_fn: Callable[[CameraBackend, CameraStreamWorker], dict[str, Any]] | None = None,
         preview_builder: Callable[[np.ndarray, CameraStreamWorker], Any] | None = None,
         placeholders: dict[str, bytes] | None = None,
@@ -1124,6 +1177,9 @@ class CameraStreamWorker:
         self.index = index
         self.model_contains = model_contains
         self.allow_index_fallback = bool(allow_index_fallback)
+        self.force_ip = force_ip
+        self.netmask = str(netmask)
+        self.gateway = str(gateway)
         self._configure_fn = configure_fn
         self._preview_builder = preview_builder
         self.poll_temps = bool(poll_temps)
@@ -1131,6 +1187,7 @@ class CameraStreamWorker:
         self.reconnect = bool(reconnect)
         self.newest_only = bool(newest_only)
         self.buffer_count = int(buffer_count)
+        self.disable_frame_rate_limit = bool(disable_frame_rate_limit)
 
         if backend_factory is not None:
             self._backend_factory = backend_factory
@@ -1257,7 +1314,8 @@ class CameraStreamWorker:
                         req.cancel_reason = "deadline_exceeded"
                     self._active_req = None
                     req.done_event.set()
-                else:
+                elif req.min_interval_s <= 0.0 or (now_mono - req.last_accept_mono) >= req.min_interval_s:
+                    req.last_accept_mono = now_mono
                     req.frames.append(copied_arr)
                     req.ts_list.append(ts)
                     req.mono_ns_list.append(frame.host_monotonic_ns)
@@ -1309,12 +1367,17 @@ class CameraStreamWorker:
             backend: CameraBackend | None = None
             try:
                 backend = self._backend_factory()
-                info = backend.open(
-                    serial=self.serial,
-                    index=self.index,
-                    model_contains=self.model_contains,
-                    allow_index_fallback=self.allow_index_fallback,
-                )
+                open_kwargs: dict[str, Any] = {
+                    "serial": self.serial,
+                    "index": self.index,
+                    "model_contains": self.model_contains,
+                    "allow_index_fallback": self.allow_index_fallback,
+                }
+                if self.force_ip is not None:
+                    open_kwargs["force_ip"] = self.force_ip
+                    open_kwargs["netmask"] = self.netmask
+                    open_kwargs["gateway"] = self.gateway
+                info = backend.open(**open_kwargs)
                 if self._configure_fn is not None:
                     meta = self._configure_fn(backend, self) or {}
                 else:
@@ -1326,6 +1389,7 @@ class CameraStreamWorker:
                         reverse_xy=self.reverse_xy,
                         newest_only=self.newest_only,
                         buffer_count=self.buffer_count,
+                        disable_frame_rate_limit=self.disable_frame_rate_limit,
                     )
                 temps0 = backend.read_temps() if self.poll_temps else dict(self.temp_info)
                 backend.stream_on()
@@ -1455,9 +1519,15 @@ class CameraStreamWorker:
         timeout: float | None = None,
         *,
         require_contiguous_ids: bool = False,
+        min_interval_s: float = 0.0,
     ) -> dict[str, Any]:
         n_req = max(1, int(n_frames))
-        total_timeout = float(timeout) if timeout is not None else max(5.0, n_req * 2.0 + 3.0)
+        interval = max(0.0, float(min_interval_s))
+        total_timeout = (
+            float(timeout)
+            if timeout is not None
+            else max(5.0, n_req * max(2.0, interval + 1.0) + 3.0)
+        )
         deadline = time.monotonic() + total_timeout
 
         with self.cap_req_lock:
@@ -1478,7 +1548,12 @@ class CameraStreamWorker:
                     "error": "Another burst capture is already active",
                 }
             self._req_counter += 1
-            req = BurstRequest(req_id=self._req_counter, target_n=n_req, deadline_mono=deadline)
+            req = BurstRequest(
+                req_id=self._req_counter,
+                target_n=n_req,
+                deadline_mono=deadline,
+                min_interval_s=interval,
+            )
             self._active_req = req
 
         req.done_event.wait(timeout=total_timeout)

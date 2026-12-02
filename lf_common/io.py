@@ -11,7 +11,7 @@ import pathlib
 import struct
 import threading
 import uuid
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import numpy as np
 
@@ -118,10 +118,11 @@ def write_json_atomic(
     *,
     allow_nan: bool = False,
     indent: int | None = 2,
+    default: Callable[[Any], Any] | None = None,
 ) -> None:
     """Atomically write JSON to ``path`` using a unique same-directory temp file."""
     dest = pathlib.Path(path)
-    text = json.dumps(obj, indent=indent, ensure_ascii=False, allow_nan=allow_nan)
+    text = json.dumps(obj, indent=indent, ensure_ascii=False, allow_nan=allow_nan, default=default)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = _unique_tmp_path(dest)
     try:
@@ -144,6 +145,8 @@ def compute_u16_histogram_stats(
     sat_threshold: int = 4090,
     include_full_aliases: bool = False,
     clip_to_4095: bool = True,
+    include_p999: bool = False,
+    include_dual_sat: bool = False,
 ) -> dict[str, Any]:
     """Compute exact full-frame uint16 / Mono12 statistics via ``np.bincount``.
 
@@ -165,6 +168,11 @@ def compute_u16_histogram_stats(
             "sat_pct": 0.0,
             "zero_cnt": 0,
         }
+        if include_p999:
+            out["p999_adu"] = 0
+        if include_dual_sat:
+            out["sat4090_cnt"] = 0
+            out["sat4095_cnt"] = 0
         if include_full_aliases:
             out.update(
                 {
@@ -190,6 +198,7 @@ def compute_u16_histogram_stats(
         p50 = int(np.searchsorted(csum, int(math.ceil(0.50 * total))))
         p99 = int(np.searchsorted(csum, int(math.ceil(0.99 * total))))
         p995 = int(np.searchsorted(csum, int(math.ceil(0.995 * total))))
+        p999 = int(np.searchsorted(csum, int(math.ceil(0.999 * total)))) if include_p999 else 0
         mean_v = float(np.dot(hist.astype(np.float64), np.arange(4096, dtype=np.float64)) / total)
     elif not clip_to_4095 and is_int and min_val >= 0 and max_val <= 65535:
         hist = np.bincount(arr_np.ravel(), minlength=max_val + 1)
@@ -198,9 +207,13 @@ def compute_u16_histogram_stats(
         p50 = int(np.searchsorted(csum, int(math.ceil(0.50 * total))))
         p99 = int(np.searchsorted(csum, int(math.ceil(0.99 * total))))
         p995 = int(np.searchsorted(csum, int(math.ceil(0.995 * total))))
+        p999 = int(np.searchsorted(csum, int(math.ceil(0.999 * total)))) if include_p999 else 0
         mean_v = float(np.dot(hist.astype(np.float64), np.arange(max_val + 1, dtype=np.float64)) / total)
     else:
-        p01, p50, p99, p995 = (int(x) for x in np.percentile(arr_np, [1, 50, 99, 99.5]))
+        pcts = [1, 50, 99, 99.5] + ([99.9] if include_p999 else [])
+        vals = [int(x) for x in np.percentile(arr_np, pcts)]
+        p01, p50, p99, p995 = vals[:4]
+        p999 = vals[4] if include_p999 else 0
         mean_v = float(arr_np.mean())
 
     sat_pct = round(100.0 * sat_cnt / total, 5)
@@ -217,6 +230,11 @@ def compute_u16_histogram_stats(
         "sat_pct": sat_pct,
         "zero_cnt": zero_cnt,
     }
+    if include_p999:
+        out["p999_adu"] = p999
+    if include_dual_sat:
+        out["sat4090_cnt"] = int(np.count_nonzero(arr_np >= 4090))
+        out["sat4095_cnt"] = int(np.count_nonzero(arr_np >= 4095))
     if include_full_aliases:
         out.update(
             {
@@ -235,6 +253,8 @@ def compute_exact_u16_stats(
     sat_threshold: int = 4090,
     include_full_aliases: bool = False,
     clip_to_4095: bool = True,
+    include_p999: bool = False,
+    include_dual_sat: bool = False,
 ) -> dict[str, Any]:
     """Convenience wrapper around :func:`compute_u16_histogram_stats`."""
     return compute_u16_histogram_stats(
@@ -242,6 +262,8 @@ def compute_exact_u16_stats(
         sat_threshold=sat_threshold,
         include_full_aliases=include_full_aliases,
         clip_to_4095=clip_to_4095,
+        include_p999=include_p999,
+        include_dual_sat=include_dual_sat,
     )
 
 

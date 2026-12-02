@@ -25,9 +25,19 @@ import shutil
 import socket
 import sys
 import time
-import types
 
 import numpy as np
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.camera import _DLL_DIR_HANDLES, load_gxipy, scalar_value  # noqa: E402
+from lf_common.io import compute_u8_raw_stats, write_json_atomic  # noqa: E402
 
 
 SHAPE = (4504, 4504)
@@ -51,15 +61,12 @@ def utc():
 
 
 def scalar(value):
-    return value[0] if isinstance(value, (tuple, list)) else value
+    return scalar_value(value)
 
 
 def write_json(path, value):
     """Atomic status update; only mutable run metadata is replaced."""
-    path = Path(path)
-    temp = path.with_name(path.name + ".tmp")
-    temp.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
-    temp.replace(path)
+    write_json_atomic(path, value, allow_nan=False, indent=2)
 
 
 def schedule(duration_s, early_until_s=1800, middle_until_s=7200,
@@ -146,13 +153,7 @@ def configure(camera, args, original, changed):
 
 
 def raw_stats(raw):
-    hist = np.bincount(raw.ravel(), minlength=256)
-    cdf = hist.cumsum()
-    percentiles = [int(np.searchsorted(cdf, p * raw.size)) for p in (.01, .5, .99, .999)]
-    return {"mean_dn": float(np.dot(np.arange(256), hist) / raw.size),
-            "p01_p50_p99_p999_dn": percentiles, "min_dn": int(raw.min()), "max_dn": int(raw.max()),
-            "at_zero_fraction": float(hist[0] / raw.size),
-            "at_254_255_fraction": float((hist[254] + hist[255]) / raw.size)}
+    return compute_u8_raw_stats(raw)
 
 
 def save_burst(output, index, frames, due_s, effective, camera_telemetry, complete=True):
@@ -363,18 +364,8 @@ def capture(args, manager, clock=time.monotonic):
 
 def load_galaxy(sdk):
     # Match existing Windows capture scripts; keep DLL handles alive for the whole stream.
-    directories = [sdk / "APIDll/Win64", sdk / "GenICam/bin/Win64_x64", sdk / "GenTL/Win64"]
-    handles = [os.add_dll_directory(str(p)) for p in directories if p.is_dir()]
-    os.environ["PATH"] = os.pathsep.join(map(str, directories)) + os.pathsep + os.environ.get("PATH", "")
-    sys.path.insert(0, str(sdk / "Development/Samples/Python"))
-    try:
-        import numpy.compat  # noqa: F401
-    except ModuleNotFoundError:
-        shim = types.ModuleType("numpy.compat")
-        shim.long = int
-        sys.modules["numpy.compat"] = shim
-    import gxipy as gx
-    return gx.DeviceManager(), handles
+    gx = load_gxipy(sdk_root=sdk)
+    return gx.DeviceManager(), _DLL_DIR_HANDLES
 
 
 def main():

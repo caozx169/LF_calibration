@@ -14,28 +14,27 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import json
 import math
 import pathlib
 import sys
 import time
-import types
 from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
-
-sys.path.insert(0, r"C:\Users\Thinkpad\zwo_eaf_sdk")
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
 import calibrate_rig_limits as crl  # noqa: E402
 import capture_white_matrix as cwm  # noqa: E402
-from rig_control import DualRigController  # noqa: E402
+from lf_common.io import write_capture_note, write_json_atomic  # noqa: E402
+from lf_common.rig import DualRigController  # noqa: E402
 
 
 def grab_clean_burst(
@@ -110,7 +109,9 @@ def auto_peak_focus(
     bf, bt = f_center, -1.0
     hp = int(round(100 * (13.0 / mla_block)))
     for ft in range(hi, lo - 1, -step):
-        pf, _ = rig.move_safe("focus", ft)
+        pf, ef = rig.move_safe("focus", ft)
+        if ef != "E0":
+            raise RuntimeError(f"Focus move error at f={ft}: {ef}")
         raws = cwm.grab_burst(cam, 1)
         m_up = cwm.macro_upright(raws[0], p=mla_block, flip180=flip180)
         h, w = m_up.shape
@@ -216,7 +217,9 @@ def main() -> int:
         temps0 = cwm.read_camera_temps(cam)
 
         if args.f_peak is None:
-            rig.move_safe("zoom", z200)
+            _, ez_pk = rig.move_safe("zoom", z200)
+            if ez_pk != "E0":
+                raise RuntimeError(f"Zoom move error at z={z200}: {ez_pk}")
             f_guess = int(round(f_lo_lim + 900 * (f_hi_lim - f_lo_lim) / 5050.0))
             f_peak_200 = auto_peak_focus(rig, cam, f_center=f_guess, half_span=600, step=100, mla_block=args.mla_block, flip180=flip180)
             f_peak_200 = auto_peak_focus(rig, cam, f_center=f_peak_200, half_span=120, step=40, mla_block=args.mla_block, flip180=flip180)
@@ -233,10 +236,16 @@ def main() -> int:
         # 1. Mandatory 15-second pre-scan zoom anchor check (per motorized_rig_manual.md)
         print("=== PRE-SCAN 15s ZOOM ANCHOR CHECK ===")
         pf0, ef0 = rig.move_safe("focus", f_peak_200)
+        if ef0 != "E0":
+            raise RuntimeError(f"Pre-scan focus move failed at f={f_peak_200}: {ef0}")
         pz0, ez0 = rig.move_safe("zoom", z200)
+        if ez0 != "E0":
+            raise RuntimeError(f"Pre-scan zoom move failed at z={z200}: {ez0}")
         _, m_pre0_list, sm_pre0, _ = grab_clean_burst(cam, 2, mla_block=args.mla_block, flip180=flip180)
         m_pre0 = m_pre0_list[-1]
-        rig.move_safe("zoom", z200 + 250, use_overshoot=False)
+        _, ez_detour = rig.move_safe("zoom", z200 + 250, use_overshoot=False)
+        if ez_detour != "E0":
+            raise RuntimeError(f"Pre-scan zoom detour failed at z={z200 + 250}: {ez_detour}")
         pz1, ez1 = rig.move_safe("zoom", z200, use_overshoot=False)
         _, m_pre1_list, sm_pre1, _ = grab_clean_burst(cam, 2, mla_block=args.mla_block, flip180=flip180)
         m_pre1 = m_pre1_list[-1]
@@ -312,7 +321,9 @@ def main() -> int:
         if extra_zooms:
             print(f"=== PART B: MULTI-ZOOM MINI-SWEEPS ({len(extra_zooms)} focal lengths) ===")
             for z_t, f_nom in extra_zooms:
-                rig.move_safe("zoom", z_t)
+                _, ez_b = rig.move_safe("zoom", z_t)
+                if ez_b != "E0":
+                    raise RuntimeError(f"Zoom move error at z={z_t}: {ez_b}")
                 f_pk_z = auto_peak_focus(rig, cam, f_center=f_peak_200, half_span=450, step=150, mla_block=args.mla_block, flip180=flip180)
                 print(f"  Zoom {z_t} (~{f_nom:.0f}mm) auto-peak f={f_pk_z}")
                 offsets = [450, 300, 150, 0, -150, -300, -450]
@@ -351,24 +362,31 @@ def main() -> int:
             "rig_config_calibrated_at": rig.cfg.get("calibrated_at"),
             "stations": stations,
         }
-        (out_dir / "scan_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json_atomic(out_dir / "scan_summary.json", summary, allow_nan=False, indent=2)
 
         orient_str = "180-deg inverted" if flip180 else "0-deg upright"
-        note_lines = [
-            f"Session: {out_dir.name}",
-            f"Mode: {args.mode} | Tag: {args.tag or 'none'}",
-            f"Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} (P16Gen2 local UTC+8)",
-            f"Camera: {cam_meta['model']} (SN: {cam_meta['sn']}), 9344x7000, Mono12 (uint16 right-aligned), {orient_str}",
-            f"Exposure: {exp_ms:.2f} ms (50Hz synced) | Gain: 0.0 dB | BlackLevel: 80.0 | ReverseXY: False",
-            f"TEC: Enable={temps_end['tec_enable']}, SensorTemp={temps0['sensor_temp_c']} -> {temps_end['sensor_temp_c']} C",
-            "Lens: Nikon AF-S 70-200mm f/2.8E FL ED VR (electronic EM diaphragm locked open at F2.8, VR unpowered)",
-            f"MLA: {args.mla_block}x{args.mla_block}; rig calibrated_at={rig.cfg.get('calibrated_at')}, z200={z200}, f_peak_200={f_peak_200}",
-            "Target: ~30m corridor matte board, centered in FoV",
-            f"Pre-scan 15s zoom anchor slip: {pre_slip_steps:.2f} steps (scale={sc_pre:.5f}, cc={cc_pre:.5f})",
-            f"Totals: {len(stations)} stations, {sum(s['n_frames'] for s in stations)} frames, duration={total_elapsed:.1f}s",
-            f"QA: max_board_raw_sat_px={max_bsat}, total_passerby_retries={total_retries}",
-        ]
-        (out_dir / "capture_note.txt").write_text("\n".join(note_lines) + "\n", encoding="utf-8")
+        write_capture_note(
+            out_dir / "capture_note.txt",
+            session=out_dir.name,
+            camera_model=str(cam_meta["model"]),
+            camera_sn=str(cam_meta["sn"]),
+            pixel_format=f"Mono12 (uint16 right-aligned), {orient_str}",
+            resolution=f"{cam_meta['width']}x{cam_meta['height']}",
+            exposure_ms=exp_ms,
+            gain_db=0.0,
+            black_level_sdk_units=80.0,
+            measured_dark_mean_dn=None,
+            aperture_note="Nikon AF-S 70-200mm f/2.8E FL ED VR (electronic EM diaphragm locked open at F2.8, VR unpowered)",
+            lens_mla_moved=f"MLA {args.mla_block}x{args.mla_block}; rig calibrated_at={rig.cfg.get('calibrated_at')}, z200={z200}, f_peak_200={f_peak_200}",
+            extra_lines=[
+                f"Mode: {args.mode} | Tag: {args.tag or 'none'}",
+                f"TEC: Enable={temps_end['tec_enable']}, SensorTemp={temps0['sensor_temp_c']} -> {temps_end['sensor_temp_c']} C",
+                "Target: ~30m corridor matte board, centered in FoV",
+                f"Pre-scan 15s zoom anchor slip: {pre_slip_steps:.2f} steps (scale={sc_pre:.5f}, cc={cc_pre:.5f})",
+                f"Totals: {len(stations)} stations, {sum(s['n_frames'] for s in stations)} frames, duration={total_elapsed:.1f}s",
+                f"QA: max_board_raw_sat_px={max_bsat}, total_passerby_retries={total_retries}",
+            ],
+        )
         print(f"DONE! Saved {len(stations)} stations, scan_summary.json, capture_note.txt, and {qa_jpg}")
     finally:
         cam.close_device()

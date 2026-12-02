@@ -9,7 +9,7 @@ import socketserver
 import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
@@ -62,6 +62,11 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def load_static_text(filename: str) -> str:
     """Read a text asset from ``lf_common/static/`` via ``importlib.resources``."""
     return importlib.resources.files("lf_common").joinpath("static", filename).read_text(encoding="utf-8")
+
+
+def parse_query_params(handler: http.server.BaseHTTPRequestHandler) -> dict[str, list[str]]:
+    """Parse query string parameters from an HTTP request handler's ``path``."""
+    return parse_qs(urlparse(handler.path).query, keep_blank_values=True)
 
 
 def send_bytes(

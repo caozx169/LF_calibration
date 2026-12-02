@@ -7,19 +7,28 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
-import types
 from datetime import datetime
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.camera import load_gxipy, restore_settings, scalar_value, snapshot_settings  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
+
 
 def number(value):
-    return value[0] if isinstance(value, (tuple, list)) else value
+    return scalar_value(value)
 
 
 def write_image(path: Path, image: np.ndarray, compression: int):
@@ -46,18 +55,7 @@ def main():
     if any(t <= 0 for t in args.exposures_ms) or len(set(args.exposures_ms)) != len(args.exposures_ms):
         raise ValueError("Exposure times must be distinct and positive")
     sys.stdout.reconfigure(encoding="utf-8")
-    directories = [args.sdk_root / "APIDll" / "Win64", args.sdk_root / "GenICam" / "bin" / "Win64_x64",
-                   args.sdk_root / "GenTL" / "Win64"]
-    dll_handles = [os.add_dll_directory(str(path)) for path in directories if path.is_dir()]
-    os.environ["PATH"] = ";".join(map(str, directories)) + ";" + os.environ.get("PATH", "")
-    sys.path.insert(0, str(args.sdk_root / "Development" / "Samples" / "Python"))
-    try:
-        import numpy.compat
-    except ModuleNotFoundError:
-        shim = types.ModuleType("numpy.compat")
-        shim.long = int
-        sys.modules["numpy.compat"] = shim
-    import gxipy as gx
+    gx = load_gxipy(sdk_root=args.sdk_root)
     from gxipy.gxidef import GxAcquisitionModeEntry, GxSwitchEntry, GxTriggerSourceEntry
 
     folder = args.output_root / f"{args.source_label}_gain{args.gain_db:g}_{datetime.now():%Y%m%d_%H%M%S}"
@@ -73,7 +71,7 @@ def main():
     original = {}
 
     def save_manifest():
-        (folder / "capture_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        write_json_atomic(folder / "capture_manifest.json", manifest, allow_nan=False, indent=2, default=str)
 
     try:
         manager = gx.DeviceManager()
@@ -82,7 +80,7 @@ def main():
         camera = manager.open_device_by_sn(args.serial)
         names = ["ExposureTime", "Gain", "AcquisitionMode", "TriggerMode", "TriggerSource",
                  "ExposureAuto", "GainAuto", "BalanceWhiteAuto", "GammaEnable"]
-        original = {name: number(getattr(camera, name).get()) for name in names}
+        original = {k: number(v) for k, v in snapshot_settings(camera, names).items()}
         manifest["original_settings"] = original.copy()
         camera.ExposureAuto.set(0)
         camera.GainAuto.set(0)
@@ -180,10 +178,9 @@ def main():
             try:
                 if streaming:
                     camera.stream_off()
-                for name in ["ExposureTime", "Gain", "AcquisitionMode", "TriggerSource", "TriggerMode",
-                             "GammaEnable", "BalanceWhiteAuto", "ExposureAuto", "GainAuto"]:
-                    if name in original:
-                        getattr(camera, name).set(original[name])
+                restore_order = ["ExposureTime", "Gain", "AcquisitionMode", "TriggerSource", "TriggerMode",
+                                 "GammaEnable", "BalanceWhiteAuto", "ExposureAuto", "GainAuto"]
+                restore_settings(camera, original, restore_order, verify=False)
                 manifest["settings_restored"] = True
             except Exception as exc:
                 manifest["restoration_error"] = str(exc)

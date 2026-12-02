@@ -2,15 +2,24 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import sys
 import time
-import types
 import urllib.request
 
 import cv2
 import numpy as np
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+from lf_common.camera import load_gxipy, restore_settings, snapshot_settings  # noqa: E402
+from lf_common.io import write_json_atomic  # noqa: E402
 
 
 def utc():
@@ -18,9 +27,7 @@ def utc():
 
 
 def write(path, value):
-    temp=path.with_suffix('.tmp')
-    temp.write_text(json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False),encoding='utf-8')
-    temp.replace(path)
+    write_json_atomic(path, value, allow_nan=False, indent=2)
 
 
 def api(path, post=False):
@@ -43,30 +50,25 @@ def capture(args):
                   protocol='Two reversed blocks, 200/100/50 then 50/100/200 ms, five saved frames per block',
                   block_exposures_ms=[200,100,50,50,100,200],frames_per_level=10,
                   original_viewer_camera=state['camera'],frames=[],blocks=[],settings_restored=False,viewer_restored=False)
-    camera=None;streaming=False;disconnected=False;original={};handles=[]
+    camera=None;streaming=False;disconnected=False;original={}
     try:
         api('/api/camera/disconnect',True);disconnected=True
-        sdk=Path('C:/Program Files/Daheng Imaging/GalaxySDK')
-        for path in sdk.rglob('GxIAPI.dll'):
-            if 'win64' in str(path).lower():
-                handles.append(os.add_dll_directory(str(path.parent)))
-                os.environ['PATH']=str(path.parent)+';'+os.environ['PATH']
-        sys.path.insert(0,str(sdk/'Development/Samples/Python'))
-        if 'numpy.compat' not in sys.modules:
-            compat=types.ModuleType('numpy.compat');compat.long=int
-            sys.modules['numpy.compat']=compat;np.compat=compat
-        import gxipy as gx
+        gx=load_gxipy()
         manager=gx.DeviceManager();_,devices=manager.update_all_device_list(2000)
         manifest['enumerated_devices']=devices
         camera=manager.open_device_by_sn(args.serial)
         names=['DeviceModelName','DeviceSerialNumber','Width','Height','OffsetX','OffsetY','PixelFormat',
                'ExposureTime','ExposureAuto','Gain','GainAuto','TriggerMode','AcquisitionMode']
-        original={name:getattr(camera,name).get() for name in names}
+        original=snapshot_settings(camera,names)
         manifest['original_settings']=original
-        assert (original['Height'],original['Width'])==(7000,9344)
-        assert original['PixelFormat'][1]=='Mono8'
-        assert original['ExposureAuto'][1]==original['GainAuto'][1]=='Off'
-        assert original['TriggerMode'][1]=='Off' and original['AcquisitionMode'][1]=='Continuous'
+        if (original['Height'],original['Width'])!=(7000,9344):
+            raise RuntimeError(f"Expected 9344x7000, got {original['Width']}x{original['Height']}")
+        if original['PixelFormat'][1]!='Mono8':
+            raise RuntimeError(f"Expected Mono8, got {original['PixelFormat']!r}")
+        if original['ExposureAuto'][1]!='Off' or original['GainAuto'][1]!='Off':
+            raise RuntimeError('ExposureAuto and GainAuto must be Off')
+        if original['TriggerMode'][1]!='Off' or original['AcquisitionMode'][1]!='Continuous':
+            raise RuntimeError('Expected TriggerMode Off and AcquisitionMode Continuous')
         write(folder/'manifest.json',manifest)
 
         def complete_frame():
@@ -94,9 +96,11 @@ def capture(args):
             manifest['blocks'].append(dict(block=block,actual_exposure_us=actual,discarded_after_change=discarded))
             for repeat in range(1,6):
                 image,attempts=complete_frame();raw=image.get_numpy_array().copy()
-                assert raw.shape==(7000,9344) and raw.dtype==np.uint8
+                if raw.shape!=(7000,9344) or raw.dtype!=np.uint8:
+                    raise RuntimeError(f'Unexpected frame shape/dtype: {raw.shape} {raw.dtype}')
                 path=subfolder/f'frame_{repeat:02d}.raw';raw.tofile(path)
-                assert path.stat().st_size==65408000
+                if path.stat().st_size!=65408000:
+                    raise RuntimeError(f'Incomplete RAW write: {path}')
                 row=dict(block=block,repeat=repeat,exposure_us=float(camera.ExposureTime.get()),
                          gain_db=float(camera.Gain.get()),captured_at_utc=utc(),frame_id=image.get_frame_id(),
                          camera_timestamp=int(image.get_timestamp()),attempts=attempts,raw=str(path),
@@ -114,8 +118,8 @@ def capture(args):
                 try:
                     if streaming:camera.stream_off()
                     if original:
-                        camera.ExposureTime.set(original['ExposureTime'])
-                        restored={name:getattr(camera,name).get() for name in original}
+                        restore_settings(camera,{'ExposureTime':original['ExposureTime']},['ExposureTime'],verify=True)
+                        restored=snapshot_settings(camera,list(original.keys()))
                         manifest['restored_settings']=restored
                         if restored!=original:raise RuntimeError('Camera settings did not restore exactly')
                         manifest['settings_restored']=True
@@ -143,7 +147,8 @@ def capture(args):
             write(folder/'manifest.json',manifest)
     if not manifest['settings_restored'] or not manifest['viewer_restored']:
         raise RuntimeError(f'Restoration failed; inspect {folder}/manifest.json')
-    assert len(manifest['frames'])==30
+    if len(manifest['frames'])!=30:
+        raise RuntimeError(f"Expected 30 frames, got {len(manifest['frames'])}")
     print('CAPTURE_COMPLETE',str(folder),flush=True)
 
 

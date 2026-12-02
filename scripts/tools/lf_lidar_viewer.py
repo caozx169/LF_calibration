@@ -12,45 +12,60 @@ v2 (Post-Audit Remediation):
     histogram statistics, and stages writes atomically into _tmp_<station> before publish.
   - Web UI enforces single in-flight status polling, surfaces HTTP/network errors clearly, shows
     pending hardware settings / frame age, and labels live preview stats accurately.
+
+v3 (lf_common migration):
+  - Migrated camera worker onto ``lf_common.camera.CameraStreamWorker``, HTTP server onto
+    ``lf_common.viewer.create_viewer_server``, rig reads onto ``lf_common.rig``, and TIFF/stats
+    onto ``lf_common.io``.
+  - Intentional behavior fix: malformed JSON on POST endpoints now returns HTTP 400 with zero
+    side effects instead of silently coercing invalid JSON to ``{}``.
 """
 
 from __future__ import annotations
 
 import argparse
 import ctypes
-import dataclasses
 import datetime
-import http.server
 import json
-import math
-import os
 import pathlib
 import shutil
-import socketserver
-import struct
 import sys
 import threading
 import time
-import types
 from collections import deque
+from typing import Any, Callable, Sequence
 
 import cv2
 import numpy as np
 
-if "numpy.compat" not in sys.modules:
-    _m = types.ModuleType("numpy.compat")
-    _m.long = int
-    sys.modules["numpy.compat"] = _m
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 
-sys.path.insert(0, r"C:\Program Files\Daheng Imaging\GalaxySDK\Development\Samples\Python")
-try:
-    import gxipy as gx  # noqa: E402
-except ImportError:
-    gx = None  # Allows offline unit/mock testing without Daheng GalaxySDK installed
-
-ZWO_DIR = r"C:\Users\Thinkpad\zwo_eaf_sdk"
-if ZWO_DIR not in sys.path:
-    sys.path.insert(0, ZWO_DIR)
+from lf_common.camera import (  # noqa: E402
+    BurstRequest,
+    CameraBackend,
+    CameraStreamWorker,
+)
+from lf_common.io import (  # noqa: E402
+    compute_exact_u16_stats as _compute_exact_u16_stats,
+    write_tiff_u16 as _write_tiff_u16,
+)
+from lf_common.rig import read_motors_readonly as _read_motors_readonly  # noqa: E402
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    make_placeholder_jpg as _make_placeholder_jpg,
+    send_html,
+    send_jpg,
+    send_json,
+    stream_mjpg,
+)
 
 NEUV_DIR = pathlib.Path(r"C:\Program Files (x86)\Neuvition\NeuViewer")
 LIDAR_IP = "192.168.1.101"
@@ -125,316 +140,122 @@ class NeuvEventCallBack(ctypes.Structure):
 
 def write_tiff_u16(path: str | pathlib.Path, arr: np.ndarray) -> int:
     """Write uncompressed 16-bit little-endian grayscale TIFF and return expected byte size."""
-    arr = np.ascontiguousarray(arr, dtype="<u2")
-    h, w = arr.shape
-    nbytes = w * h * 2
-    data_offset = 256
-    entries = [
-        (256, 4, 1, w), (257, 4, 1, h), (258, 3, 1, 16), (259, 3, 1, 1),
-        (262, 3, 1, 1), (273, 4, 1, data_offset), (277, 3, 1, 1),
-        (278, 4, 1, h), (279, 4, 1, nbytes), (339, 3, 1, 1),
-    ]
-    buf = bytearray()
-    buf += struct.pack("<2sHI", b"II", 42, 8)
-    buf += struct.pack("<H", len(entries))
-    for tag, typ, cnt, val in entries:
-        if typ == 3:
-            buf += struct.pack("<HHIHH", tag, typ, cnt, val, 0)
-        else:
-            buf += struct.pack("<HHII", tag, typ, cnt, val)
-    buf += struct.pack("<I", 0)
-    buf += b"\x00" * (data_offset - len(buf))
-    with open(path, "wb") as f:
-        f.write(buf)
-        f.write(arr.tobytes())
-    return data_offset + nbytes
+    return _write_tiff_u16(path, arr)
 
 
 def compute_exact_u16_stats(arr: np.ndarray) -> dict:
     """Compute exact full-frame Mono12 statistics via histogram (~15 ms on 65MP, zero subsample bias)."""
-    if arr.size == 0:
-        return {"sat_pct_full": 0.0, "p99_adu_full": 0, "max_adu_full": 0, "mean_adu_full": 0.0}
-    total = int(arr.size)
-    max_val = int(arr.max())
-    sat_cnt = int(np.count_nonzero(arr >= 4090))
-    if max_val <= 4095:
-        hist = np.bincount(arr.ravel(), minlength=4096)
-        csum = np.cumsum(hist)
-        p99 = int(np.searchsorted(csum, int(math.ceil(0.99 * total))))
-        mean_v = float(np.dot(hist.astype(np.float64), np.arange(4096, dtype=np.float64)) / total)
-    else:
-        p99 = int(np.percentile(arr, 99))
-        mean_v = float(arr.mean())
-    return {
-        "sat_pct_full": round(100.0 * sat_cnt / total, 5),
-        "p99_adu_full": p99,
-        "max_adu_full": max_val,
-        "mean_adu_full": round(mean_v, 2),
-    }
+    return _compute_exact_u16_stats(arr, sat_threshold=4090, include_full_aliases=True)
 
 
-def read_motors_readonly() -> dict:
-    try:
-        import rig_control  # type: ignore
-
-        rig = rig_control.DualRigController()
-        try:
-            return {"ok": True, "motors": rig.status()}
-        finally:
-            rig.close()
-    except Exception as e:
-        return {"ok": False, "error": str(e), "motors": {}}
+def read_motors_readonly(*, mock: bool = False) -> dict:
+    return _read_motors_readonly(mock=mock)
 
 
-def make_placeholder_jpg(w: int, h: int, text: str) -> bytes:
-    img = np.zeros((h, w, 3), dtype=np.uint8)
-    img[:] = (22, 26, 33)
-    cv2.putText(img, text, (24, h // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (150, 175, 200), 2, cv2.LINE_AA)
-    ok, jpg = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
-    return jpg.tobytes() if ok else b""
+def make_placeholder_jpg(w: int, h: int, text: str | Sequence[str]) -> bytes:
+    return _make_placeholder_jpg(w, h, text)
 
 
-@dataclasses.dataclass
-class _CameraCaptureReq:
-    req_id: int
-    target_n: int
-    deadline_mono: float
-    frames: list = dataclasses.field(default_factory=list)
-    ts_list: list = dataclasses.field(default_factory=list)
-    seqs: list = dataclasses.field(default_factory=list)
-    exp_ms_list: list = dataclasses.field(default_factory=list)
-    cancelled: bool = False
-    done_event: threading.Event = dataclasses.field(default_factory=threading.Event)
+_CameraCaptureReq = BurstRequest
 
 
-class CameraWorker:
-    def __init__(self, exp_ms: int = 50, auto_start: bool = True):
-        self.lock = threading.Lock()
-        self.cond = threading.Condition()
-        self.stop_event = threading.Event()
-
-        self.exp_ms = int(exp_ms)
-        self.pending_exp_ms: int | None = None
+class CameraWorker(CameraStreamWorker):
+    def __init__(
+        self,
+        exp_ms: int = 50,
+        auto_start: bool = True,
+        *,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
+        model_contains: str | None = "MARS",
+        allow_index_fallback: bool = True,
+        poll_temps: bool = False,
+        temp_poll_interval_s: float = 2.0,
+        reconnect: bool = False,
+        preview_builder: Callable[[np.ndarray, CameraStreamWorker], Any] | None = None,
+    ):
         self.flip180 = True
         self.gain_shift = 4  # 4 -> 1x, 3 -> 2x, 2 -> 4x
         self.show_crosshair = True
-
-        # Lock-protected single active burst request (eliminates timeout frame-leakage races)
-        self.cap_req_lock = threading.Lock()
-        self._active_req: _CameraCaptureReq | None = None
-        self._req_counter = 0
-
-        self.latest_jpg = make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting MARS-6500...")
-        self.frame_seq = 0
-        self.raw_frame_seq = 0
-        self.last_frame_unix = 0.0
-        self.fps = 0.0
         self.sat_pct = 0.0  # Preview subsample metric (clearly labeled in UI)
         self.p99_adu = 0    # Preview subsample max (clearly labeled in UI)
         self.mean_adu = 0.0
-        self.connected = False
-        self.last_error = ""
+        super().__init__(
+            backend_factory=backend_factory,
+            mock=mock,
+            model_contains=model_contains,
+            allow_index_fallback=allow_index_fallback,
+            exp_ms=float(exp_ms),
+            black_level=80.0,
+            gain_db=0.0,
+            reverse_xy=False,
+            newest_only=True,
+            buffer_count=2,
+            preview_builder=preview_builder or self._build_lf_preview,
+            placeholders={"main": make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting MARS-6500...")},
+            poll_temps=poll_temps,
+            temp_poll_interval_s=temp_poll_interval_s,
+            reconnect=reconnect,
+            auto_start=auto_start,
+        )
 
-        self.thread: threading.Thread | None = None
-        if auto_start:
-            self.thread = threading.Thread(target=self._loop, daemon=True)
-            self.thread.start()
+    def _build_lf_preview(self, arr: np.ndarray, _worker: CameraStreamWorker) -> bytes:
+        small = cv2.resize(arr, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_LINEAR)
+        sub = small[::4, ::4]
+        sat_pct = float(np.mean(sub >= 4090) * 100.0)
+        p99_adu = int(sub.max())
+        mean_adu = float(sub.mean())
 
-    def _ingest_raw_frame(self, arr: np.ndarray, applied_exp_ms: int, now_unix: float | None = None) -> int:
-        """Deliver one newly acquired raw frame to any active burst request under strict lock."""
-        ts = time.time() if now_unix is None else float(now_unix)
-        now_mono = time.monotonic()
+        sh = self.gain_shift
+        if sh == 4:
+            u8 = (small >> 4).astype(np.uint8)
+        else:
+            u8 = np.minimum(small >> sh, 255).astype(np.uint8)
+        if self.flip180:
+            u8 = cv2.flip(u8, -1)
+
+        if self.show_crosshair:
+            cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
+            for frac in (1.0 / 3.0, 2.0 / 3.0):
+                gx_i = int(round(PREVIEW_W * frac))
+                gy_i = int(round(PREVIEW_H * frac))
+                cv2.line(u8, (gx_i, 0), (gx_i, PREVIEW_H - 1), 135, 1)
+                cv2.line(u8, (0, gy_i), (PREVIEW_W - 1, gy_i), 135, 1)
+            cv2.line(u8, (cx - 26, cy), (cx + 26, cy), 255, 1)
+            cv2.line(u8, (cx, cy - 26), (cx, cy + 26), 255, 1)
+
+        jpg = encode_jpg(u8, quality=72)
         with self.lock:
-            self.raw_frame_seq += 1
-            raw_seq = self.raw_frame_seq
-            self.last_frame_unix = ts
-        with self.cap_req_lock:
-            req = self._active_req
-            if req is not None:
-                if req.cancelled or now_mono > req.deadline_mono:
-                    req.cancelled = True
-                    self._active_req = None
-                    req.done_event.set()
-                else:
-                    req.frames.append(arr.copy())
-                    req.ts_list.append(ts)
-                    req.seqs.append(raw_seq)
-                    req.exp_ms_list.append(int(applied_exp_ms))
-                    if len(req.frames) >= req.target_n:
-                        self._active_req = None
-                        req.done_event.set()
-        return raw_seq
+            self.sat_pct = round(sat_pct, 3)
+            self.p99_adu = p99_adu
+            self.mean_adu = round(mean_adu, 1)
+        return jpg
 
-    def _loop(self) -> None:
-        cam = None
-        try:
-            if gx is None:
-                raise RuntimeError("gxipy SDK is not installed on this machine")
-            dm = gx.DeviceManager()
-            dev_num, _ = dm.update_device_list()
-            if dev_num < 1:
-                raise RuntimeError("No Daheng MARS-6500 camera detected")
-            cam = dm.open_device_by_index(1)
-            cam.PixelFormat.set(gx.GxPixelFormatEntry.MONO12)
-            cam.BlackLevelAuto.set(0)
-            cam.BlackLevel.set(80.0)
-            cam.GainAuto.set(0)
-            cam.Gain.set(0.0)
-            cam.ExposureAuto.set(0)
-            cam.TriggerMode.set(0)
-            if cam.ReverseX.is_implemented():
-                cam.ReverseX.set(False)
-            if cam.ReverseY.is_implemented():
-                cam.ReverseY.set(False)
-            cam.ExposureTime.set(float(self.exp_ms * 1000))
-            try:
-                ds = cam.data_stream[0]
-                ds.set_acquisition_buffer_number(2)
-                if hasattr(ds, "StreamBufferHandlingMode"):
-                    ds.StreamBufferHandlingMode.set(gx.GxStreamBufferHandlingModeEntry.NEWEST_ONLY)
-            except Exception:
-                pass
-            cam.stream_on()
-            with self.lock:
-                self.connected = True
-                self.last_error = ""
-
-            t_last = time.perf_counter()
-            ema_fps = 0.0
-            while not self.stop_event.is_set():
-                if self.pending_exp_ms is not None:
-                    new_exp = int(self.pending_exp_ms)
-                    cam.stream_off()
-                    cam.ExposureTime.set(float(new_exp * 1000))
-                    with self.lock:
-                        self.exp_ms = new_exp
-                        if self.pending_exp_ms == new_exp:
-                            self.pending_exp_ms = None
-                    cam.stream_on()
-
-                with self.lock:
-                    cur_exp = int(self.exp_ms)
-
-                raw = cam.data_stream[0].get_image(timeout=2000)
-                if raw is None or raw.get_status() != gx.GxFrameStatusList.SUCCESS:
-                    continue
-                arr = raw.get_numpy_array()
-                if arr is None:
-                    continue
-
-                self._ingest_raw_frame(arr, cur_exp)
-
-                small = cv2.resize(arr, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_LINEAR)
-                sub = small[::4, ::4]
-                sat_pct = float(np.mean(sub >= 4090) * 100.0)
-                p99_adu = int(sub.max())
-                mean_adu = float(sub.mean())
-
-                sh = self.gain_shift
-                if sh == 4:
-                    u8 = (small >> 4).astype(np.uint8)
-                else:
-                    u8 = np.minimum(small >> sh, 255).astype(np.uint8)
-                if self.flip180:
-                    u8 = cv2.flip(u8, -1)
-
-                if self.show_crosshair:
-                    cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
-                    for frac in (1.0 / 3.0, 2.0 / 3.0):
-                        gx_i = int(round(PREVIEW_W * frac))
-                        gy_i = int(round(PREVIEW_H * frac))
-                        cv2.line(u8, (gx_i, 0), (gx_i, PREVIEW_H - 1), 135, 1)
-                        cv2.line(u8, (0, gy_i), (PREVIEW_W - 1, gy_i), 135, 1)
-                    cv2.line(u8, (cx - 26, cy), (cx + 26, cy), 255, 1)
-                    cv2.line(u8, (cx, cy - 26), (cx, cy + 26), 255, 1)
-
-                ok, jpg = cv2.imencode(".jpg", u8, [int(cv2.IMWRITE_JPEG_QUALITY), 72])
-                now = time.perf_counter()
-                inst_fps = 1.0 / max(now - t_last, 1e-4)
-                t_last = now
-                ema_fps = inst_fps if ema_fps == 0.0 else (0.8 * ema_fps + 0.2 * inst_fps)
-
-                with self.lock:
-                    self.fps = round(ema_fps, 1)
-                    self.sat_pct = round(sat_pct, 3)
-                    self.p99_adu = p99_adu
-                    self.mean_adu = round(mean_adu, 1)
-                if ok:
-                    with self.cond:
-                        self.latest_jpg = jpg.tobytes()
-                        self.frame_seq += 1
-                        self.cond.notify_all()
-            cam.stream_off()
-        except Exception as e:
-            self.cancel_active_capture()
-            with self.lock:
-                self.connected = False
-                self.fps = 0.0
-                self.last_error = str(e)
-            with self.cond:
-                self.latest_jpg = make_placeholder_jpg(PREVIEW_W, PREVIEW_H, f"LF ERR: {e}")
-                self.frame_seq += 1
-                self.cond.notify_all()
-        finally:
-            if cam is not None:
-                try:
-                    cam.close_device()
-                except Exception:
-                    pass
-
-    def cancel_active_capture(self) -> None:
-        """Immediately cancel and detach any active LF burst request so waiters exit cleanly."""
-        with self.cap_req_lock:
-            req = self._active_req
-            if req is not None:
-                req.cancelled = True
-                self._active_req = None
-                req.done_event.set()
-
-    def grab_raw_burst(self, n_frames: int = 1, timeout: float | None = None) -> dict:
+    def grab_raw_burst(
+        self,
+        n_frames: int = 1,
+        timeout: float | None = None,
+        *,
+        require_contiguous_ids: bool = False,
+        min_interval_s: float = 0.0,
+    ) -> dict:
         """Acquire exactly n_frames fresh raw frames under a single req_id and single overall deadline."""
-        n_req = max(1, int(n_frames))
-        total_timeout = float(timeout) if timeout is not None else max(5.0, n_req * 2.0 + 3.0)
-        deadline = time.monotonic() + total_timeout
-
-        with self.cap_req_lock:
-            if self._active_req is not None and not self._active_req.cancelled:
-                return {
-                    "ok": False, "req_id": -1, "requested": n_req, "kept": 0,
-                    "frames": [], "t_frames_unix": [], "frame_seqs": [], "exp_ms_per_frame": [],
-                    "error": "Another LF burst capture is already active",
-                }
-            self._req_counter += 1
-            req = _CameraCaptureReq(req_id=self._req_counter, target_n=n_req, deadline_mono=deadline)
-            self._active_req = req
-
-        req.done_event.wait(timeout=total_timeout)
-
-        with self.cap_req_lock:
-            if self._active_req is req:
-                req.cancelled = True
-                self._active_req = None
-            frames = list(req.frames)
-            ts_list = list(req.ts_list)
-            seqs = list(req.seqs)
-            exp_list = list(req.exp_ms_list)
-
-        if len(frames) != n_req:
-            return {
-                "ok": False, "req_id": req.req_id, "requested": n_req, "kept": len(frames),
-                "frames": frames, "t_frames_unix": ts_list, "frame_seqs": seqs, "exp_ms_per_frame": exp_list,
-                "error": f"MARS-6500 burst incomplete ({len(frames)}/{n_req})",
-            }
-        if len(set(exp_list)) > 1:
-            return {
-                "ok": False, "req_id": req.req_id, "requested": n_req, "kept": len(frames),
-                "frames": frames, "t_frames_unix": ts_list, "frame_seqs": seqs, "exp_ms_per_frame": exp_list,
-                "error": f"MARS-6500 exposure changed mid-burst: {exp_list}",
-            }
+        res = super().grab_raw_burst(
+            n_frames=n_frames,
+            timeout=timeout,
+            require_contiguous_ids=require_contiguous_ids,
+            min_interval_s=min_interval_s,
+        )
         return {
-            "ok": True, "req_id": req.req_id, "requested": n_req, "kept": len(frames),
-            "frames": frames, "t_frames_unix": ts_list, "frame_seqs": seqs, "exp_ms_per_frame": exp_list,
-            "error": "",
+            "ok": res["ok"],
+            "req_id": res["req_id"],
+            "requested": res["requested"],
+            "kept": res["kept"],
+            "frames": res["frames"],
+            "t_frames_unix": res["ts_list"],
+            "frame_seqs": res["seqs"],
+            "exp_ms_per_frame": [int(round(e)) for e in res["exp_ms_per_frame"]],
+            "error": res["error"],
         }
 
     def grab_raw(self, timeout: float = 4.0):
@@ -469,22 +290,15 @@ class CameraWorker:
                 "frame_age_s": age,
             }
 
-    def shutdown(self) -> None:
-        self.stop_event.set()
-        self.cancel_active_capture()
-        with self.cond:
-            self.cond.notify_all()
-        if self.thread is not None:
-            self.thread.join(timeout=4.0)
-
 
 class LidarWorker:
-    def __init__(self, init_power: int = 35, depth_max_m: float = 115.0, auto_start: bool = True):
+    def __init__(self, init_power: int = 35, depth_max_m: float = 115.0, auto_start: bool = True, *, mock: bool = False):
         self.lock = threading.Lock()
         self.map_cond = threading.Condition()
         self.rgb_cond = threading.Condition()
         self.raw_cond = threading.Condition()
         self.stop_event = threading.Event()
+        self.mock = bool(mock)
 
         self.init_power = max(10, min(60, int(init_power)))
         self.power_pct = self.init_power
@@ -685,7 +499,66 @@ class LidarWorker:
         except Exception:
             pass
 
+    def _run_mock_ctrl(self) -> None:
+        with self.lock:
+            self.scanning = True
+            self.power_pct = self.init_power
+            self.connected = True
+            self.laser_status = {
+                "state": 1,
+                "laser_temp_c": 26.5,
+                "board_temp_c": 31.0,
+                "fpga_temp_c": 42.0,
+                "pulserate": 1000,
+                "laser_power_raw": self.init_power,
+            }
+        rgb_mock = np.full((270, 480, 3), (32, 38, 46), dtype=np.uint8)
+        cv2.putText(rgb_mock, "MOCK LiDAR RGB", (110, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (190, 215, 235), 2)
+        rgb_jpg = encode_jpg(rgb_mock, quality=72)
+        with self.lock:
+            self.latest_rgb_full = (480, 270, 3, rgb_mock.copy())
+        with self.rgb_cond:
+            self.latest_rgb_jpg = rgb_jpg
+            self.rgb_seq += 1
+            self.rgb_cond.notify_all()
+
+        fid = 0
+        while not self.stop_event.is_set():
+            while self.cmd_queue and not self.stop_event.is_set():
+                with self.lock:
+                    self._cmd_in_progress = True
+                try:
+                    cmd, val = self.cmd_queue.popleft()
+                    if cmd == "power":
+                        with self.lock:
+                            self.power_pct = max(10, min(60, int(val)))
+                    elif cmd == "scan":
+                        want = bool(val)
+                        with self.lock:
+                            self.scanning = want
+                        if not want:
+                            self._clear_live_state("LiDAR Standby (Click Scan to Resume)", "LiDAR Standby (RGB Off)")
+                finally:
+                    with self.lock:
+                        self._cmd_in_progress = False
+            if self.scanning:
+                fid += 1
+                pts = np.zeros(240, dtype=NEUV_DTYPE)
+                pts["x"] = 120
+                pts["y"] = -40
+                pts["z"] = 30000
+                pts["col"] = np.linspace(720, 880, 240, dtype=np.uint16)
+                pts["row"] = np.linspace(280, 380, 240, dtype=np.uint16)
+                pts["intensity"] = 200
+                pts["apd_id"] = 2
+                self._ingest_raw_frame(pts.tobytes(), frame_id=fid)
+            self.cmd_event.wait(timeout=0.08)
+            self.cmd_event.clear()
+
     def _ctrl_loop(self) -> None:
+        if self.mock:
+            self._run_mock_ctrl()
+            return
         sdk = None
         try:
             sdk = self._init_sdk()
@@ -1074,10 +947,12 @@ class SyncCaptureApp:
         depth_max_m: float = 115.0,
         cam: CameraWorker | None = None,
         lidar: LidarWorker | None = None,
+        mock: bool = False,
     ):
         self.out_dir = pathlib.Path(out_dir)
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.manifest_path = self.out_dir / "session_manifest.jsonl"
+        self.mock = bool(mock)
 
         self.lock = threading.Lock()
         self.cap_lock = threading.Lock()
@@ -1088,10 +963,10 @@ class SyncCaptureApp:
             [p.name for p in self.out_dir.iterdir() if p.is_dir() and p.name.startswith("pos_")]
         )
         self.next_idx = self._compute_next_idx()
-        self.motors_cache = read_motors_readonly()
+        self.motors_cache = read_motors_readonly(mock=self.mock)
 
-        self.cam = cam if cam is not None else CameraWorker(exp_ms=exp_ms)
-        self.lidar = lidar if lidar is not None else LidarWorker(init_power=lidar_power, depth_max_m=depth_max_m)
+        self.cam = cam if cam is not None else CameraWorker(exp_ms=exp_ms, mock=self.mock)
+        self.lidar = lidar if lidar is not None else LidarWorker(init_power=lidar_power, depth_max_m=depth_max_m, mock=self.mock)
 
     def _compute_next_idx(self) -> int:
         mx = 0
@@ -1164,7 +1039,7 @@ class SyncCaptureApp:
             rgb_bgr = self.lidar.get_latest_rgb() if lidar_active else None
             map_jpg = self.lidar.latest_map_jpg if lidar_active else None
 
-            motors = read_motors_readonly()
+            motors = read_motors_readonly(mock=self.mock)
             if motors.get("ok"):
                 self.motors_cache = motors
 
@@ -1691,162 +1566,98 @@ poll();
 """
 
 app_inst: SyncCaptureApp | None = None
-httpd_inst: http.server.HTTPServer | None = None
+httpd_inst: ThreadingHTTPServer | None = None
 
 
-class Handler(http.server.BaseHTTPRequestHandler):
-    def log_message(self, fmt, *args):
-        pass
+def create_http_server(app: SyncCaptureApp, host: str = "0.0.0.0", port: int = 8765) -> ThreadingHTTPServer:
+    def _post_capture(h, _payload: dict[str, Any]) -> None:
+        send_json(h, app.capture_station(note=str(_payload.get("note", ""))))
 
-    def _send_json(self, obj: dict, code: int = 200) -> None:
-        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+    def _post_undo(h, _payload: dict[str, Any]) -> None:
+        send_json(h, app.undo_last())
 
-    def _stream_mjpg(self, get_cond_and_frame) -> None:
-        self.send_response(200)
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-        self.end_headers()
-        last_seq = -1
-        try:
-            while True:
-                cond, seq_fn, jpg_fn, stop_ev = get_cond_and_frame()
-                with cond:
-                    cond.wait_for(lambda: seq_fn() != last_seq or stop_ev.is_set(), timeout=1.0)
-                    if stop_ev.is_set():
-                        break
-                    cur_seq = seq_fn()
-                    jpg = jpg_fn()
-                    if cur_seq == last_seq or not jpg:
-                        continue
-                    last_seq = cur_seq
-                hdr = (
-                    b"--frame\r\n"
-                    b"Content-Type: image/jpeg\r\n"
-                    + f"Content-Length: {len(jpg)}\r\n\r\n".encode("ascii")
-                )
-                self.wfile.write(hdr)
-                self.wfile.write(jpg)
-                self.wfile.write(b"\r\n")
-                self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
-            pass
-
-    def _send_jpg(self, jpg: bytes | None) -> None:
-        if not jpg:
-            self.send_error(503)
+    def _post_camera(h, payload: dict[str, Any]) -> None:
+        if app.cap_lock.locked():
+            send_json(h, {"ok": False, "error": "Settings frozen while capture is in progress"}, code=409)
             return
-        self.send_response(200)
-        self.send_header("Content-Type", "image/jpeg")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(jpg)))
-        self.end_headers()
-        self.wfile.write(jpg)
+        if "exp_ms" in payload:
+            ms = int(payload["exp_ms"])
+            if ms in (5, 10, 20, 50, 80, 120, 200, 500):
+                with app.cam.lock:
+                    app.cam.pending_exp_ms = ms
+        if "flip180" in payload:
+            app.cam.flip180 = bool(payload["flip180"])
+        if "gain_mult" in payload:
+            gm = int(payload["gain_mult"])
+            if gm in (1, 2, 4):
+                app.cam.gain_shift = {1: 4, 2: 3, 4: 2}[gm]
+        if "crosshair" in payload:
+            app.cam.show_crosshair = bool(payload["crosshair"])
+        send_json(h, {"ok": True})
 
-    def do_GET(self):
-        assert app_inst is not None
-        p = self.path.split("?", 1)[0]
-        if p == "/":
-            data = HTML_PAGE.encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-        elif p == "/stream/lf.mjpg":
-            self._stream_mjpg(lambda: (app_inst.cam.cond, lambda: app_inst.cam.frame_seq, lambda: app_inst.cam.latest_jpg, app_inst.cam.stop_event))
-        elif p == "/stream/lidar.mjpg":
-            self._stream_mjpg(lambda: (app_inst.lidar.map_cond, lambda: app_inst.lidar.map_seq, lambda: app_inst.lidar.latest_map_jpg, app_inst.lidar.stop_event))
-        elif p == "/stream/lidar_rgb.mjpg":
-            self._stream_mjpg(lambda: (app_inst.lidar.rgb_cond, lambda: app_inst.lidar.rgb_seq, lambda: app_inst.lidar.latest_rgb_jpg, app_inst.lidar.stop_event))
-        elif p == "/snap/lf.jpg":
-            self._send_jpg(app_inst.cam.latest_jpg)
-        elif p == "/snap/lidar.jpg":
-            self._send_jpg(app_inst.lidar.latest_map_jpg)
-        elif p == "/snap/lidar_rgb.jpg":
-            self._send_jpg(app_inst.lidar.latest_rgb_jpg)
-        elif p == "/api/status":
-            self._send_json(app_inst.status())
-        else:
-            self.send_error(404)
+    def _post_lidar(h, payload: dict[str, Any]) -> None:
+        if app.cap_lock.locked():
+            send_json(h, {"ok": False, "error": "Settings frozen while capture is in progress"}, code=409)
+            return
+        if "mode" in payload and payload["mode"] in ("intensity", "depth", "apd"):
+            app.lidar.display_mode = payload["mode"]
+        if "depth_max_m" in payload:
+            app.lidar.depth_max_m = float(max(20.0, min(200.0, float(payload["depth_max_m"]))))
+        if "flip_v" in payload:
+            app.lidar.flip_v = bool(payload["flip_v"])
+        if "power_pct" in payload:
+            app.lidar.set_power(int(payload["power_pct"]))
+        if "scanning" in payload:
+            app.lidar.set_scanning(bool(payload["scanning"]))
+        send_json(h, {"ok": True})
 
-    def do_POST(self):
-        assert app_inst is not None
-        ln = int(self.headers.get("Content-Length", "0"))
-        body = self.rfile.read(ln).decode("utf-8") if ln > 0 else "{}"
-        try:
-            payload = json.loads(body) if body else {}
-        except Exception:
-            payload = {}
+    def _post_app(h, payload: dict[str, Any]) -> None:
+        if app.cap_lock.locked():
+            send_json(h, {"ok": False, "error": "Settings frozen while capture is in progress"}, code=409)
+            return
+        with app.lock:
+            if "lidar_frames" in payload:
+                nf = int(payload["lidar_frames"])
+                if nf in (1, 3, 5, 10):
+                    app.lidar_frames_per_shot = nf
+            if "lf_frames" in payload:
+                nl = int(payload["lf_frames"])
+                if nl in (1, 3, 5, 10, 20):
+                    app.lf_frames_per_shot = nl
+        send_json(h, {"ok": True})
 
-        if self.path == "/api/capture":
-            self._send_json(app_inst.capture_station(note=str(payload.get("note", ""))))
-        elif self.path == "/api/undo":
-            self._send_json(app_inst.undo_last())
-        elif self.path in ("/api/camera", "/api/lidar", "/api/app"):
-            if app_inst.cap_lock.locked():
-                self._send_json({"ok": False, "error": "Settings frozen while capture is in progress"}, code=409)
-                return
-            if self.path == "/api/camera":
-                if "exp_ms" in payload:
-                    ms = int(payload["exp_ms"])
-                    if ms in (5, 10, 20, 50, 80, 120, 200, 500):
-                        with app_inst.cam.lock:
-                            app_inst.cam.pending_exp_ms = ms
-                if "flip180" in payload:
-                    app_inst.cam.flip180 = bool(payload["flip180"])
-                if "gain_mult" in payload:
-                    gm = int(payload["gain_mult"])
-                    if gm in (1, 2, 4):
-                        app_inst.cam.gain_shift = {1: 4, 2: 3, 4: 2}[gm]
-                if "crosshair" in payload:
-                    app_inst.cam.show_crosshair = bool(payload["crosshair"])
-                self._send_json({"ok": True})
-            elif self.path == "/api/lidar":
-                if "mode" in payload and payload["mode"] in ("intensity", "depth", "apd"):
-                    app_inst.lidar.display_mode = payload["mode"]
-                if "depth_max_m" in payload:
-                    app_inst.lidar.depth_max_m = float(max(20.0, min(200.0, float(payload["depth_max_m"]))))
-                if "flip_v" in payload:
-                    app_inst.lidar.flip_v = bool(payload["flip_v"])
-                if "power_pct" in payload:
-                    app_inst.lidar.set_power(int(payload["power_pct"]))
-                if "scanning" in payload:
-                    app_inst.lidar.set_scanning(bool(payload["scanning"]))
-                self._send_json({"ok": True})
-            elif self.path == "/api/app":
-                with app_inst.lock:
-                    if "lidar_frames" in payload:
-                        nf = int(payload["lidar_frames"])
-                        if nf in (1, 3, 5, 10):
-                            app_inst.lidar_frames_per_shot = nf
-                    if "lf_frames" in payload:
-                        nl = int(payload["lf_frames"])
-                        if nl in (1, 3, 5, 10, 20):
-                            app_inst.lf_frames_per_shot = nl
-                self._send_json({"ok": True})
-        elif self.path == "/api/shutdown":
-            self._send_json({"ok": True})
-
-            def _stop():
-                time.sleep(0.15)
-                app_inst.shutdown()
-                if httpd_inst is not None:
-                    httpd_inst.shutdown()
-
-            threading.Thread(target=_stop, daemon=True).start()
-        else:
-            self.send_error(404)
-
-
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
+    get_routes = {
+        "/": lambda h: send_html(h, HTML_PAGE),
+        "/stream/lf.mjpg": lambda h: stream_mjpg(
+            h, app.cam.cond, lambda: app.cam.frame_seq, lambda: app.cam.latest_jpg, app.cam.stop_event
+        ),
+        "/stream/lidar.mjpg": lambda h: stream_mjpg(
+            h, app.lidar.map_cond, lambda: app.lidar.map_seq, lambda: app.lidar.latest_map_jpg, app.lidar.stop_event
+        ),
+        "/stream/lidar_rgb.mjpg": lambda h: stream_mjpg(
+            h, app.lidar.rgb_cond, lambda: app.lidar.rgb_seq, lambda: app.lidar.latest_rgb_jpg, app.lidar.stop_event
+        ),
+        "/snap/lf.jpg": lambda h: send_jpg(h, app.cam.latest_jpg),
+        "/snap/lidar.jpg": lambda h: send_jpg(h, app.lidar.latest_map_jpg),
+        "/snap/lidar_rgb.jpg": lambda h: send_jpg(h, app.lidar.latest_rgb_jpg),
+        "/api/status": lambda h: send_json(h, app.status()),
+    }
+    post_routes = {
+        "/api/capture": _post_capture,
+        "/api/undo": _post_undo,
+        "/api/camera": _post_camera,
+        "/api/lidar": _post_lidar,
+        "/api/app": _post_app,
+    }
+    return create_viewer_server(
+        host,
+        port,
+        get_routes,
+        post_routes,
+        on_shutdown=app.shutdown,
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
 
 
 def main() -> None:
@@ -1859,6 +1670,7 @@ def main() -> None:
     parser.add_argument("--lidar-frames", type=int, default=3)
     parser.add_argument("--lf-frames", type=int, default=1)
     parser.add_argument("--depth-max", type=float, default=115.0)
+    parser.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/LiDAR/rig")
     args = parser.parse_args()
 
     app_inst = SyncCaptureApp(
@@ -1868,13 +1680,15 @@ def main() -> None:
         lidar_frames=args.lidar_frames,
         lf_frames=args.lf_frames,
         depth_max_m=args.depth_max,
+        mock=args.mock,
     )
-    httpd_inst = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
+    httpd_inst = create_http_server(app_inst, "0.0.0.0", args.port)
     print(f"LF+LiDAR Sync Viewer v2 running at http://127.0.0.1:{args.port} (out={args.out_dir})", flush=True)
     try:
         httpd_inst.serve_forever()
     finally:
         app_inst.shutdown()
+        httpd_inst.server_close()
 
 
 if __name__ == "__main__":
