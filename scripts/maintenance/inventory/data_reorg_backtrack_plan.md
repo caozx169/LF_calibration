@@ -1,9 +1,13 @@
-# 存量数据倒推重组预演方案（只读候选映射）
+# 存量数据倒推重组方案与执行回执
 
 - **依据规范**：[docs/calibration/data_layout_spec.md](../../../docs/calibration/data_layout_spec.md)（按实验主题 `<YYYYMMDD>_<topic>` 单目录、取消 `session` 层、`raw/captures.jsonl` 图像级时间线）
 - **基线核验时间（UTC）**：`2026-12-03T04:33:00Z`（双端实时只读扫描：`d:\BBNC\LF_calibration_v2\runs\` 与 `P16Gen2:D:\`）
-- [机器可读清单](data_reorg_backtrack_plan.json) 列出逐批来源、引用文件、散件与合并规则。体积沿用基线盘点，目录存在性和下述冲突已做只读抽查。
-- **执行状态**：**严格只读规划，未移动或删除任何 `runs/` 或 `P16Gen2:D:\` 文件**；待人工审定批次范围与硬编码默认值同步策略后再生成可逆执行器（写 `MIGRATION_MAP.json`）。
+- [机器可读清单](data_reorg_backtrack_plan.json) 列出逐批来源、引用文件、散件与合并规则。
+- **执行状态（已落盘验收，UTC `2026-12-03T06:38Z`）**：
+  - **工作站 `W1 + W2`**：已执行零拷贝迁移（`117` 文件、`21,568,150` B -> `9` 个主题目录，含更新 `scripts/maintenance/reorganize_local_data.py` 与 `runs/20261202_expAB_9x9_analysis/build_evidence_package.py`）；可逆日志位于 `D:\BBNC\_migration_logs\20261202_workstation_W1_W2_MIGRATION_MAP.json`。
+  - **`P16Gen2:D:\` `P0`**：已移除 `2` 个空目录（`D:\20261201\pupil_white_9x9_20261201_165352_CFR24070002`、`D:\数据2`；`D:\按键精灵` 保持原位），`5` 个经逐成员 SHA-256 校验的 `.tar` 归档（`13,906,452,480` B / `12.9514 GiB`）已移入 `D:\_trash_staging\20261202_p16_cache_tars\`；日志位于 `D:\_migration_logs\20261202_p16gen2_P0_MIGRATION_MAP.json`。
+  - **`P16Gen2:D:\` `P1–P4`**：经 `6.2 astra` 第 3 轮独立复核放行后，通过 `scripts/maintenance/migrate_to_topic_layout.py --allow-provisional-mtime` 执行零拷贝迁移：`6,158` 文件、`512,850,331,641` B（`477.6291 GiB`）归入 `24` 个主题目录，生成 `23` 份 `raw/captures.jsonl`（`1,716` 条采集、`3` 条事件、`1` 条作废、`4,944` 个原始文件引用、`1,017` 个旧站视图，全部通过 `CaptureStore.read_records(strict=True)` 校验，其中 `76` 条无闭区间 JSON 时间锚点的记录保留 `time_uncertain=true`），`calib_9x9_b1_frozen.json` 已重写并保留 `.legacy_paths.json` 备份，6 个清空的旧日期外壳目录已移除；日志位于 `D:\_migration_logs\20261202_p16gen2_P1_P2_P3_P4_MIGRATION_MAP.json`。
+  - **消费端与部署边界**：本仓库 `lf_common/capture_store.py`（含 `build_legacy_path_index` / `iter_legacy_stations` / `iter_station_views` / `resolve_station_view` / `resolve_topic_asset`）与 `scripts/tools/` 下 18 个消费端脚本已同步更新并通过离线测试；`P16Gen2:C:\Users\Thinkpad\lidar_tools\` 尚未同步新版脚本与 `lf_common/`，恢复实机采集前需执行一次目录同步。
 
 ---
 

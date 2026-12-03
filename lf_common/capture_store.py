@@ -26,6 +26,7 @@ import argparse
 from contextlib import contextmanager
 import dataclasses
 from datetime import datetime, timezone
+import fnmatch
 import json
 import math
 import os
@@ -831,6 +832,7 @@ class CaptureStore:
         ref_tag: str | None = None,
         max_dt_s: float | None = None,
         allow_across_hardware_change: bool = False,
+        allow_uncertain_time: bool = False,
         strict: bool = True,
     ) -> RefMatch | None:
         """Find the nearest valid ``white`` or ``dark`` reference matching ``target``.
@@ -844,6 +846,8 @@ class CaptureStore:
 
         Any intervening ``event_kind == "hardware_change"`` affecting the target
         camera blocks matching unless ``allow_across_hardware_change=True``.
+        Chronological matching with a provisional legacy timestamp requires
+        ``allow_uncertain_time=True`` on the analysis call.
         """
         ref_role_norm = str(ref_role).strip().lower()
         if ref_role_norm not in ("white", "dark"):
@@ -866,6 +870,8 @@ class CaptureStore:
         else:
             target_rec = dict(target)
 
+        if not allow_uncertain_time and (target_rec.get("extra") or {}).get("time_uncertain"):
+            return None
         t_hw = target_rec.get("hardware") or {}
         t_sn = t_hw.get("camera_sn")
         t_dt = parse_utc(str(target_rec["captured_at_utc"]))
@@ -923,6 +929,8 @@ class CaptureStore:
                 continue
             if rec.get("role") != ref_role_norm:
                 continue
+            if not allow_uncertain_time and (rec.get("extra") or {}).get("time_uncertain"):
+                continue
             if ref_tag is not None and rec.get("tag") != ref_tag:
                 continue
             rcid = str(rec["capture_id"])
@@ -976,6 +984,319 @@ class CaptureStore:
 
         return None if best is None else best[1]
 
+    def build_legacy_path_index(
+        self,
+        *,
+        legacy_source: str | None = None,
+        camera_sn: str | None = None,
+        include_invalid: bool = False,
+        include_analysis: bool = True,
+        strict: bool = True,
+    ) -> dict[str, Path]:
+        """Map original legacy relative paths to migrated on-disk paths.
+
+        Reads ``extra.legacy_files`` recorded in ``raw/captures.jsonl``. When
+        ``legacy_source`` is provided or all matching entries share one legacy
+        source without colliding relative paths, keys are ``legacy_rel_path``
+        (e.g. ``"ST01/lf_raw.tif"``). When multiple merged legacy sources share
+        a relative path and ``legacy_source`` is omitted, keys are prefixed with
+        ``"<legacy_source>/<legacy_rel_path>"`` so entries never silently
+        overwrite one another.
+        """
+        entries: list[tuple[str, str, Path]] = []
+        seen_station_analysis: set[tuple[str, str, str]] = set()
+        for rec in self.iter_captures(camera_sn=camera_sn, include_invalid=include_invalid, strict=strict):
+            extra = rec.get("extra") if isinstance(rec.get("extra"), dict) else {}
+            lfiles = extra.get("legacy_files")
+            if not isinstance(lfiles, dict):
+                continue
+            rec_bucket = extra.get("legacy_bucket") if isinstance(extra.get("legacy_bucket"), str) else None
+            for raw_name, info in lfiles.items():
+                if not isinstance(info, dict):
+                    continue
+                src = str(info.get("legacy_source") or extra.get("legacy_source") or "")
+                rel_raw = info.get("legacy_rel_path")
+                if not isinstance(rel_raw, str) or not rel_raw.strip():
+                    continue
+                if not _legacy_source_matches(src, rec_bucket, legacy_source):
+                    continue
+                rel = _normalize_legacy_rel(rel_raw)
+                entries.append((src, rel, self._legacy_payload(rec, raw_name)))
+                if include_analysis and rec_bucket:
+                    parent_rel = Path(rel).parent.as_posix()
+                    seen_station_analysis.add((src, rec_bucket, parent_rel))
+
+        if include_analysis:
+            for src, bucket, station_rel in sorted(seen_station_analysis):
+                for fp in self._legacy_companions(bucket, station_rel):
+                    entries.append((src, (Path(station_rel) / fp.name).as_posix(), fp))
+
+        rels = [rel for _, rel, _ in entries]
+        use_prefix = len(set(rels)) != len(rels)
+        index: dict[str, Path] = {}
+        for src, rel, path in entries:
+            key = f"{src}/{rel}" if (use_prefix and src) else rel
+            if key in index and index[key] != path:
+                raise ValueError(f"Ambiguous legacy path: {key}")
+            index[key] = path
+        return index
+
+    def _legacy_payload(self, record: Mapping[str, Any], name: str) -> Path:
+        path = self.raw_dir / _validate_raw_filename(name)
+        if name not in record["files"]:
+            raise ValueError(f"Legacy payload outside capture: {name}")
+        _reject_link(path)
+        return path
+
+    def _legacy_companions(self, bucket: str, station: str) -> Iterator[Path]:
+        base = self.analysis_dir / _normalize_legacy_rel(bucket)
+        directory = base if station == "." else base / _normalize_legacy_rel(station)
+        for path in (directory, *directory.parents):
+            _reject_link(path)
+            if path == self.experiment_dir:
+                break
+        if directory.is_dir():
+            for path in sorted(directory.iterdir()):
+                _reject_link(path)
+                if path.is_file():
+                    yield path
+
+    def iter_legacy_stations(
+        self,
+        *,
+        legacy_source: str | None = None,
+        camera_sn: str | None = None,
+        role: str | None = None,
+        include_invalid: bool = False,
+        strict: bool = True,
+    ) -> list[LegacyStationView]:
+        """Reconstruct legacy station-directory views from migrated captures."""
+        grouped: dict[tuple[str, str], dict[str, Any]] = {}
+        order: list[tuple[str, str]] = []
+
+        for rec in self.iter_captures(role=role, camera_sn=camera_sn, include_invalid=include_invalid, strict=strict):
+            extra = rec.get("extra") if isinstance(rec.get("extra"), dict) else {}
+            lfiles = extra.get("legacy_files")
+            if not isinstance(lfiles, dict) or not lfiles:
+                continue
+            rec_bucket = extra.get("legacy_bucket") if isinstance(extra.get("legacy_bucket"), str) else None
+            for raw_name, info in lfiles.items():
+                if not isinstance(info, dict):
+                    continue
+                src = str(info.get("legacy_source") or extra.get("legacy_source") or "")
+                rel_raw = info.get("legacy_rel_path")
+                if not isinstance(rel_raw, str) or not rel_raw.strip():
+                    continue
+                if not _legacy_source_matches(src, rec_bucket, legacy_source):
+                    continue
+                rel = _normalize_legacy_rel(rel_raw)
+                p_rel = Path(rel)
+                st_name = p_rel.parent.as_posix() if p_rel.parent != Path(".") else "."
+                gkey = (src, st_name)
+                if gkey not in grouped:
+                    grouped[gkey] = {
+                        "name": st_name,
+                        "legacy_source": src or None,
+                        "legacy_bucket": rec_bucket,
+                        "capture_id": str(rec.get("capture_id") or ""),
+                        "files": {},
+                        "record": rec,
+                    }
+                    order.append(gkey)
+                files = grouped[gkey]["files"]
+                path = self._legacy_payload(rec, raw_name)
+                if p_rel.name in files and files[p_rel.name] != path:
+                    raise ValueError(f"Ambiguous legacy file in {src}: {rel}")
+                files[p_rel.name] = path
+
+        views: list[LegacyStationView] = []
+        for gkey in order:
+            item = grouped[gkey]
+            bucket = item["legacy_bucket"]
+            st_name = item["name"]
+            if bucket:
+                for fp in self._legacy_companions(bucket, st_name):
+                    if fp.name in item["files"]:
+                        raise ValueError(f"Ambiguous raw and analysis file: {st_name}/{fp.name}")
+                    item["files"][fp.name] = fp
+            views.append(
+                LegacyStationView(
+                    name=st_name,
+                    legacy_source=item["legacy_source"],
+                    legacy_bucket=bucket,
+                    capture_id=item["capture_id"] or None,
+                    files=item["files"],
+                    record=item["record"],
+                    station_dir=None,
+                )
+            )
+        return views
+
+
+@dataclasses.dataclass(frozen=True)
+class LegacyStationView:
+    """Unified view of one legacy station directory or migrated capture unit.
+
+    Allows existing analysis and calibration readers to consume either an
+    unmigrated station subfolder (``station_dir / "lf_raw.tif"``) or a migrated
+    topic directory (``<topic>/raw/<cid>_lf_raw.tif`` plus companion derived
+    files under ``<topic>/analysis/<legacy_bucket>/<station_rel>/``) through
+    the same lookup interface.
+    """
+
+    name: str
+    legacy_source: str | None
+    legacy_bucket: str | None
+    capture_id: str | None
+    files: dict[str, Path]
+    record: dict[str, Any] | None = None
+    station_dir: Path | None = None
+
+    def file(self, name: str) -> Path | None:
+        return self.files.get(name)
+
+    def has(self, name: str) -> bool:
+        path = self.files.get(name)
+        return path is not None and path.is_file()
+
+    def load_meta(self) -> dict[str, Any]:
+        for key in ("meta.json", "station_meta.json", "dark_meta.json"):
+            path = self.files.get(key)
+            if path is not None and path.is_file():
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    if isinstance(data, dict):
+                        return data
+                except (OSError, json.JSONDecodeError, UnicodeError):
+                    pass
+        return {}
+
+    def glob(self, pattern: str) -> list[Path]:
+        return [
+            self.files[key]
+            for key in sorted(self.files)
+            if fnmatch.fnmatch(key, pattern) and self.files[key].is_file()
+        ]
+
+
+def _normalize_legacy_rel(rel: str) -> str:
+    cleaned = str(rel).replace("\\", "/").strip()
+    if not cleaned:
+        raise ValueError("Empty legacy relative path")
+    parts = [p for p in cleaned.split("/") if p not in ("", ".")]
+    if not parts or any(p == ".." or ":" in p for p in parts) or cleaned.startswith("/"):
+        raise ValueError(f"Unsafe legacy relative path: {rel!r}")
+    return "/".join(parts)
+
+
+def _legacy_source_matches(
+    actual_source: str | None,
+    actual_bucket: str | None,
+    query: str | None,
+) -> bool:
+    if query is None:
+        return True
+    q = str(query).replace("\\", "/").strip().strip("/")
+    if not q:
+        return True
+    src_norm = (actual_source or "").replace("\\", "/").strip().strip("/")
+    bkt_norm = (actual_bucket or "").replace("\\", "/").strip().strip("/")
+    return src_norm == q or src_norm.endswith("/" + q) or (bkt_norm != "" and bkt_norm == q)
+
+
+def resolve_topic_asset(*candidates: Path | str) -> Path:
+    """Return the first existing candidate path, or the first candidate as fallback."""
+    if not candidates:
+        raise ValueError("resolve_topic_asset requires at least one candidate path")
+    paths = [Path(c) for c in candidates]
+    for path in paths:
+        if path.exists():
+            return path
+    return paths[0]
+
+
+def iter_station_views(
+    root_dir: Path | str,
+    *,
+    legacy_source: str | None = None,
+    camera_sn: str | None = None,
+    role: str | None = None,
+    include_invalid: bool = False,
+    recursive_legacy: bool = False,
+) -> list[LegacyStationView]:
+    """Enumerate station units from either a migrated topic dir or a legacy folder."""
+    base = Path(root_dir)
+    if (base / "raw" / MANIFEST_FILENAME).is_file():
+        return CaptureStore(base).iter_legacy_stations(
+            legacy_source=legacy_source,
+            camera_sn=camera_sn,
+            role=role,
+            include_invalid=include_invalid,
+        )
+    if not base.is_dir():
+        return []
+    views: list[LegacyStationView] = []
+    if recursive_legacy:
+        dirs = sorted(p for p in base.rglob("*") if p.is_dir())
+    else:
+        dirs = sorted(p for p in base.iterdir() if p.is_dir())
+    for d in dirs:
+        files = {f.name: f for f in sorted(d.iterdir()) if f.is_file()}
+        if not files:
+            continue
+        rel = d.relative_to(base).as_posix()
+        views.append(
+            LegacyStationView(
+                name=rel,
+                legacy_source=None,
+                legacy_bucket=None,
+                capture_id=None,
+                files=files,
+                record=None,
+                station_dir=d,
+            )
+        )
+    return views
+
+
+def resolve_station_view(
+    station_or_topic: Path | str,
+    station_name: str | None = None,
+    *,
+    legacy_source: str | None = None,
+    camera_sn: str | None = None,
+    include_invalid: bool = False,
+) -> LegacyStationView | None:
+    """Resolve one station from either a legacy directory or a migrated topic root."""
+    base = Path(station_or_topic)
+    if (base / "raw" / MANIFEST_FILENAME).is_file():
+        if not station_name:
+            return None
+        target = "." if station_name == "." else _normalize_legacy_rel(station_name)
+        stations = CaptureStore(base).iter_legacy_stations(
+            legacy_source=legacy_source,
+            camera_sn=camera_sn,
+            include_invalid=include_invalid,
+        )
+        matches = [st for st in stations if st.name == target]
+        if not matches and "/" not in target:
+            matches = [st for st in stations if Path(st.name).name == target]
+        return matches[0] if len(matches) == 1 else None
+
+    target_dir = base if not station_name or station_name == "." else base / _normalize_legacy_rel(station_name)
+    if not target_dir.is_dir():
+        return None
+    files = {f.name: f for f in sorted(target_dir.iterdir()) if f.is_file()}
+    return LegacyStationView(
+        name=station_name or target_dir.name,
+        legacy_source=None,
+        legacy_bucket=None,
+        capture_id=None,
+        files=files,
+        record=None,
+        station_dir=target_dir,
+    )
+
 
 def add_capture_store_args(parser: argparse.ArgumentParser) -> None:
     """Attach optional topic-store CLI flags without altering existing flags."""
@@ -1009,6 +1330,7 @@ __all__ = [
     "CaptureAllocation",
     "CaptureStore",
     "LOCK_FILENAME",
+    "LegacyStationView",
     "MANIFEST_FILENAME",
     "NOTES_FILENAME",
     "RefMatch",
@@ -1017,7 +1339,10 @@ __all__ = [
     "VALID_ROLES",
     "add_capture_store_args",
     "format_utc",
+    "iter_station_views",
     "parse_utc",
     "resolve_camera_identity",
+    "resolve_station_view",
+    "resolve_topic_asset",
     "utc_now",
 ]

@@ -3,7 +3,42 @@
   "generated_at_utc": "2026-12-03T04:33:00Z",
   "spec_doc": "docs/calibration/data_layout_spec.md",
   "store_module": "lf_common/capture_store.py",
-  "mode": "read_only_plan",
+  "migration_script": "scripts/maintenance/migrate_to_topic_layout.py",
+  "mode": "applied_and_verified",
+  "execution_receipts": {
+    "workstation_W1_W2": {
+      "status": "completed",
+      "moved_files": 117,
+      "moved_bytes": 21568150,
+      "target_topics": 9,
+      "migration_map": "D:\\BBNC\\_migration_logs\\20261202_workstation_W1_W2_MIGRATION_MAP.json"
+    },
+    "p16gen2_P0": {
+      "status": "completed",
+      "removed_empty_dirs": 2,
+      "staged_verified_tars": 5,
+      "staged_tar_bytes": 13906452480,
+      "staging_dir": "D:\\_trash_staging\\20261202_p16_cache_tars",
+      "migration_map": "D:\\_migration_logs\\20261202_p16gen2_P0_MIGRATION_MAP.json"
+    },
+    "p16gen2_P1_P4": {
+      "status": "completed",
+      "moved_files": 6158,
+      "moved_bytes": 512850331641,
+      "target_topics": 24,
+      "jsonl_manifests": 23,
+      "capture_records": 1716,
+      "event_records": 3,
+      "invalidation_records": 1,
+      "raw_file_refs": 4944,
+      "legacy_stations": 1017,
+      "provisional_mtime_captures": 76,
+      "provisional_mtime_allowed": true,
+      "removed_empty_legacy_date_wrappers": 6,
+      "migration_map": "D:\\_migration_logs\\20261202_p16gen2_P1_P2_P3_P4_MIGRATION_MAP.json"
+    },
+    "deployment_gap": "P16Gen2:C:\\Users\\Thinkpad\\lidar_tools does not yet have lf_common/ or updated scripts/tools/ synced."
+  },
   "frozen_workstation_paths": [
     {
       "path": "runs/calibration",

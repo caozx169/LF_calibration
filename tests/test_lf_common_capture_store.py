@@ -460,3 +460,186 @@ def test_matching_time_ties_and_out_of_order_writes(tmp_path: Path) -> None:
         capture(role, role + "_unknown.tif", t0, camera_sn=None, gain_db=None)
         unknown = capture("data", role + "_target.tif", t0, camera_sn=None, gain_db=None)
         assert store.find_matching_ref(unknown, role) is None
+
+
+def test_legacy_path_index_and_station_views_dual_source(tmp_path: Path) -> None:
+    from lf_common.capture_store import (
+        iter_station_views,
+        resolve_station_view,
+        resolve_topic_asset,
+    )
+
+    topic = tmp_path / "20261130_dual_board2"
+    store = CaptureStore(topic)
+    t0 = _utc(2026, 11, 30, 14, 0)
+
+    # Simulate two merged legacy sources that share station name s001
+    for cam_sn, cam_tag, src, bkt in (
+        ("CFR24070004", "m13", "20261130/board2_m13", "m13_quad"),
+        ("CFR24070002", "m9", "20261130/board2_m9", "m9_quad"),
+    ):
+        alloc = store.allocate_capture("data", camera_sn=cam_sn, parts=[("lf_raw", ".tif"), ("meta", ".json")], captured_at=t0)
+        store.raw_dir.mkdir(parents=True, exist_ok=True)
+        f_tif, f_meta = alloc.paths
+        f_tif.write_bytes(b"TIF-" + cam_tag.encode())
+        f_meta.write_text(json.dumps({"station": "s001", "cam": cam_tag}), encoding="utf-8")
+        # Companion derived array under analysis/<bucket>/s001/
+        ana_mean = store.analysis_dir / bkt / "s001" / "lf_raw_mean_f32.npy"
+        ana_mean.parent.mkdir(parents=True, exist_ok=True)
+        ana_mean.write_bytes(b"NPY-" + cam_tag.encode())
+        store.append_capture(
+            role="data",
+            files=[f_tif.name, f_meta.name],
+            capture_id=alloc.capture_id,
+            seq=alloc.seq,
+            captured_at=t0,
+            camera_sn=cam_sn,
+            extra={
+                "legacy_source": src,
+                "legacy_bucket": bkt,
+                "legacy_files": {
+                    f_tif.name: {"legacy_source": src, "legacy_rel_path": "s001/lf_raw.tif", "size_bytes": 7},
+                    f_meta.name: {"legacy_source": src, "legacy_rel_path": "s001/meta.json", "size_bytes": 30},
+                },
+            },
+        )
+
+    # Filtered index returns clean relative keys including companion derived .npy
+    idx_m13 = store.build_legacy_path_index(legacy_source="20261130/board2_m13")
+    assert set(idx_m13) == {"s001/lf_raw.tif", "s001/meta.json", "s001/lf_raw_mean_f32.npy"}
+    assert idx_m13["s001/lf_raw.tif"].read_bytes() == b"TIF-m13"
+    assert idx_m13["s001/lf_raw_mean_f32.npy"].read_bytes() == b"NPY-m13"
+
+    # Unfiltered index across colliding sources prefixes with legacy_source to avoid clobbering
+    idx_all = store.build_legacy_path_index()
+    assert "20261130/board2_m13/s001/lf_raw.tif" in idx_all
+    assert "20261130/board2_m9/s001/lf_raw.tif" in idx_all
+
+    # iter_station_views works on migrated topic dirs AND legacy folders
+    sts_m9 = iter_station_views(topic, camera_sn="CFR24070002")
+    assert len(sts_m9) == 1
+    assert sts_m9[0].name == "s001"
+    assert sts_m9[0].has("lf_raw.tif") and sts_m9[0].has("lf_raw_mean_f32.npy")
+    assert sts_m9[0].load_meta()["cam"] == "m9"
+    assert len(sts_m9[0].glob("lf_raw*.tif")) == 1
+
+    st_res = resolve_station_view(topic, "s001", legacy_source="m13_quad")
+    assert st_res is not None and st_res.load_meta()["cam"] == "m13"
+    assert resolve_station_view(topic, "s001") is None
+    assert resolve_station_view(topic, "missing/s001", legacy_source="m13_quad") is None
+    with pytest.raises(ValueError):
+        resolve_station_view(tmp_path, "../outside")
+
+    # Legacy folder mode
+    legacy_root = tmp_path / "legacy_sess"
+    (legacy_root / "ST01").mkdir(parents=True)
+    (legacy_root / "ST01" / "lf_raw.tif").write_bytes(b"LEG")
+    (legacy_root / "ST01" / "meta.json").write_text('{"note": "ok"}', encoding="utf-8")
+    leg_views = iter_station_views(legacy_root)
+    assert len(leg_views) == 1 and leg_views[0].name == "ST01" and leg_views[0].load_meta()["note"] == "ok"
+
+    # resolve_topic_asset picks first existing path
+    hit = resolve_topic_asset(tmp_path / "missing.npy", legacy_root / "ST01" / "lf_raw.tif")
+    assert hit == legacy_root / "ST01" / "lf_raw.tif"
+
+
+def test_migrated_tool_consumers_read_topic_layout(tmp_path: Path) -> None:
+    import sys
+
+    tools_dir = Path(__file__).resolve().parents[1] / "scripts" / "tools"
+    if str(tools_dir) not in sys.path:
+        sys.path.insert(0, str(tools_dir))
+
+    import capture_dark_and_leak_check as cdl
+    import extract_100m_radial_esf as esf
+
+    # 1. capture_dark_and_leak_check.find_white_reference on migrated dual white topic
+    w_topic = tmp_path / "20261130_dual_white_matrix"
+    ws = CaptureStore(w_topic)
+    t0 = _utc(2026, 11, 30, 18, 0)
+    for sn, z, f in (("CFR24070004", 33738, 32650), ("CFR24070002", 23900, 32800), ("CFR24070002", 26000, 34000)):
+        al = ws.allocate_capture("white", camera_sn=sn, parts=[("frame_00", ".tiff")], captured_at=t0)
+        ws.raw_dir.mkdir(parents=True, exist_ok=True)
+        al.paths[0].write_bytes(b"W")
+        ws.append_capture(
+            role="white",
+            files=[al.paths[0].name],
+            capture_id=al.capture_id,
+            seq=al.seq,
+            captured_at=t0,
+            camera_sn=sn,
+            zoom_pos=z,
+            focus_pos=f,
+        )
+    picked = cdl.find_white_reference(w_topic, 23910, 32810, camera_sn="CFR24070002")
+    assert picked is not None and "_m9_" in picked.name and picked.is_file()
+    assert cdl.find_white_reference(w_topic, 23910, 32810, camera_sn="MAE26070011") is None
+
+    # 2. extract_100m_radial_esf._resolve_manifest_station remaps legacy 20261127 path to migrated topic dir
+    t_topic = tmp_path / "20261127_m13_4f_100m"
+    ts = CaptureStore(t_topic)
+    al2 = ts.allocate_capture("data", camera_sn="CFR24070004", parts=[("lf_raw", ".tif")], captured_at=t0)
+    ts.raw_dir.mkdir(parents=True, exist_ok=True)
+    al2.paths[0].write_bytes(b"RAW")
+    ts.append_capture(
+        role="data",
+        files=[al2.paths[0].name],
+        capture_id=al2.capture_id,
+        seq=al2.seq,
+        captured_at=t0,
+        camera_sn="CFR24070004",
+        extra={
+            "legacy_source": "20261127/lf_lidar_4f_100m",
+            "legacy_bucket": "lf_lidar_4f_100m",
+            "legacy_files": {
+                al2.paths[0].name: {
+                    "legacy_source": "20261127/lf_lidar_4f_100m",
+                    "legacy_rel_path": "ST01/lf_raw.tif",
+                    "size_bytes": 3,
+                }
+            },
+        },
+    )
+    legacy_manifest_entry = {"id": "ST01", "dir": str(tmp_path / "20261127" / "lf_lidar_4f_100m" / "ST01")}
+    resolved = esf._resolve_manifest_station(legacy_manifest_entry)
+    assert resolved is not None and resolved.has("lf_raw.tif")
+    assert resolved.file("lf_raw.tif").read_bytes() == b"RAW"
+
+
+def test_provisional_timestamp_requires_opt_in_for_time_matching(tmp_path):
+    s = CaptureStore(tmp_path / "topic")
+    hw = dict(camera_sn="CFR24070002", exp_ms=20, gain_db=0, black_level=80, pixel_format="Mono12")
+    target = s.append_capture(role="data", files=["target.tif"], verify_files_exist=False, **hw)
+    ref = s.append_capture(role="dark", files=["dark.tif"], verify_files_exist=False,
+                           extra={"time_uncertain": True}, **hw)
+    assert s.find_matching_ref(target, "dark") is None
+    assert s.find_matching_ref(target, "dark", allow_uncertain_time=True).ref["capture_id"] == ref["capture_id"]
+    s.append_capture(role="dark", files=["verified.tif"], verify_files_exist=False, **hw)
+    assert s.find_matching_ref(dict(target, extra={"time_uncertain": True}), "dark") is None
+
+
+def test_b1_migrated_record_reload_numbering_and_undo(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts/tools"))
+    from b1_9x9_ranging_viewer import B1RangingApp
+
+    store = CaptureStore(tmp_path / "topic")
+    cap = store.append_capture(role="data", files=["frame.tiff"], verify_files_exist=False, extra={
+        "legacy_source": "old/b1", "legacy_bucket": "b1_campaign",
+        "legacy_files": {"frame.tiff": {"legacy_rel_path": "pos_059/lf_00.tiff"}},
+    })
+    folder = store.analysis_dir / "b1_campaign"
+    folder.mkdir(parents=True)
+    history = folder / "records.json"
+    history.write_text('[{"id":"pos_059"}]', encoding="utf-8")
+    app = B1RangingApp.__new__(B1RangingApp)
+    app.out_dir = store.experiment_dir
+    app.records = []
+    app.cap_lock, app.lock = threading.Lock(), threading.Lock()
+    app._load_existing_records()
+    assert app.records == [{"id": "pos_059"}] and app._next_station_id() == "pos_060"
+    assert app.undo_last()["ok"]
+    assert store.iter_captures() == []
+    assert store.iter_captures(include_invalid=True)[0]["capture_id"] == cap["capture_id"]
+    app._load_existing_records()
+    assert app.records == [] and app._next_station_id() == "pos_060"
+    assert json.loads(history.read_text()) == [{"id": "pos_059"}]
