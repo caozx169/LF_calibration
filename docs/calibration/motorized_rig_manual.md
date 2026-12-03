@@ -1,6 +1,6 @@
 # 电动变焦光场系统使用手册与资产索引
 
-返回 [研究大本营](README.md) · 硬件规格底账 [hardware.yaml](registry/hardware.yaml) · 项目约定 [AGENTS.md](../../AGENTS.md) · 错题本 [errata.md](errata.md)
+返回 [研究大本营](README.md) · 硬件规格底账 [hardware.yaml](registry/hardware.yaml) · 项目约定 [AGENTS.md](../../AGENTS.md) · 错题本 [errata.md](errata.md) · [采集目录规范](data_layout_spec.md)
 
 **最后更新**：2026-12-02（新增现役 4040 移动推车空间布局、实体隔断与热流/风道底账 [registry/rig_layout.yaml](registry/rig_layout.yaml) 与工程二视图/实拍拼图；保留 11/30 迁回三楼改装麓邦 `MBB-3030`、换装黄铜小齿轮、双轴自主光学重标与 5 趟满量程耐久验收新限位、长扫前 15 秒锚点复核约定、雷达不绑定 `AM5N` 生命周期边界，以及单按钮白场热漂 Viewer 入口）。本手册收敛 2026-11-18 以来电动变焦光场系统已经跑通的硬件边界、多机目录分工、现实工程约束、资产索引与实验套路；后续加装云台、更换 9×9 机身或定焦镜头时按节刷新。
 
@@ -52,7 +52,7 @@
 | 主机与角色 | 环境与关键路径 | 唯一真源归属 | 同步与使用规则 |
 |---|---|---|---|
 | **本机 Windows 工作站**（研究、代码、文档、复核） | `D:\BBNC\LF_calibration_v2`；Python 为 `conda\envs\soap`（含 OpenCV 5.0；注意无先验平面标定行为与旧 OpenCV 有差异） | **所有控制/采集/分析代码真源**（`scripts/tools/`）、配置快照（`configs/`）、文档与归档报告（`docs/calibration/experiments/`）、轻量标定包与复现证据（`docs/calibration/evidence/`）、CAD 设计（`outputs/`） | 改代码统一在本机改完后单向推到 `P16Gen2`；**临时工作目录 `runs/` 在 `.gitignore` 中不被 Git 跟踪**，定稿的报告与轻量证据统一归档至受 Git 跟踪的 `docs/calibration/experiments/` 与 `docs/calibration/evidence/` |
-| **现场采集与推理机 `P16Gen2`**（`100.114.231.7`，RTX 5000 Ada） | `miniconda3\envs\LFDips_0326`（含 GalaxySDK、PyTorch）；运行目录 `C:\Users\Thinkpad\lidar_tools\` 与 `C:\Users\Thinkpad\zwo_eaf_sdk\`；数据盘 `D:\YYYYMMDD\<session>\` | **原始大体积采集数据**（`130 MB`/帧 `Mono12` TIFF、原始雷达 `.npz`）、**闭源 SDK 与现场硬件绑定**（`EAF_focuser.dll`、`rig_devices.json`）、以及大体积标定平场（如 `white_flat_200mm.npy`、`master_dark_*.npy`） | 不在本机拷大 RAW；`P16Gen2` 上代码作为本机同步副本运行，数据目录下只放数据、`capture_note.txt` 与日志，不再随手新建孤本 `.py`。轻量 JSON、预览/诊断图与 `capture_note.txt` 拉回本机 `runs/` |
+| **现场采集与推理机 `P16Gen2`**（`100.114.231.7`，RTX 5000 Ada） | `miniconda3\envs\LFDips_0326`（含 GalaxySDK、PyTorch）；运行目录 `C:\Users\Thinkpad\lidar_tools\` 与 `C:\Users\Thinkpad\zwo_eaf_sdk\`；历史采集工具使用 `D:\YYYYMMDD\<session>\`；接入新规范的工具写入 `D:\<YYYYMMDD>_<topic>\raw\` | **原始大体积采集数据**（`130 MB`/帧 `Mono12` TIFF、原始雷达 `.npz`）、**闭源 SDK 与现场硬件绑定**（`EAF_focuser.dll`、`rig_devices.json`）、以及大体积标定平场（如 `white_flat_200mm.npy`、`master_dark_*.npy`） | 不在本机拷大 RAW；`P16Gen2` 上代码作为本机同步副本运行，数据目录下只放数据、`capture_note.txt` 与日志，不再随手新建孤本 `.py`。轻量 JSON、预览/诊断图与 `capture_note.txt` 拉回本机 `runs/` |
 | **远程 GPU 训练集群**（`A1003` / `Fit1` / `Fit2` / `worker49` / `Ubuntu`） | 各服务器训练目录 | 神经网络训练、微调与多 ckpt 评测 | 通过打包后的轻量评测包（如 `P16Gen2:D:\20261125\eval_pack_a1003`）交互，不直接传原始 65MP TIFF |
 
 **四条现场运维提醒（2026-11-27 实测）**：

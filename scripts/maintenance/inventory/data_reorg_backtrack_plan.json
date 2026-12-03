@@ -1,0 +1,484 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-03T04:33:00Z",
+  "spec_doc": "docs/calibration/data_layout_spec.md",
+  "store_module": "lf_common/capture_store.py",
+  "mode": "read_only_plan",
+  "frozen_workstation_paths": [
+    {
+      "path": "runs/calibration",
+      "reason": "Contains 73 Registry V2 JSON/CSV source files (40.1 MiB)"
+    },
+    {
+      "path": "runs/mer3_7x7_20261012_center_validation",
+      "reason": "Contains 1 Registry V2 JSON source file"
+    },
+    {
+      "path": "runs/mars65_20261015_apertures",
+      "reason": "ER-16 protected unique CFR24070002 9x9 F2.8-F16 white raw archive"
+    }
+  ],
+  "workstation_batches": [
+    {
+      "batch_id": "W1",
+      "risk": "keep_in_place",
+      "summary": "Candidate topic IDs only. All 13 source directories are listed in ACTIVE_KEEP_IN_PLACE_DIRS.",
+      "mappings": [
+        {
+          "sources": [
+            "runs/20261130_white_matrix_9x8",
+            "runs/20261130_white_matrix_9x8_9x9"
+          ],
+          "target": "runs/20261130_dual_white_matrix",
+          "prefix_map": {
+            "runs/20261130_white_matrix_9x8": "m13_",
+            "runs/20261130_white_matrix_9x8_9x9": "m9_"
+          }
+        },
+        {
+          "sources": [
+            "runs/20261130_board2_quad_30m",
+            "runs/20261130_board2_quad_30m_9x9",
+            "runs/20261130_board2_fov_lidar_30m",
+            "runs/20261130_board2_fov_lidar_30m_9x9"
+          ],
+          "target": "runs/20261130_dual_board2",
+          "prefix_map": {
+            "runs/20261130_board2_quad_30m": "m13_quad_",
+            "runs/20261130_board2_quad_30m_9x9": "m9_quad_",
+            "runs/20261130_board2_fov_lidar_30m": "m13_fov_",
+            "runs/20261130_board2_fov_lidar_30m_9x9": "m9_fov_"
+          }
+        },
+        {
+          "sources": [
+            "runs/20261130_board3_main_30m",
+            "runs/20261130_board3_main_30m_9x9",
+            "runs/20261130_board3_rot90_30m",
+            "runs/20261130_board3_rot90_30m_9x9"
+          ],
+          "target": "runs/20261130_dual_board3",
+          "prefix_map": {
+            "runs/20261130_board3_main_30m": "m13_main_",
+            "runs/20261130_board3_main_30m_9x9": "m9_main_",
+            "runs/20261130_board3_rot90_30m": "m13_rot90_",
+            "runs/20261130_board3_rot90_30m_9x9": "m9_rot90_"
+          }
+        },
+        {
+          "sources": [
+            "runs/20261130_corridor_range_45m",
+            "runs/20261130_corridor_range_45m_9x9"
+          ],
+          "target": "runs/20261130_dual_corridor45m",
+          "prefix_map": {
+            "runs/20261130_corridor_range_45m": "m13_",
+            "runs/20261130_corridor_range_45m_9x9": "m9_"
+          }
+        },
+        {
+          "sources": [
+            "runs/20261130_9x9_qa"
+          ],
+          "target": "runs/20261130_m9_bringup_qa",
+          "prefix_map": {}
+        }
+      ],
+      "references": [
+        "scripts/maintenance/reorganize_local_data.py"
+      ]
+    },
+    {
+      "batch_id": "W2",
+      "risk": "keep_in_place",
+      "summary": "Candidate topic IDs only. All 4 source directories are listed in ACTIVE_KEEP_IN_PLACE_DIRS.",
+      "mappings": [
+        {
+          "sources": [
+            "runs/20261201_4f_9x9_b1"
+          ],
+          "target": "runs/20261201_m9_4f_100m_b1"
+        },
+        {
+          "sources": [
+            "runs/20261201_pupil_white_9x9"
+          ],
+          "target": "runs/20261201_m9_pupil_white"
+        },
+        {
+          "sources": [
+            "runs/20261202_expA_rgb_white_9x9"
+          ],
+          "target": "runs/20261202_m9_rgb_white"
+        },
+        {
+          "sources": [
+            "runs/20261202_expB_pupil_edge_9x9"
+          ],
+          "target": "runs/20261202_m9_pupil_edge"
+        }
+      ],
+      "references": [
+        "scripts/maintenance/reorganize_local_data.py",
+        "runs/20261202_expAB_9x9_analysis/build_evidence_package.py"
+      ]
+    }
+  ],
+  "p16gen2_batches": [
+    {
+      "batch_id": "P0",
+      "risk": "low",
+      "summary": "Remove 0-byte Viewer restart empty shell and inspect/verify redundant 11/30 .tar caches",
+      "actions": [
+        {
+          "path": "D:/20261201/pupil_white_9x9_20261201_165352_CFR24070002",
+          "action": "CANDIDATE_IF_STILL_EMPTY",
+          "bytes": 0,
+          "files": 0
+        },
+        {
+          "path": "D:/20261130_cache/*.tar",
+          "action": "OPTIONAL_STAGE_AFTER_SHA256",
+          "files": 5,
+          "approx_gib": 12.95,
+          "requires": "Compare every tar member name, length and SHA-256 to its extracted counterpart; archive hash alone is insufficient."
+        },
+        {
+          "path": "D:/数据2",
+          "action": "INSPECT_ONLY_PENDING_SCOPE",
+          "observed_entries": 0
+        }
+      ]
+    },
+    {
+      "batch_id": "P1",
+      "risk": "medium",
+      "summary": "Consolidate 2026-11-30 dual-camera 13 subdirs (177.83 GiB) into 5 topic dirs + captures.jsonl",
+      "script_defaults_to_update": [
+        "scripts/tools/capture_dark_and_leak_check.py",
+        "scripts/tools/extract_20261130_lossless_cache.py",
+        "scripts/tools/capture_board_scan.py",
+        "scripts/tools/capture_fov_lidar.py",
+        "scripts/tools/capture_white_matrix.py",
+        "scripts/tools/fov_lidar_viewer.py"
+      ],
+      "mappings": [
+        {
+          "sources": [
+            "D:/20261130/white_matrix_9x8_20261130_214941_CFR24070004",
+            "D:/20261130/white_matrix_9x8_9x9_20261201_020216_CFR24070002"
+          ],
+          "target": "D:/20261130_dual_white_matrix",
+          "approx_gib": 58.96
+        },
+        {
+          "sources": [
+            "D:/20261130/board2_quad_30m_20261130_224530_CFR24070004",
+            "D:/20261130/board2_quad_9x9_30m_20261201_023121_CFR24070002",
+            "D:/20261130/board2_fov_lidar_30m_20261130_230818_CFR24070004",
+            "D:/20261130/board2_fov_lidar_30m_9x9_20261201_CFR24070002"
+          ],
+          "target": "D:/20261130_dual_board2",
+          "approx_gib": 36.23
+        },
+        {
+          "sources": [
+            "D:/20261130/board3_main_30m_20261130_222829_CFR24070004",
+            "D:/20261130/board3_main_9x9_30m_20261201_022224_CFR24070002",
+            "D:/20261130/board3_rot90_30m_20261130_224007_CFR24070004",
+            "D:/20261130/board3_rot90_9x9_30m_20261201_021810_CFR24070002"
+          ],
+          "target": "D:/20261130_dual_board3",
+          "approx_gib": 49.7
+        },
+        {
+          "sources": [
+            "D:/20261130/corridor_range_45m_20261201_000615_CFR24070004",
+            "D:/20261130/corridor_range_45m_9x9_20261201_CFR24070002"
+          ],
+          "target": "D:/20261130_dual_corridor45m",
+          "approx_gib": 32.94
+        },
+        {
+          "sources": [
+            "D:/20261130/white_thermal_30m_20261130_194504_CFR24070004"
+          ],
+          "target": "D:/20261130_m13_white_thermal",
+          "approx_gib": 0
+        }
+      ],
+      "embedded_refs": [
+        "docs/calibration/evidence/20261201_9x9_dark_pupil_unified/dark_summary_bare.json",
+        "docs/calibration/evidence/20261201_9x9_dark_pupil_unified/dark_summary_covered.json"
+      ],
+      "loose_files": [
+        "D:/20261130/qa_9x9_b2_preview.jpg",
+        "D:/20261130/qa_9x9_b3_main_preview.jpg",
+        "D:/20261130/qa_9x9_b3_preview.jpg",
+        "D:/20261130/qa_raw_bbox_scout.jpg"
+      ],
+      "mapping_rules": [
+        "Join scan_summary.json to each source directory and full station name; preserve anchor labels and frame order.",
+        "For nested pos_*/s*, lidar_points.npz and station_meta.json belong to the outer position. Link child focus bursts to the shared position; do not duplicate the lidar payload or assert simultaneity."
+      ]
+    },
+    {
+      "batch_id": "P2",
+      "risk": "medium",
+      "summary": "Consolidate 2026-12-01/02 9x9 dirs (137.58 GiB) into 7 topic dirs + captures.jsonl",
+      "script_defaults_to_update": [
+        "scripts/tools/b1_9x9_ranging_viewer.py",
+        "scripts/tools/fit_b1_9x9_calib.py",
+        "scripts/tools/lf_turbulence_viewer.py",
+        "scripts/tools/lf_fast_station_viewer.py",
+        "scripts/tools/rgb_pupil_viewer.py",
+        "scripts/tools/capture_dark_and_leak_check.py",
+        "scripts/tools/pupil_cards_viewer.py"
+      ],
+      "mappings": [
+        {
+          "sources": [
+            "D:/20261201/dark_9x9_pla_cap_20261201_155755_CFR24070002",
+            "D:/20261201/dark_9x9_pla_cap_covered_20261201_162407_CFR24070002"
+          ],
+          "target": "D:/20261201_m9_dark_pla_cap",
+          "approx_gib": 20.47
+        },
+        {
+          "sources": [
+            "D:/20261201/pupil_white_9x9_20261201_170003_CFR24070002",
+            "D:/20261201/_white_probe"
+          ],
+          "target": "D:/20261201_m9_pupil_white",
+          "approx_gib": 9.38
+        },
+        {
+          "sources": [
+            "D:/20261201/b1_9x9_4f_campaign",
+            "D:/20261201/_4f_bringup"
+          ],
+          "target": "D:/20261201_m9_4f_100m_b1",
+          "approx_gib": 22.48
+        },
+        {
+          "sources": [
+            "D:/20261202/expA_rgb_white_9x9_20261202_135916_CFR24070002"
+          ],
+          "target": "D:/20261202_m9_rgb_white",
+          "approx_gib": 16.08
+        },
+        {
+          "sources": [
+            "D:/20261202/expB_pupil_edge_9x9"
+          ],
+          "target": "D:/20261202_m9_pupil_edge",
+          "approx_gib": 19.74
+        },
+        {
+          "sources": [
+            "D:/20261202/4f_fast_sweep"
+          ],
+          "target": "D:/20261202_m9_4f_fast_sweep",
+          "approx_gib": 30.95
+        },
+        {
+          "sources": [
+            "D:/20261202/turbulence_obs"
+          ],
+          "target": "D:/20261202_m9_turbulence",
+          "approx_gib": 17.89
+        }
+      ],
+      "embedded_refs": [
+        "docs/calibration/evidence/20261201_9x9_dark_pupil_unified/dark_summary_bare.json",
+        "docs/calibration/evidence/20261201_9x9_dark_pupil_unified/dark_summary_covered.json",
+        "docs/calibration/evidence/20261202_9x9_4f_roundtrip_drift_and_estimators/calib_9x9_b1_frozen.json",
+        "docs/calibration/experiments/20261202_9x9_rgb_and_masked_edge_mechanisms.md"
+      ],
+      "ancillary_sources": [
+        "D:/20261201/_live_probe.jpg",
+        "D:/20261201/_viewer_live_verify.jpg",
+        "D:/20261201/_cache_for_local_9x9",
+        "D:/20261202/cache_expAB_9x9"
+      ],
+      "mapping_rules": [
+        "Separate analysis/bare and analysis/covered, including masters, notes, summaries and QA. Preserve start/end and exposure within each block; frozen B1 calibration resolves bare masters.",
+        "Resolve dark_summary file paths relative to their original session_dir. Preserve per-file source paths and anchors for records.json, measurements.csv, white_paired and invalidated stations."
+      ]
+    },
+    {
+      "batch_id": "P3",
+      "risk": "high_hardcoded_refs",
+      "summary": "Untangle 11/26 out of 20261125, merge 11/25 calib & 11/27 4F 100m (142.36 GiB); requires updating 7+ script default paths",
+      "script_defaults_to_update": [
+        "scripts/tools/analyze_focus_zoom_scan_mp.py",
+        "scripts/tools/diagnose_13x13_crosstalk.py",
+        "scripts/tools/eval_4f_100m.py",
+        "scripts/tools/extract_100m_radial_esf.py",
+        "scripts/tools/extract_100m_raw_roi_cache.py",
+        "scripts/tools/lf_lidar_viewer.py",
+        "docs/calibration/evidence/20261126_circle_lidar/benchmark_nonneural_p16.py",
+        "scripts/tools/extract_20261130_lossless_cache.py",
+        "scripts/tools/lf_turbulence_viewer.py",
+        "docs/calibration/evidence/20261125_motorized_200mm_calib/run_stage34_calib.py",
+        "docs/calibration/evidence/20261125_motorized_200mm_calib/run_final75_bow_calib.py"
+      ],
+      "mappings": [
+        {
+          "sources": [
+            "D:/20261125/lf_lidar_circle_20261126",
+            "D:/20261125/lf_lidar_circle_20261126_analysis",
+            "D:/20261125/lf_lidar_circle_20261126_crosstalk13x13",
+            "D:/20261125/lf_lidar_circle_20261126_eval_v2",
+            "D:/20261125/lidar_target_ab"
+          ],
+          "target": "D:/20261126_m13_circle_lidar",
+          "approx_gib": 3.96
+        },
+        {
+          "sources": [
+            "D:/20261125/checker",
+            "D:/20261125/calib_200mm_cross5x5",
+            "D:/20261125/eval_pack_a1003",
+            "D:/20261125_70_200_mono12"
+          ],
+          "target": "D:/20261125_m13_200mm_calib",
+          "approx_gib": 49.35
+        },
+        {
+          "sources": [
+            "D:/20261127/lf_lidar_4f_100m",
+            "D:/20261127/lf_lidar_4f_100m_audit",
+            "D:/20261127/lf_lidar_4f_100m_eval",
+            "D:/20261127/lf_lidar_4f_focus_32560",
+            "D:/20261127/lf_lidar_4f_focus_32560_eval",
+            "D:/20261127/lf_lidar_4f_focus_test",
+            "D:/20261127/lf_lidar_4f_focus_test_eval",
+            "D:/20261127/remount_check"
+          ],
+          "target": "D:/20261127_m13_4f_100m",
+          "approx_gib": 46.16
+        },
+        {
+          "sources": [
+            "D:/20261127/focus_zoom_scan_30m"
+          ],
+          "target": "D:/20261127_m13_focus_zoom_30m",
+          "approx_gib": 42.88
+        }
+      ],
+      "embedded_refs": [
+        "docs/calibration/motorized_rig_manual.md",
+        "docs/calibration/experiments/20261126_circle_lidar_extrinsic_and_depth.md",
+        "docs/calibration/experiments/20261127_focus_zoom_scan_30m.md",
+        "docs/calibration/evidence/20261126_circle_lidar/crosstalk_13x13_report.json",
+        "docs/calibration/evidence/20261127_4f_3focus_100m/full_eval_4f_20261127.json",
+        "docs/calibration/evidence/20261125_motorized_200mm_calib/capture_notes/checker_capture_note.txt"
+      ],
+      "excluded": [
+        "D:/20261125/eval_pack_a1003_build.py"
+      ],
+      "mapping_rules": [
+        "Key stations by source directory and full station name; join meta.json, session_manifest.jsonl, audit/eval labels and undo records before assigning seq. A log-only station has no raw capture. Preserve measured time separately from request time."
+      ]
+    },
+    {
+      "batch_id": "P4",
+      "risk": "optional_legacy",
+      "summary": "Optional Oct-Nov legacy MER3 and ER-16 M9 raw renaming on P16Gen2",
+      "mappings": [
+        {
+          "sources": [
+            "D:/20261015",
+            "D:/20261015_2"
+          ],
+          "target": "D:/20261015_mer3_checker_and_foam",
+          "approx_gib": 1.19
+        },
+        {
+          "sources": [
+            "D:/20261015_1"
+          ],
+          "target": "D:/20261015_m9_apertures_er16",
+          "approx_gib": 3.05
+        },
+        {
+          "sources": [
+            "D:/20261012"
+          ],
+          "target": "D:/20261012_mer3_raw",
+          "approx_gib": 0.66
+        },
+        {
+          "sources": [
+            "D:/20261012-1"
+          ],
+          "target": "D:/20261012_bmp_capture",
+          "approx_gib": 5.48
+        },
+        {
+          "sources": [
+            "D:/MER3_white_timeseries"
+          ],
+          "target": "D:/20261116_mer3_white_timeseries",
+          "approx_gib": 6.33
+        },
+        {
+          "sources": [
+            "D:/20261116"
+          ],
+          "target": "D:/20261116_mer3_apertures",
+          "approx_gib": 2.38
+        },
+        {
+          "sources": [
+            "D:/20261110"
+          ],
+          "target": "D:/20261110_mer3_raw",
+          "approx_gib": 0.43
+        },
+        {
+          "sources": [
+            "D:/20261117"
+          ],
+          "target": "D:/20261117_mer3_raw",
+          "approx_gib": 0.34
+        }
+      ],
+      "script_defaults_to_update": [
+        "scripts/tools/start_mer3_white_timeseries.ps1"
+      ],
+      "embedded_refs": [
+        "docs/calibration/registry/datasets.yaml",
+        "docs/calibration/changelog.md",
+        "docs/calibration/evidence/mars65_20261015_apertures/aperture_analysis.json",
+        "docs/calibration/experiments/20261012_mer3_7x7_checkerboard_batch.md",
+        "docs/calibration/experiments/20261012_mer3_aperture_sweep.md",
+        "docs/calibration/experiments/20261012_mer3_pupil_mask_sweep.md",
+        "docs/calibration/experiments/20261015_aperture_centers_e48.md",
+        "docs/calibration/experiments/20261015_mars65_aperture_white.md",
+        "docs/calibration/experiments/20261015_mer3_foam_and_batch2.md",
+        "docs/calibration/experiments/20261015_mer3_mla_surface.md",
+        "docs/calibration/experiments/20261015_mer3_stopped_checkerboards.md",
+        "docs/calibration/experiments/20261110_mer3_checkerboard_disparity.md",
+        "docs/calibration/experiments/20261116_mer3_aperture_series.md"
+      ]
+    }
+  ],
+  "p16_readonly_inventory": {
+    "scope": "mappings.sources only; count duplicate basenames case-insensitively within each proposed target, then sum by batch",
+    "missing_sources": [],
+    "existing_targets": [],
+    "batches": {
+      "P1": {"source_dirs": 13, "files": 1613, "duplicate_basename_groups": 45},
+      "P2": {"source_dirs": 10, "files": 1468, "duplicate_basename_groups": 117},
+      "P3": {"source_dirs": 18, "files": 2250, "duplicate_basename_groups": 46},
+      "P4": {"source_dirs": 9, "files": 813, "duplicate_basename_groups": 6}
+    }
+  },
+  "per_file_preflight": [
+    "Use source host, source root and complete relative path as identity, including original sidecars and notes. Record old/new file pairs for each multi-file capture.",
+    "Resolve referenced paths against their original bases, retain provenance, compare case-insensitive target names against each other and existing files, and validate consumers before any migration.",
+    "Preserve unknown hardware as null. For missing or ambiguous capture time, retain source evidence pending resolution; never substitute migration time."
+  ]
+}
