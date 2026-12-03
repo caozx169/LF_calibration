@@ -27,6 +27,7 @@ if not (_HERE / "lf_common").is_dir():
         sys.path.insert(0, str(_REPO))
 
 import b1_9x9_core as core  # noqa: E402
+from lf_common.capture_store import resolve_topic_asset  # noqa: E402
 from lf_common.io import write_json_atomic  # noqa: E402
 
 
@@ -50,7 +51,11 @@ def main() -> None:
     args = ap.parse_args()
 
     sdir = pathlib.Path(args.session_dir)
-    recs = json.loads((sdir / "records.json").read_text(encoding="utf-8"))
+    recs_path = resolve_topic_asset(
+        sdir / "records.json",
+        sdir / "analysis" / "b1_campaign" / "records.json",
+    )
+    recs = json.loads(recs_path.read_text(encoding="utf-8"))
     by_id = {r["id"]: r for r in recs}
 
     horiz_set = {s.strip() for s in args.horiz_ids.split(",") if s.strip()}
@@ -175,8 +180,28 @@ def main() -> None:
 
     # Collect optical asset paths from last calibration record / session
     ref_r = c_recs[-1]
-    w_path = sdir / "white_paired" / "white_net_f32.npy"
-    c_path = sdir / "white_paired" / "mla_centers_refined.npy"
+    w_path = resolve_topic_asset(
+        sdir / "white_paired" / "white_net_f32.npy",
+        sdir / "analysis" / "refs" / "white_net_f32.npy",
+    )
+    c_path = resolve_topic_asset(
+        sdir / "white_paired" / "mla_centers_refined.npy",
+        sdir / "analysis" / "refs" / "mla_centers_refined.npy",
+    )
+    default_centers_fallback = resolve_topic_asset(
+        sdir / "analysis" / "refs" / "mla_centers_9x9_20261201.npy",
+        r"D:\20261201_m9_4f_100m_b1\analysis\refs\mla_centers_9x9_20261201.npy",
+        r"D:\20261201\_4f_bringup\mla_centers_9x9_20261201.npy",
+    )
+    default_dark_fallback = resolve_topic_asset(
+        r"D:\20261201_m9_dark_pla_cap\analysis\bare\masters",
+        r"D:\20261201\dark_9x9_pla_cap_20261201_155755_CFR24070002\masters",
+    )
+    raw_dark_src = ref_r.get("dark_src")
+    if isinstance(raw_dark_src, str) and pathlib.Path(raw_dark_src).exists():
+        resolved_dark = raw_dark_src
+    else:
+        resolved_dark = str(default_dark_fallback)
     calib_obj = {
         "created_at": datetime.datetime.now().isoformat(timespec="seconds"),
         "camera_sn": "CFR24070002",
@@ -185,8 +210,8 @@ def main() -> None:
         "exp_ms": int(ref_r.get("exp_ms", 30)),
         "black_level": 80.0,
         "gain_db": 0.0,
-        "centers_path": str(c_path) if c_path.is_file() else str(pathlib.Path(r"D:\20261201\_4f_bringup\mla_centers_9x9_20261201.npy")),
-        "dark_path": str(ref_r.get("dark_src", r"D:\20261201\dark_9x9_pla_cap_20261201_155755_CFR24070002\masters")),
+        "centers_path": str(c_path) if c_path.is_file() else str(default_centers_fallback),
+        "dark_path": resolved_dark,
         "white_path": str(w_path) if w_path.is_file() else str(ref_r.get("white_src", "")),
         "estimator": best_est,
         "model_type": chosen["model_type"],
@@ -206,7 +231,12 @@ def main() -> None:
         "all_estimators_lodo": fits,
     }
 
-    out_path = pathlib.Path(args.out) if args.out else (sdir / "calib_9x9_b1_frozen.json")
+    if args.out:
+        out_path = pathlib.Path(args.out)
+    elif (sdir / "analysis" / "b1_campaign").is_dir():
+        out_path = sdir / "analysis" / "b1_campaign" / "calib_9x9_b1_frozen.json"
+    else:
+        out_path = sdir / "calib_9x9_b1_frozen.json"
     write_json_atomic(out_path, calib_obj, allow_nan=True)
     print(f"\nFROZEN CALIB SAVED: {out_path} (estimator={best_est}, LODO_RMSE={chosen['lodo_rmse_m']:.3f} m)")
 

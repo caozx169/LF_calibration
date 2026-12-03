@@ -25,6 +25,7 @@ import math
 import os
 import pathlib
 import shutil
+import sys
 import tarfile
 import time
 from typing import Any
@@ -38,11 +39,27 @@ import numpy as np
 
 cv2.setNumThreads(1)
 
+_SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+if not (_SCRIPT_DIR / "lf_common").is_dir():
+    _REPO = _SCRIPT_DIR.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+from lf_common.capture_store import LegacyStationView, iter_station_views, resolve_topic_asset
+
 RAW_H = 7000
 RAW_W = 9344
+TOPIC_ROOT = pathlib.Path("D:\\")
 DATA_ROOT = pathlib.Path(r"D:\20261130")
-CENTERS_13_1125 = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-DARK_DIR_1125 = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters")
+CENTERS_13_1125 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+    r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+)
+DARK_DIR_1125 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters",
+    r"D:\20261125_70_200_mono12\dark\masters",
+)
 
 SESSIONS = {
     "13x13": {
@@ -56,6 +73,14 @@ SESSIONS = {
         "board2_quad": DATA_ROOT / "board2_quad_30m_20261130_224530_CFR24070004",
         "board2_fov_lidar": DATA_ROOT / "board2_fov_lidar_30m_20261130_230818_CFR24070004",
         "corridor_range_45m": DATA_ROOT / "corridor_range_45m_20261201_000615_CFR24070004",
+        "topics": {
+            "white_matrix": (TOPIC_ROOT / "20261130_dual_white_matrix", "20261130/white_matrix_9x8_20261130_214941_CFR24070004", "m13"),
+            "board3_main": (TOPIC_ROOT / "20261130_dual_board3", "20261130/board3_main_30m_20261130_222829_CFR24070004", "m13_main"),
+            "board3_rot90": (TOPIC_ROOT / "20261130_dual_board3", "20261130/board3_rot90_30m_20261130_224007_CFR24070004", "m13_rot90"),
+            "board2_quad": (TOPIC_ROOT / "20261130_dual_board2", "20261130/board2_quad_30m_20261130_224530_CFR24070004", "m13_quad"),
+            "board2_fov_lidar": (TOPIC_ROOT / "20261130_dual_board2", "20261130/board2_fov_lidar_30m_20261130_230818_CFR24070004", "m13_fov"),
+            "corridor_range_45m": (TOPIC_ROOT / "20261130_dual_corridor45m", "20261130/corridor_range_45m_20261201_000615_CFR24070004", "m13"),
+        },
         "boxes": {
             "onaxis_union": [2000, 4800, 3300, 6100],
             "board3_200": [2000, 4800, 3300, 6100],
@@ -80,6 +105,14 @@ SESSIONS = {
         "board2_quad": DATA_ROOT / "board2_quad_9x9_30m_20261201_023121_CFR24070002",
         "board2_fov_lidar": DATA_ROOT / "board2_fov_lidar_30m_9x9_20261201_CFR24070002",
         "corridor_range_45m": DATA_ROOT / "corridor_range_45m_9x9_20261201_CFR24070002",
+        "topics": {
+            "white_matrix": (TOPIC_ROOT / "20261130_dual_white_matrix", "20261130/white_matrix_9x8_9x9_20261201_020216_CFR24070002", "m9"),
+            "board3_main": (TOPIC_ROOT / "20261130_dual_board3", "20261130/board3_main_9x9_30m_20261201_022224_CFR24070002", "m9_main"),
+            "board3_rot90": (TOPIC_ROOT / "20261130_dual_board3", "20261130/board3_rot90_9x9_30m_20261201_021810_CFR24070002", "m9_rot90"),
+            "board2_quad": (TOPIC_ROOT / "20261130_dual_board2", "20261130/board2_quad_9x9_30m_20261201_023121_CFR24070002", "m9_quad"),
+            "board2_fov_lidar": (TOPIC_ROOT / "20261130_dual_board2", "20261130/board2_fov_lidar_30m_9x9_20261201_CFR24070002", "m9_fov"),
+            "corridor_range_45m": (TOPIC_ROOT / "20261130_dual_corridor45m", "20261130/corridor_range_45m_9x9_20261201_CFR24070002", "m9"),
+        },
         "boxes": {
             "onaxis_union": [2500, 5600, 3300, 6100],
             "board3_200": [2800, 5500, 3400, 6000],
@@ -96,13 +129,31 @@ SESSIONS = {
 }
 
 
+def _iter_session_stations(cfg: dict[str, Any], skey: str, *, recursive_legacy: bool = False) -> list[LegacyStationView]:
+    topic_dir, leg_src, _ = cfg["topics"][skey]
+    if (topic_dir / "raw" / "captures.jsonl").is_file():
+        return iter_station_views(topic_dir, legacy_source=leg_src, camera_sn=cfg["sn"])
+    return iter_station_views(cfg[skey], recursive_legacy=recursive_legacy)
+
+
+def _session_analysis_dir(cfg: dict[str, Any], skey: str) -> pathlib.Path:
+    topic_dir, _, bucket = cfg["topics"][skey]
+    cand = topic_dir / "analysis" / bucket
+    if cand.is_dir():
+        return cand
+    return cfg[skey]
+
+
 # ----------------------------------------------------------------------------------------------------
 # Core lattice & white-field measurement (pure measurement, zero interpretation)
 # ----------------------------------------------------------------------------------------------------
-def load_burst_stats(st_dir: pathlib.Path, box: list[int] | None = None) -> dict[str, Any]:
-    files = sorted(st_dir.glob("frame_*.tiff"))
+def load_burst_stats(st_dir_or_files: pathlib.Path | list[pathlib.Path | str], box: list[int] | None = None) -> dict[str, Any]:
+    if isinstance(st_dir_or_files, (list, tuple)):
+        files = [pathlib.Path(p) for p in st_dir_or_files]
+    else:
+        files = sorted(pathlib.Path(st_dir_or_files).glob("frame_*.tiff"))
     if not files:
-        raise FileNotFoundError(f"No frame_*.tiff in {st_dir}")
+        raise FileNotFoundError(f"No frame_*.tiff in {st_dir_or_files}")
     n = len(files)
     frames = []
     for f in files:
@@ -356,11 +407,12 @@ def calibrate_9x9_centers_from_white(white_f32: np.ndarray) -> tuple[np.ndarray,
 
 
 def measure_white_station_atlas(
-    st_dir: pathlib.Path,
+    st_dir: pathlib.Path | list[pathlib.Path | str],
     centers_yx: np.ndarray,
     mla_n: int,
     flip180: bool,
     dark_pedestal: float | np.ndarray | None = None,
+    station_name: str | None = None,
 ) -> dict[str, Any]:
     """Measure complete zero-interpretation white-field atlas for one station (7x9 micro-images + 11x15 views + FFT + PTC).
 
@@ -476,7 +528,7 @@ def measure_white_station_atlas(
     macro_vignette = (macro_acc / float(mla_n * mla_n)).astype(np.float16)
 
     return {
-        "station": st_dir.name,
+        "station": station_name or (st_dir.name if isinstance(st_dir, pathlib.Path) else ""),
         "n_frames": burst["n_frames"],
         "n_sat_4095_any": int((burst["sat_4095_cnt"] > 0).sum()),
         "n_sat_4090_any": int((burst["sat_4090_cnt"] > 0).sum()),
@@ -512,10 +564,18 @@ def _parse_dark_spec(dark_spec: str | float | None) -> float | np.ndarray | None
 
 
 def _white_worker(args_tuple):
-    st_dir_str, centers_path_str, mla_n, flip180, out_npz_str, dark_spec = args_tuple
+    st_spec, station_name, centers_path_str, mla_n, flip180, out_npz_str, dark_spec = args_tuple
     centers_yx = np.load(centers_path_str)
     dark_pedestal = _parse_dark_spec(dark_spec)
-    res = measure_white_station_atlas(pathlib.Path(st_dir_str), centers_yx, mla_n, flip180, dark_pedestal=dark_pedestal)
+    st_input = st_spec if isinstance(st_spec, (list, tuple)) else pathlib.Path(st_spec)
+    res = measure_white_station_atlas(
+        st_input,
+        centers_yx,
+        mla_n,
+        flip180,
+        dark_pedestal=dark_pedestal,
+        station_name=station_name,
+    )
     np.savez_compressed(
         out_npz_str,
         micro_grid=res["micro_grid"],
@@ -533,11 +593,11 @@ def _white_worker(args_tuple):
 
 
 def _roi_worker(task: dict[str, Any]) -> dict[str, Any]:
-    st_dir = pathlib.Path(task["src_dir"])
+    src = task["frame_files"] if "frame_files" in task else pathlib.Path(task["src_dir"])
     box = task["raw_box_yx"]
     out_path = pathlib.Path(task["out_npz"])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    b = load_burst_stats(st_dir, box=box)
+    b = load_burst_stats(src, box=box)
     np.savez_compressed(
         out_path,
         raw_sum_u16=b["raw_sum_u16"],
@@ -582,9 +642,11 @@ def run_chunk1(
     for cam_key, cfg in SESSIONS.items():
         cam_dir = c1 / cam_key
         cam_dir.mkdir(parents=True, exist_ok=True)
-        wroot = cfg["white_matrix"]
-        ref_dir = wroot / cfg["ref_white_station"]
-        ref_b = load_burst_stats(ref_dir)
+        white_stations = [st for st in _iter_session_stations(cfg, "white_matrix") if st.glob("frame_*.tiff")]
+        ref_st = next((st for st in white_stations if st.name == cfg["ref_white_station"]), None)
+        if ref_st is None:
+            raise FileNotFoundError(f"Missing ref_white_station {cfg['ref_white_station']} for {cam_key}")
+        ref_b = load_burst_stats(ref_st.glob("frame_*.tiff"))
         if cam_key == "13x13":
             c13 = np.load(CENTERS_13_1125).astype(np.float32)
             centers_path = cam_dir / "mla_centers_13x13_20261130.npy"
@@ -608,11 +670,10 @@ def run_chunk1(
         # Process ALL 74 white-field stations in parallel
         w_out = cam_dir / "white_atlas"
         w_out.mkdir(parents=True, exist_ok=True)
-        st_dirs = sorted(p for p in wroot.iterdir() if p.is_dir())
         cam_dark_spec = dark_specs.get(cam_key)
         tasks = [
-            (str(sd), str(centers_path), cfg["mla_n"], cfg["flip180"], str(w_out / f"{sd.name}.npz"), cam_dark_spec)
-            for sd in st_dirs
+            ([str(p) for p in st.glob("frame_*.tiff")], st.name, str(centers_path), cfg["mla_n"], cfg["flip180"], str(w_out / f"{st.name}.npz"), cam_dark_spec)
+            for st in sorted(white_stations, key=lambda x: x.name)
         ]
         print(f"[{cam_key}] Extracting white-field atlas for {len(tasks)} stations (workers={workers})...", flush=True)
         st_metas = []
@@ -629,22 +690,24 @@ def run_chunk1(
         lidar_dir = cam_dir / "lidar"
         lidar_dir.mkdir(parents=True, exist_ok=True)
         for skey in ("white_matrix", "board3_main", "board3_rot90", "board2_quad", "board2_fov_lidar", "corridor_range_45m"):
-            sdir = cfg[skey]
+            sdir_ana = _session_analysis_dir(cfg, skey)
             dst_s = meta_dir / skey
             dst_s.mkdir(parents=True, exist_ok=True)
             for fn in ("capture_note.txt", "scan_summary.json", "white_matrix_summary.json", "fov_lidar_summary.json"):
-                fp = sdir / fn
+                fp = sdir_ana / fn
                 if fp.exists():
                     shutil.copy2(fp, dst_s / fn)
             # Copy LiDAR npz & RGB if present
-            for npz in sorted(sdir.rglob("lidar_points.npz")):
-                st_name = npz.parent.name
-                ldst = lidar_dir / skey / st_name
-                ldst.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(npz, ldst / "lidar_points.npz")
-                rgb = npz.parent / "rgb_1080p.jpg"
-                if rgb.exists():
-                    shutil.copy2(rgb, ldst / "rgb_1080p.jpg")
+            for st in sorted(_iter_session_stations(cfg, skey, recursive_legacy=True), key=lambda x: x.name):
+                npz = st.file("lidar_points.npz")
+                if npz is not None and npz.exists():
+                    st_name = pathlib.Path(st.name).name
+                    ldst = lidar_dir / skey / st_name
+                    ldst.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(npz, ldst / "lidar_points.npz")
+                    rgb = st.file("rgb_1080p.jpg")
+                    if rgb is not None and rgb.exists():
+                        shutil.copy2(rgb, ldst / "rgb_1080p.jpg")
 
         meta_all["cameras"][cam_key] = {
             "sn": cfg["sn"],
@@ -685,87 +748,100 @@ def run_chunk2(out_root: pathlib.Path, cam_key: str, workers: int) -> None:
     tasks: list[dict[str, Any]] = []
 
     # 1. Board 3 main (55 stations: 200mm -> board3_200, shorter -> board3_short)
-    for sd in sorted(p for p in cfg["board3_main"].iterdir() if p.is_dir()):
-        is_200 = (f"z{cfg['white_crop_zooms_onaxis'][0]}" in sd.name)
+    for st in sorted(_iter_session_stations(cfg, "board3_main"), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if not flist:
+            continue
+        is_200 = (f"z{cfg['white_crop_zooms_onaxis'][0]}" in st.name)
         box = boxes["board3_200"] if is_200 else boxes["board3_short"]
         tasks.append({
-            "key": sd.name, "session": "board3_main", "camera": cam_key,
-            "src_dir": str(sd), "raw_box_yx": box,
-            "out_npz": str(c2 / "board3_main" / f"{sd.name}.npz"),
-            "rel_npz": f"board3_main/{sd.name}.npz",
+            "key": st.name, "session": "board3_main", "camera": cam_key,
+            "frame_files": flist, "raw_box_yx": box,
+            "out_npz": str(c2 / "board3_main" / f"{st.name}.npz"),
+            "rel_npz": f"board3_main/{st.name}.npz",
         })
 
     # 2. Board 3 rot90 (13 stations)
-    for sd in sorted(p for p in cfg["board3_rot90"].iterdir() if p.is_dir()):
+    for st in sorted(_iter_session_stations(cfg, "board3_rot90"), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if not flist:
+            continue
         tasks.append({
-            "key": sd.name, "session": "board3_rot90", "camera": cam_key,
-            "src_dir": str(sd), "raw_box_yx": boxes["board3_200"],
-            "out_npz": str(c2 / "board3_rot90" / f"{sd.name}.npz"),
-            "rel_npz": f"board3_rot90/{sd.name}.npz",
+            "key": st.name, "session": "board3_rot90", "camera": cam_key,
+            "frame_files": flist, "raw_box_yx": boxes["board3_200"],
+            "out_npz": str(c2 / "board3_rot90" / f"{st.name}.npz"),
+            "rel_npz": f"board3_rot90/{st.name}.npz",
         })
 
     # 3. Board 2 quad (32 stations)
-    for sd in sorted(p for p in cfg["board2_quad"].iterdir() if p.is_dir()):
+    for st in sorted(_iter_session_stations(cfg, "board2_quad"), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if not flist:
+            continue
         tasks.append({
-            "key": sd.name, "session": "board2_quad", "camera": cam_key,
-            "src_dir": str(sd), "raw_box_yx": boxes["board2_quad"],
-            "out_npz": str(c2 / "board2_quad" / f"{sd.name}.npz"),
-            "rel_npz": f"board2_quad/{sd.name}.npz",
+            "key": st.name, "session": "board2_quad", "camera": cam_key,
+            "frame_files": flist, "raw_box_yx": boxes["board2_quad"],
+            "out_npz": str(c2 / "board2_quad" / f"{st.name}.npz"),
+            "rel_npz": f"board2_quad/{st.name}.npz",
         })
 
     # 4. Board 2 FoV + LiDAR (per station subdir -> s001..s00N)
-    for st_dir in sorted(p for p in cfg["board2_fov_lidar"].iterdir() if p.is_dir()):
-        sname = st_dir.name
+    for st in sorted(_iter_session_stations(cfg, "board2_fov_lidar", recursive_legacy=True), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if "/" not in st.name or not flist:
+            continue
+        sname, sub_name = st.name.split("/", 1)
         if sname in ("center", "center_post_shake"):
             box = boxes["fov_center"]
         elif f"fov_{sname}" in boxes:
             box = boxes[f"fov_{sname}"]
         else:
             raise ValueError(f"Unmapped FoV station {sname} for {cam_key}")
-        for sub in sorted(p for p in st_dir.iterdir() if p.is_dir()):
-            tasks.append({
-                "key": f"{sname}/{sub.name}", "session": "board2_fov_lidar", "camera": cam_key,
-                "src_dir": str(sub), "raw_box_yx": box,
-                "out_npz": str(c2 / "board2_fov_lidar" / sname / f"{sub.name}.npz"),
-                "rel_npz": f"board2_fov_lidar/{sname}/{sub.name}.npz",
-            })
+        tasks.append({
+            "key": f"{sname}/{sub_name}", "session": "board2_fov_lidar", "camera": cam_key,
+            "frame_files": flist, "raw_box_yx": box,
+            "out_npz": str(c2 / "board2_fov_lidar" / sname / f"{sub_name}.npz"),
+            "rel_npz": f"board2_fov_lidar/{sname}/{sub_name}.npz",
+        })
 
     # 5. Corridor 39-45m Board 1 ranging (pos_01..pos_05 -> 9 focus steps each)
-    for st_dir in sorted(p for p in cfg["corridor_range_45m"].iterdir() if p.is_dir()):
-        sname = st_dir.name
-        for sub in sorted(p for p in st_dir.iterdir() if p.is_dir()):
-            tasks.append({
-                "key": f"{sname}/{sub.name}", "session": "corridor_range_45m", "camera": cam_key,
-                "src_dir": str(sub), "raw_box_yx": boxes["corridor_45m"],
-                "out_npz": str(c2 / "corridor_range_45m" / sname / f"{sub.name}.npz"),
-                "rel_npz": f"corridor_range_45m/{sname}/{sub.name}.npz",
-            })
+    for st in sorted(_iter_session_stations(cfg, "corridor_range_45m", recursive_legacy=True), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if "/" not in st.name or not flist:
+            continue
+        sname, sub_name = st.name.split("/", 1)
+        tasks.append({
+            "key": f"{sname}/{sub_name}", "session": "corridor_range_45m", "camera": cam_key,
+            "frame_files": flist, "raw_box_yx": boxes["corridor_45m"],
+            "out_npz": str(c2 / "corridor_range_45m" / sname / f"{sub_name}.npz"),
+            "rel_npz": f"corridor_range_45m/{sname}/{sub_name}.npz",
+        })
 
     # 6. Synchronized same-night raw white-field crops (on-axis union for 200/153/120/85mm; left/right FoV for 200mm)
-    wroot = cfg["white_matrix"]
-    for sd in sorted(p for p in wroot.iterdir() if p.is_dir()):
-        if sd.name.startswith("anchor_end"):
+    for st in sorted(_iter_session_stations(cfg, "white_matrix"), key=lambda x: x.name):
+        flist = [str(p) for p in st.glob("frame_*.tiff")]
+        if not flist or st.name.startswith("anchor_end"):
             continue
         # Parse z step
-        z_str = sd.name.split("_")[0]
+        z_str = st.name.split("_")[0]
         if not z_str.startswith("z"):
             continue
         z_val = int(z_str[1:])
         if z_val in cfg["white_crop_zooms_onaxis"]:
             tasks.append({
-                "key": f"onaxis/{sd.name}", "session": "white_raw_crops", "camera": cam_key,
-                "src_dir": str(sd), "raw_box_yx": boxes["onaxis_union"],
-                "out_npz": str(c2 / "white_raw_crops" / "onaxis" / f"{sd.name}.npz"),
-                "rel_npz": f"white_raw_crops/onaxis/{sd.name}.npz",
+                "key": f"onaxis/{st.name}", "session": "white_raw_crops", "camera": cam_key,
+                "frame_files": flist, "raw_box_yx": boxes["onaxis_union"],
+                "out_npz": str(c2 / "white_raw_crops" / "onaxis" / f"{st.name}.npz"),
+                "rel_npz": f"white_raw_crops/onaxis/{st.name}.npz",
             })
         if z_val in cfg["white_crop_zooms_fov"]:
             fov_keys = ("fov_right", "fov_left") if cam_key == "13x13" else ("fov_pos_01", "fov_pos_100")
             for fk in fov_keys:
                 tasks.append({
-                    "key": f"{fk}/{sd.name}", "session": "white_raw_crops", "camera": cam_key,
-                    "src_dir": str(sd), "raw_box_yx": boxes[fk],
-                    "out_npz": str(c2 / "white_raw_crops" / fk / f"{sd.name}.npz"),
-                    "rel_npz": f"white_raw_crops/{fk}/{sd.name}.npz",
+                    "key": f"{fk}/{st.name}", "session": "white_raw_crops", "camera": cam_key,
+                    "frame_files": flist, "raw_box_yx": boxes[fk],
+                    "out_npz": str(c2 / "white_raw_crops" / fk / f"{st.name}.npz"),
+                    "rel_npz": f"white_raw_crops/{fk}/{st.name}.npz",
                 })
 
     print(f"[{cam_key}] Extracting {len(tasks)} lossless bit-exact RAW ROI crops (workers={workers})...", flush=True)

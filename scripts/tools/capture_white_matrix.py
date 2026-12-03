@@ -345,9 +345,10 @@ def main() -> int:
             return 0
 
         t_start = time.time()
+        day_str = datetime.datetime.now().strftime("%Y%m%d")
         ts_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         tag_grid = "4x8" if args.compact else "9x8"
-        out_dir = pathlib.Path(args.out_dir) if args.out_dir else pathlib.Path(rf"D:\20261130\white_matrix_{tag_grid}_{args.mla_block}x{args.mla_block}_{ts_str}_{cam_meta['sn']}")
+        out_dir = pathlib.Path(args.out_dir) if args.out_dir else pathlib.Path(rf"D:\{day_str}_white_matrix_{tag_grid}_{args.mla_block}x{args.mla_block}_{ts_str}_{cam_meta['sn']}")
         out_dir.mkdir(parents=True, exist_ok=True)
         print(f"Output directory: {out_dir}")
 

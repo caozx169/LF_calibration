@@ -40,7 +40,19 @@ from scipy.stats import spearmanr
 
 cv2.setNumThreads(2)
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+from lf_common.capture_store import (
+    LegacyStationView,
+    iter_station_views,
+    resolve_station_view,
+    resolve_topic_asset,
+)
 from lf_wide_angle_estimator import (
     WideAngleDecoder,
     estimate_mv_edge_peak,
@@ -776,9 +788,18 @@ def transform_ref_point_to_cam_z(P_ref_sdk: np.ndarray, R: np.ndarray, t: np.nda
     return P_cam[:, 2]
 
 
+def _as_station_view(item: pathlib.Path | LegacyStationView) -> LegacyStationView:
+    if isinstance(item, LegacyStationView):
+        return item
+    st = resolve_station_view(item)
+    if st is None:
+        raise FileNotFoundError(f"Station directory not found: {item}")
+    return st
+
+
 def _load_and_validate_dark_white(
-    dark_dirs: list[pathlib.Path],
-    white_dirs: list[pathlib.Path],
+    dark_dirs: list[pathlib.Path | LegacyStationView],
+    white_dirs: list[pathlib.Path | LegacyStationView],
     tgt_metas: list[dict],
     fallback_dark: str,
     fallback_white: str,
@@ -796,8 +817,9 @@ def _load_and_validate_dark_white(
     chosen_dark = None
     if dark_dirs:
         candidates = []
-        for dd in dark_dirs:
-            m = json.loads((dd / "meta.json").read_text(encoding="utf-8"))
+        for raw_dd in dark_dirs:
+            dd = _as_station_view(raw_dd)
+            m = dd.load_meta()
             lf_m = m.get("lf", {})
             exp_ok = (target_exp is None) or (lf_m.get("exp_ms") == target_exp)
             sat_ok = float(lf_m.get("sat_pct_full", 0.0)) < 0.05
@@ -810,7 +832,9 @@ def _load_and_validate_dark_white(
 
     if chosen_dark is not None:
         dd, dm = chosen_dark
-        dark = np.load(dd / "lf_raw_mean_f32.npy").astype(np.float32) if (dd / "lf_raw_mean_f32.npy").exists() else cv2.imread(str(dd / "lf_raw.tif"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+        d_mean_p = dd.file("lf_raw_mean_f32.npy")
+        d_tif_p = dd.file("lf_raw.tif")
+        dark = np.load(d_mean_p).astype(np.float32) if (d_mean_p is not None and d_mean_p.exists()) else cv2.imread(str(d_tif_p), cv2.IMREAD_UNCHANGED).astype(np.float32)
         lf_dm = dm.get("lf", {})
         if target_exp is not None and lf_dm.get("exp_ms") != target_exp:
             audit["warnings"].append(f"Session dark {dd.name} exp_ms={lf_dm.get('exp_ms')} != target modal exp_ms={target_exp}")
@@ -829,8 +853,9 @@ def _load_and_validate_dark_white(
     chosen_white = None
     if white_dirs:
         candidates = []
-        for wd in white_dirs:
-            m = json.loads((wd / "meta.json").read_text(encoding="utf-8"))
+        for raw_wd in white_dirs:
+            wd = _as_station_view(raw_wd)
+            m = wd.load_meta()
             lf_m = m.get("lf", {})
             sat_val = float(lf_m.get("sat_pct_full", 0.0))
             shape_ok = (target_shape is None) or (lf_m.get("shape") == target_shape)
@@ -844,7 +869,9 @@ def _load_and_validate_dark_white(
 
     if chosen_white is not None:
         wd, wm = chosen_white
-        w_raw = np.load(wd / "lf_raw_mean_f32.npy").astype(np.float32) if (wd / "lf_raw_mean_f32.npy").exists() else cv2.imread(str(wd / "lf_raw.tif"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+        w_mean_p = wd.file("lf_raw_mean_f32.npy")
+        w_tif_p = wd.file("lf_raw.tif")
+        w_raw = np.load(w_mean_p).astype(np.float32) if (w_mean_p is not None and w_mean_p.exists()) else cv2.imread(str(w_tif_p), cv2.IMREAD_UNCHANGED).astype(np.float32)
         white_flat = np.clip(w_raw - dark, 0.0, None)
         lf_wm = wm.get("lf", {})
         audit["white"] = {
@@ -865,10 +892,38 @@ def _load_and_validate_dark_white(
 
 def main():
     parser = argparse.ArgumentParser(description="4th-floor 20-100m wide-angle LF calibration & held-out verifier (v2)")
-    parser.add_argument("--session-dir", type=str, required=True, help="Capture folder produced by lf_lidar_viewer.py")
-    parser.add_argument("--centers", type=str, default=r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-    parser.add_argument("--white", type=str, default=r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy")
-    parser.add_argument("--dark", type=str, default=r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy")
+    parser.add_argument("--session-dir", type=str, required=True, help="Capture folder (topic dir or legacy folder) produced by lf_lidar_viewer.py")
+    parser.add_argument("--legacy-source", type=str, default=None, help="Optional legacy source filter when reading a merged topic dir")
+    parser.add_argument(
+        "--centers",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+                r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+            )
+        ),
+    )
+    parser.add_argument(
+        "--white",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\white_flat_200mm.npy",
+                r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy",
+            )
+        ),
+    )
+    parser.add_argument(
+        "--dark",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp050ms_mean_f32.npy",
+                r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy",
+            )
+        ),
+    )
     parser.add_argument("--split-json", type=str, default="", help="Optional pre-registered train/test split JSON")
     parser.add_argument("--holdout-last", type=int, default=7, help="Fallback held-out count ONLY if no --split-json or explicit tags")
     parser.add_argument("--fixed-tz", type=float, default=None, help="Measured LiDAR->LF axial bracket offset tz (m) for 4-DOF extrinsic")
@@ -883,7 +938,7 @@ def main():
     out_dir = pathlib.Path(args.out_dir) if args.out_dir else (sess.parent / f"{sess.name}_eval")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    st_dirs = sorted([d for d in sess.iterdir() if d.is_dir() and (d / "meta.json").exists()])
+    st_dirs = [st for st in iter_station_views(sess, legacy_source=args.legacy_source) if st.has("meta.json")]
     if not st_dirs:
         raise SystemExit(f"No valid stations found in {sess}")
 
@@ -894,14 +949,14 @@ def main():
     # Separate dark / white calibration bursts from planned target stations using exact tokens
     dark_dirs, white_dirs, tgt_dirs, tgt_metas = [], [], [], []
     for d in st_dirs:
-        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        meta = d.load_meta()
         toks = tokenize_label(meta.get("note", ""), d.name)
         role_override = split_cfg.get("roles", {}).get(d.name) if isinstance(split_cfg, dict) else None
         if role_override == "dark" or (role_override is None and (toks & DARK_TOKENS)):
             dark_dirs.append(d)
         elif role_override == "white" or (role_override is None and (toks & WHITE_TOKENS)):
             white_dirs.append(d)
-        elif (d / "lidar_points.npz").exists() and ((d / "lf_raw.tif").exists() or (d / "lf_raw_mean_f32.npy").exists()):
+        elif d.has("lidar_points.npz") and (d.has("lf_raw.tif") or d.has("lf_raw_mean_f32.npy")):
             tgt_dirs.append(d)
             tgt_metas.append(meta)
 
@@ -923,7 +978,8 @@ def main():
     print(f"[EXTRACT] Processing {n_planned_targets} planned synchronized target stations...", flush=True)
 
     for d, meta in zip(tgt_dirs, tgt_metas):
-        lid = extract_lidar_target_120m(d / "lidar_points.npz")
+        lidar_p = d.file("lidar_points.npz")
+        lid = extract_lidar_target_120m(lidar_p) if lidar_p is not None else {"ok": False, "reason": "missing_lidar"}
         if not lid.get("ok"):
             reason = f"lidar:{lid.get('reason', 'not_found')}"
             rejected_stations.append({"station": d.name, "note": meta.get("note", ""), "reason": reason, "detail": lid})
@@ -941,11 +997,13 @@ def main():
 
         # Load LF burst mean or single raw TIFF and verify frame count metadata
         lf_meta = meta.get("lf", {})
-        if (d / "lf_raw_mean_f32.npy").exists():
-            raw = np.clip(np.load(d / "lf_raw_mean_f32.npy").astype(np.float32) - dark, 0.0, None)
+        mean_p = d.file("lf_raw_mean_f32.npy")
+        tif_p = d.file("lf_raw.tif")
+        if mean_p is not None and mean_p.exists():
+            raw = np.clip(np.load(mean_p).astype(np.float32) - dark, 0.0, None)
             n_lf_used = int(lf_meta.get("frames_kept", 1))
         else:
-            raw = np.clip(cv2.imread(str(d / "lf_raw.tif"), cv2.IMREAD_UNCHANGED).astype(np.float32) - dark, 0.0, None)
+            raw = np.clip(cv2.imread(str(tif_p), cv2.IMREAD_UNCHANGED).astype(np.float32) - dark, 0.0, None)
             n_lf_used = 1
 
         c_view = cv2.remap(raw, dec.mx[dec.center_idx], dec.my[dec.center_idx], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) / dec.gain[dec.center_idx]
@@ -990,8 +1048,8 @@ def main():
             idxs49, c49, uv49 = subsets["disk4_49v"]
             all_fnames = ["lf_raw.tif"] + list(extra_files)
             for fn in all_fnames:
-                fp = d / fn
-                if not fp.exists():
+                fp = d.file(fn)
+                if fp is None or not fp.exists():
                     continue
                 rf = np.clip(cv2.imread(str(fp), cv2.IMREAD_UNCHANGED).astype(np.float32) - dark, 0.0, None)
                 c_f = dec.decode_crop(rf, x0, y0, x1, y1)

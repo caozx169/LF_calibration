@@ -68,23 +68,29 @@ DEFAULT_PORT = 8769
 DEFAULT_ASSETS = {
     "CFR24070002": {
         "centers": [
+            r"D:\20261201_m9_4f_100m_b1\analysis\refs\mla_centers_refined.npy",
+            r"D:\20261201_m9_4f_100m_b1\analysis\refs\mla_centers_9x9_20261201.npy",
             r"D:\20261201\b1_9x9_4f_campaign\white_paired\mla_centers_refined.npy",
             r"D:\20261201\_4f_bringup\mla_centers_9x9_20261201.npy",
         ],
         "white": [
+            r"D:\20261201_m9_4f_100m_b1\analysis\refs\white_net_f32.npy",
             r"D:\20261201\b1_9x9_4f_campaign\white_paired\white_net_f32.npy",
         ],
         "dark_dir": [
+            r"D:\20261201_m9_dark_pla_cap\analysis\bare\masters",
             r"D:\20261201\dark_9x9_pla_cap_20261201_155755_CFR24070002\masters",
         ],
     },
     "CFR24070004": {
         "centers": [
+            r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
             r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
         ],
         "white": [],
         "dark_dir": [
-            r"D:\20261125\dark\masters",
+            r"D:\20261125_m13_200mm_calib\analysis\dark\masters",
+            r"D:\20261125_70_200_mono12\dark\masters",
         ],
     },
 }
@@ -1325,7 +1331,7 @@ def create_http_server(
 def main() -> None:
     today = datetime.datetime.now().strftime("%Y%m%d")
     ap = argparse.ArgumentParser(description="Minimalist Light-Field Turbulence Observer Viewer")
-    ap.add_argument("--out-dir", type=str, default=rf"D:\{today}\turbulence_obs")
+    ap.add_argument("--out-dir", type=str, default=rf"D:\{today}_turbulence")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--exp-ms", type=int, default=80)
     ap.add_argument("--sn", type=str, default="", help="Optional target camera serial number")

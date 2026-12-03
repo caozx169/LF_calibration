@@ -934,7 +934,7 @@ def create_http_server(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Minimalist pupil-mask white-field viewer")
-    parser.add_argument("--out-root", type=str, default=r"D:\20261201")
+    parser.add_argument("--out-root", type=str, default="D:\\")
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--black-level", type=float, default=80.0)
     parser.add_argument("--preview-exp-ms", type=float, default=30.0)

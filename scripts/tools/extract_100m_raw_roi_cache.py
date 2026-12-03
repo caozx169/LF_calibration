@@ -22,6 +22,7 @@ import json
 import math
 import os
 import pathlib
+import sys
 import time
 
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -33,12 +34,77 @@ import numpy as np
 
 cv2.setNumThreads(1)
 
-DEFAULT_CENTERS = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-DEFAULT_WHITE200 = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy")
-DEFAULT_DARK20_MEAN = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy")
-DEFAULT_DARK20_STD = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_std_f32.npy")
-DEFAULT_DARK50_MEAN = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy")
-DEFAULT_DARK50_STD = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_std_f32.npy")
+_SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+if not (_SCRIPT_DIR / "lf_common").is_dir():
+    _REPO = _SCRIPT_DIR.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+from lf_common.capture_store import LegacyStationView, resolve_station_view, resolve_topic_asset
+
+DEFAULT_CENTERS = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+    r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+)
+DEFAULT_WHITE200 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\white_flat_200mm.npy",
+    r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy",
+)
+DEFAULT_DARK20_MEAN = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp020ms_mean_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy",
+)
+DEFAULT_DARK20_STD = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp020ms_std_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_std_f32.npy",
+)
+DEFAULT_DARK50_MEAN = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp050ms_mean_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy",
+)
+DEFAULT_DARK50_STD = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp050ms_std_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_std_f32.npy",
+)
+
+_LEGACY_TO_TOPIC_MAP = (
+    ("20261127/lf_lidar_4f_100m", "20261127_m13_4f_100m"),
+    ("20261127/lf_lidar_4f_focus_32560", "20261127_m13_4f_100m"),
+    ("20261127/lf_lidar_4f_focus_test", "20261127_m13_4f_100m"),
+    ("20261127/focus_zoom_scan_30m", "20261127_m13_focus_zoom_30m"),
+    ("20261125/lf_lidar_circle_20261126", "20261126_m13_circle_lidar"),
+)
+
+
+def _resolve_manifest_station(entry: dict) -> LegacyStationView | None:
+    if entry.get("topic_dir"):
+        return resolve_station_view(
+            pathlib.Path(entry["topic_dir"]),
+            entry.get("station") or entry["id"],
+            legacy_source=entry.get("legacy_source"),
+        )
+    st_dir = pathlib.Path(entry["dir"])
+    if (st_dir / "raw" / "captures.jsonl").is_file():
+        return resolve_station_view(
+            st_dir,
+            entry.get("station") or entry["id"],
+            legacy_source=entry.get("legacy_source"),
+        )
+    if st_dir.is_dir():
+        return resolve_station_view(st_dir)
+    norm = str(entry["dir"]).replace("\\", "/")
+    norm_cf = norm.casefold()
+    for leg_prefix, topic_name in _LEGACY_TO_TOPIC_MAP:
+        token = "/" + leg_prefix.casefold() + "/"
+        idx = norm_cf.find(token)
+        if idx >= 0:
+            drive_root = pathlib.Path(norm[: idx + 1])
+            st_rel = norm[idx + len(token) :]
+            topic_dir = drive_root / topic_name
+            if (topic_dir / "raw" / "captures.jsonl").is_file():
+                return resolve_station_view(topic_dir, st_rel, legacy_source=leg_prefix)
+    return None
 
 RAW_H = 7000
 RAW_W = 9344
@@ -89,9 +155,9 @@ def _init_worker(out_dir_str: str) -> None:
 def _worker_extract(task: dict) -> dict:
     entry = task["entry"]
     ry0, ry1, rx0, rx1 = task["raw_box_yx"]
-    st_dir = pathlib.Path(entry["dir"])
-    if not st_dir.exists():
-        return {"ok": False, "id": entry["id"], "reason": f"missing_dir:{st_dir}"}
+    st = _resolve_manifest_station(entry)
+    if st is None:
+        return {"ok": False, "id": entry["id"], "reason": f"missing_dir:{entry.get('dir')}"}
 
     ds = entry["dataset"]
     st_id = entry["id"]
@@ -100,8 +166,7 @@ def _worker_extract(task: dict) -> dict:
     out_path = out_sub / f"{st_id}.npz"
 
     if ds in ("focus_32220", "focus_32560"):
-        f_paths = [st_dir / "lf_raw.tif"] + [st_dir / f"lf_raw_{k:02d}.tif" for k in range(1, 5)]
-        f_paths = [p for p in f_paths if p.exists()]
+        f_paths = [p for p in [st.file("lf_raw.tif")] + [st.file(f"lf_raw_{k:02d}.tif") for k in range(1, 5)] if p is not None and p.exists()]
         if len(f_paths) == 5:
             frames = np.stack(
                 [cv2.imread(str(p), cv2.IMREAD_UNCHANGED)[ry0:ry1, rx0:rx1] for p in f_paths],
@@ -124,7 +189,9 @@ def _worker_extract(task: dict) -> dict:
                 "file_bytes": out_path.stat().st_size,
             }
         # Fallback if burst incomplete
-        mean_npy = st_dir / "lf_raw_mean_f32.npy"
+        mean_npy = st.file("lf_raw_mean_f32.npy")
+        if mean_npy is None or not mean_npy.exists():
+            return {"ok": False, "id": st_id, "reason": "missing_burst_and_mean"}
         raw_m = np.load(mean_npy)[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
         np.savez(out_path, raw_mean=raw_m, raw_box_yx=np.array([ry0, ry1, rx0, rx1], dtype=np.int32))
         return {
@@ -140,10 +207,9 @@ def _worker_extract(task: dict) -> dict:
         }
 
     if ds == "scan30m_200mm":
-        f_paths = [st_dir / "lf_raw.tif", st_dir / "lf_raw_01.tif", st_dir / "lf_raw_02.tif"]
-        f_paths = [p for p in f_paths if p.exists()]
-        mean_npy = st_dir / "lf_raw_mean_f32.npy"
-        if mean_npy.exists():
+        f_paths = [p for p in [st.file("lf_raw.tif"), st.file("lf_raw_01.tif"), st.file("lf_raw_02.tif")] if p is not None and p.exists()]
+        mean_npy = st.file("lf_raw_mean_f32.npy")
+        if mean_npy is not None and mean_npy.exists():
             raw_m = np.load(mean_npy)[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
         else:
             raw_m = np.mean(
@@ -173,8 +239,8 @@ def _worker_extract(task: dict) -> dict:
         }
 
     # focus_32344: single frame uint16
-    tif0 = st_dir / "lf_raw.tif"
-    if not tif0.exists():
+    tif0 = st.file("lf_raw.tif")
+    if tif0 is None or not tif0.exists():
         return {"ok": False, "id": st_id, "reason": "missing_lf_raw_tif"}
     im = cv2.imread(str(tif0), cv2.IMREAD_UNCHANGED)[ry0:ry1, rx0:rx1].astype(np.uint16, copy=False)
     np.savez(out_path, raw_frame=im, raw_box_yx=np.array([ry0, ry1, rx0, rx1], dtype=np.int32))

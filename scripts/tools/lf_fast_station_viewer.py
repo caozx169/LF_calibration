@@ -1201,7 +1201,7 @@ def main() -> None:
     ap.add_argument("--no-lidar", action="store_true")
     ap.add_argument("--far-roi", type=str, default="318,404,476,568")
     ap.add_argument("--near-roi", type=str, default="300,460,680,820")
-    ap.add_argument("--out-dir", type=str, default=r"D:\20261202\4f_fast_sweep")
+    ap.add_argument("--out-dir", type=str, default=r"D:\20261202_m9_4f_fast_sweep")
     ap.add_argument("--mock", action="store_true")
     args = ap.parse_args()
 

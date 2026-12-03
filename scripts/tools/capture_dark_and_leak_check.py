@@ -37,6 +37,7 @@ from lf_common.camera import (  # noqa: E402
     configure_mars_mono12,
     read_camera_temps as _read_camera_temps,
 )
+from lf_common.capture_store import CaptureStore, resolve_topic_asset  # noqa: E402
 from lf_common.io import (  # noqa: E402
     compute_u16_histogram_stats,
     write_capture_note,
@@ -343,10 +344,38 @@ def mla_lockin_and_fft_test(
     }
 
 
-def find_white_reference(white_dir: pathlib.Path, target_zoom: int | None, target_focus: int | None) -> pathlib.Path | None:
+def find_white_reference(
+    white_dir: pathlib.Path,
+    target_zoom: int | None,
+    target_focus: int | None,
+    camera_sn: str | None = None,
+) -> pathlib.Path | None:
     if not white_dir.exists():
         return None
-    # Prefer folder matching current zoom/focus (e.g. z23900_f32800)
+    if (white_dir / "raw" / "captures.jsonl").is_file():
+        store = CaptureStore(white_dir)
+        caps = store.iter_captures(role="white", camera_sn=camera_sn)
+        candidates: list[tuple[float, pathlib.Path]] = []
+        for rec in caps:
+            tifs = [
+                store.raw_dir / fn
+                for fn in rec.get("files", [])
+                if pathlib.Path(fn).suffix.lower() in (".tif", ".tiff") and (store.raw_dir / fn).is_file()
+            ]
+            if not tifs:
+                continue
+            hw = rec.get("hardware") or {}
+            z = hw.get("zoom_pos")
+            f = hw.get("focus_pos")
+            score = 1e9
+            if target_zoom is not None and target_focus is not None and z is not None and f is not None:
+                score = abs(int(z) - int(target_zoom)) * 10 + abs(int(f) - int(target_focus))
+            candidates.append((score, tifs[0]))
+        if candidates:
+            candidates.sort(key=lambda x: x[0])
+            return candidates[0][1]
+        return None
+    # Legacy fallback: prefer folder matching current zoom/focus (e.g. z23900_f32800)
     candidates = []
     for d in sorted(white_dir.iterdir()):
         if d.is_dir() and d.name.startswith("z"):
@@ -528,7 +557,7 @@ def save_qa_figures(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Formal MARS-6500 dark sweep & PLA lens-cap leak test")
-    parser.add_argument("--out-root", type=str, default=r"D:\20261201", help="Root output directory")
+    parser.add_argument("--out-root", type=str, default="D:\\", help="Root output directory")
     parser.add_argument("--session-prefix", type=str, default="dark_9x9_pla_cap", help="Session directory prefix")
     parser.add_argument(
         "--exposures",
@@ -545,8 +574,13 @@ def main() -> None:
     parser.add_argument(
         "--white-ref-dir",
         type=str,
-        default=r"D:\20261130\white_matrix_9x8_9x9_20261201_020216_CFR24070002",
-        help="Same-camera white-field directory for MLA lock-in test",
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261130_dual_white_matrix",
+                r"D:\20261130\white_matrix_9x8_9x9_20261201_020216_CFR24070002",
+            )
+        ),
+        help="Same-camera white-field directory (topic or legacy) for MLA lock-in test",
     )
     parser.add_argument("--mla-pitch", type=float, default=9.0, help="Expected nominal MLA pitch in raw px")
     parser.add_argument("--note-cap", type=str, default="3D-printed PLA lens cap V2.3 (C1+C2+C4+M8_dark_cap)", help="Cap description")
@@ -807,7 +841,7 @@ def main() -> None:
     # MLA lock-in modulation & 2D FFT test against same-camera white reference
     mz = motor_info.get("motors", {}).get("zoom", {}).get("pos") if motor_info.get("ok") else None
     mf = motor_info.get("motors", {}).get("focus", {}).get("pos") if motor_info.get("ok") else None
-    white_path = find_white_reference(pathlib.Path(args.white_ref_dir), mz, mf)
+    white_path = find_white_reference(pathlib.Path(args.white_ref_dir), mz, mf, camera_sn=sn)
     mla_lockin_1000 = {}
     mla_lockin_ctrl = {}
     fft_patches = {}

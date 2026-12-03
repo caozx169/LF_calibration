@@ -1672,7 +1672,7 @@ def main() -> None:
     global app_inst, httpd_inst
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--out-dir", type=str, default=r"D:\20261127\lf_lidar_4f_100m")
+    parser.add_argument("--out-dir", type=str, default=r"D:\20261127_m13_4f_100m")
     parser.add_argument("--exp-ms", type=int, default=50)
     parser.add_argument("--lidar-power", type=int, default=45)
     parser.add_argument("--lidar-frames", type=int, default=3)

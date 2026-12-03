@@ -1168,7 +1168,7 @@ def create_http_server(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Synced Experiment A RGB Pupil White-Field Viewer")
-    parser.add_argument("--out-root", type=str, default=r"D:\20261202")
+    parser.add_argument("--out-root", type=str, default="D:\\")
     parser.add_argument("--port", type=int, default=8768)
     parser.add_argument("--black-level", type=float, default=80.0)
     parser.add_argument("--preview-exp-ms", type=float, default=40.0)

@@ -1205,9 +1205,10 @@ def main() -> int:
     if args.session_dir:
         sdir = pathlib.Path(args.session_dir)
     else:
+        day = datetime.datetime.now().strftime("%Y%m%d")
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         prefix = f"corridor_range_45m_{args.mla_block}x{args.mla_block}" if args.mode == "ranging" else f"board2_fov_lidar_30m_{args.mla_block}x{args.mla_block}"
-        sdir = pathlib.Path(rf"D:\20261130\{prefix}_{ts}")
+        sdir = pathlib.Path(rf"D:\{day}_{prefix}_{ts}")
 
     app_inst = FovLidarViewerApp(
         session_dir=sdir,

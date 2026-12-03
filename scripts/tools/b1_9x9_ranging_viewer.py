@@ -48,6 +48,7 @@ from lf_common.camera import (  # noqa: E402
     CameraStreamWorker,
     MockCameraBackend,
 )
+from lf_common.capture_store import CaptureStore, resolve_topic_asset  # noqa: E402
 from lf_common.io import (  # noqa: E402
     write_capture_note,
     write_json_atomic,
@@ -68,9 +69,15 @@ CAM_IP = "192.168.102.12"
 CAM_MASK = "255.255.255.0"
 PREVIEW_W, PREVIEW_H = 828, 620  # Clean 4:3 display scaled from upright 9x9 (1038x777)
 
-DEFAULT_OUT_DIR = pathlib.Path(r"D:\20261201\b1_9x9_4f_campaign")
-DEFAULT_DARK_DIR = pathlib.Path(r"D:\20261201\dark_9x9_pla_cap_20261201_155755_CFR24070002\masters")
-DEFAULT_CENTERS_PATH = pathlib.Path(r"D:\20261201\_4f_bringup\mla_centers_9x9_20261201.npy")
+DEFAULT_OUT_DIR = pathlib.Path(r"D:\20261201_m9_4f_100m_b1")
+DEFAULT_DARK_DIR = resolve_topic_asset(
+    r"D:\20261201_m9_dark_pla_cap\analysis\bare\masters",
+    r"D:\20261201\dark_9x9_pla_cap_20261201_155755_CFR24070002\masters",
+)
+DEFAULT_CENTERS_PATH = resolve_topic_asset(
+    r"D:\20261201_m9_4f_100m_b1\analysis\refs\mla_centers_9x9_20261201.npy",
+    r"D:\20261201\_4f_bringup\mla_centers_9x9_20261201.npy",
+)
 
 
 def _sha256_file(path: pathlib.Path) -> str:
@@ -247,9 +254,19 @@ class B1RangingApp:
         self.last_error = ""
 
         # Auto-discover existing frozen calib, paired white, and refined centers inside out_dir
-        auto_calib = self.out_dir / "calib_9x9_b1_frozen.json"
-        auto_white = self.out_dir / "white_paired" / "white_net_f32.npy"
-        auto_centers = self.out_dir / "white_paired" / "mla_centers_refined.npy"
+        auto_calib = resolve_topic_asset(
+            self.out_dir / "analysis" / "b1_campaign" / "calib_9x9_b1_frozen.json",
+            self.out_dir / "calib_9x9_b1_frozen.json",
+        )
+        auto_white = resolve_topic_asset(
+            self.out_dir / "white_paired" / "white_net_f32.npy",
+            self.out_dir / "analysis" / "refs" / "white_net_f32.npy",
+        )
+        auto_centers = resolve_topic_asset(
+            self.out_dir / "white_paired" / "mla_centers_refined.npy",
+            self.out_dir / "analysis" / "refs" / "mla_centers_refined.npy",
+            self.out_dir / "analysis" / "refs" / "mla_centers_9x9_20261201.npy",
+        )
 
         self.calib_path: pathlib.Path | None = (
             pathlib.Path(calib_path) if calib_path else (auto_calib if auto_calib.is_file() else None)
@@ -336,12 +353,16 @@ class B1RangingApp:
         return {"ok": True, "calib": cfg, "sha256": sha}
 
     def _load_existing_records(self) -> None:
-        rp = self.out_dir / "records.json"
+        store = CaptureStore(self.out_dir)
+        self._archived_stations = {
+            st.name: st for st in store.iter_legacy_stations(legacy_source="b1_campaign", include_invalid=True)
+            if st.name.startswith("pos_") and st.name[4:].isdigit()
+        }
+        rp = resolve_topic_asset(self.out_dir / "records.json", self.out_dir / "analysis/b1_campaign/records.json")
         if rp.is_file():
-            try:
-                self.records = json.loads(rp.read_text(encoding="utf-8"))
-            except Exception:
-                self.records = []
+            records = json.loads(rp.read_text(encoding="utf-8-sig"))
+            self.records = [r for r in records if r["id"] not in self._archived_stations
+                            or self._archived_stations[r["id"]].record["valid"]]
 
     def _save_records_and_csv(self) -> None:
         _atomic_write_json(self.out_dir / "records.json", self.records)
@@ -405,7 +426,7 @@ class B1RangingApp:
         )
 
     def _next_station_id(self) -> str:
-        mx = 0
+        mx = max((int(name[4:]) for name in self._archived_stations), default=0)
         for p in self.out_dir.iterdir():
             if p.is_dir() and p.name.startswith("pos_"):
                 tok = p.name.split("_")[1]
@@ -742,7 +763,11 @@ class B1RangingApp:
             with self.lock:
                 if not self.records:
                     return {"ok": False, "error": "无记录"}
-                last = self.records.pop()
+                last = self.records[-1]
+                archived = self._archived_stations.get(last["id"])
+                if archived is not None:
+                    CaptureStore(self.out_dir).invalidate(archived.capture_id, "B1 Viewer undo")
+                self.records.pop()
                 self._save_records_and_csv()
             st_dir = self.out_dir / str(last["id"])
             if st_dir.is_dir():
@@ -1128,7 +1153,7 @@ def create_http_server(
     port: int = 8768,
 ) -> ThreadingHTTPServer:
     def _get_csv(h) -> None:
-        p = app.out_dir / "measurements.csv"
+        p = resolve_topic_asset(app.out_dir / "measurements.csv", app.out_dir / "analysis/b1_campaign/measurements.csv")
         b = p.read_bytes() if p.is_file() else b"id,time_local,z_lf_m,z_ref_m,error_m\n"
         send_bytes(h, 200, "text/csv; charset=utf-8", b)
 
@@ -1145,7 +1170,8 @@ def create_http_server(
         if not st_id or "/" in st_id or "\\" in st_id or ".." in st_id:
             h.send_error(400)
             return
-        jp = app.out_dir / st_id / "shot_overlay.jpg"
+        jp = resolve_topic_asset(app.out_dir / st_id / "shot_overlay.jpg",
+                                 app.out_dir / "analysis/b1_campaign" / st_id / "shot_overlay.jpg")
         if not jp.is_file():
             h.send_error(404)
             return

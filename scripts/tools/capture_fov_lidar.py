@@ -447,8 +447,9 @@ def cmd_capture(args: argparse.Namespace) -> int:
         if args.session_dir:
             session_dir = pathlib.Path(args.session_dir)
         else:
+            day_str = datetime.datetime.now().strftime("%Y%m%d")
             ts_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            session_dir = pathlib.Path(rf"D:\20261130\board2_fov_lidar_30m_{ts_str}_{cam_meta['sn']}")
+            session_dir = pathlib.Path(rf"D:\{day_str}_board2_fov_lidar_30m_{ts_str}_{cam_meta['sn']}")
         session_dir.mkdir(parents=True, exist_ok=True)
 
         st_root = session_dir / station_name

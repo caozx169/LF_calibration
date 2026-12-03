@@ -238,9 +238,10 @@ def main() -> int:
         else:
             f_peak_200 = int(args.f_peak)
 
+        day_str = datetime.datetime.now().strftime("%Y%m%d")
         ts_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         suffix = f"_{args.tag}" if args.tag else ""
-        out_dir = pathlib.Path(args.out_dir) if args.out_dir else pathlib.Path(rf"D:\20261130\{args.mode}_{args.mla_block}x{args.mla_block}{suffix}_30m_{ts_str}_{cam_meta['sn']}")
+        out_dir = pathlib.Path(args.out_dir) if args.out_dir else pathlib.Path(rf"D:\{day_str}_{args.mode}_{args.mla_block}x{args.mla_block}{suffix}_30m_{ts_str}_{cam_meta['sn']}")
         out_dir.mkdir(parents=True, exist_ok=True)
         print(f"Session: {out_dir} | mla={args.mla_block}x{args.mla_block} flip180={flip180} | exp={exp_ms:.1f} ms | f_peak={f_peak_200} | temps={temps0}")
 

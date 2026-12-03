@@ -42,12 +42,67 @@ cv2.setNumThreads(1)
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+if not (SCRIPT_DIR / "lf_common").is_dir():
+    _REPO = SCRIPT_DIR.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+from lf_common.capture_store import LegacyStationView, resolve_station_view, resolve_topic_asset
 from lf_wide_angle_estimator import get_lattice_unit_vectors, make_angular_offsets
 
-DEFAULT_CENTERS = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-DEFAULT_WHITE200 = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy")
-DEFAULT_DARK20 = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy")
-DEFAULT_DARK50 = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy")
+DEFAULT_CENTERS = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+    r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+)
+DEFAULT_WHITE200 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\white_flat_200mm.npy",
+    r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy",
+)
+DEFAULT_DARK20 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp020ms_mean_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy",
+)
+DEFAULT_DARK50 = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp050ms_mean_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy",
+)
+
+_LEGACY_TO_TOPIC_MAP = (
+    ("20261127/lf_lidar_4f_100m", "20261127_m13_4f_100m"),
+    ("20261127/lf_lidar_4f_focus_32560", "20261127_m13_4f_100m"),
+    ("20261127/lf_lidar_4f_focus_test", "20261127_m13_4f_100m"),
+    ("20261127/focus_zoom_scan_30m", "20261127_m13_focus_zoom_30m"),
+    ("20261125/lf_lidar_circle_20261126", "20261126_m13_circle_lidar"),
+)
+
+
+def _resolve_manifest_station(entry: dict) -> LegacyStationView | None:
+    if entry.get("topic_dir"):
+        return resolve_station_view(
+            pathlib.Path(entry["topic_dir"]),
+            entry.get("station") or entry["id"],
+            legacy_source=entry.get("legacy_source"),
+        )
+    st_dir = pathlib.Path(entry["dir"])
+    if (st_dir / "raw" / "captures.jsonl").is_file():
+        return resolve_station_view(
+            st_dir,
+            entry.get("station") or entry["id"],
+            legacy_source=entry.get("legacy_source"),
+        )
+    if st_dir.is_dir():
+        return resolve_station_view(st_dir)
+    norm = str(entry["dir"]).replace("\\", "/")
+    norm_cf = norm.casefold()
+    for leg_prefix, topic_name in _LEGACY_TO_TOPIC_MAP:
+        token = "/" + leg_prefix.casefold() + "/"
+        idx = norm_cf.find(token)
+        if idx >= 0:
+            drive_root = pathlib.Path(norm[: idx + 1])
+            st_rel = norm[idx + len(token) :]
+            topic_dir = drive_root / topic_name
+            if (topic_dir / "raw" / "captures.jsonl").is_file():
+                return resolve_station_view(topic_dir, st_rel, legacy_source=leg_prefix)
+    return None
 
 S_HALF_PX = 9.0
 S_STEP_PX = 0.10
@@ -300,19 +355,19 @@ def _extract_single_raw(
 
 
 def _worker_station(entry: dict) -> dict:
-    st_dir = pathlib.Path(entry["dir"])
-    if not st_dir.exists():
-        return {"ok": False, "id": entry["id"], "reason": f"missing_dir:{st_dir}"}
+    st = _resolve_manifest_station(entry)
+    if st is None:
+        return {"ok": False, "id": entry["id"], "reason": f"missing_dir:{entry.get('dir')}"}
 
     exp_ms = float(entry.get("exp_ms", 20.0))
     dark = _G["dark20"] if exp_ms <= 30.0 else _G["dark50"]
 
-    mean_npy = st_dir / "lf_raw_mean_f32.npy"
-    tif0 = st_dir / "lf_raw.tif"
-    if mean_npy.exists():
+    mean_npy = st.file("lf_raw_mean_f32.npy")
+    tif0 = st.file("lf_raw.tif")
+    if mean_npy is not None and mean_npy.exists():
         raw_nodark = np.load(mean_npy).astype(np.float32)
         source_mode = "burst_mean_f32"
-    elif tif0.exists():
+    elif tif0 is not None and tif0.exists():
         raw_nodark = cv2.imread(str(tif0), cv2.IMREAD_UNCHANGED).astype(np.float32)
         source_mode = "single_tif"
     else:
@@ -331,8 +386,7 @@ def _worker_station(entry: dict) -> dict:
     pf_neg = None
     pf_d2d = None
     if entry.get("extract_burst_frames", False):
-        f_paths = [st_dir / "lf_raw.tif"] + [st_dir / f"lf_raw_{k:02d}.tif" for k in range(1, 5)]
-        f_paths = [p for p in f_paths if p.exists()]
+        f_paths = [p for p in [st.file("lf_raw.tif")] + [st.file(f"lf_raw_{k:02d}.tif") for k in range(1, 5)] if p is not None and p.exists()]
         if len(f_paths) == 5:
             pf_pos = np.empty((5, len(OFFS_81), N_S), dtype=np.float32)
             pf_neg = np.empty((5, len(OFFS_81), N_S), dtype=np.float32)

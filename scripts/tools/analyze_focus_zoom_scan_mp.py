@@ -23,15 +23,36 @@ from scipy.ndimage import map_coordinates, spline_filter
 
 cv2.setNumThreads(1)
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.path.insert(0, r"C:\Users\Thinkpad\lidar_tools")
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+if r"C:\Users\Thinkpad\lidar_tools" not in sys.path:
+    sys.path.append(r"C:\Users\Thinkpad\lidar_tools")
 from eval_4f_100m import _prep_norm_center_img, _refine_circle_2d, detect_circle_2d_multiscale, extract_lidar_target_120m
+from lf_common.capture_store import resolve_station_view, resolve_topic_asset
 from lf_wide_angle_estimator import WideAngleDecoder, estimate_mv_edge_peak, get_lattice_unit_vectors, make_angular_offsets
 
-SCAN_ROOT = pathlib.Path(r"D:\20261127\focus_zoom_scan_30m")
-CENTERS_PATH = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-WHITE_200_PATH = pathlib.Path(r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy")
-WHITE_ZOOM_DIR = pathlib.Path(r"D:\20261125_70_200_mono12\white\zoom_sweep\masters")
-DARK20_PATH = pathlib.Path(r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy")
+SCAN_ROOT = resolve_topic_asset(r"D:\20261127_m13_focus_zoom_30m", r"D:\20261127\focus_zoom_scan_30m")
+CENTERS_PATH = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+    r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+)
+WHITE_200_PATH = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\white_flat_200mm.npy",
+    r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy",
+)
+WHITE_ZOOM_DIR = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\white\zoom_sweep\masters",
+    r"D:\20261125_70_200_mono12\white\zoom_sweep\masters",
+)
+DARK20_PATH = resolve_topic_asset(
+    r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp020ms_mean_f32.npy",
+    r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp020ms_mean_f32.npy",
+)
 
 _G: dict = {}
 
@@ -73,7 +94,10 @@ def _get_white_dec(z_step: int):
 
 def _worker_station(args: tuple[str, dict]) -> dict:
     sub_name, rec = args
-    st_dir = SCAN_ROOT / sub_name / rec["folder"]
+    folder = rec["folder"]
+    st = resolve_station_view(SCAN_ROOT, f"{sub_name}/{folder}")
+    if st is None:
+        return {"ok": False, "folder": folder, "reason": f"missing_station:{sub_name}/{folder}", "rec": rec}
     z_step = int(rec.get("zoom_target", 35150))
     centers_yx = _G["centers_yx"]
     dark20 = _G["dark20"]
@@ -82,18 +106,21 @@ def _worker_station(args: tuple[str, dict]) -> dict:
     r3_idx = _G["r3_idx"]
     cu, ru = _G["cu"], _G["ru"]
 
-    lid = extract_lidar_target_120m(st_dir / "lidar_points.npz") if (st_dir / "lidar_points.npz").exists() else {"ok": False}
+    lidar_p = st.file("lidar_points.npz")
+    lid = extract_lidar_target_120m(lidar_p) if (lidar_p is not None and lidar_p.exists()) else {"ok": False}
+    mean_p = st.file("lf_raw_mean_f32.npy")
+    tif_p = st.file("lf_raw.tif")
     raw_nodark = (
-        np.load(st_dir / "lf_raw_mean_f32.npy").astype(np.float32)
-        if (st_dir / "lf_raw_mean_f32.npy").exists()
-        else cv2.imread(str(st_dir / "lf_raw.tif"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+        np.load(mean_p).astype(np.float32)
+        if (mean_p is not None and mean_p.exists())
+        else cv2.imread(str(tif_p), cv2.IMREAD_UNCHANGED).astype(np.float32)
     )
     raw = np.clip(raw_nodark - dark20, 0.0, None)
 
     cv0 = cv2.remap(raw, dec81.mx[dec81.center_idx], dec81.my[dec81.center_idx], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) / dec81.gain[dec81.center_idx]
     lf2 = detect_circle_2d_multiscale(cv0, min_ncc=0.22)
     if not lf2.get("ok"):
-        return {"ok": False, "folder": st_dir.name, "reason": f"lf2d:{lf2.get('reason')}", "rec": rec}
+        return {"ok": False, "folder": folder, "reason": f"lf2d:{lf2.get('reason')}", "rec": rec}
 
     cx, cy, rin, rout = float(lf2["cx"]), float(lf2["cy"]), float(lf2["r_in"]), float(lf2["r_out_est"])
     nr, nc = centers_yx.shape[:2]
@@ -102,7 +129,7 @@ def _worker_station(args: tuple[str, dict]) -> dict:
     y0, y1 = max(0, int(cy) - pad), min(nr, int(cy) + pad)
     cxl, cyl = cx - x0, cy - y0
 
-    raw0 = cv2.imread(str(st_dir / "lf_raw.tif"), cv2.IMREAD_UNCHANGED)
+    raw0 = cv2.imread(str(tif_p), cv2.IMREAD_UNCHANGED)
     ry_a = int(round(centers_yx[nr - 1 - min(nr - 1, int(cy + rout)), nc - 1 - min(nc - 1, int(cx + rout)), 0]))
     ry_b = int(round(centers_yx[nr - 1 - max(0, int(cy - rout)), nc - 1 - max(0, int(cx - rout)), 0]))
     rx_a = int(round(centers_yx[nr - 1 - min(nr - 1, int(cy + rout)), nc - 1 - min(nc - 1, int(cx + rout)), 1]))
@@ -343,7 +370,7 @@ def _worker_station(args: tuple[str, dict]) -> dict:
 
     return {
         "ok": True,
-        "folder": st_dir.name,
+        "folder": folder,
         "rec": rec,
         "z_apd2_m": lid.get("z_apd2_med_m") if lid.get("ok") else None,
         "apd2_pct": lid.get("apd2_pct") if lid.get("ok") else None,
@@ -369,11 +396,19 @@ def main() -> None:
     t_all = time.time()
     with cf.ProcessPoolExecutor(max_workers=n_workers, initializer=_init_worker) as ex:
         for sub_name in targets:
-            out_path = SCAN_ROOT / f"analysis_{sub_name}.json"
+            is_topic = (SCAN_ROOT / "raw" / "captures.jsonl").is_file()
+            out_path = (
+                SCAN_ROOT / "analysis" / "focus_zoom_scan_30m" / f"analysis_{sub_name}.json"
+                if is_topic
+                else SCAN_ROOT / f"analysis_{sub_name}.json"
+            )
             if out_path.exists() and out_path.stat().st_size > 10000:
                 print(f"[SKIP EXISTS] {out_path}", flush=True)
                 continue
-            man_path = SCAN_ROOT / sub_name / "scan_manifest.jsonl"
+            man_path = resolve_topic_asset(
+                SCAN_ROOT / "analysis" / "focus_zoom_scan_30m" / sub_name / "scan_manifest.jsonl",
+                SCAN_ROOT / sub_name / "scan_manifest.jsonl",
+            )
             recs = [json.loads(line) for line in man_path.read_text(encoding="utf-8").splitlines() if line.strip()]
             t0 = time.time()
             print(f"[START] {sub_name}: {len(recs)} stations on {n_workers} workers...", flush=True)

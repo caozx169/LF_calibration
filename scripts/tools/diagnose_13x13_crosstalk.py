@@ -33,8 +33,20 @@ from scipy.optimize import least_squares
 
 cv2.setNumThreads(2)
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
 from eval_4f_100m import detect_circle_2d_multiscale, extract_lidar_target_120m
+from lf_common.capture_store import (
+    LegacyStationView,
+    iter_station_views,
+    resolve_station_view,
+    resolve_topic_asset,
+)
 from lf_wide_angle_estimator import get_lattice_unit_vectors
 
 
@@ -117,7 +129,7 @@ def _fit_two_gaussian_lsf(s_grid: np.ndarray, lsf_norm: np.ndarray, s_pk: float)
 
 
 def analyze_station_13x13(
-    station_dir: pathlib.Path,
+    station_dir: pathlib.Path | LegacyStationView,
     centers_yx: np.ndarray,
     white_flat: np.ndarray,
     dark: np.ndarray,
@@ -125,13 +137,22 @@ def analyze_station_13x13(
     s_step_px: float = 0.10,
 ) -> dict:
     """Measure full 13x13 zero-order intensity, first-order ESF/LSF shifts, and crosstalk observables."""
-    meta = json.loads((station_dir / "meta.json").read_text(encoding="utf-8"))
-    lid = extract_lidar_target_120m(station_dir / "lidar_points.npz") if (station_dir / "lidar_points.npz").exists() else {"ok": False}
+    st = station_dir if isinstance(station_dir, LegacyStationView) else resolve_station_view(station_dir)
+    if st is None:
+        return {"ok": False, "station": str(station_dir), "reason": "missing_station"}
+    meta_p = st.file("meta.json")
+    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p is not None else {}
+    lidar_p = st.file("lidar_points.npz")
+    lid = extract_lidar_target_120m(lidar_p) if (lidar_p is not None and lidar_p.exists()) else {"ok": False}
 
-    if (station_dir / "lf_raw_mean_f32.npy").exists():
-        raw = np.clip(np.load(station_dir / "lf_raw_mean_f32.npy").astype(np.float32) - dark, 0.0, None)
+    mean_p = st.file("lf_raw_mean_f32.npy")
+    tif_p = st.file("lf_raw.tif")
+    if mean_p is not None and mean_p.exists():
+        raw = np.clip(np.load(mean_p).astype(np.float32) - dark, 0.0, None)
+    elif tif_p is not None and tif_p.exists():
+        raw = np.clip(cv2.imread(str(tif_p), cv2.IMREAD_UNCHANGED).astype(np.float32) - dark, 0.0, None)
     else:
-        raw = np.clip(cv2.imread(str(station_dir / "lf_raw.tif"), cv2.IMREAD_UNCHANGED).astype(np.float32) - dark, 0.0, None)
+        return {"ok": False, "station": st.name, "reason": "missing_raw"}
 
     # Decode upright center view and locate target purely from image
     cu, ru = get_lattice_unit_vectors(centers_yx)
@@ -409,10 +430,38 @@ def plot_crosstalk_summary(results: list[dict], out_png: pathlib.Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Full 13x13 angular circular-edge ESF/LSF diagnostic")
     parser.add_argument("--session-dir", type=str, required=True)
+    parser.add_argument("--legacy-source", type=str, default=None, help="Optional legacy source filter when reading a merged topic dir")
     parser.add_argument("--stations", type=str, nargs="*", default=[], help="Optional station folder names (default: 3 representative near/mid/far stations)")
-    parser.add_argument("--centers", type=str, default=r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy")
-    parser.add_argument("--white", type=str, default=r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy")
-    parser.add_argument("--dark", type=str, default=r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy")
+    parser.add_argument(
+        "--centers",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\mla_centers_ideal.npy",
+                r"D:\20261125\calib_200mm_cross5x5\mla_centers_ideal.npy",
+            )
+        ),
+    )
+    parser.add_argument(
+        "--white",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\calib_200mm_cross5x5\white_flat_200mm.npy",
+                r"D:\20261125\calib_200mm_cross5x5\white_flat_200mm.npy",
+            )
+        ),
+    )
+    parser.add_argument(
+        "--dark",
+        type=str,
+        default=str(
+            resolve_topic_asset(
+                r"D:\20261125_m13_200mm_calib\analysis\dark\masters\master_dark_exp050ms_mean_f32.npy",
+                r"D:\20261125_70_200_mono12\dark\masters\master_dark_exp050ms_mean_f32.npy",
+            )
+        ),
+    )
     parser.add_argument("--out-dir", type=str, default="")
     args = parser.parse_args()
 
@@ -425,9 +474,14 @@ def main() -> None:
     dark = np.load(args.dark).astype(np.float32)
     white = np.load(args.white).astype(np.float32)
 
-    all_st = sorted([d for d in sess.iterdir() if d.is_dir() and (d / "meta.json").exists() and (d / "lidar_points.npz").exists()])
+    all_st = [
+        st
+        for st in iter_station_views(sess, legacy_source=args.legacy_source)
+        if st.has("meta.json") and st.has("lidar_points.npz")
+    ]
     if args.stations:
-        chosen = [sess / s for s in args.stations if (sess / s).is_dir()]
+        want = set(args.stations)
+        chosen = [st for st in all_st if st.name in want or pathlib.Path(st.name).name in want]
     else:
         if len(all_st) <= 4:
             chosen = all_st

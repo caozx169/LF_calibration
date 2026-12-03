@@ -1,6 +1,6 @@
 param(
     [string]$Python = 'C:\Users\Thinkpad\miniconda3\envs\camera\python.exe',
-    [string]$OutputRoot = 'D:\MER3_white_timeseries',
+    [string]$OutputRoot = 'D:\20261116_mer3_white_timeseries',
     [double]$DurationMinutes = 300,
     [double]$ExposureMs = 20,
     [double]$GainDb = 0,
