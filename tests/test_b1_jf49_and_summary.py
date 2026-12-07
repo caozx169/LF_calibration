@@ -1259,10 +1259,70 @@ def test_r4_migrated_undo_wal_recovery_post_write_err_and_turb_bench_lidar_isola
     app1.out_dir = store1.experiment_dir
     app1.records = []
     app1.cap_lock, app1.lock = threading.Lock(), threading.Lock()
+
+    # 1a. Transient invalidate failure during startup WAL replay MUST preserve _pending_undo.json!
+    orig_inv1 = CaptureStore.invalidate
+    monkeypatch.setattr(CaptureStore, "invalidate", lambda self_s, cid, reason: (_ for _ in ()).throw(OSError("transient disk err")))
     app1._load_existing_records()
-    assert app1.records == []
-    assert app1._archived_stations["pos_059"].record["valid"] is False
+    assert (d1 / "_pending_undo.json").is_file()
+    assert app1._archived_stations["pos_059"].record["valid"] is True
+
+    # 1b. Subsequent healthy restart retries WAL replay and completes invalidation + unlinks WAL!
+    monkeypatch.setattr(CaptureStore, "invalidate", orig_inv1)
+    app1b = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app1b.out_dir = store1.experiment_dir
+    app1b.records = []
+    app1b.cap_lock, app1b.lock = threading.Lock(), threading.Lock()
+    app1b._load_existing_records()
+    assert app1b.records == []
+    assert app1b._archived_stations["pos_059"].record["valid"] is False
     assert not (d1 / "_pending_undo.json").exists()
+
+    # 1c. Runtime invalidate failure + rollback failure MUST preserve WAL and block subsequent overwriting undo!
+    d1c = tmp_path / "r4_wal_double_fail"
+    store1c = CaptureStore(d1c)
+    store1c.append_capture(
+        role="data",
+        files=["frame.tiff"],
+        verify_files_exist=False,
+        extra={
+            "legacy_source": "old/b1",
+            "legacy_bucket": "b1_campaign",
+            "legacy_files": {"frame.tiff": {"legacy_rel_path": "pos_061/lf_00.tiff"}},
+        },
+    )
+    (d1c / "records.json").write_text('[{"id":"pos_061","error_m":0.1}]', encoding="utf-8")
+    app1c = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app1c.out_dir = store1c.experiment_dir
+    app1c.records = []
+    app1c.cap_lock, app1c.lock = threading.Lock(), threading.Lock()
+    app1c._load_existing_records()
+
+    real_write_snap = app1c._write_records_and_csv_snapshot
+    snap_calls = {"n": 0}
+    def _fail_second_snap(sn, rollback_records=None):
+        snap_calls["n"] += 1
+        if snap_calls["n"] >= 2:
+            raise OSError("rollback json failed")
+        return real_write_snap(sn, rollback_records=rollback_records)
+    monkeypatch.setattr(app1c, "_write_records_and_csv_snapshot", _fail_second_snap)
+    monkeypatch.setattr(CaptureStore, "invalidate", lambda self_s, cid, reason: (_ for _ in ()).throw(OSError("inv failed")))
+    u_df = app1c.undo_last()
+    assert u_df["ok"] is False
+    assert (d1c / "_pending_undo.json").is_file()
+    # Second undo attempt must be blocked while unresolved WAL exists
+    u_blk = app1c.undo_last()
+    assert u_blk["ok"] is False and "未完成" in u_blk["error"]
+    # Healthy restart resolves WAL cleanly
+    monkeypatch.setattr(CaptureStore, "invalidate", orig_inv1)
+    app1c_rec = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app1c_rec.out_dir = store1c.experiment_dir
+    app1c_rec.records = []
+    app1c_rec.cap_lock, app1c_rec.lock = threading.Lock(), threading.Lock()
+    app1c_rec._load_existing_records()
+    assert app1c_rec.records == []
+    assert app1c_rec._archived_stations["pos_061"].record["valid"] is False
+    assert not (d1c / "_pending_undo.json").exists()
 
     # 2. Exception raised AFTER CaptureStore.invalidate already wrote invalidation -> undo completes cleanly, no divergence!
     d2 = tmp_path / "r4_post_inv_err"

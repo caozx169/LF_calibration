@@ -690,6 +690,7 @@ class B1RangingApp:
             self.records = kept
         # Crash-recovery for interrupted migrated/archived station undo (_pending_undo.json WAL)
         wal_path = self.out_dir / "_pending_undo.json"
+        wal_resolved = False
         if wal_path.is_file():
             try:
                 wal = json.loads(wal_path.read_text(encoding="utf-8"))
@@ -704,16 +705,18 @@ class B1RangingApp:
                         st.name: st for st in store.iter_legacy_stations(legacy_source="b1_campaign", include_invalid=True)
                         if st.name.startswith("pos_") and st.name[4:].isdigit()
                     }
-                    reconciled = True
+                    if wal_sid in self._archived_stations and not bool(self._archived_stations[wal_sid].record["valid"]):
+                        reconciled = True
+                        wal_resolved = True
                 elif arch_st is not None and not bool(arch_st.record["valid"]) and in_recs:
                     self.records = [r for r in self.records if str(r.get("id", "")) != wal_sid]
                     reconciled = True
+                    wal_resolved = True
+                else:
+                    wal_resolved = True
             except Exception:
-                pass
-            try:
-                wal_path.unlink()
-            except OSError:
-                pass
+                # Keep _pending_undo.json on disk so a subsequent healthy restart retries reconciliation
+                wal_resolved = False
 
         # Crash-recovery: reconcile any committed pos_*/meta.json directories missing from records.json
         seen_ids = {str(r.get("id")) for r in self.records}
@@ -750,6 +753,11 @@ class B1RangingApp:
         if reconciled or csv_stale:
             self.records.sort(key=lambda r: int(str(r.get("id", "pos_0")).replace("pos_", "")) if str(r.get("id", "")).replace("pos_", "").isdigit() else 0)
             self._save_records_and_csv()
+        if wal_resolved and wal_path.is_file():
+            try:
+                wal_path.unlink()
+            except OSError:
+                pass
 
     def _commit_archived_station(self, st_id: str, rec: dict[str, Any]) -> None:
         """Promote a station into committed records and persist CSV+records.json atomically with rollback."""
@@ -1343,12 +1351,14 @@ class B1RangingApp:
                 last = prev_records[-1]
                 candidate = prev_records[:-1]
             st_id = str(last["id"])
+            wal_path = self.out_dir / "_pending_undo.json"
+            if wal_path.exists():
+                return {"ok": False, "error": "存在未完成的归档撤销意图，请重启恢复"}
             archived = self._archived_stations.get(st_id)
             st_dir = self.out_dir / st_id
             if archived is not None:
                 # Migrated/archived station: write-ahead intent (_pending_undo.json) so any crash between
                 # index rewrite and append-only CaptureStore.invalidate reconciles deterministically on restart.
-                wal_path = self.out_dir / "_pending_undo.json"
                 try:
                     _atomic_write_json(wal_path, {"id": st_id, "capture_id": archived.capture_id})
                 except Exception as exc:
@@ -1377,14 +1387,17 @@ class B1RangingApp:
                     except Exception:
                         still_valid = True
                     if still_valid:
+                        rollback_ok = False
                         try:
                             self._write_records_and_csv_snapshot(prev_records)
+                            rollback_ok = True
                         except Exception:
-                            pass
-                        try:
-                            wal_path.unlink()
-                        except OSError:
-                            pass
+                            rollback_ok = False
+                        if rollback_ok:
+                            try:
+                                wal_path.unlink()
+                            except OSError:
+                                pass
                         return {"ok": False, "error": f"撤销失败(归档失效写入异常): {exc}"}
                 try:
                     wal_path.unlink()
