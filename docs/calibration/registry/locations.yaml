@@ -1,0 +1,208 @@
+# 机器与位置登记（初稿）。回答三个问题：有哪些机器、每个仓库的权威位置和各处副本在哪、每类数据的真源在哪台机器。
+# 只记稳定事实和“去哪里看最新状态”的命令；worktree 列表、磁盘余量、逐批采集目录这类会变的内容不抄进来。
+# 证据等级沿用 README.md 词表：file_verified 为标注日期当天在该机器上只读核对过；historical_config 为文档或历史记录记载、未重新核对。
+# 只写 SSH 别名，不写 IP、端口和主机地址；连接细节在各机器自己的 ~/.ssh/config。
+# 与 motorized_rig_manual.md 第二节“多机分工”表的关系：该表是本文件 hosts 和 P16Gen2 相关行的出处，初稿阶段两处并存，采纳后该表缩成指向本文件的链接。
+schema: lf-registry/locations/v0.1
+status: draft
+updated: 2026-12-06
+
+hosts:
+  - id: HOST-WORKSTATION
+    label: 本机 Windows 工作站
+    ssh_alias: null
+    hostname: DESKTOP-MS0FGLQ
+    os: Windows 11
+    role: 研究、代码、文档、复核；标定仓库的唯一写入方
+    timezone_note: 工具环境为 UTC-8，与 P16Gen2 差 16 小时（motorized_rig_manual.md 第二节）
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: HOST-P16GEN2
+    label: 现场采集与推理机 ThinkPad P16 Gen 2
+    ssh_alias: P16Gen2
+    hostname: LAPTOP-UT6VA9I1
+    os: Windows
+    role: 相机、雷达、双电机的现场采集；原始大体积数据的产生地
+    timezone_note: UTC+8
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: HOST-A1003
+    label: A1003 训练服务器
+    ssh_alias: A1003-ts
+    ssh_note: 从本机走 Tailscale 别名 A1003-ts；公网别名 A1003 从本机连接被拒（2026-11-19 用户指定用 A1003-ts）
+    hostname: instance-va689qfe
+    os: Linux
+    role: LFdisp 训练、评测；LFdisp 仓库的主工作副本
+    shared: GPU 与其他用户共用
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: HOST-FIT1
+    label: Fit1 服务器
+    ssh_alias: Fit1
+    hostname: server
+    os: Linux
+    role: LFdisp 渲染与训练的分流机
+    grade: file_verified
+    verified: 2026-12-06
+
+  # 手册“远程 GPU 训练集群”一行点名、但本登记尚未核对的机器。用到时再补全。
+  - {id: HOST-FIT2, ssh_alias: Fit2, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+  - {id: HOST-WORKER49, ssh_alias: worker49, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+  - {id: HOST-UBUNTU, ssh_alias: Ubuntu, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+
+repos:
+  - id: REPO-LF-CALIBRATION
+    label: 光场标定研究仓库（本仓库）
+    entry_docs: [AGENTS.md, docs/calibration/README.md]
+    default_branch: main
+    authoritative:
+      kind: remote
+      remote: https://github.com/caozx169/LF_calibration.git
+      object_format: sha1
+      grade: file_verified            # 2026-12-06 首次推送后本地与远端 main 为同一提交
+      verified: 2026-12-06
+    copies:
+      - host: HOST-WORKSTATION
+        kind: primary_checkout        # 唯一写入方
+        path: D:\BBNC\LF_calibration_v2
+        grade: file_verified
+        verified: 2026-12-06
+      - host: HOST-P16GEN2
+        kind: deployed_files          # 无 git，本机单向推送的脚本副本
+        paths: ['C:\Users\Thinkpad\lidar_tools\', 'C:\Users\Thinkpad\zwo_eaf_sdk\']
+        sync: 本机改完单向推到 P16Gen2；在 P16Gen2 上改过的代码须立即回传本机
+        basis: motorized_rig_manual.md 第二节
+        grade: file_verified          # lidar_tools 目录存在且有文件；zwo_eaf_sdk 未单独核对
+        verified: 2026-12-06
+    list_live_state: git -C D:\BBNC\LF_calibration_v2 branch -a -vv
+
+  - id: REPO-LFDISP
+    label: LFdisp 视差网络训练仓库
+    entry_docs: [AGENTS.md, CLAUDE.md]
+    read_before_touching: 动这个仓库之前先读它自己的 AGENTS.md 和 CLAUDE.md，按它的约定来
+    default_branch: master
+    authoritative:
+      kind: remote
+      remote: git@github.com:caozx169/LFdisp.git
+      grade: file_verified            # 取自 A1003 主工作副本的 origin
+      verified: 2026-12-06
+    copies:
+      - host: HOST-A1003
+        kind: primary_checkout
+        path: /home/caozx/LFdisp
+        origin: git@github.com:caozx169/LFdisp.git
+        worktrees_under: /home/caozx/LFdisp/.worktrees/
+        list_live_state: ssh A1003-ts 'git -C /home/caozx/LFdisp worktree list'
+        grade: file_verified
+        verified: 2026-12-06
+      - host: HOST-WORKSTATION
+        kind: clone
+        path: D:\BBNC\LFdisp_nl
+        origin: A1003-ts:/home/caozx/LFdisp     # 这份克隆的 origin 指向 A1003 的工作副本，不是 GitHub
+        grade: file_verified
+        verified: 2026-12-06
+      - host: HOST-WORKSTATION
+        kind: worktree_of_clone
+        path: D:\BBNC\LFdisp_pool
+        parent: D:\BBNC\LFdisp_nl
+        grade: file_verified
+        verified: 2026-12-06
+      - host: HOST-FIT1
+        kind: deployed_files          # 顶层没有 .git，版本无法从目录本身回指到提交
+        paths: [/data/czx/LFdisp, /data/czx/LFdisp_mla13_ft, /data/czx/LFdisp_mla_v6main, /data/czx/LFdisp-return]
+        grade: file_verified
+        verified: 2026-12-06
+
+data_roots:
+  # authority: source 为该类数据的真源；replica 为可由真源重新取得的副本；cache 为可重建；backup 为冷备；unknown 为未核清。
+  - id: DATA-P16-CAPTURES
+    host: HOST-P16GEN2
+    path: 'D:\<YYYYMMDD>_<topic>\'
+    kind: 原始采集（RAW/TIFF、雷达、captures.jsonl）与大体积标定平场
+    authority: source
+    naming: docs/calibration/data_layout_spec.md
+    legacy_paths: 存量目录的旧路径到主题目录的对应见 scripts/maintenance/inventory/data_reorg_backtrack_plan.md 与 scripts/maintenance/migrate_to_topic_layout.py 落盘的 MIGRATION_MAP.json
+    list_live_state: ssh P16Gen2 "dir /b /ad D:\"
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-WS-RUNS
+    host: HOST-WORKSTATION
+    path: D:\BBNC\LF_calibration_v2\runs\
+    kind: 分析过程产出；采集主题的轻量副本（analysis、QA 图、notes.md、captures.jsonl 副本）
+    authority: replica                # 对采集时间线而言是副本；其中的分析产出只此一份，定稿后归档进 docs/calibration/evidence/
+    tracked: false
+    naming: docs/calibration/data_layout_spec.md
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-WS-RAWDATA
+    host: HOST-WORKSTATION
+    path: E:\rawdata\
+    kind: 2025 年按日期存放的历史原始采集
+    authority: unknown                # 是否另有副本未核
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-WS-DATASET
+    host: HOST-WORKSTATION
+    path: D:\BBNC\Dataset\
+    kind: 历史数据集与标定资产（如 20251222\raw_calib_assets）
+    authority: unknown
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-WS-LFDISP-BACKUP
+    host: HOST-WORKSTATION
+    path: E:\backup\LFdisp\
+    kind: A1003 上 LFdisp 实验数据的冷备
+    authority: backup
+    source: DATA-A1003-LFDISP
+    grade: file_verified              # 目录存在；内容与来源的对应关系未在今天核对
+    verified: 2026-12-06
+
+  - id: DATA-WS-NL-ASSETS
+    host: HOST-WORKSTATION
+    path: D:\BBNC\nl_assets\
+    kind: 非朗伯渲染的资产池
+    authority: unknown
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-A1003-LFDISP
+    host: HOST-A1003
+    paths: [/home/disk1/LFdisp/exps/, /home/disk1/LFdisp/data/]
+    kind: LFdisp 实验输出（权重、评测）与训练数据
+    authority: source
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-A1003-REALDATA
+    host: HOST-A1003
+    path: /home/disk2/realdata/
+    kind: 真实场景评测数据
+    authority: unknown
+    grade: file_verified
+    verified: 2026-12-06
+
+  - id: DATA-FIT1-SCRATCH
+    host: HOST-FIT1
+    path: /data/czx/LFdisp-scratch/
+    kind: 渲染资产与中间产出（含 nl_render/）
+    authority: unknown
+    grade: file_verified
+    verified: 2026-12-06
+
+environments:
+  - {host: HOST-WORKSTATION, name: soap, path: 'C:\Users\Admin\.conda\envs\soap', use: 标定仓库的分析与提交前检查, grade: file_verified, verified: 2026-12-06}
+  - {host: HOST-P16GEN2, name: LFDips_0326, use: 采集与现场推理（含 GalaxySDK、PyTorch）, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+  - {host: HOST-A1003, name: LFdisp, path: /home/caozx/miniconda3/envs/LFdisp, use: LFdisp 训练与评测, grade: historical_config, basis: 2026-11 会话记录}
+
+open_items:
+  - 本机 LFdisp_nl 的 origin 指向 A1003 工作副本而非 GitHub，是否改为直连 GitHub 待定。
+  - Fit1 上四个 LFdisp 目录没有 git，各自对应哪个分支和提交没有记录。
+  - authority 为 unknown 的五个数据根需要逐个定性：真源、副本还是可删。
+  - datasets.yaml 里 P16Gen2 的 raw_path 仍是存量整理前的旧路径（如 D:\20261012），与现在的主题目录命名不一致，待按迁移映射核对。

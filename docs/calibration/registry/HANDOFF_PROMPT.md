@@ -1,5 +1,7 @@
 # Handoff prompt: continue the calibration knowledge-registry rollout
 
+> **Status (2026-12-06): historical snapshot of the 2026-10 registry rollout; the text below is kept unchanged.** Three statements in it no longer hold: the branch `research/knowledge-registry` was merged and deleted, the main line is now `main` (not `master`), and the repository has a remote (`origin`, GitHub). Current working rules are in `AGENTS.md`; the registry's current state is in `README.md` in this folder.
+
 You are taking over an in-progress, offline research-documentation task in the repository `D:\BBNC\LF_calibration_v2` (Windows; use Git Bash or PowerShell). The repository contains light-field (LF) camera calibration research: a base camp of Chinese-language reports (E01–E47 plus MER3 reports M01–M09), a coverage matrix, and a structured **knowledge registry** that a previous agent built and validated cluster by cluster. Your job is to convert the remaining experiments into the registry, validate them against their source outputs, synthesize cross-hardware findings, and report back to the user after each cluster.
 
 ## 1. Start here

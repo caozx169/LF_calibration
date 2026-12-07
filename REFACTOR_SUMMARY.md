@@ -1,5 +1,7 @@
 # Repository Refactor Summary (`refactor/repo-cleanup`)
 
+> **Status (2026-12-06): record of a finished refactor.** `refactor/repo-cleanup` is merged; the branch and its worktree have been removed, and the main line is now `main`. Items below that were pending when this was written (review sign-offs, the fast-forward merge) are not re-verified here.
+
 - **Branch**: `refactor/repo-cleanup` (worktree `D:\BBNC\LF_calibration_v2_refactor`)
 - **Base / Merge Anchor**: Started at `5d6effd`; merged `pre-refactor-merge-20261202` (`c6ce6bd`) at `cf13d31`
 - **Shared Runtime Package**: `lf_common` (`0.1.0`) via `pyproject.toml`

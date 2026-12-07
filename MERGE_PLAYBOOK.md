@@ -1,5 +1,7 @@
 # Merge, Deployment, and Local Data Playbook
 
+> **Status (2026-12-06): the branch merge described here is finished.** `refactor/repo-cleanup` was fast-forwarded into the main line, the branch and its worktree `D:\BBNC\LF_calibration_v2_refactor` have been removed, and the main line was renamed from `master` to `main`. The rollback tag `pre-refactor-merge-20261202` still exists locally. Sections 1 and the merge steps are a record of that merge; read `master` below as `main`.
+
 - **Refactor Branch**: `refactor/repo-cleanup` (`D:\BBNC\LF_calibration_v2_refactor`)
 - **Main Repository**: `master` (`d:\BBNC\LF_calibration_v2`)
 - **Rollback Anchor Tag**: `pre-refactor-merge-20261202` -> `c6ce6bd4e7c5bc6d8060a38ed6711e8ef1422709`
