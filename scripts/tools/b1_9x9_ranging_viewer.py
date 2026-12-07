@@ -15,6 +15,7 @@ Designed for direct desktop operation (local or UU Remote) and clean OBS recordi
 from __future__ import annotations
 
 import argparse
+import collections
 import csv
 import datetime
 import hashlib
@@ -22,6 +23,7 @@ import json
 import math
 import os
 import pathlib
+import queue
 import shutil
 import sys
 import threading
@@ -128,7 +130,10 @@ class Camera9x9Worker(CameraStreamWorker):
         backend_factory: Callable[[], CameraBackend] | None = None,
         force_ip: str | None = CAM_IP,
         reconnect: bool = False,
+        preview_maps: tuple[np.ndarray, np.ndarray] | None = None,
     ):
+        self._preview_lock = threading.Lock()
+        self._preview_maps: tuple[np.ndarray, np.ndarray] | None = preview_maps
         sn_clean = str(sn or "").strip()
         if backend_factory is None and mock:
             mock_sn = sn_clean or CAM_SN
@@ -150,7 +155,7 @@ class Camera9x9Worker(CameraStreamWorker):
             gain_db=0.0,
             reverse_xy=False,
             newest_only=True,
-            buffer_count=2,
+            buffer_count=4,
             disable_frame_rate_limit=True,
             flush_after_exp_change=1,
             preview_builder=self._build_b1_preview,
@@ -159,10 +164,23 @@ class Camera9x9Worker(CameraStreamWorker):
             temp_poll_interval_s=5.0,
             reconnect=reconnect,
             auto_start=auto_start,
+            async_preview=True,
+            preview_min_interval_s=0.08,
+            burst_preview_interval_s=0.30,
         )
 
+    def set_preview_maps(self, cx: np.ndarray, cy: np.ndarray) -> None:
+        with self._preview_lock:
+            self._preview_maps = (np.asarray(cx, dtype=np.float32), np.asarray(cy, dtype=np.float32))
+
     def _build_b1_preview(self, arr: np.ndarray, _worker: CameraStreamWorker) -> bytes:
-        sub = arr[4::9, 4::9]
+        with self._preview_lock:
+            pmaps = self._preview_maps
+        if pmaps is not None and arr.shape[0] >= 6000 and arr.shape[1] >= 8000:
+            # Exact lattice-locked nearest-neighbor remap (~0.9 ms): eliminates 9 vs 9.0085 px chrome moire band
+            sub = cv2.remap(arr, pmaps[0], pmaps[1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+        else:
+            sub = arr[4::9, 4::9]
         u8 = np.clip((sub.astype(np.int32) - 80) >> 4, 0, 255).astype(np.uint8)
         bgr = cv2.cvtColor(cv2.resize(u8, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
 
@@ -193,8 +211,11 @@ class Camera9x9Worker(CameraStreamWorker):
         n_frames: int = 3,
         timeout: float | None = None,
         min_interval_s: float = 0.0,
+        on_frame: Callable[[int, np.ndarray, float], None] | None = None,
     ) -> dict:
-        res = super().grab_raw_burst(n_frames=n_frames, timeout=timeout, min_interval_s=min_interval_s)
+        res = super().grab_raw_burst(
+            n_frames=n_frames, timeout=timeout, min_interval_s=min_interval_s, on_frame=on_frame
+        )
         if not res["ok"]:
             return {"ok": False, "error": res["error"], "frames": res["frames"]}
         exp_val = int(round(res["exp_ms_per_frame"][0])) if res.get("exp_ms_per_frame") else int(round(self.exp_ms))
@@ -220,6 +241,182 @@ class Camera9x9Worker(CameraStreamWorker):
         }
 
 
+class _AsyncStationWriter:
+    """Bounded single-thread crash-safe background archival writer for B1 stations.
+
+    Eliminates ~350-980 ms of synchronous TIFF/NPZ write blocking after burst completion while
+    preserving strict two-phase commit (directory rename -> on_commit records.json/CSV), bounded
+    RAM (maxsize=2), explicit flush() barriers that propagate timeouts and write errors, and
+    clean on_fail rollback so failed stations never enter committed records or acceptance summaries.
+    """
+
+    def __init__(
+        self,
+        out_dir: pathlib.Path,
+        on_commit: Callable[[str, dict[str, Any]], None],
+        on_fail: Callable[[str, str], None],
+        max_pending: int = 2,
+    ):
+        self.out_dir = pathlib.Path(out_dir)
+        self._on_commit = on_commit
+        self._on_fail = on_fail
+        self._max_pending = max(1, int(max_pending))
+        self._state_lock = threading.Lock()
+        self._idle_cond = threading.Condition(self._state_lock)
+        self._dq: collections.deque[dict[str, Any]] = collections.deque()
+        self._pending = 0
+        self._pending_ids: set[str] = set()
+        self._last_error = ""
+        self._errors_since_flush: list[str] = []
+        self._stopped = False
+        self._thread = threading.Thread(target=self._run, daemon=True, name="b1-disk-writer")
+        self._thread.start()
+
+    @property
+    def pending_count(self) -> int:
+        with self._state_lock:
+            return int(self._pending)
+
+    @property
+    def last_error(self) -> str:
+        with self._state_lock:
+            return self._last_error
+
+    def clear_error(self) -> None:
+        with self._state_lock:
+            self._last_error = ""
+            self._errors_since_flush.clear()
+
+    def clear_ui_error_if_idle(self) -> None:
+        with self._state_lock:
+            if self._pending == 0:
+                self._last_error = ""
+
+    def pending_ids(self) -> set[str]:
+        with self._state_lock:
+            return set(self._pending_ids)
+
+    def enqueue(self, job: dict[str, Any]) -> None:
+        st_id = str(job["st_id"])
+        with self._idle_cond:
+            while (not self._stopped) and len(self._dq) >= self._max_pending:
+                self._idle_cond.wait()
+            if self._stopped:
+                raise RuntimeError("Disk writer already shut down")
+            self._dq.append(job)
+            self._pending += 1
+            self._pending_ids.add(st_id)
+            self._idle_cond.notify_all()
+
+    def wait_idle(self, timeout: float = 20.0) -> tuple[bool, str]:
+        """Wait until queue drains without consuming accumulated flush errors."""
+        deadline = time.monotonic() + float(timeout)
+        with self._idle_cond:
+            while self._pending > 0:
+                rem = deadline - time.monotonic()
+                if rem <= 0.0:
+                    return False, f"disk_flush_timeout(pending={self._pending})"
+                self._idle_cond.wait(timeout=rem)
+            return True, ""
+
+    def flush(self, timeout: float = 20.0) -> tuple[bool, str]:
+        """Wait until all queued writes finish. Returns (idle_and_no_error, error_msg)."""
+        deadline = time.monotonic() + float(timeout)
+        with self._idle_cond:
+            while self._pending > 0:
+                rem = deadline - time.monotonic()
+                if rem <= 0.0:
+                    return False, f"disk_flush_timeout(pending={self._pending})"
+                self._idle_cond.wait(timeout=rem)
+            if self._errors_since_flush:
+                err_out = "; ".join(self._errors_since_flush)
+                self._errors_since_flush.clear()
+                return False, err_out
+            return True, ""
+
+    def shutdown(self, timeout: float = 20.0) -> tuple[bool, str]:
+        deadline = time.monotonic() + float(timeout)
+        with self._idle_cond:
+            self._stopped = True
+            self._idle_cond.notify_all()
+            while self._pending > 0:
+                rem = deadline - time.monotonic()
+                if rem <= 0.0:
+                    return False, f"disk_flush_timeout(pending={self._pending})"
+                self._idle_cond.wait(timeout=rem)
+            errs = list(self._errors_since_flush)
+            self._errors_since_flush.clear()
+        self._thread.join(timeout=max(2.0, min(5.0, float(timeout))))
+        if self._thread.is_alive():
+            return False, "; ".join(errs) if errs else "disk_writer_thread_alive"
+        if errs:
+            return False, "; ".join(errs)
+        return True, ""
+
+    def _run(self) -> None:
+        while True:
+            with self._idle_cond:
+                while (not self._dq) and (not self._stopped):
+                    self._idle_cond.wait()
+                if (not self._dq) and self._stopped:
+                    return
+                job = self._dq.popleft()
+                self._idle_cond.notify_all()
+            st_id = str(job["st_id"])
+            tmp_dir: pathlib.Path | None = self.out_dir / f"_tmp_{st_id}"
+            final_dir: pathlib.Path | None = None
+            try:
+                if tmp_dir.exists():
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+                tmp_dir.mkdir(parents=True, exist_ok=True)
+
+                for oi, fr in enumerate(job["save_frames"]):
+                    llv.write_tiff_u16(tmp_dir / f"lf_{oi:02d}.tiff", fr)
+                roi_payload = job.get("roi_payload")
+                if roi_payload is not None:
+                    np.savez(
+                        tmp_dir / "roi_stack.npz",
+                        roi_u16=roi_payload["roi_u16"],
+                        roi_raw_box=roi_payload["roi_raw_box"],
+                        t_frames_unix=roi_payload["t_frames_unix"],
+                    )
+                pts_dict = job.get("pts_dict")
+                if pts_dict is not None:
+                    np.savez(tmp_dir / "lidar_points.npz", **pts_dict)
+
+                (tmp_dir / "shot_overlay.jpg").write_bytes(job["overlay_jpg"])
+                _atomic_write_json(tmp_dir / "meta.json", job["rec"])
+                dest_dir = self.out_dir / st_id
+                tmp_dir.rename(dest_dir)
+                tmp_dir = None
+                final_dir = dest_dir
+                self._on_commit(st_id, job["rec"])
+            except Exception as exc:
+                traceback.print_exc()
+                if tmp_dir is not None and tmp_dir.exists():
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+                if final_dir is not None and final_dir.exists():
+                    failed_dir = self.out_dir / f"_failed_{st_id}_{time.time_ns()}"
+                    try:
+                        final_dir.rename(failed_dir)
+                        shutil.rmtree(failed_dir, ignore_errors=True)
+                    except Exception:
+                        shutil.rmtree(final_dir, ignore_errors=True)
+                err_msg = f"disk_write({st_id}): {exc}"
+                with self._state_lock:
+                    self._last_error = err_msg
+                    self._errors_since_flush.append(err_msg)
+                try:
+                    self._on_fail(st_id, err_msg)
+                except Exception:
+                    traceback.print_exc()
+            finally:
+                with self._idle_cond:
+                    self._pending = max(0, self._pending - 1)
+                    self._pending_ids.discard(st_id)
+                    self._idle_cond.notify_all()
+
+
 # =============================================================================
 # Main Synchronized 9x9 B1 Ranging Application
 # =============================================================================
@@ -236,6 +433,9 @@ class B1RangingApp:
         white_path: pathlib.Path | None = None,
         calib_path: pathlib.Path | None = None,
         eval_mode: bool = False,
+        default_mode: str = "steady5",
+        capture_only: bool = False,
+        all_estimators: bool = False,
         use_lidar: bool = True,
         mock: bool = False,
         backend_factory: Callable[[], CameraBackend] | None = None,
@@ -245,6 +445,9 @@ class B1RangingApp:
         self.lf_frames = int(lf_frames)
         self.lidar_frames = int(lidar_frames)
         self.eval_mode = bool(eval_mode)
+        self.default_mode = str(default_mode or "steady5")
+        self.capture_only = bool(capture_only)
+        self.all_estimators = bool(all_estimators)
         self.use_lidar = bool(use_lidar)
         self.mock = bool(mock)
 
@@ -252,6 +455,17 @@ class B1RangingApp:
         self.cap_lock = threading.Lock()
         self.busy = False
         self.last_error = ""
+        self._last_circle: tuple[float, float, float] | None = None
+        self._overlay_cache: collections.OrderedDict[str, bytes] = collections.OrderedDict()
+        self._pending_records: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
+        self.records: list[dict[str, Any]] = []
+        self.cam: Camera9x9Worker | None = None  # initialized after assets load
+        self._disk_writer = _AsyncStationWriter(
+            self.out_dir,
+            on_commit=self._commit_archived_station,
+            on_fail=self._rollback_failed_station,
+            max_pending=2,
+        )
 
         # Auto-discover existing frozen calib, paired white, and refined centers inside out_dir
         auto_calib = resolve_topic_asset(
@@ -289,16 +503,18 @@ class B1RangingApp:
         self.lat: core.Lattice9x9 | None = None
         self.dark_f32: np.ndarray | float = 94.5
         self.dark_src: str = ""
+        self._dark_cache: dict[int, tuple[np.ndarray | float, str]] = {}
         self.white_net_f32: np.ndarray | None = None
         self.white_src: str = ""
 
         if self.calib_path and self.calib_path.is_file():
-            self.load_calib_file(self.calib_path)
+            res_cal = self.load_calib_file(self.calib_path, _init=True)
+            if not res_cal.get("ok"):
+                raise RuntimeError(f"Failed to load calib {self.calib_path}: {res_cal.get('error')}")
         else:
             self._load_optical_assets(exp_ms)
 
         self.motors_info = llv.read_motors_readonly(mock=self.mock)
-        self.records: list[dict[str, Any]] = []
         self._load_existing_records()
         self._write_capture_note()
 
@@ -308,6 +524,7 @@ class B1RangingApp:
             auto_start=True,
             mock=self.mock,
             backend_factory=backend_factory,
+            preview_maps=(self.lat.cx, self.lat.cy) if self.lat is not None else None,
         )
         self.lidar = (
             llv.LidarWorker(init_power=lidar_power, depth_max_m=125.0, auto_start=True, mock=self.mock)
@@ -315,42 +532,131 @@ class B1RangingApp:
             else None
         )
 
-    def _load_optical_assets(self, exp_ms: int) -> None:
-        if self.centers_path and self.centers_path.is_file():
-            self.lat = core.Lattice9x9(np.load(self.centers_path), flip180=False)
+    @staticmethod
+    def _freeze_array(arr: np.ndarray | float | None) -> np.ndarray | float | None:
+        if isinstance(arr, np.ndarray):
+            arr.setflags(write=False)
+        return arr
+
+    def _get_dark_cached(self, exp_ms: int) -> tuple[np.ndarray | float, str]:
+        k = int(exp_ms)
+        with self.lock:
+            if k in self._dark_cache:
+                return self._dark_cache[k]
+            d_dir = self.dark_dir
+        d_arr, d_src = _find_best_dark_master(d_dir, k)
+        self._freeze_array(d_arr)
+        with self.lock:
+            if self.dark_dir == d_dir:
+                self._dark_cache[k] = (d_arr, d_src)
+        return d_arr, d_src
+
+    def _build_optical_assets(
+        self,
+        centers_path: pathlib.Path | None,
+        dark_dir: pathlib.Path,
+        white_path: pathlib.Path | None,
+        exp_ms: int,
+    ) -> tuple[core.Lattice9x9, np.ndarray | float, str, np.ndarray | None, str, dict[int, tuple[np.ndarray | float, str]]]:
+        if centers_path and centers_path.is_file():
+            lat = core.Lattice9x9(np.load(centers_path), flip180=False)
         else:
-            # Uniform nominal 9.0085 fallback lattice if no .npy yet
             ys = np.arange(10.5, 6985.0, 9.0085, dtype=np.float32)
             xs = np.arange(14.5, 9330.0, 9.0085, dtype=np.float32)
             gy, gx_a = np.meshgrid(ys, xs, indexing="ij")
-            self.lat = core.Lattice9x9(np.stack([gy, gx_a], axis=-1), flip180=False)
+            lat = core.Lattice9x9(np.stack([gy, gx_a], axis=-1), flip180=False)
 
-        self.dark_f32, self.dark_src = _find_best_dark_master(self.dark_dir, exp_ms)
-        if self.white_path and self.white_path.is_file():
-            if self.white_path.suffix.lower() == ".npy":
-                self.white_net_f32 = np.load(self.white_path).astype(np.float32)
+        dark_f32, dark_src = _find_best_dark_master(dark_dir, int(exp_ms))
+        self._freeze_array(dark_f32)
+        dark_cache: dict[int, tuple[np.ndarray | float, str]] = {int(exp_ms): (dark_f32, dark_src)}
+
+        white_net: np.ndarray | None = None
+        white_src = ""
+        if white_path and white_path.is_file():
+            if white_path.suffix.lower() == ".npy":
+                white_net = np.load(white_path).astype(np.float32)
             else:
-                im = cv2.imread(str(self.white_path), cv2.IMREAD_UNCHANGED).astype(np.float32)
-                self.white_net_f32 = np.maximum(im - self.dark_f32, 1.0)
-            self.white_src = str(self.white_path)
+                im = cv2.imread(str(white_path), cv2.IMREAD_UNCHANGED).astype(np.float32)
+                white_net = np.maximum(im - dark_f32, 1.0)
+            self._freeze_array(white_net)
+            white_src = str(white_path)
+        return lat, dark_f32, dark_src, white_net, white_src, dark_cache
 
-    def load_calib_file(self, path: pathlib.Path) -> dict[str, Any]:
-        p = pathlib.Path(path)
-        cfg = json.loads(p.read_text(encoding="utf-8"))
-        sha = _sha256_file(p)
-        if cfg.get("centers_path") and pathlib.Path(cfg["centers_path"]).is_file():
-            self.centers_path = pathlib.Path(cfg["centers_path"])
-        if cfg.get("dark_path") and pathlib.Path(cfg["dark_path"]).exists():
-            self.dark_dir = pathlib.Path(cfg["dark_path"])
-        if cfg.get("white_path") and pathlib.Path(cfg["white_path"]).is_file():
-            self.white_path = pathlib.Path(cfg["white_path"])
-        exp_ms = int(cfg.get("exp_ms", 30))
-        self._load_optical_assets(exp_ms)
+    def _load_optical_assets(self, exp_ms: int) -> None:
+        lat, dark_f32, dark_src, white_net, white_src, dark_cache = self._build_optical_assets(
+            self.centers_path, self.dark_dir, self.white_path, exp_ms
+        )
         with self.lock:
-            self.calib_path = p
-            self.calib = cfg
-            self.calib_sha256 = sha
-        return {"ok": True, "calib": cfg, "sha256": sha}
+            self.lat = lat
+            self.dark_f32 = dark_f32
+            self.dark_src = dark_src
+            self._dark_cache = dark_cache
+            self.white_net_f32 = white_net
+            self.white_src = white_src
+            self._last_circle = None
+
+    def load_calib_file(self, path: pathlib.Path, *, _init: bool = False) -> dict[str, Any]:
+        """Atomically load calibration + optical assets (serialized with cap_lock when live)."""
+        acquired = False
+        if not _init:
+            if not self.cap_lock.acquire(blocking=False):
+                return {"ok": False, "error": "采集中，禁止重载标定"}
+            acquired = True
+        try:
+            if not _init:
+                ok_fl, err_fl = self._disk_writer.wait_idle(timeout=15.0)
+                if not ok_fl:
+                    return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
+            p = pathlib.Path(path)
+            cfg = json.loads(p.read_text(encoding="utf-8"))
+            sha = _sha256_file(p)
+            with self.lock:
+                new_centers = self.centers_path
+                new_dark_dir = self.dark_dir
+                new_white = self.white_path
+            if cfg.get("centers_path"):
+                cp_c = pathlib.Path(cfg["centers_path"])
+                if not cp_c.is_file():
+                    raise FileNotFoundError(f"centers_path not found: {cp_c}")
+                new_centers = cp_c
+            if cfg.get("dark_path"):
+                dp_c = pathlib.Path(cfg["dark_path"])
+                if not dp_c.exists():
+                    raise FileNotFoundError(f"dark_path not found: {dp_c}")
+                new_dark_dir = dp_c
+            if cfg.get("white_path"):
+                wp_c = pathlib.Path(cfg["white_path"])
+                if not wp_c.is_file():
+                    raise FileNotFoundError(f"white_path not found: {wp_c}")
+                new_white = wp_c
+            exp_ms = int(cfg.get("exp_ms", 30))
+
+            # Build complete replacement asset bundle BEFORE mutating any live state
+            new_lat, new_dark, new_dark_src, new_white_net, new_white_src, new_dark_cache = (
+                self._build_optical_assets(new_centers, new_dark_dir, new_white, exp_ms)
+            )
+            with self.lock:
+                self.centers_path = new_centers
+                self.dark_dir = new_dark_dir
+                self.white_path = new_white
+                self.lat = new_lat
+                self.dark_f32 = new_dark
+                self.dark_src = new_dark_src
+                self._dark_cache = new_dark_cache
+                self.white_net_f32 = new_white_net
+                self.white_src = new_white_src
+                self.calib_path = p
+                self.calib = cfg
+                self.calib_sha256 = sha
+                self._last_circle = None
+            if self.cam is not None:
+                self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
+            return {"ok": True, "calib": cfg, "sha256": sha}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+        finally:
+            if acquired:
+                self.cap_lock.release()
 
     def _load_existing_records(self) -> None:
         store = CaptureStore(self.out_dir)
@@ -363,44 +669,124 @@ class B1RangingApp:
             records = json.loads(rp.read_text(encoding="utf-8-sig"))
             self.records = [r for r in records if r["id"] not in self._archived_stations
                             or self._archived_stations[r["id"]].record["valid"]]
+        # Crash-recovery: reconcile any committed pos_*/meta.json directories missing from records.json
+        seen_ids = {str(r.get("id")) for r in self.records}
+        recovered = False
+        for p in sorted(self.out_dir.iterdir()):
+            if not (p.is_dir() and p.name.startswith("pos_") and p.name[4:].isdigit()):
+                continue
+            if p.name in seen_ids:
+                continue
+            if p.name in self._archived_stations and not self._archived_stations[p.name].record["valid"]:
+                continue
+            mp = p / "meta.json"
+            if mp.is_file():
+                try:
+                    rec_m = json.loads(mp.read_text(encoding="utf-8"))
+                    if isinstance(rec_m, dict) and rec_m.get("id") == p.name:
+                        self.records.append(rec_m)
+                        seen_ids.add(p.name)
+                        recovered = True
+                except Exception:
+                    pass
+        if recovered or ((self.out_dir / "records.json").is_file() and not (self.out_dir / "measurements.csv").is_file()):
+            self.records.sort(key=lambda r: int(str(r.get("id", "pos_0")).replace("pos_", "")) if str(r.get("id", "")).replace("pos_", "").isdigit() else 0)
+            self._save_records_and_csv()
 
-    def _save_records_and_csv(self) -> None:
-        _atomic_write_json(self.out_dir / "records.json", self.records)
+    def _commit_archived_station(self, st_id: str, rec: dict[str, Any]) -> None:
+        """Promote a station into committed records and persist CSV+records.json atomically with rollback."""
+        with self.lock:
+            prev_records = list(self.records)
+            candidate = prev_records + [rec]
+        self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
+        with self.lock:
+            self.records.append(rec)
+            self._pending_records.pop(st_id, None)
+
+    def _rollback_failed_station(self, st_id: str, err_msg: str) -> None:
+        """Remove failed station from pending state and overlay cache so it never pollutes committed records."""
+        with self.lock:
+            self._pending_records.pop(st_id, None)
+            self._overlay_cache.pop(st_id, None)
+            self.last_error = err_msg
+
+    def _write_csv_only(self, records_snapshot: list[dict[str, Any]]) -> None:
         csv_path = self.out_dir / "measurements.csv"
         tmp = csv_path.with_suffix(".csv.tmp")
         fields = [
             "id", "time_local", "z_lf_m", "z_ref_m", "error_m", "ref_source",
-            "status_tag", "D_2d_ecc", "D_esf_cent", "D_lsf_peak", "D_disk_cent",
+            "status_tag", "D_fft_bp_45v", "D_2d_ecc", "D_esf_cent", "D_lsf_peak", "D_disk_cent",
             "cx_px", "cy_px", "r_in_px", "roi_sat_px", "lidar_rms_mm", "lidar_pts", "occluded",
+            "D_jf49", "D_esf_fixed", "sensor_temp_c",
         ]
-        with open(tmp, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.DictWriter(f, fieldnames=fields)
-            w.writeheader()
-            for r in self.records:
-                d = r.get("disparities") or {}
-                c = r.get("circle") or {}
-                l = r.get("lidar") or {}
-                w.writerow({
-                    "id": r.get("id"),
-                    "time_local": r.get("time_local"),
-                    "z_lf_m": r.get("z_lf_m"),
-                    "z_ref_m": r.get("z_ref_m"),
-                    "error_m": r.get("error_m"),
-                    "ref_source": r.get("ref_source"),
-                    "status_tag": r.get("status_tag"),
-                    "D_2d_ecc": d.get("D_2d_ecc"),
-                    "D_esf_cent": d.get("D_esf_cent"),
-                    "D_lsf_peak": d.get("D_lsf_peak"),
-                    "D_disk_cent": d.get("D_disk_cent"),
-                    "cx_px": c.get("cx"),
-                    "cy_px": c.get("cy"),
-                    "r_in_px": c.get("r_in"),
-                    "roi_sat_px": r.get("roi_sat_px"),
-                    "lidar_rms_mm": l.get("plane_rms_mm"),
-                    "lidar_pts": l.get("n_pts_apd2"),
-                    "occluded": r.get("occluded"),
-                })
-        os.replace(tmp, csv_path)
+        try:
+            with open(tmp, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.DictWriter(f, fieldnames=fields)
+                w.writeheader()
+                for r in records_snapshot:
+                    d = r.get("disparities") or {}
+                    c = r.get("circle") or {}
+                    l = r.get("lidar") or {}
+                    w.writerow({
+                        "id": r.get("id"),
+                        "time_local": r.get("time_local"),
+                        "z_lf_m": r.get("z_lf_m"),
+                        "z_ref_m": r.get("z_ref_m"),
+                        "error_m": r.get("error_m"),
+                        "ref_source": r.get("ref_source"),
+                        "status_tag": r.get("status_tag"),
+                        "D_fft_bp_45v": d.get("D_fft_bp_45v"),
+                        "D_2d_ecc": d.get("D_2d_ecc"),
+                        "D_esf_cent": d.get("D_esf_cent"),
+                        "D_lsf_peak": d.get("D_lsf_peak"),
+                        "D_disk_cent": d.get("D_disk_cent"),
+                        "cx_px": c.get("cx"),
+                        "cy_px": c.get("cy"),
+                        "r_in_px": c.get("r_in"),
+                        "roi_sat_px": r.get("roi_sat_px"),
+                        "lidar_rms_mm": l.get("plane_rms_mm"),
+                        "lidar_pts": l.get("n_pts_apd2"),
+                        "occluded": r.get("occluded"),
+                        "D_jf49": d.get("D_jf49"),
+                        "D_esf_fixed": d.get("D_esf_fixed"),
+                        "sensor_temp_c": r.get("sensor_temp_c"),
+                    })
+            os.replace(tmp, csv_path)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+
+    def _write_records_and_csv_snapshot(
+        self,
+        records_snapshot: list[dict[str, Any]],
+        *,
+        rollback_records: list[dict[str, Any]] | None = None,
+    ) -> None:
+        # Write CSV first so a locked/failing CSV replace leaves records.json untouched;
+        # if records.json replace then fails, best-effort restore CSV to rollback_records.
+        self._write_csv_only(records_snapshot)
+        try:
+            _atomic_write_json(self.out_dir / "records.json", records_snapshot)
+        except Exception:
+            if rollback_records is not None:
+                try:
+                    self._write_csv_only(rollback_records)
+                except Exception:
+                    pass
+            raise
+
+    def _save_records_and_csv(self) -> None:
+        self._write_records_and_csv_snapshot(list(self.records))
+
+    def get_cached_overlay(self, st_id: str) -> bytes | None:
+        with self.lock:
+            return self._overlay_cache.get(str(st_id))
+
+    def flush_disk_writes(self, timeout: float = 20.0) -> tuple[bool, str]:
+        return self._disk_writer.flush(timeout=timeout)
 
     def _write_capture_note(self) -> None:
         m = self.motors_info.get("motors") or {}
@@ -432,14 +818,20 @@ class B1RangingApp:
                 tok = p.name.split("_")[1]
                 if tok.isdigit():
                     mx = max(mx, int(tok))
-        for r in self.records:
-            tok = str(r.get("id", "")).replace("pos_", "")
+        with self.lock:
+            rec_ids = [str(r.get("id", "")) for r in self.records]
+            pend_recs = getattr(self, "_pending_records", None)
+            pend_rec_ids = list(pend_recs.keys()) if pend_recs else []
+        dw = getattr(self, "_disk_writer", None)
+        dw_ids = list(dw.pending_ids()) if dw is not None else []
+        for sid in rec_ids + pend_rec_ids + dw_ids:
+            tok = sid.replace("pos_", "")
             if tok.isdigit():
                 mx = max(mx, int(tok))
         return f"pos_{mx + 1:03d}"
 
     def _render_shot_overlay(self, ctr_view: np.ndarray, lf_res: dict[str, Any]) -> bytes:
-        p1, p99 = np.percentile(ctr_view, [1.0, 99.5])
+        p1, p99 = np.percentile(ctr_view[::4, ::4], [1.0, 99.5])
         u8 = np.clip((ctr_view - p1) / max(p99 - p1, 1e-4) * 255.0, 0, 255).astype(np.uint8)
         bgr = cv2.cvtColor(u8, cv2.COLOR_GRAY2BGR)
         circ = lf_res.get("circle") or {}
@@ -466,10 +858,14 @@ class B1RangingApp:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         try:
+            ok_fl, err_fl = self._disk_writer.wait_idle(timeout=15.0)
+            if not ok_fl:
+                return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
+            self._disk_writer.clear_ui_error_if_idle()
             with self.lock:
                 self.busy = True
                 self.last_error = ""
-            if self.cam.has_pending_cmd():
+            if self.cam is None or self.cam.has_pending_cmd():
                 return {"ok": False, "error": "曝光切换中"}
 
             burst = self.cam.grab_raw_burst(n_frames=n_frames, timeout=18.0)
@@ -505,6 +901,15 @@ class B1RangingApp:
             else:
                 new_lat = self.lat
 
+            # Lattice-locked fixed linear grayscale QA preview (0..4095 -> 0..255, zero integer-stride moire)
+            if new_lat is not None:
+                sub_w = cv2.remap(white_net, new_lat.cx, new_lat.cy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            else:
+                sub_w = mean_f32[4::9, 4::9]
+            u8_w = np.clip(sub_w / 16.0, 0, 255).astype(np.uint8)
+            qa_bgr = cv2.cvtColor(cv2.resize(u8_w, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
+            (tmp / "white_qa_fixed.jpg").write_bytes(_encode_jpg(qa_bgr, quality=88))
+
             w_meta = {
                 "captured_at": datetime.datetime.now().isoformat(timespec="seconds"),
                 "exp_ms": exp_ms,
@@ -523,15 +928,21 @@ class B1RangingApp:
                 wdir.rename(bak)
             tmp.rename(wdir)
 
+            self._freeze_array(dark_f32)
+            self._freeze_array(white_net)
             with self.lock:
                 self.dark_f32 = dark_f32
                 self.dark_src = dark_src
+                self._dark_cache[int(exp_ms)] = (dark_f32, dark_src)
                 self.white_net_f32 = white_net
                 self.white_path = wdir / "white_net_f32.npy"
                 self.white_src = str(self.white_path)
+                self._last_circle = None
                 if new_lat is not None:
                     self.lat = new_lat
                     self.centers_path = wdir / "mla_centers_refined.npy"
+                    if self.cam is not None:
+                        self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
             self._write_capture_note()
             return {"ok": True, "white_meta": w_meta}
         except Exception as e:
@@ -546,8 +957,10 @@ class B1RangingApp:
     def capture_and_measure(self, manual_ref_m: float | None = None, mode: str = "steady5") -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
-        tmp_dir: pathlib.Path | None = None
+        stream_sess: core.StreamingB1BurstSession | None = None
+        t_lf: threading.Thread | None = None
         try:
+            self._disk_writer.clear_ui_error_if_idle()
             with self.lock:
                 self.busy = True
                 self.last_error = ""
@@ -555,38 +968,100 @@ class B1RangingApp:
                 white_net = self.white_net_f32
                 calib = dict(self.calib) if self.calib is not None else None
                 calib_sha = self.calib_sha256
+                hint_circle = self._last_circle
 
-            if self.cam.has_pending_cmd():
+            if self.cam is None or self.cam.has_pending_cmd():
                 return {"ok": False, "error": "曝光切换中"}
             if lat is None:
                 return {"ok": False, "error": "缺少9x9格点"}
 
-            # Temporal anti-turbulence capture modes (at ~7 fps full-res)
+            # Temporal anti-turbulence capture modes (in capture_only mode, run full native fps burst!)
             mode_k = str(mode or "steady5")
-            if mode_k == "steady10":
-                n_lf, min_iv, lf_to = 20, 0.48, 24.0
+            if mode_k == "steady15":
+                n_lf, min_iv, lf_to = 30, (0.0 if self.capture_only else 0.40), 30.0
+            elif mode_k == "steady10":
+                n_lf, min_iv, lf_to = 20, (0.0 if self.capture_only else 0.40), 22.0
             elif mode_k == "fast":
                 n_lf, min_iv, lf_to = self.lf_frames, 0.0, 16.0
             else:
                 mode_k = "steady5"
-                n_lf, min_iv, lf_to = 12, 0.40, 18.0
+                n_lf, min_iv, lf_to = 12, (0.0 if self.capture_only else 0.36), 16.0
 
-            # 1. Parallel synchronized LF + LiDAR capture
+            active_ests = None if (self.all_estimators or calib is None) else core.required_estimators_for_calib(calib)
+            expected_exp_ms = int(round(self.cam.exp_ms))
+            dark_pre, _ = self._get_dark_cached(expected_exp_ms)
+            if (not self.capture_only) and (n_lf >= 4) and (white_net is not None):
+                stream_sess = core.StreamingB1BurstSession(
+                    n_frames=n_lf,
+                    lat=lat,
+                    dark_f32=dark_pre,
+                    white_net_f32=white_net,
+                    estimators=active_ests,
+                    hint_circle=hint_circle,
+                )
+
+            # 1. Parallel synchronized LF (with streaming ROI overlap) + isolated LiDAR capture/solve
             lf_box: dict[str, Any] = {}
             def _grab_lf():
-                lf_box["res"] = self.cam.grab_raw_burst(n_frames=n_lf, timeout=lf_to, min_interval_s=min_iv)
+                lf_box["res"] = self.cam.grab_raw_burst(  # type: ignore[union-attr]
+                    n_frames=n_lf,
+                    timeout=lf_to,
+                    min_interval_s=min_iv,
+                    on_frame=stream_sess.submit_frame if stream_sess is not None else None,
+                )
 
             t_lf = threading.Thread(target=_grab_lf, daemon=True)
             t_lf.start()
 
-            lid_res = {"ok": False, "frames": [], "error": "disabled"}
-            lidar_active = bool(self.lidar is not None and self.lidar.status().get("scanning"))
-            if lidar_active:
-                lid_res = self.lidar.collect_frames(n_frames=self.lidar_frames, timeout=12.0)
-                if not lid_res["ok"]:
-                    self.cam.cancel_active_capture()
+            # Strictly isolate LiDAR status/collect/unpack failures so they NEVER abort LF capture or leak t_lf
+            pts_dict: dict[str, np.ndarray] | None = None
+            lidar_metrics: dict[str, Any] = {"ok": False, "reason": "lidar_off", "occluded": False}
+            if self.lidar is not None:
+                try:
+                    lidar_active = bool(self.lidar.status().get("scanning"))
+                    if lidar_active:
+                        lid_res = self.lidar.collect_frames(n_frames=self.lidar_frames, timeout=12.0)  # type: ignore[union-attr]
+                        if not lid_res.get("ok"):
+                            lidar_metrics = {
+                                "ok": False,
+                                "reason": f"lidar_collect_failed:{lid_res.get('error', '')}",
+                                "occluded": False,
+                            }
+                        elif lid_res.get("frames"):
+                            chunks = []
+                            fidxs = []
+                            for fi, buf in enumerate(lid_res["frames"]):
+                                arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
+                                v = arr_p["z"] > 0
+                                sub_p = arr_p[v]
+                                chunks.append(sub_p)
+                                fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
+                            if chunks:
+                                all_p = np.concatenate(chunks)
+                                all_fi = np.concatenate(fidxs)
+                                pts_dict = {
+                                    "x_mm": all_p["x"].astype(np.int32),
+                                    "y_mm": all_p["y"].astype(np.int32),
+                                    "z_mm": all_p["z"].astype(np.int32),
+                                    "row": all_p["row"].astype(np.uint16),
+                                    "col": all_p["col"].astype(np.uint16),
+                                    "intensity": all_p["intensity"].astype(np.uint8),
+                                    "apd_id": all_p["apd_id"].astype(np.uint8),
+                                    "frame_idx": all_fi,
+                                    "frame_timestamps": np.array(lid_res["t_frames_unix"], dtype=np.float64),
+                                    "frame_seqs": np.array(lid_res["frame_seqs"], dtype=np.int64),
+                                    "frame_ids": np.array(lid_res["frame_ids"], dtype=np.int64),
+                                }
+                                lidar_metrics = core.extract_b1_lidar_apd2(pts_dict)
+                except Exception as lid_exc:
+                    pts_dict = None
+                    lidar_metrics = {"ok": False, "reason": f"lidar_err:{lid_exc}", "occluded": False}
 
             t_lf.join(timeout=lf_to + 4.0)
+            if t_lf.is_alive():
+                self.cam.cancel_active_capture(reason="lf_join_timeout")
+                t_lf.join(timeout=3.0)
+            t_post_start = time.perf_counter()
             lf_burst = lf_box.get("res") or {"ok": False, "error": "LF timeout", "frames": []}
             if not lf_burst["ok"]:
                 return {"ok": False, "error": lf_burst["error"]}
@@ -595,55 +1070,62 @@ class B1RangingApp:
             ts_frames = lf_burst.get("t_frames_unix") or []
             exp_ms = int(lf_burst["exp_ms"])
 
-            # Match exact-exposure 9x9 real dark master
-            dark_f32, dark_src = _find_best_dark_master(self.dark_dir, exp_ms)
+            # Match exact-exposure 9x9 real dark master (RAM-cached & read-only)
+            dark_f32, dark_src = self._get_dark_cached(exp_ms)
             if white_net is None:
-                # Allow collection even before white field, using uniform flat=1000 fallback (flagged in meta)
                 white_use = np.full(raw_frames[0].shape, 1000.0, dtype=np.float32)
                 white_real = False
             else:
                 white_use = white_net
                 white_real = True
 
-            # 2. Strictly independent LF B1 detection & temporal anti-turbulence disparity measurement
+            # 2. Finalize LF measurement (order-independent streaming overlap; exact batch fallback on any anomaly)
             t0 = time.perf_counter()
-            lf_res, ctr_view = core.measure_b1_lf_temporal(raw_frames, ts_frames, lat, dark_f32, white_use)
+            if self.capture_only:
+                mid_fr = raw_frames[len(raw_frames) // 2]
+                ctr_view = lat.decode_center_view_full(mid_fr, dark_f32, white_use)
+                circ = core.detect_board1_circle(ctr_view, search_box=(150, 625, 200, 835), hint_circle=hint_circle)
+                H_raw, W_raw = mid_fr.shape[:2]
+                if circ.get("ok"):
+                    cx_v, cy_v, r_v = float(circ["cx"]), float(circ["cy"]), float(circ["r_in"])
+                    pad_v = max(45.0, 2.6 * r_v)
+                    ry0 = max(0, int(round((cy_v - pad_v) * 9.0)))
+                    ry1 = min(H_raw, int(round((cy_v + pad_v) * 9.0)))
+                    rx0 = max(0, int(round((cx_v - pad_v) * 9.0)))
+                    rx1 = min(W_raw, int(round((cx_v + pad_v) * 9.0)))
+                else:
+                    ry0, ry1 = max(0, int(H_raw * 0.30)), min(H_raw, int(H_raw * 0.63))
+                    rx0, rx1 = max(0, int(W_raw * 0.36)), min(W_raw, int(W_raw * 0.65))
+                roi_sat_cnt = int(sum(int(np.count_nonzero(fr[ry0:ry1, rx0:rx1] >= 4090)) for fr in raw_frames))
+                lf_res = {
+                    "ok": bool(circ.get("ok")),
+                    "reason": "" if circ.get("ok") else str(circ.get("reason", "capture_only")),
+                    "circle": circ,
+                    "disparities": {},
+                    "temporal": {"n_frames": len(raw_frames), "capture_only": True},
+                    "roi_raw_box": [ry0, ry1, rx0, rx1],
+                    "roi_sat_px": roi_sat_cnt,
+                }
+            elif stream_sess is not None and exp_ms == expected_exp_ms:
+                lf_res, ctr_view = stream_sess.finalize(raw_frames, ts_frames)
+            else:
+                if stream_sess is not None:
+                    stream_sess.close()
+                lf_res, ctr_view = core.measure_b1_lf_temporal(
+                    raw_frames, ts_frames, lat, dark_f32, white_use,
+                    estimators=active_ests, hint_circle=hint_circle,
+                )
             dt_lf_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 
-            # 3. Independent LiDAR pure-APD2 target plane extraction & occlusion check
-            pts_dict: dict[str, np.ndarray] | None = None
-            lidar_metrics: dict[str, Any] = {"ok": False, "reason": "lidar_off", "occluded": False}
-            if lidar_active and lid_res["ok"] and lid_res["frames"]:
-                chunks = []
-                fidxs = []
-                for fi, buf in enumerate(lid_res["frames"]):
-                    arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
-                    v = arr_p["z"] > 0
-                    sub_p = arr_p[v]
-                    chunks.append(sub_p)
-                    fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
-                if chunks:
-                    all_p = np.concatenate(chunks)
-                    all_fi = np.concatenate(fidxs)
-                    pts_dict = {
-                        "x_mm": all_p["x"].astype(np.int32),
-                        "y_mm": all_p["y"].astype(np.int32),
-                        "z_mm": all_p["z"].astype(np.int32),
-                        "row": all_p["row"].astype(np.uint16),
-                        "col": all_p["col"].astype(np.uint16),
-                        "intensity": all_p["intensity"].astype(np.uint8),
-                        "apd_id": all_p["apd_id"].astype(np.uint8),
-                        "frame_idx": all_fi,
-                        "frame_timestamps": np.array(lid_res["t_frames_unix"], dtype=np.float64),
-                        "frame_seqs": np.array(lid_res["frame_seqs"], dtype=np.int64),
-                        "frame_ids": np.array(lid_res["frame_ids"], dtype=np.int64),
-                    }
-                    lidar_metrics = core.extract_b1_lidar_apd2(pts_dict)
+            if lf_res.get("ok") and isinstance(lf_res.get("circle"), dict) and lf_res["circle"].get("cx") is not None:
+                c_ok = lf_res["circle"]
+                with self.lock:
+                    self._last_circle = (float(c_ok["cx"]), float(c_ok["cy"]), float(c_ok["r_in"]))
 
-            # 4. Frozen LF depth prediction (strictly independent of LiDAR)
+            # 4. Frozen LF depth prediction (strictly independent of LiDAR; skipped in capture_only mode)
             z_lf_m: float | None = None
             d_corr: float | None = None
-            if calib is not None and lf_res.get("ok"):
+            if (not self.capture_only) and calib is not None and lf_res.get("ok"):
                 z_lf_m, d_corr = core.predict_depth_m(
                     calib,
                     lf_res["disparities"],
@@ -668,43 +1150,55 @@ class B1RangingApp:
             # Minimal status tag
             roi_sat = int(lf_res.get("roi_sat_px", 0))
             occluded = bool(lidar_metrics.get("occluded", False))
+            lf_degraded = bool((lf_res.get("temporal") or {}).get("degraded_gate", False))
             if not lf_res.get("ok"):
                 status_tag = "未检出"
             elif roi_sat > 0:
                 status_tag = "过曝"
             elif occluded:
                 status_tag = "遮挡"
+            elif lf_degraded:
+                status_tag = "降级"
             else:
                 status_tag = "正常"
 
-            # 5. Atomic disk write (RAW TIFFs + LiDAR NPZ + overlay JPG + meta.json)
+            # 5. Prepare compact archival payload & enqueue non-blocking two-phase atomic disk write
             st_id = self._next_station_id()
-            tmp_dir = self.out_dir / f"_tmp_{st_id}"
-            if tmp_dir.exists():
-                shutil.rmtree(tmp_dir, ignore_errors=True)
-            tmp_dir.mkdir(parents=True, exist_ok=True)
-
-            # Save up to 3 representative full RAW TIFFs (keeps disk <=390 MB/shot) + compact all-frame B1 ROI stack
             if len(raw_frames) <= 3:
                 save_idxs = list(range(len(raw_frames)))
             else:
                 save_idxs = [0, len(raw_frames) // 2, len(raw_frames) - 1]
-            for oi, fi in enumerate(save_idxs):
-                llv.write_tiff_u16(tmp_dir / f"lf_{oi:02d}.tiff", raw_frames[fi])
+            save_frames = [raw_frames[fi] for fi in save_idxs]
+
+            roi_payload: dict[str, np.ndarray] | None = None
             if len(raw_frames) > 3 and lf_res.get("roi_raw_box"):
                 ry0, ry1, rx0, rx1 = [int(v) for v in lf_res["roi_raw_box"]]
-                roi_stack = np.stack([fr[ry0:ry1, rx0:rx1] for fr in raw_frames], axis=0)
-                np.savez_compressed(
-                    tmp_dir / "roi_stack.npz",
-                    roi_u16=roi_stack,
-                    roi_raw_box=np.array([ry0, ry1, rx0, rx1], dtype=np.int32),
-                    t_frames_unix=np.array(ts_frames, dtype=np.float64),
-                )
-            if pts_dict is not None:
-                np.savez_compressed(tmp_dir / "lidar_points.npz", **pts_dict)
+                if (
+                    stream_sess is not None
+                    and stream_sess.stopped_cleanly
+                    and stream_sess._box_raw == (ry0, ry1, rx0, rx1)
+                    and stream_sess._roi_stack_buf is not None
+                    and all(stream_sess._roi_filled_mask)
+                    and stream_sess._roi_stack_buf.shape[0] == len(raw_frames)
+                ):
+                    roi_stack = stream_sess._roi_stack_buf
+                elif (
+                    stream_sess is not None
+                    and stream_sess.stopped_cleanly
+                    and stream_sess._box_raw == (ry0, ry1, rx0, rx1)
+                    and len(stream_sess._roi_subs) == len(raw_frames)
+                ):
+                    roi_stack = np.stack([stream_sess._roi_subs[i] for i in range(len(raw_frames))], axis=0)
+                else:
+                    roi_stack = np.stack([fr[ry0:ry1, rx0:rx1] for fr in raw_frames], axis=0)
+                roi_payload = {
+                    "roi_u16": roi_stack,
+                    "roi_raw_box": np.array([ry0, ry1, rx0, rx1], dtype=np.int32),
+                    "t_frames_unix": np.array(ts_frames, dtype=np.float64),
+                }
 
             overlay_jpg = self._render_shot_overlay(ctr_view, lf_res)
-            (tmp_dir / "shot_overlay.jpg").write_bytes(overlay_jpg)
+            dt_post_ms = round((time.perf_counter() - t_post_start) * 1000.0, 1)
 
             now_local = datetime.datetime.now().strftime("%H:%M:%S")
             rec = {
@@ -734,24 +1228,43 @@ class B1RangingApp:
                 "temporal": lf_res.get("temporal"),
                 "lidar": lidar_metrics,
                 "dt_lf_ms": dt_lf_ms,
+                "dt_post_ms": dt_post_ms,
             }
-            _atomic_write_json(tmp_dir / "meta.json", rec)
-            final_dir = self.out_dir / st_id
-            tmp_dir.rename(final_dir)
-            tmp_dir = None
 
+            # Register ONLY in pending/overlay preview before enqueue; official self.records waits for disk commit!
             with self.lock:
-                self.records.append(rec)
-                self._save_records_and_csv()
-            return {"ok": True, "record": rec}
+                self._overlay_cache[st_id] = overlay_jpg
+                while len(self._overlay_cache) > 12:
+                    self._overlay_cache.popitem(last=False)
+                self._pending_records[st_id] = rec
+
+            try:
+                self._disk_writer.enqueue({
+                    "st_id": st_id,
+                    "rec": rec,
+                    "save_frames": save_frames,
+                    "roi_payload": roi_payload,
+                    "pts_dict": pts_dict,
+                    "overlay_jpg": overlay_jpg,
+                })
+            except Exception:
+                with self.lock:
+                    self._pending_records.pop(st_id, None)
+                    self._overlay_cache.pop(st_id, None)
+                raise
+            return {"ok": True, "record": rec, "archiving": True}
         except Exception as e:
             traceback.print_exc()
             with self.lock:
                 self.last_error = str(e)
             return {"ok": False, "error": str(e)}
         finally:
-            if tmp_dir is not None and tmp_dir.exists():
-                shutil.rmtree(tmp_dir, ignore_errors=True)
+            if t_lf is not None and t_lf.is_alive():
+                if self.cam is not None:
+                    self.cam.cancel_active_capture(reason="capture_abort")
+                t_lf.join(timeout=5.0)
+            if stream_sess is not None:
+                stream_sess.close()
             with self.lock:
                 self.busy = False
             self.cap_lock.release()
@@ -760,20 +1273,47 @@ class B1RangingApp:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         try:
+            dw = getattr(self, "_disk_writer", None)
+            if dw is not None:
+                ok_fl, err_fl = dw.wait_idle(timeout=20.0)
+                if not ok_fl:
+                    return {"ok": False, "error": f"后台落盘未完成，未执行撤销: {err_fl}"}
             with self.lock:
                 if not self.records:
                     return {"ok": False, "error": "无记录"}
-                last = self.records[-1]
-                archived = self._archived_stations.get(last["id"])
-                if archived is not None:
-                    CaptureStore(self.out_dir).invalidate(archived.capture_id, "B1 Viewer undo")
-                self.records.pop()
-                self._save_records_and_csv()
+                prev_records = list(self.records)
+                last = prev_records[-1]
+                candidate = prev_records[:-1]
+            # 1. Move durable station directory FIRST so a rename failure never diverges memory/indexes/restart
             st_dir = self.out_dir / str(last["id"])
+            moved_dst: pathlib.Path | None = None
             if st_dir.is_dir():
                 trash = self.out_dir / "_undone"
                 trash.mkdir(exist_ok=True)
-                st_dir.rename(trash / f"{last['id']}_{int(time.time())}")
+                dst = trash / f"{last['id']}_{time.time_ns()}"
+                try:
+                    st_dir.rename(dst)
+                    moved_dst = dst
+                except Exception as exc:
+                    return {"ok": False, "error": f"撤销失败(目录移动异常): {exc}"}
+            # 2. Rewrite indexes; if writing fails, move station directory back to restore 100% consistency
+            try:
+                archived = self._archived_stations.get(last["id"])
+                if archived is not None:
+                    CaptureStore(self.out_dir).invalidate(archived.capture_id, "B1 Viewer undo")
+                self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
+            except Exception as exc:
+                if moved_dst is not None and moved_dst.is_dir():
+                    try:
+                        moved_dst.rename(st_dir)
+                    except Exception:
+                        pass
+                return {"ok": False, "error": f"撤销失败(索引写入异常): {exc}"}
+            with self.lock:
+                self.records = candidate
+                ov_cache = getattr(self, "_overlay_cache", None)
+                if ov_cache is not None:
+                    ov_cache.pop(str(last["id"]), None)
             return {"ok": True, "removed": last["id"]}
         finally:
             self.cap_lock.release()
@@ -799,8 +1339,10 @@ class B1RangingApp:
             burst = self.cam.grab_raw_burst(n_frames=n_req, timeout=lf_to, min_interval_s=float(min_interval_s))
             if not burst["ok"]:
                 return {"ok": False, "error": burst["error"]}
-            dark_f32, _ = _find_best_dark_master(self.dark_dir, int(burst["exp_ms"]))
-            lf_res, _ = core.measure_b1_lf_temporal(burst["frames"], burst.get("t_frames_unix"), lat, dark_f32, white_net)
+            dark_f32, _ = self._get_dark_cached(int(burst["exp_ms"]))
+            lf_res, _ = core.measure_b1_lf_temporal(
+                burst["frames"], burst.get("t_frames_unix"), lat, dark_f32, white_net, per_frame_ecc=True
+            )
             z_ref = None
             if lidar_active and lid_res.get("ok") and lid_res.get("frames"):
                 chunks, fidxs = [], []
@@ -825,12 +1367,19 @@ class B1RangingApp:
             if calib is not None and lf_res.get("ok"):
                 cx = float(lf_res["circle"]["cx"])
                 z_lf, _ = core.predict_depth_m(calib, lf_res["disparities"], cx)
-                for dv in (lf_res.get("temporal") or {}).get("D_ecc_trace", []):
-                    if dv is None:
-                        z_trace.append(None)
-                    else:
-                        zv, _ = core.predict_depth_m(calib, {calib.get("estimator", "D_2d_ecc"): dv}, cx)
-                        z_trace.append(round(zv, 3) if zv is not None else None)
+                ecc_model = (calib.get("all_estimators_lodo") or {}).get("D_2d_ecc")
+                if ecc_model is None and calib.get("estimator") == "D_2d_ecc":
+                    ecc_model = calib
+                if isinstance(ecc_model, dict):
+                    temp = lf_res.get("temporal") or {}
+                    keep_raw = temp.get("keep_indices")
+                    keep_set = set(int(i) for i in keep_raw) if isinstance(keep_raw, list) else None
+                    for fi, dv in enumerate(temp.get("D_ecc_trace", [])):
+                        if dv is None or (keep_set is not None and fi not in keep_set):
+                            z_trace.append(None)
+                        else:
+                            zv, _ = core._predict_single_model(ecc_model, dv, cx)
+                            z_trace.append(round(zv, 3) if zv is not None else None)
             return {
                 "ok": True,
                 "z_ref_m": z_ref,
@@ -845,20 +1394,59 @@ class B1RangingApp:
             self.cap_lock.release()
 
     def status(self) -> dict[str, Any]:
-        cam_st = self.cam.status()
+        if self.cam is not None:
+            cam_st = self.cam.status()
+            prog_cur, prog_tot = self.cam.capture_progress()
+        else:
+            cam_st = {
+                "connected": False,
+                "fresh": False,
+                "exp_ms": 30,
+                "exp_pending": False,
+                "fps": 0.0,
+                "sensor_temp_c": None,
+                "error": "",
+            }
+            prog_cur, prog_tot = 0, 0
         lid_st = self.lidar.status() if self.lidar is not None else {"connected": False, "scanning": False}
-        prog_cur, prog_tot = self.cam.capture_progress()
         with self.lock:
             recs = list(self.records)
+            pending_recs = list(self._pending_records.values())
             busy = self.busy
             err = self.last_error
             has_calib = self.calib is not None
             has_white = self.white_net_f32 is not None
+            calib_est = str(self.calib.get("estimator", "")) if self.calib else ""
+            calib_model = str(self.calib.get("model_type", "")) if self.calib else ""
+
+        errs = [
+            float(r["error_m"])
+            for r in recs
+            if r.get("error_m") is not None
+            and math.isfinite(float(r["error_m"]))
+            and not r.get("occluded")
+            and int(r.get("roi_sat_px") or 0) == 0
+            and not bool((r.get("temporal") or {}).get("degraded_gate"))
+        ]
+        if errs:
+            ea = np.asarray(errs, dtype=np.float64)
+            summary = {
+                "n": int(len(errs)),
+                "mae_m": round(float(np.mean(np.abs(ea))), 3),
+                "max_abs_m": round(float(np.max(np.abs(ea))), 3),
+                "rmse_m": round(float(np.sqrt(np.mean(ea ** 2))), 3),
+                "mean_bias_m": round(float(np.mean(ea)), 3),
+            }
+        else:
+            summary = {"n": 0, "mae_m": None, "max_abs_m": None, "rmse_m": None, "mean_bias_m": None}
+
         return {
             "busy": busy,
             "cap_cur": prog_cur,
             "cap_tot": prog_tot,
-            "error": err or cam_st.get("error", ""),
+            "pending_writes": self._disk_writer.pending_count,
+            "pending_records": pending_recs,
+            "error": err or self._disk_writer.last_error or cam_st.get("error", ""),
             "cam": cam_st,
             "lidar": {
                 "connected": bool(lid_st.get("connected")),
@@ -866,14 +1454,20 @@ class B1RangingApp:
             },
             "has_calib": has_calib,
             "has_white": has_white,
+            "calib_estimator": calib_est,
+            "calib_model_type": calib_model,
+            "default_mode": self.default_mode,
             "eval_mode": self.eval_mode,
+            "summary": summary,
             "records": recs,
         }
 
-    def shutdown(self) -> None:
-        self.cam.shutdown()
+    def shutdown(self) -> tuple[bool, str]:
+        if self.cam is not None:
+            self.cam.shutdown()
         if self.lidar is not None:
             self.lidar.shutdown()
+        return self._disk_writer.shutdown()
 
 
 # =============================================================================
@@ -887,45 +1481,49 @@ HTML_PAGE = r"""<!doctype html>
 <style>
 :root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#111827}
 *{box-sizing:border-box}
-body{margin:0;padding:18px 24px}
+body{margin:0;padding:12px 20px}
 main{max-width:1480px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .head-l{display:flex;align-items:center;gap:14px}
-h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.3px}
-.pill{padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700;background:#e5e7eb;color:#374151}
+h1{margin:0;font-size:24px;font-weight:700;letter-spacing:.3px}
+.pill{padding:5px 14px;border-radius:999px;font-size:15px;font-weight:700;background:#e5e7eb;color:#374151}
 .pill.ok{background:#dcfce7;color:#15803d}
 .pill.busy{background:#dbeafe;color:#1d4ed8}
 .pill.bad{background:#fee2e2;color:#b91c1c}
 .pill.warn{background:#fef3c7;color:#b45309}
+.clock{font-family:Consolas,"Cascadia Mono",monospace;font-size:19px;font-weight:700;color:#1f2937;background:#fff;border:1px solid #d7e0ea;border-radius:10px;padding:5px 12px;letter-spacing:.6px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 20px;margin-top:10px;font-size:19px;font-weight:700;color:#374151}
+.sum-items{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.sum-item span{margin-left:6px;font-size:22px}
 .head-r{display:flex;align-items:center;gap:10px}
-.views{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden}
-.frame{position:relative;aspect-ratio:4/3;background:#eef2f7;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;aspect-ratio:4/3;max-height:360px;background:#eef2f7;display:flex;align-items:center;justify-content:center}
 .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .frame img:not([src]){display:none}
-.bar{display:flex;align-items:center;gap:12px;margin:14px 0}
-button,.btn{font:inherit;font-size:18px;font-weight:600;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:12px 22px;cursor:pointer;text-decoration:none}
+.bar{display:flex;align-items:center;gap:12px;margin:10px 0}
+button,.btn{font:inherit;font-size:17px;font-weight:600;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:10px 20px;cursor:pointer;text-decoration:none}
 button:hover,.btn:hover{background:#eff6ff}
 button:disabled{opacity:.42;cursor:not-allowed}
-.primary{background:#2563eb;border-color:#2563eb;color:#fff;font-size:22px;padding:14px 42px}
+.primary{background:#2563eb;border-color:#2563eb;color:#fff;font-size:20px;padding:11px 36px}
 .primary:hover{background:#1d4ed8}
 .danger{color:#b91c1c;border-color:#fecaca}
-select,input{font:inherit;font-size:18px;border:1px solid #cbd5e1;border-radius:10px;padding:11px 14px;background:#fff;color:#111827;outline:none}
-input{width:170px}
+select,input{font:inherit;font-size:17px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;background:#fff;color:#111827;outline:none}
+input{width:165px}
 input:focus,select:focus{border-color:#2563eb}
-.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.metric{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:18px 24px}
-.mlabel{font-size:18px;font-weight:600;color:#4b5563;margin-bottom:6px}
-.mval{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
-.munit{font-size:22px;font-weight:600;color:#6b7280;margin-left:6px}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.metric{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:12px 20px}
+.mlabel{font-size:16px;font-weight:600;color:#4b5563;margin-bottom:4px}
+.mval{font-size:46px;font-weight:700;line-height:1.08;letter-spacing:-.5px}
+.munit{font-size:20px;font-weight:600;color:#6b7280;margin-left:6px}
 .good{color:#15803d}.bad{color:#dc2626}
-.bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:16px}
-.plotbox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:12px 16px;height:260px}
+.bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:10px}
+.plotbox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 14px;height:220px}
 .plotbox svg{width:100%;height:100%}
-.tablebox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:auto;max-height:260px}
-table{width:100%;border-collapse:collapse;font-size:18px}
-th{position:sticky;top:0;background:#eef2f7;color:#374151;font-weight:700;text-align:left;padding:10px 14px;border-bottom:1px solid #d7e0ea}
-td{padding:10px 14px;border-bottom:1px solid #eef2f7}
+.tablebox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:auto;max-height:220px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{position:sticky;top:0;background:#eef2f7;color:#374151;font-weight:700;text-align:left;padding:8px 12px;border-bottom:1px solid #d7e0ea}
+td{padding:8px 12px;border-bottom:1px solid #eef2f7}
 tbody tr{cursor:pointer}
 tbody tr:hover,tbody tr.sel{background:#eff6ff}
 .hidden{display:none!important}
@@ -937,6 +1535,8 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <div class="head-l">
     <h1>9×9 圆靶测距</h1>
     <span id="pill" class="pill">连接中</span>
+    <span id="metaPill" class="pill hidden"></span>
+    <span id="clock" class="clock">--:--:--</span>
   </div>
   <div class="head-r">
     <select id="expSel" class="setup-only">
@@ -962,6 +1562,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <select id="modeSel">
     <option value="steady5" selected>5s 稳态</option>
     <option value="steady10">10s 稳态</option>
+    <option value="steady15">15s 稳态</option>
     <option value="fast">0.5s 快拍</option>
   </select>
   <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="自动雷达">
@@ -974,11 +1575,20 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <div class="metric"><div class="mlabel">误差</div><span id="vErr" class="mval">—</span><span class="munit">m</span></div>
 </section>
 
+<section id="summaryBar" class="summary hidden">
+  <div id="sumTitle">累计有效测距 0 次</div>
+  <div class="sum-items">
+    <div class="sum-item">平均误差<span id="sumMae">—</span></div>
+    <div class="sum-item">最大误差<span id="sumMax">—</span></div>
+    <div class="sum-item">RMSE<span id="sumRmse">—</span></div>
+  </div>
+</section>
+
 <section class="bottom">
   <div class="plotbox"><svg id="plot" viewBox="0 0 600 220"></svg></div>
   <div class="tablebox">
     <table>
-      <thead><tr><th>#</th><th>光场</th><th>真值</th><th>误差</th></tr></thead>
+      <thead><tr><th>#</th><th>时间</th><th>光场</th><th>真值</th><th>误差</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
@@ -986,9 +1596,17 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let st=null, selId=null, lastShown='', ended=false, busyCli=false, pollLock=false;
+let st=null, selId=null, lastShown='', ended=false, busyCli=false, pollLock=false, modeInit=false;
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
 const sfmt=v=>Number.isFinite(v)?((v>=0?'+':'')+v.toFixed(2)):'—';
+const EST_LABEL={D_fft_bp_45v:'FFT-BP',blend_fftbp_jf49:'BP+JF49',D_jf49:'JF49',D_esf_fixed:'ESF',D_2d_ecc:'ECC',blend_esf_jf49:'JF49+ESF',D_esf_cent:'ESF-旧',D_lsf_peak:'LSF',D_disk_cent:'Disk'};
+function tickClock(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  $('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tickClock();
+setInterval(tickClock, 500);
 
 async function post(url, body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -1036,19 +1654,36 @@ function render(){
   }
   const busy=st.busy||busyCli;
   const recs=st.records||[];
-  if(!selId && recs.length) selId=recs[recs.length-1].id;
-  const cur=recs.find(r=>r.id===selId) || (recs.length?recs[recs.length-1]:null);
+  const precs=st.pending_records||[];
+  const viewRecs=recs.concat(precs);
+  if(!selId && viewRecs.length) selId=viewRecs[viewRecs.length-1].id;
+  const cur=viewRecs.find(r=>r.id===selId) || (viewRecs.length?viewRecs[viewRecs.length-1]:null);
 
   // Pill state (single word)
   const pill=$('pill');
   let ptxt='就绪', pcls='pill ok';
   if(ended){ptxt='已退出';pcls='pill';}
   else if(busy){ptxt=(st.cap_tot>3?`采集中 ${st.cap_cur}/${st.cap_tot}`:'采集中');pcls='pill busy';}
+  else if(st.error){ptxt='异常';pcls='pill bad';}
+  else if(st.pending_writes>0){ptxt='写盘中';pcls='pill busy';}
   else if(!st.cam.fresh){ptxt='连接中';pcls='pill warn';}
   else if(cur && cur.status_tag==='过曝'){ptxt='过曝';pcls='pill bad';}
   else if(cur && cur.status_tag==='遮挡'){ptxt='遮挡';pcls='pill bad';}
+  else if(cur && cur.status_tag==='降级'){ptxt='降级';pcls='pill warn';}
   else if(cur && cur.status_tag==='未检出'){ptxt='未检出';pcls='pill warn';}
   pill.textContent=ptxt; pill.className=pcls;
+
+  const mp=$('metaPill');
+  const mParts=[];
+  if(st.calib_estimator) mParts.push(EST_LABEL[st.calib_estimator]||st.calib_estimator);
+  if(st.cam && Number.isFinite(st.cam.sensor_temp_c)) mParts.push(`${st.cam.sensor_temp_c.toFixed(1)} °C`);
+  if(mParts.length){mp.textContent=mParts.join(' · '); mp.classList.remove('hidden');}
+  else{mp.classList.add('hidden');}
+
+  if(!modeInit && st.default_mode){
+    if([...$('modeSel').options].some(o=>o.value===st.default_mode)) $('modeSel').value=st.default_mode;
+    modeInit=true;
+  }
 
   $('btnShot').disabled=ended||busy||!st.cam.fresh;
   $('modeSel').disabled=ended||busy;
@@ -1077,6 +1712,22 @@ function render(){
     lastShown=cur.id;
   }
 
+  const sm=st.summary||{};
+  const sbar=$('summaryBar');
+  if(sm.n>0 && Number.isFinite(sm.mae_m)){
+    sbar.classList.remove('hidden');
+    $('sumTitle').textContent=`本批统计（${sm.n} 次有效）`;
+    const maeEl=$('sumMae');
+    maeEl.textContent=`${sm.mae_m.toFixed(2)} m`;
+    maeEl.className=sm.mae_m<=1.0?'good':'bad';
+    const maxEl=$('sumMax');
+    maxEl.textContent=`${sm.max_abs_m.toFixed(2)} m`;
+    maxEl.className=sm.max_abs_m<=1.0?'good':'bad';
+    $('sumRmse').textContent=`${sm.rmse_m.toFixed(2)} m`;
+  }else{
+    sbar.classList.add('hidden');
+  }
+
   const tb=$('tbody');
   tb.innerHTML='';
   for(let i=recs.length-1;i>=0;i--){
@@ -1084,7 +1735,7 @@ function render(){
     const tr=document.createElement('tr');
     if(r.id===selId) tr.className='sel';
     const ec=Number.isFinite(r.error_m)?(Math.abs(r.error_m)<=1.0?'good':'bad'):'';
-    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${fmt(r.z_lf_m)}</td><td>${fmt(r.z_ref_m)}</td><td class="${ec}">${sfmt(r.error_m)}</td>`;
+    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt(r.z_lf_m)}</td><td>${fmt(r.z_ref_m)}</td><td class="${ec}">${sfmt(r.error_m)}</td>`;
     tr.onclick=()=>{selId=r.id;render();};
     tb.appendChild(tr);
   }
@@ -1128,8 +1779,11 @@ $('expSel').onchange=async()=>{
   await poll();
 };
 $('btnQuit').onclick=async()=>{
-  ended=true; render();
-  try{await post('/api/shutdown',{});}catch(_){}
+  try{
+    const res=await post('/api/shutdown',{});
+    if(res && res.ok){ended=true; render();}
+    else{await poll();}
+  }catch(_){await poll();}
 };
 window.addEventListener('keydown',e=>{
   if(e.code==='Space' && document.activeElement!==$('manualRef')){
@@ -1153,6 +1807,10 @@ def create_http_server(
     port: int = 8768,
 ) -> ThreadingHTTPServer:
     def _get_csv(h) -> None:
+        ok_fl, err_fl = app._disk_writer.wait_idle(timeout=5.0)
+        if not ok_fl:
+            send_json(h, {"ok": False, "error": err_fl}, code=503)
+            return
         p = resolve_topic_asset(app.out_dir / "measurements.csv", app.out_dir / "analysis/b1_campaign/measurements.csv")
         b = p.read_bytes() if p.is_file() else b"id,time_local,z_lf_m,z_ref_m,error_m\n"
         send_bytes(h, 200, "text/csv; charset=utf-8", b)
@@ -1169,6 +1827,10 @@ def create_http_server(
         st_id = path[len("/shot/") : -len(".jpg")]
         if not st_id or "/" in st_id or "\\" in st_id or ".." in st_id:
             h.send_error(400)
+            return
+        cached = app.get_cached_overlay(st_id)
+        if cached is not None:
+            send_jpg(h, cached)
             return
         jp = resolve_topic_asset(app.out_dir / st_id / "shot_overlay.jpg",
                                  app.out_dir / "analysis/b1_campaign" / st_id / "shot_overlay.jpg")
@@ -1229,7 +1891,27 @@ def create_http_server(
             send_json(h, {"ok": False, "error": "calib file not found"}, code=400)
             return
         res = app.load_calib_file(pathlib.Path(cp))
-        send_json(h, res)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_shutdown(h, _body: dict[str, Any]) -> None:
+        if not app.cap_lock.acquire(blocking=False):
+            send_json(h, {"ok": False, "error": "采集中，禁止退出"}, code=409)
+            return
+        try:
+            ok_fl, err_fl = app.flush_disk_writes(timeout=20.0)
+            if not ok_fl:
+                send_json(h, {"ok": False, "error": err_fl}, code=500)
+                return
+            ok_sd, err_sd = app.shutdown()
+            if not ok_sd:
+                send_json(h, {"ok": False, "error": err_sd}, code=500)
+                return
+        finally:
+            app.cap_lock.release()
+        send_json(h, {"ok": True})
+        srv = h.server
+        if isinstance(srv, ThreadingHTTPServer):
+            srv.request_shutdown(delay_s=0.1)
 
     get_routes = {
         "/": lambda h: send_html(h, HTML_PAGE),
@@ -1249,6 +1931,7 @@ def create_http_server(
         "/api/undo": _post_undo,
         "/api/exposure": _post_exposure,
         "/api/reload_calib": _post_reload_calib,
+        "/api/shutdown": _post_shutdown,
     }
     return create_viewer_server(
         host,
@@ -1274,6 +1957,9 @@ def main() -> None:
     ap.add_argument("--white", type=str, default="")
     ap.add_argument("--calib", type=str, default="")
     ap.add_argument("--eval-mode", action="store_true", help="Hide setup controls (exposure & white-field) for clean recording")
+    ap.add_argument("--capture-only", action="store_true", help="Ultra-fast capture-only mode: skip disparity estimation, save lossless RAW+ROI+LiDAR immediately")
+    ap.add_argument("--all-estimators", action="store_true", help="Compute all 7 disparity estimators even when a frozen calib JSON is loaded")
+    ap.add_argument("--default-mode", type=str, default="steady5", choices=("steady5", "steady10", "steady15", "fast"), help="Initial capture mode selected in UI")
     ap.add_argument("--no-lidar", action="store_true")
     ap.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/LiDAR/rig")
     args = ap.parse_args()
@@ -1291,6 +1977,9 @@ def main() -> None:
         white_path=pathlib.Path(args.white) if args.white else None,
         calib_path=pathlib.Path(args.calib) if args.calib else None,
         eval_mode=args.eval_mode,
+        default_mode=args.default_mode,
+        capture_only=args.capture_only,
+        all_estimators=args.all_estimators,
         use_lidar=not args.no_lidar,
         mock=args.mock,
     )

@@ -1304,6 +1304,7 @@ class BurstRequest:
     cancelled: bool = False
     cancel_reason: str = ""
     done_event: threading.Event = dataclasses.field(default_factory=threading.Event)
+    on_frame: Callable[[int, np.ndarray, float], None] | None = None
 
 
 class CameraStreamWorker:
@@ -1336,6 +1337,9 @@ class CameraStreamWorker:
         temp_poll_interval_s: float = 2.0,
         reconnect: bool = True,
         auto_start: bool = True,
+        async_preview: bool = False,
+        preview_min_interval_s: float = 0.0,
+        burst_preview_interval_s: float = 0.25,
     ):
         self.lock = threading.Lock()
         self.cond = threading.Condition()
@@ -1359,6 +1363,16 @@ class CameraStreamWorker:
         self.buffer_count = int(buffer_count)
         self.disable_frame_rate_limit = bool(disable_frame_rate_limit)
         self.flush_after_exp_change = max(0, int(flush_after_exp_change))
+        self.async_preview = bool(async_preview)
+        self.preview_min_interval_s = max(0.0, float(preview_min_interval_s))
+        self.burst_preview_interval_s = max(0.0, float(burst_preview_interval_s))
+        self._preview_slot_lock = threading.Lock()
+        self._preview_event = threading.Event()
+        self._pending_preview_arr: np.ndarray | None = None
+        self._preview_busy = False
+        self._last_preview_submit = -1e9
+        self._last_preview_error = ""
+        self._preview_thread: threading.Thread | None = None
 
         if backend_factory is not None:
             self._backend_factory = backend_factory
@@ -1417,8 +1431,64 @@ class CameraStreamWorker:
         if self.thread is not None and self.thread.is_alive():
             return
         self.stop_event.clear()
+        if self.async_preview and self._preview_builder is not None:
+            self._preview_thread = threading.Thread(
+                target=self._preview_loop, daemon=True, name="camera-preview-worker"
+            )
+            self._preview_thread.start()
         self.thread = threading.Thread(target=self._run, daemon=True, name="camera-stream-worker")
         self.thread.start()
+
+    def _preview_loop(self) -> None:
+        while not self.stop_event.is_set():
+            self._preview_event.wait(timeout=0.5)
+            if self.stop_event.is_set():
+                break
+            self._preview_event.clear()
+            with self._preview_slot_lock:
+                arr = self._pending_preview_arr
+                self._pending_preview_arr = None
+            if arr is None:
+                continue
+            try:
+                self._publish_previews(arr)
+            except Exception as exc:
+                with self._preview_slot_lock:
+                    self._last_preview_error = str(exc)
+            finally:
+                with self._preview_slot_lock:
+                    self._preview_busy = False
+
+    def _submit_preview_async(
+        self,
+        raw_arr: np.ndarray,
+        reusable_copy: np.ndarray | None,
+        burst_active: bool,
+        now_pc: float,
+    ) -> None:
+        """Schedule asynchronous preview build; preview_builder must treat arr as read-only."""
+        if self._preview_builder is None:
+            return
+        min_iv = self.burst_preview_interval_s if burst_active else self.preview_min_interval_s
+        if (now_pc - self._last_preview_submit) < min_iv:
+            return
+        with self._preview_slot_lock:
+            if self._preview_busy:
+                return
+        # Allocate copy outside _preview_busy=True so any MemoryError/copy failure cannot wedge preview permanently
+        try:
+            snap = reusable_copy if reusable_copy is not None else raw_arr.copy()
+        except Exception as exc:
+            with self._preview_slot_lock:
+                self._last_preview_error = str(exc)
+            return
+        with self._preview_slot_lock:
+            if self._preview_busy:
+                return
+            self._preview_busy = True
+            self._pending_preview_arr = snap
+            self._last_preview_submit = now_pc
+        self._preview_event.set()
 
     def request_exposure(self, exp_ms: float) -> float:
         exp_val = max(0.1, min(1000.0, float(exp_ms)))
@@ -1458,7 +1528,14 @@ class CameraStreamWorker:
                 self._active_req = None
                 req.done_event.set()
 
-    def _ingest_frame(self, frame: FrameResult, copied_arr: np.ndarray, applied_exp_ms: float) -> int:
+    def _ingest_frame(
+        self,
+        frame: FrameResult,
+        arr: np.ndarray,
+        applied_exp_ms: float,
+        *,
+        copy_on_accept: bool = False,
+    ) -> tuple[int, np.ndarray | None, bool]:
         ts = frame.host_wall_s
         now_mono = time.monotonic()
         with self.lock:
@@ -1476,30 +1553,48 @@ class CameraStreamWorker:
             if frame.frame_id is not None:
                 self.last_device_frame_id = frame.frame_id
 
+        accepted_copy: np.ndarray | None = None
+        cb: Callable[[int, np.ndarray, float], None] | None = None
+        accepted_idx = -1
+        burst_active = False
+        done_req: BurstRequest | None = None
         with self.cap_req_lock:
             req = self._active_req
             if req is not None:
+                burst_active = True
                 if req.cancelled or now_mono > req.deadline_mono:
                     req.cancelled = True
                     if not req.cancel_reason:
                         req.cancel_reason = "deadline_exceeded"
                     self._active_req = None
                     req.done_event.set()
+                    burst_active = False
                 elif req.min_interval_s <= 0.0 or (now_mono - req.last_accept_mono) >= req.min_interval_s:
                     req.last_accept_mono = now_mono
-                    req.frames.append(copied_arr)
+                    accepted_copy = arr.copy() if copy_on_accept else arr
+                    accepted_idx = len(req.frames)
+                    req.frames.append(accepted_copy)
                     req.ts_list.append(ts)
                     req.mono_ns_list.append(frame.host_monotonic_ns)
                     req.frame_ids.append(frame.frame_id)
                     req.device_ticks.append(frame.device_ticks)
                     req.seqs.append(raw_seq)
                     req.exp_ms_list.append(float(applied_exp_ms))
+                    cb = req.on_frame
                     if gap and len(req.frames) > 1:
                         req.frame_gap_detected = True
                     if len(req.frames) >= req.target_n:
                         self._active_req = None
-                        req.done_event.set()
-        return raw_seq
+                        done_req = req
+                        burst_active = False
+        if cb is not None and accepted_copy is not None:
+            try:
+                cb(accepted_idx, accepted_copy, ts)
+            except Exception:
+                pass
+        if done_req is not None:
+            done_req.done_event.set()
+        return raw_seq, accepted_copy, burst_active
 
     def _publish_previews(self, arr: np.ndarray) -> None:
         if self._preview_builder is None:
@@ -1627,8 +1722,12 @@ class CameraStreamWorker:
                                 self.last_error = f"TEC set failed: {err_tec}"
 
                     now_m = time.monotonic()
+                    with self.cap_req_lock:
+                        has_active_burst = self._active_req is not None
                     if self._temp_req_event.is_set() or (
-                        self.poll_temps and (now_m - self._last_temp_poll) >= self.temp_poll_interval_s
+                        self.poll_temps
+                        and (not has_active_burst)
+                        and (now_m - self._last_temp_poll) >= self.temp_poll_interval_s
                     ):
                         temps = backend.read_temps()
                         with self.lock:
@@ -1649,11 +1748,17 @@ class CameraStreamWorker:
                         continue
                     consecutive_misses = 0
 
-                    copied = frame.data.copy()
-                    self._ingest_frame(frame, copied, cur_exp)
-                    self._publish_previews(copied)
-
                     now_pc = time.perf_counter()
+                    if self.async_preview:
+                        _, accepted_copy, burst_active = self._ingest_frame(
+                            frame, frame.data, cur_exp, copy_on_accept=True
+                        )
+                        self._submit_preview_async(frame.data, accepted_copy, burst_active, now_pc)
+                    else:
+                        copied = frame.data.copy()
+                        self._ingest_frame(frame, copied, cur_exp, copy_on_accept=False)
+                        self._publish_previews(copied)
+
                     inst_fps = 1.0 / max(now_pc - t_last, 1e-4)
                     t_last = now_pc
                     ema_fps = inst_fps if ema_fps == 0.0 else (0.8 * ema_fps + 0.2 * inst_fps)
@@ -1695,6 +1800,7 @@ class CameraStreamWorker:
         *,
         require_contiguous_ids: bool = False,
         min_interval_s: float = 0.0,
+        on_frame: Callable[[int, np.ndarray, float], None] | None = None,
     ) -> dict[str, Any]:
         n_req = max(1, int(n_frames))
         interval = max(0.0, float(min_interval_s))
@@ -1728,10 +1834,11 @@ class CameraStreamWorker:
                 target_n=n_req,
                 deadline_mono=deadline,
                 min_interval_s=interval,
+                on_frame=on_frame,
             )
             self._active_req = req
 
-        req.done_event.wait(timeout=total_timeout)
+        completed_cleanly = req.done_event.wait(timeout=total_timeout)
 
         with self.cap_req_lock:
             if self._active_req is req:
@@ -1747,9 +1854,13 @@ class CameraStreamWorker:
             exp_list = list(req.exp_ms_list)
             gap = bool(req.frame_gap_detected)
             cancel_reason = req.cancel_reason
+            cancelled = bool(req.cancelled)
 
-        if len(frames) != n_req:
+        # Require done_event completion (guarantees final on_frame callback has returned!) in addition to frame count
+        if (not completed_cleanly) or cancelled or (len(frames) != n_req):
             err = f"Burst incomplete ({len(frames)}/{n_req})"
+            if not completed_cleanly and len(frames) == n_req:
+                err = f"Burst callback did not complete before timeout ({len(frames)}/{n_req})"
             if cancel_reason:
                 err = f"{err}: {cancel_reason}"
             return {
@@ -1892,7 +2003,10 @@ class CameraStreamWorker:
         self.stop_event.set()
         self.cancel_active_capture(reason="shutdown")
         self._temp_done_event.set()
+        self._preview_event.set()
         with self.cond:
             self.cond.notify_all()
         if self.thread is not None:
             self.thread.join(timeout=4.0)
+        if self._preview_thread is not None:
+            self._preview_thread.join(timeout=2.0)

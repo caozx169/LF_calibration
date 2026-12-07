@@ -9,10 +9,14 @@ Strict design invariants:
 """
 from __future__ import annotations
 
+import concurrent.futures
+import functools
 import json
 import math
 import pathlib
-from typing import Any
+import queue
+import threading
+from typing import Any, Collection
 
 import cv2
 import numpy as np
@@ -24,7 +28,7 @@ import numpy as np
 class Lattice9x9:
     """Exact native-raw (0-deg upright, flip180=False) microlens lattice for MARS-6500 9x9."""
 
-    def __init__(self, centers_yx: np.ndarray, flip180: bool = False, max_r2: int = 13):
+    def __init__(self, centers_yx: np.ndarray, flip180: bool = False, max_r2: int = 16):
         c = np.asarray(centers_yx, dtype=np.float64)
         if c.ndim != 3 or c.shape[2] != 2:
             raise ValueError(f"centers_yx must have shape (nr, nc, 2), got {c.shape}")
@@ -51,17 +55,50 @@ class Lattice9x9:
         self.ux_raw = (-cu_nat if self.flip180 else cu_nat) / self.pitch_x
         self.uy_raw = (-ru_nat if self.flip180 else ru_nat) / self.pitch_y
 
-        # Prebuild view list strictly inside |du|<=3, |dv|<=3 (zero microlens-boundary crosstalk)
-        # Default max_r2=13 (r <= 3.61, 45 views including center -> 44 off-center views, 1.18x larger pupil)
+        # Default max_r2=16 (49 views: 45 inner |du|,|dv|<=3 plus 4 axial (+-4,0),(0,+-4) for JF49).
+        # ECC / ESF / LSF / Disk estimators strictly filter to r^2 <= 13 (45 inner views).
         self.max_r2 = int(max_r2)
+        lim = 4 if self.max_r2 > 13 else 3
         self.offsets: list[tuple[int, int]] = [
             (dv, du)
-            for dv in range(-3, 4)
-            for du in range(-3, 4)
+            for dv in range(-lim, lim + 1)
+            for du in range(-lim, lim + 1)
             if dv * dv + du * du <= self.max_r2
         ]
         self.center_idx = self.offsets.index((0, 0))
         self.uv = np.array([[du, dv] for (dv, du) in self.offsets], dtype=np.float64)
+        self.r2 = np.sum(self.uv ** 2, axis=1)
+        self._d0_cache_src: np.ndarray | None = None
+        self._d0_cache_val: np.ndarray | None = None
+        self._gain_cache_src: np.ndarray | None = None
+        self._gain_cache_val: np.ndarray | None = None
+
+    def invalidate_caches(self) -> None:
+        self._d0_cache_src = None
+        self._d0_cache_val = None
+        self._gain_cache_src = None
+        self._gain_cache_val = None
+
+    @staticmethod
+    def _is_immutable_array(arr: np.ndarray) -> bool:
+        """Only cache arrays explicitly marked read-only whose entire base chain is immutable."""
+        if arr.flags.writeable:
+            return False
+        base = arr.base
+        while base is not None:
+            if isinstance(base, np.ndarray):
+                if base.flags.writeable:
+                    return False
+                base = base.base
+            elif isinstance(base, memoryview):
+                if not base.readonly:
+                    return False
+                base = base.obj
+            elif isinstance(base, (bytes, tuple)):
+                return True
+            else:
+                return False
+        return True
 
     def decode_center_view_full(
         self,
@@ -69,27 +106,154 @@ class Lattice9x9:
         dark_f32: np.ndarray | float,
         white_net_f32: np.ndarray | None = None,
     ) -> np.ndarray:
-        """Fast (~12 ms) full-frame upright center view (0, 0) for Board 1 detection."""
-        net = raw_f32 - dark_f32
-        img = cv2.remap(
-            net.astype(np.float32, copy=False),
-            self.cx,
-            self.cy,
-            cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REPLICATE,
-        )
-        if white_net_f32 is not None:
-            w0 = cv2.remap(
-                white_net_f32.astype(np.float32, copy=False),
+        """Fast (~4-8 ms) full-frame upright center view (0, 0) for Board 1 detection."""
+        if raw_f32.dtype == np.uint16:
+            # Remap uint16 directly to 1035x775 first (~4 ms) to avoid 260 MB full-frame float32 copy
+            img = cv2.remap(
+                raw_f32,
+                self.cx,
+                self.cy,
+                cv2.INTER_LINEAR,
+                borderMode=cv2.BORDER_REPLICATE,
+            ).astype(np.float32)
+            if isinstance(dark_f32, np.ndarray):
+                is_ro = self._is_immutable_array(dark_f32)
+                if is_ro and self._d0_cache_src is dark_f32 and self._d0_cache_val is not None:
+                    d0 = self._d0_cache_val
+                else:
+                    d0 = cv2.remap(
+                        dark_f32.astype(np.float32, copy=False),
+                        self.cx,
+                        self.cy,
+                        cv2.INTER_LINEAR,
+                        borderMode=cv2.BORDER_REPLICATE,
+                    )
+                    if is_ro:
+                        self._d0_cache_val = d0
+                        self._d0_cache_src = dark_f32
+                img = img - d0
+            else:
+                img = img - float(dark_f32)
+        else:
+            net = raw_f32 - dark_f32
+            img = cv2.remap(
+                net.astype(np.float32, copy=False),
                 self.cx,
                 self.cy,
                 cv2.INTER_LINEAR,
                 borderMode=cv2.BORDER_REPLICATE,
             )
-            w_scale = float(np.percentile(w0[w0 > 0], 99.5)) if np.any(w0 > 0) else 1.0
-            gain = np.maximum(w0 / max(w_scale, 1.0), 0.15)
+        if white_net_f32 is not None:
+            is_ro_w = self._is_immutable_array(white_net_f32)
+            if is_ro_w and self._gain_cache_src is white_net_f32 and self._gain_cache_val is not None:
+                gain = self._gain_cache_val
+            else:
+                w0 = cv2.remap(
+                    white_net_f32.astype(np.float32, copy=False),
+                    self.cx,
+                    self.cy,
+                    cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
+                w_scale = float(np.percentile(w0[w0 > 0], 99.5)) if np.any(w0 > 0) else 1.0
+                gain = np.maximum(w0 / max(w_scale, 1.0), 0.15).astype(np.float32, copy=False)
+                if is_ro_w:
+                    self._gain_cache_val = gain
+                    self._gain_cache_src = white_net_f32
             img = img / gain
         return img
+
+    def prepare_roi_maps(
+        self,
+        white_net_f32: np.ndarray,
+        y0: int,
+        y1: int,
+        x0: int,
+        x1: int,
+        ry0: int,
+        ry1: int,
+        rx0: int,
+        rx1: int,
+        min_gain_ratio: float = 0.55,
+    ) -> dict[str, Any]:
+        """Precompute per-view remap grids and static white-field flat-field denominators for a locked ROI."""
+        cx_c = self.cx[y0:y1, x0:x1]
+        cy_c = self.cy[y0:y1, x0:x1]
+        w_sub = white_net_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+        cx_loc = cx_c - float(rx0)
+        cy_loc = cy_c - float(ry0)
+
+        n_v = len(self.offsets)
+        h, w = y1 - y0, x1 - x0
+        mx_list: list[np.ndarray] = []
+        my_list: list[np.ndarray] = []
+        w_v = np.empty((n_v, h, w), dtype=np.float32)
+        for k, (dv, du) in enumerate(self.offsets):
+            mx = (cx_loc + float(du * self.ux_raw[0] + dv * self.uy_raw[0])).astype(np.float32)
+            my = (cy_loc + float(du * self.ux_raw[1] + dv * self.uy_raw[1])).astype(np.float32)
+            mx_list.append(mx)
+            my_list.append(my)
+            w_v[k] = cv2.remap(w_sub, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+        w_ctr = np.maximum(w_v[self.center_idx], 1.0)
+        w_floor_inner = np.maximum(min_gain_ratio * w_ctr, 20.0)
+        w_floor_outer = np.maximum(0.15 * w_ctr, 20.0)
+        valid_mask = w_v >= w_floor_inner
+        inv_w = np.empty_like(w_v)
+        for k in range(n_v):
+            wf = w_floor_inner if self.r2[k] <= 13.0 else w_floor_outer
+            inv_w[k] = 1.0 / np.maximum(w_v[k], wf)
+        return {
+            "mx_list": mx_list,
+            "my_list": my_list,
+            "inv_w": inv_w,
+            "valid_mask": valid_mask,
+            "shape": (n_v, h, w),
+        }
+
+    def decode_views_with_prepared_maps(
+        self,
+        raw_sub_f32: np.ndarray,
+        dark_f32: np.ndarray | float,
+        ry0: int,
+        ry1: int,
+        rx0: int,
+        rx1: int,
+        prepared: dict[str, Any],
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Decode all views from pre-cropped raw ROI using precomputed remap grids & white denominators."""
+        if isinstance(dark_f32, np.ndarray):
+            raw_net = (raw_sub_f32 - dark_f32[ry0:ry1, rx0:rx1]).astype(np.float32, copy=False)
+        else:
+            raw_net = (raw_sub_f32 - float(dark_f32)).astype(np.float32, copy=False)
+        mx_list = prepared["mx_list"]
+        my_list = prepared["my_list"]
+        inv_w = prepared["inv_w"]
+        views_ff = np.empty(prepared["shape"], dtype=np.float32)
+        for k in range(len(mx_list)):
+            views_ff[k] = cv2.remap(raw_net, mx_list[k], my_list[k], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * inv_w[k]
+        return views_ff, prepared["valid_mask"]
+
+    def decode_views_from_roi_crop(
+        self,
+        raw_sub_f32: np.ndarray,
+        dark_f32: np.ndarray | float,
+        white_net_f32: np.ndarray,
+        y0: int,
+        y1: int,
+        x0: int,
+        x1: int,
+        ry0: int,
+        ry1: int,
+        rx0: int,
+        rx1: int,
+        min_gain_ratio: float = 0.55,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Decode all views strictly from pre-cropped raw ROI [ry0:ry1, rx0:rx1] (zero full-frame copy)."""
+        prepared = self.prepare_roi_maps(
+            white_net_f32, y0, y1, x0, x1, ry0, ry1, rx0, rx1, min_gain_ratio=min_gain_ratio
+        )
+        return self.decode_views_with_prepared_maps(raw_sub_f32, dark_f32, ry0, ry1, rx0, rx1, prepared)
 
     def decode_views_roi(
         self,
@@ -102,7 +266,7 @@ class Lattice9x9:
         x1: int,
         min_gain_ratio: float = 0.55,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Decode all valid (r <= 3.61, gain >= 0.55) flat-fielded views over microlens crop [y0:y1, x0:x1]."""
+        """Decode all valid views over microlens crop [y0:y1, x0:x1] without copying the full 65MP frame."""
         y0 = max(0, int(y0))
         y1 = min(self.nr, int(y1))
         x0 = max(0, int(x0))
@@ -110,36 +274,15 @@ class Lattice9x9:
         cx_c = self.cx[y0:y1, x0:x1]
         cy_c = self.cy[y0:y1, x0:x1]
 
-        # Crop raw & white to tight bounding box to avoid scanning 65MP per view
         rx0 = max(0, int(math.floor(float(cx_c.min()))) - 8)
         rx1 = min(raw_f32.shape[1], int(math.ceil(float(cx_c.max()))) + 9)
         ry0 = max(0, int(math.floor(float(cy_c.min()))) - 8)
         ry1 = min(raw_f32.shape[0], int(math.ceil(float(cy_c.max()))) + 9)
 
-        if isinstance(dark_f32, np.ndarray):
-            raw_sub = (raw_f32[ry0:ry1, rx0:rx1] - dark_f32[ry0:ry1, rx0:rx1]).astype(np.float32)
-        else:
-            raw_sub = (raw_f32[ry0:ry1, rx0:rx1] - float(dark_f32)).astype(np.float32)
-        w_sub = white_net_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
-
-        cx_loc = cx_c - float(rx0)
-        cy_loc = cy_c - float(ry0)
-
-        n_v = len(self.offsets)
-        h, w = y1 - y0, x1 - x0
-        raw_v = np.empty((n_v, h, w), dtype=np.float32)
-        w_v = np.empty((n_v, h, w), dtype=np.float32)
-        for k, (dv, du) in enumerate(self.offsets):
-            mx = (cx_loc + float(du * self.ux_raw[0] + dv * self.uy_raw[0])).astype(np.float32)
-            my = (cy_loc + float(du * self.ux_raw[1] + dv * self.uy_raw[1])).astype(np.float32)
-            raw_v[k] = cv2.remap(raw_sub, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            w_v[k] = cv2.remap(w_sub, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-
-        w_ctr = np.maximum(w_v[self.center_idx], 1.0)
-        w_floor = np.maximum(min_gain_ratio * w_ctr, 20.0)
-        valid_mask = w_v >= w_floor
-        views_ff = raw_v / np.maximum(w_v, w_floor)
-        return views_ff, valid_mask
+        raw_sub = raw_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+        return self.decode_views_from_roi_crop(
+            raw_sub, dark_f32, white_net_f32, y0, y1, x0, x1, ry0, ry1, rx0, rx1, min_gain_ratio=min_gain_ratio
+        )
 
     def roi_raw_box(self, y0: int, y1: int, x0: int, x1: int, pad_raw: int = 8) -> tuple[int, int, int, int]:
         y0 = max(0, int(y0))
@@ -223,7 +366,9 @@ def refine_centers_against_white(
 # =============================================================================
 # 2. Multi-Scale Board 1 (680 mm Bright Circle + Inner Cross in Dark Frame) Detector
 # =============================================================================
-def _make_b1_template(rad: float) -> tuple[np.ndarray, int]:
+@functools.lru_cache(maxsize=256)
+def _make_b1_template_cached(rad_q: int) -> tuple[np.ndarray, int]:
+    rad = float(rad_q) * 0.01
     sz = int(math.ceil(rad * 1.48))
     yy, xx = np.mgrid[-sz : sz + 1, -sz : sz + 1].astype(np.float32)
     rr = np.hypot(xx, yy)
@@ -234,78 +379,25 @@ def _make_b1_template(rad: float) -> tuple[np.ndarray, int]:
     tmpl[(rr <= 0.92 * rad) & (~in_cross)] = 1.0
     tmpl[(rr >= 1.08 * rad) & (rr <= 1.44 * rad)] = -1.0
     tmpl[in_cross] = -0.6
+    tmpl.setflags(write=False)
     return tmpl, sz
 
 
-def detect_board1_circle(
-    center_view: np.ndarray,
+def _make_b1_template(rad: float) -> tuple[np.ndarray, int]:
+    return _make_b1_template_cached(int(round(float(rad) * 100.0)))
+
+
+def _refine_b1_circle_radial(
+    img: np.ndarray,
+    cy0: float,
+    cx0: float,
+    r0: float,
+    ncc_score: float,
     r_min: float = 14.0,
     r_max: float = 130.0,
-    search_box: tuple[int, int, int, int] | None = None,
 ) -> dict[str, Any]:
-    """Autonomous multi-scale Board 1 circle detector (15-150 m on 9x9), strictly independent of LiDAR."""
-    img = np.asarray(center_view, dtype=np.float64)
-    h, w = img.shape
-    if search_box is not None:
-        y0, y1, x0, x1 = search_box
-        y0, y1 = max(0, y0), min(h, y1)
-        x0, x1 = max(0, x0), min(w, x1)
-    else:
-        y0, y1 = int(h * 0.06), int(h * 0.94)
-        x0, x1 = int(w * 0.06), int(w * 0.94)
-
-    sub = img[y0:y1, x0:x1]
-    if sub.size < 100 or float(np.std(sub)) < 1e-6:
-        return {"ok": False, "reason": "blank_image"}
-    lo, hi = float(np.percentile(sub, 5)), float(np.percentile(sub, 99))
-    norm = np.clip((img - lo) / max(hi - lo, 1e-6), 0.0, 1.5).astype(np.float32)
-
-    best = (-1e9, h / 2.0, w / 2.0, 25.0)
-
-    # Tier 1: far/mid range r in [r_min, min(r_max, 46)] at full resolution
-    r_split = min(r_max, 46.0)
-    if r_min <= r_split:
-        rads_far = np.geomspace(max(r_min, 12.0), r_split, 20)
-        for rad in rads_far:
-            tmpl, sz = _make_b1_template(float(rad))
-            if 2 * sz + 1 >= min(y1 - y0, x1 - x0) - 2:
-                continue
-            roi_n = norm[max(0, y0 - sz) : min(h, y1 + sz), max(0, x0 - sz) : min(w, x1 + sz)]
-            if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
-                continue
-            corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-            _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
-            if sc > best[0]:
-                oy = max(0, y0 - sz) + iy + sz
-                ox = max(0, x0 - sz) + ix + sz
-                best = (float(sc), float(oy), float(ox), float(rad))
-
-    # Tier 2: mid/near range r in [42, r_max] on 2x downsampled image (fast!)
-    if r_max > 42.0:
-        norm2 = cv2.resize(norm, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
-        h2, w2 = norm2.shape
-        y0_2, y1_2 = y0 // 2, y1 // 2
-        x0_2, x1_2 = x0 // 2, x1 // 2
-        rads_near = np.geomspace(max(r_min, 42.0) * 0.5, r_max * 0.5, 16)
-        for rad2 in rads_near:
-            tmpl, sz = _make_b1_template(float(rad2))
-            if 2 * sz + 1 >= min(h2, w2) - 4:
-                continue
-            roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
-            if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
-                continue
-            corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-            _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
-            if sc > best[0]:
-                oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
-                ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
-                best = (float(sc), float(oy), float(ox), float(rad2 * 2.0))
-
-    ncc_score, cy0, cx0, r0 = best
-    if ncc_score < 0.35:
-        return {"ok": False, "reason": f"low_ncc({ncc_score:.3f})", "ncc_score": round(ncc_score, 4)}
-
-    # Local sub-pixel radial edge refinement around circle perimeter (180 rays)
+    """Sub-pixel 180-ray radial edge refinement + 2-pass IRLS circle fit around (cx0, cy0, r0)."""
+    h, w = img.shape[:2]
     pad = int(math.ceil(r0 * 1.65)) + 6
     py0, py1 = max(0, int(round(cy0)) - pad), min(h, int(round(cy0)) + pad + 1)
     px0, px1 = max(0, int(round(cx0)) - pad), min(w, int(round(cx0)) + pad + 1)
@@ -383,6 +475,246 @@ def detect_board1_circle(
     }
 
 
+def detect_board1_circle(
+    center_view: np.ndarray,
+    r_min: float = 14.0,
+    r_max: float = 130.0,
+    search_box: tuple[int, int, int, int] | None = None,
+    hint_circle: tuple[float, float, float] | None = None,
+) -> dict[str, Any]:
+    """Autonomous multi-scale Board 1 circle detector (15-150 m on 9x9), strictly independent of LiDAR.
+
+    Optional LF-only hint_circle=(cx, cy, r_in) runs a ~3 ms local verification first and seamlessly
+    falls back to full-frame multi-scale pyramid search whenever the local check does not achieve
+    high confidence (ncc >= 0.65 and contour_rms <= 0.65 px).
+    """
+    img = np.asarray(center_view, dtype=np.float64)
+    h, w = img.shape
+    if search_box is not None:
+        y0, y1, x0, x1 = search_box
+        y0, y1 = max(0, y0), min(h, y1)
+        x0, x1 = max(0, x0), min(w, x1)
+    else:
+        y0, y1 = int(h * 0.06), int(h * 0.94)
+        x0, x1 = int(w * 0.06), int(w * 0.94)
+
+    sub = img[y0:y1, x0:x1]
+    if sub.size < 100 or float(np.std(sub)) < 1e-6:
+        return {"ok": False, "reason": "blank_image"}
+    lo, hi = float(np.percentile(sub, 5)), float(np.percentile(sub, 99))
+    norm = np.clip((img - lo) / max(hi - lo, 1e-6), 0.0, 1.5).astype(np.float32)
+
+    # Fast LF-only local hint check (~3 ms); strictly gated and falls back to full pyramid on any mismatch
+    if hint_circle is not None:
+        h_cx, h_cy, h_r = float(hint_circle[0]), float(hint_circle[1]), float(hint_circle[2])
+        if (
+            math.isfinite(h_cx) and math.isfinite(h_cy) and math.isfinite(h_r)
+            and (r_min * 0.9 <= h_r <= r_max * 1.1)
+            and (x0 <= h_cx <= x1) and (y0 <= h_cy <= y1)
+        ):
+            win = max(44, int(round(2.1 * h_r)))
+            h_best = (-1e9, h_cy, h_cx, h_r)
+            if h_r <= 46.0:
+                for mult in (0.86, 0.91, 0.96, 1.0, 1.04, 1.09, 1.14):
+                    r_try = max(r_min, min(r_max, h_r * mult))
+                    tmpl, sz = _make_b1_template(r_try)
+                    ly0 = max(0, int(round(h_cy)) - win - sz)
+                    ly1 = min(h, int(round(h_cy)) + win + sz + 1)
+                    lx0 = max(0, int(round(h_cx)) - win - sz)
+                    lx1 = min(w, int(round(h_cx)) + win + sz + 1)
+                    roi_n = norm[ly0:ly1, lx0:lx1]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    if sc > h_best[0]:
+                        h_best = (float(sc), float(ly0 + iy + sz), float(lx0 + ix + sz), float(r_try))
+            else:
+                norm2_h = cv2.resize(norm, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+                h2, w2 = norm2_h.shape
+                win2 = max(24, int(round(1.1 * h_r)))
+                for mult in (0.88, 0.94, 1.0, 1.06, 1.12):
+                    r_try = max(r_min, min(r_max, h_r * mult))
+                    tmpl, sz = _make_b1_template(r_try * 0.5)
+                    ly0 = max(0, int(round(h_cy * 0.5)) - win2 - sz)
+                    ly1 = min(h2, int(round(h_cy * 0.5)) + win2 + sz + 1)
+                    lx0 = max(0, int(round(h_cx * 0.5)) - win2 - sz)
+                    lx1 = min(w2, int(round(h_cx * 0.5)) + win2 + sz + 1)
+                    roi_n = norm2_h[ly0:ly1, lx0:lx1]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    if sc > h_best[0]:
+                        h_best = (float(sc), float((ly0 + iy + sz) * 2.0), float((lx0 + ix + sz) * 2.0), float(r_try))
+            if h_best[0] >= 0.65 and (y0 <= h_best[1] <= y1) and (x0 <= h_best[2] <= x1):
+                cand_h = _refine_b1_circle_radial(img, h_best[1], h_best[2], h_best[3], h_best[0], r_min=r_min, r_max=r_max)
+                if (
+                    cand_h.get("ok")
+                    and float(cand_h.get("contour_rms_px", 9.9)) <= 0.65
+                    and (x0 <= float(cand_h["cx"]) <= x1)
+                    and (y0 <= float(cand_h["cy"]) <= y1)
+                ):
+                    return cand_h
+
+    best = (-1e9, h / 2.0, w / 2.0, 25.0)
+    use_pyr = min(y1 - y0, x1 - x0) >= 180 and min(h, w) >= 240
+
+    if use_pyr:
+        # Coarse-to-fine pyramid (~12x faster than full-res 20-scale brute-force with identical sub-pixel refinement)
+        norm2 = cv2.resize(norm, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+        h2, w2 = norm2.shape
+        y0_2, y1_2 = y0 // 2, y1 // 2
+        x0_2, x1_2 = x0 // 2, x1 // 2
+        coarse_cands: list[tuple[float, float, float, float]] = []
+
+        # Tier 1 on 2x downsampled image (r in [r_min, min(r_max, 46)] -> r2 in [6, 23])
+        r_split = min(r_max, 46.0)
+        if r_min <= r_split:
+            rads_far = np.geomspace(max(r_min, 12.0), r_split, 20)
+            for rad in rads_far:
+                tmpl, sz = _make_b1_template(float(rad) * 0.5)
+                if 2 * sz + 1 >= min(y1_2 - y0_2, x1_2 - x0_2) - 2:
+                    continue
+                roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
+                if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                    continue
+                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
+                ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
+                coarse_cands.append((float(sc), float(oy), float(ox), float(rad)))
+
+        # Tier 2 on 4x downsampled image when large enough (r in [42, r_max]), else 2x
+        if r_max > 42.0:
+            if min(h, w) >= 400:
+                norm4 = cv2.resize(norm2, (w2 // 2, h2 // 2), interpolation=cv2.INTER_AREA)
+                h4, w4 = norm4.shape
+                y0_4, y1_4 = y0 // 4, y1 // 4
+                x0_4, x1_4 = x0 // 4, x1 // 4
+                rads_near = np.geomspace(max(r_min, 42.0) * 0.25, r_max * 0.25, 16)
+                for rad4 in rads_near:
+                    tmpl, sz = _make_b1_template(float(rad4))
+                    if 2 * sz + 1 >= min(h4, w4) - 4:
+                        continue
+                    roi_n = norm4[max(0, y0_4 - sz) : min(h4, y1_4 + sz), max(0, x0_4 - sz) : min(w4, x1_4 + sz)]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    oy = (max(0, y0_4 - sz) + iy + sz) * 4.0
+                    ox = (max(0, x0_4 - sz) + ix + sz) * 4.0
+                    coarse_cands.append((float(sc), float(oy), float(ox), float(rad4 * 4.0)))
+            else:
+                rads_near = np.geomspace(max(r_min, 42.0) * 0.5, r_max * 0.5, 16)
+                for rad2 in rads_near:
+                    tmpl, sz = _make_b1_template(float(rad2))
+                    if 2 * sz + 1 >= min(h2, w2) - 4:
+                        continue
+                    roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
+                    ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
+                    coarse_cands.append((float(sc), float(oy), float(ox), float(rad2 * 2.0)))
+
+        # Local full-res (or 2x for r>46) peak verification around top-3 distinct coarse peaks (~2 ms)
+        coarse_cands.sort(key=lambda t: -t[0])
+        peaks: list[tuple[float, float, float, float]] = []
+        for cand in coarse_cands:
+            if all(abs(cand[1] - p[1]) > 14.0 or abs(cand[2] - p[2]) > 14.0 or abs(cand[3] - p[3]) > 0.25 * p[3] for p in peaks):
+                peaks.append(cand)
+            if len(peaks) >= 3:
+                break
+        for _, cy_c, cx_c, rad_c in peaks:
+            if rad_c <= 48.0:
+                win = 10
+                for mult in (0.93, 0.965, 1.0, 1.035, 1.07):
+                    r_try = max(r_min, min(r_max, rad_c * mult))
+                    tmpl, sz = _make_b1_template(r_try)
+                    ly0 = max(0, int(round(cy_c)) - win - sz)
+                    ly1 = min(h, int(round(cy_c)) + win + sz + 1)
+                    lx0 = max(0, int(round(cx_c)) - win - sz)
+                    lx1 = min(w, int(round(cx_c)) + win + sz + 1)
+                    roi_n = norm[ly0:ly1, lx0:lx1]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    if sc > best[0]:
+                        best = (float(sc), float(ly0 + iy + sz), float(lx0 + ix + sz), float(r_try))
+            else:
+                win2 = 8
+                for mult in (0.94, 1.0, 1.06):
+                    r_try = max(r_min, min(r_max, rad_c * mult))
+                    tmpl, sz = _make_b1_template(r_try * 0.5)
+                    ly0 = max(0, int(round(cy_c * 0.5)) - win2 - sz)
+                    ly1 = min(h2, int(round(cy_c * 0.5)) + win2 + sz + 1)
+                    lx0 = max(0, int(round(cx_c * 0.5)) - win2 - sz)
+                    lx1 = min(w2, int(round(cx_c * 0.5)) + win2 + sz + 1)
+                    roi_n = norm2[ly0:ly1, lx0:lx1]
+                    if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                        continue
+                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    if sc > best[0]:
+                        best = (float(sc), float((ly0 + iy + sz) * 2.0), float((lx0 + ix + sz) * 2.0), float(r_try))
+    else:
+        # Small ROI / synthetic test image: run exact full-res Tier 1 + 2x Tier 2 directly (< 5 ms)
+        r_split = min(r_max, 46.0)
+        if r_min <= r_split:
+            rads_far = np.geomspace(max(r_min, 12.0), r_split, 20)
+            for rad in rads_far:
+                tmpl, sz = _make_b1_template(float(rad))
+                if 2 * sz + 1 >= min(y1 - y0, x1 - x0) - 2:
+                    continue
+                roi_n = norm[max(0, y0 - sz) : min(h, y1 + sz), max(0, x0 - sz) : min(w, x1 + sz)]
+                if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                    continue
+                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                if sc > best[0]:
+                    oy = max(0, y0 - sz) + iy + sz
+                    ox = max(0, x0 - sz) + ix + sz
+                    best = (float(sc), float(oy), float(ox), float(rad))
+
+        if r_max > 42.0:
+            norm2 = cv2.resize(norm, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+            h2, w2 = norm2.shape
+            y0_2, y1_2 = y0 // 2, y1 // 2
+            x0_2, x1_2 = x0 // 2, x1 // 2
+            rads_near = np.geomspace(max(r_min, 42.0) * 0.5, r_max * 0.5, 16)
+            for rad2 in rads_near:
+                tmpl, sz = _make_b1_template(float(rad2))
+                if 2 * sz + 1 >= min(h2, w2) - 4:
+                    continue
+                roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
+                if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
+                    continue
+                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                if sc > best[0]:
+                    oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
+                    ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
+                    best = (float(sc), float(oy), float(ox), float(rad2 * 2.0))
+
+    ncc_score, cy0, cx0, r0 = best
+    if ncc_score < 0.35:
+        return {"ok": False, "reason": f"low_ncc({ncc_score:.3f})", "ncc_score": round(ncc_score, 4)}
+
+    refined = _refine_b1_circle_radial(img, cy0, cx0, r0, ncc_score, r_min=r_min, r_max=r_max)
+    if refined.get("ok") and search_box is not None:
+        if not ((x0 <= float(refined["cx"]) <= x1) and (y0 <= float(refined["cy"]) <= y1)):
+            return {
+                **refined,
+                "ok": False,
+                "reason": f"outside_search_box(cx={refined['cx']},cy={refined['cy']})",
+            }
+    return refined
+
+
 # =============================================================================
 # 3. Board 1 Multi-Estimator Disparity Measurement (9x9)
 # =============================================================================
@@ -417,6 +749,330 @@ def _ecc_shift_2d(ref: np.ndarray, mov: np.ndarray, mask_u8: np.ndarray) -> tupl
         return float(sx), float(sy), 0.0
 
 
+def _measure_esf_fixed_45v(
+    views_ff: np.ndarray,
+    uv: np.ndarray,
+    cx_loc: float,
+    cy_loc: float,
+    rin: float,
+    valid_mask: np.ndarray | None = None,
+) -> float:
+    """Single-factor fixed-bright-band (0.66-0.88 r_in) 192-ray radial ESF centroid over 0 < r^2 <= 13."""
+    n_v, h, w = views_ff.shape
+    r2 = np.sum(np.asarray(uv, dtype=np.float64) ** 2, axis=1)
+    n_ang = 192
+    ang = np.arange(n_ang, dtype=np.float64) * (2.0 * math.pi / n_ang)
+    nx = np.cos(ang)
+    ny = np.sin(ang)
+    s_lim = min(10.0, max(5.0, 0.42 * rin))
+    ds = 0.20
+    s_grid = np.arange(-s_lim, s_lim + 1e-6, ds, dtype=np.float32)
+    n_s = len(s_grid)
+    rad = np.concatenate([rin + s_grid.astype(np.float64), np.linspace(0.66 * rin, 0.88 * rin, 16)])
+    mx = (cx_loc + nx[:, None] * rad[None, :]).astype(np.float32)
+    my = (cy_loc + ny[:, None] * rad[None, :]).astype(np.float32)
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    mask_2d = np.hypot(xx - cx_loc, yy - cy_loc) <= 1.38 * rin
+    inside = np.abs(s_grid) <= (s_lim - 1.0)
+    heav = (s_grid < 0.0).astype(np.float64)
+
+    q_list: list[float] = []
+    s_list: list[float] = []
+    for k in range(n_v):
+        if r2[k] <= 0.25 or r2[k] > 13.0 + 1e-6:
+            continue
+        if valid_mask is not None and float(np.mean(valid_mask[k][mask_2d])) < 0.80:
+            continue
+        profs = cv2.remap(
+            views_ff[k].astype(np.float32, copy=False),
+            mx,
+            my,
+            cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE,
+        ).astype(np.float64)
+        du, dv = float(uv[k, 0]), float(uv[k, 1])
+        q_r = math.sqrt(float(r2[k]))
+        proj = du * nx + dv * ny
+        for sgn in (-1.0, 1.0):
+            sel = (sgn * proj / q_r) >= 0.70
+            if int(sel.sum()) < 12:
+                continue
+            v_mean = profs[sel].mean(axis=0)
+            prof = v_mean[:n_s]
+            dark_v = float(np.median(prof[-8:]))
+            bright_v = float(np.median(v_mean[n_s:]))
+            if bright_v - dark_v < 1e-4:
+                continue
+            q_list.append(float(proj[sel].mean()))
+            s_list.append(float(np.sum(((prof - dark_v) / (bright_v - dark_v) - heav)[inside]) * ds))
+
+    if len(q_list) < 6:
+        return float("nan")
+    qa = np.asarray(q_list, dtype=np.float64)
+    sa = np.asarray(s_list, dtype=np.float64)
+    return float(-np.dot(qa, sa) / max(float(np.dot(qa, qa)), 1e-9))
+
+
+def _measure_joint_fourier_49v(
+    views_ff: np.ndarray,
+    uv: np.ndarray,
+    cx_loc: float,
+    cy_loc: float,
+    rin: float,
+    max_r2: float = 16.0,
+    band: tuple[float, float] = (0.025, 0.28),
+) -> float:
+    """49-view (r^2 <= 16) joint latent-template Fourier phase-shift disparity estimator (JF49)."""
+    n_v, h, w = views_ff.shape
+    uv_arr = np.asarray(uv, dtype=np.float64)
+    r2 = np.sum(uv_arr ** 2, axis=1)
+    use = r2 <= (float(max_r2) + 1e-6)
+    if int(use.sum()) < 9 or h < 12 or w < 12:
+        return float("nan")
+
+    yy, xx = np.indices((h, w), dtype=np.float64)
+    rad = np.hypot(xx - cx_loc, yy - cy_loc)
+    mask = np.clip((1.43 * rin - rad) / max(0.20 * rin, 2.0), 0.0, 1.0)
+    mask = (0.5 - 0.5 * np.cos(math.pi * mask)).astype(np.float32)
+
+    ann = (rad > 1.17 * rin) & (rad < 1.38 * rin)
+    if int(ann.sum()) < 8:
+        ann = rad >= 1.15 * rin
+    if int(ann.sum()) < 4:
+        return float("nan")
+
+    f_all = views_ff.astype(np.float32, copy=False)
+    bg = np.median(f_all[:, ann], axis=1)
+    spec = np.fft.rfft2((f_all - bg[:, None, None]) * mask[None, :, :], axes=(-2, -1))
+    fy, fx = np.meshgrid(np.fft.fftfreq(h), np.fft.rfftfreq(w), indexing="ij")
+    freq = np.hypot(fx, fy)
+
+    ref_m = r2 <= 9.0 + 1e-6
+    if not np.any(ref_m):
+        ref_m = use
+    strength = np.mean(np.abs(spec[ref_m]) ** 2, axis=0) * (freq ** 2)
+
+    bandmask = (freq >= float(band[0])) & (freq <= float(band[1]))
+    indices = np.flatnonzero(bandmask)
+    if len(indices) < 8:
+        return float("nan")
+    if len(indices) > 450:
+        indices = indices[np.argpartition(strength.ravel()[indices], -450)[-450:]]
+
+    f_sub = spec[use].reshape(int(use.sum()), -1)[:, indices].astype(np.complex128)
+    norms = np.linalg.norm(f_sub, axis=1, keepdims=True)
+    if np.any(~np.isfinite(norms)):
+        return float("nan")
+    f_sub = f_sub / np.maximum(norms, 1e-12)
+
+    uv_u = uv_arr[use]
+    fx_i = fx.ravel()[indices]
+    fy_i = fy.ravel()[indices]
+    om = 2.0 * math.pi * (uv_u[:, 0:1] * fx_i[None, :] + uv_u[:, 1:2] * fy_i[None, :])
+
+    scale = np.ones((f_sub.shape[0], 1), dtype=np.float64)
+    d = 0.0
+    for it in range(9):
+        phase = np.exp(1j * om * d)
+        h_mat = scale * phase
+        denom_t = np.maximum(np.sum(np.abs(h_mat) ** 2, axis=0), 1e-12)
+        template = np.sum(h_mat.conj() * f_sub, axis=0) / denom_t
+        err = f_sub - h_mat * template[None, :]
+        jac = scale * (1j * om) * phase * template[None, :]
+        jac = jac - h_mat * (np.sum(h_mat.conj() * jac, axis=0) / denom_t)[None, :]
+        j_norm = float(np.sum(np.abs(jac) ** 2))
+        step = float(np.sum((jac.conj() * err).real) / max(j_norm, 1e-12))
+        d += float(np.clip(step, -0.4, 0.4))
+        bare = phase * template[None, :]
+        scale = np.clip(
+            np.sum((bare.conj() * f_sub).real, axis=1, keepdims=True)
+            / np.maximum(np.sum(np.abs(bare) ** 2, axis=1, keepdims=True), 1e-12),
+            0.5,
+            2.0,
+        )
+        if it >= 3 and abs(step) < 1.5e-5:
+            break
+    return float(d) if math.isfinite(d) else float("nan")
+
+
+def _measure_fft_bp_45v(
+    views_ff: np.ndarray,
+    uv: np.ndarray,
+    cx_loc: float,
+    cy_loc: float,
+    rin: float,
+    max_r2: float = 13.0,
+    valid_mask: np.ndarray | None = None,
+    f_lo: float = 0.04,
+    f_hi: float = 0.34,
+) -> float:
+    """2D Fourier band-pass gradient-weighted global phase estimator (45 inner views r^2 <= 13).
+
+    Excludes outer neighbor-mixed r^2 = 16 views, subtracts per-view dark-ring median,
+    weights [f_lo, f_hi] by (2*pi*f)^2, and normalizes per-view spectra for flat-field
+    and lateral-shading immunity (~8 ms pure NumPy).
+    """
+    n_v, h_full, w_full = views_ff.shape
+    uv_arr = np.asarray(uv, dtype=np.float64)
+    r2_arr = np.sum(uv_arr ** 2, axis=1)
+    yy_f, xx_f = np.mgrid[0:h_full, 0:w_full].astype(np.float64)
+    m138_f = np.hypot(xx_f - cx_loc, yy_f - cy_loc) <= 1.38 * rin
+
+    keep: list[int] = []
+    for k in range(n_v):
+        if r2_arr[k] > max_r2 + 1e-6:
+            continue
+        if valid_mask is not None and float(np.mean(valid_mask[k][m138_f])) < 0.80:
+            continue
+        keep.append(k)
+    if len(keep) < 9:
+        return float("nan")
+
+    v_sub = views_ff[keep]
+    uv_sub = uv_arr[keep]
+    if float(np.sum(uv_sub[:, 0] ** 2)) < 4.0 or float(np.sum(uv_sub[:, 1] ** 2)) < 4.0:
+        return float("nan")
+
+    # Tight crop around target circle (mult=1.48, pad=4)
+    half = int(math.ceil(1.48 * rin)) + 4
+    y0 = max(0, int(round(cy_loc)) - half)
+    y1 = min(h_full, int(round(cy_loc)) + half + 1)
+    x0 = max(0, int(round(cx_loc)) - half)
+    x1 = min(w_full, int(round(cx_loc)) + half + 1)
+    vc = v_sub[:, y0:y1, x0:x1]
+    cxc, cyc = cx_loc - x0, cy_loc - y0
+
+    nv_k, h, w = vc.shape
+    if h < 12 or w < 12:
+        return float("nan")
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    rr = np.hypot(xx - cxc, yy - cyc)
+
+    r_flat, r_out = 1.12 * rin, 1.38 * rin
+    w_sp = np.zeros((h, w), dtype=np.float64)
+    w_sp[rr <= r_flat] = 1.0
+    taper = (rr > r_flat) & (rr < r_out)
+    w_sp[taper] = 0.5 * (1.0 + np.cos(math.pi * (rr[taper] - r_flat) / max(r_out - r_flat, 1e-6)))
+    dark_ring = (rr >= 1.14 * rin) & (rr <= 1.38 * rin)
+    has_dr = int(dark_ring.sum()) >= 10
+
+    patches = np.empty((nv_k, h, w), dtype=np.float64)
+    for k in range(nv_k):
+        vk = vc[k].astype(np.float64)
+        bg = float(np.median(vk[dark_ring])) if has_dr else float(np.mean(vk))
+        patches[k] = w_sp * (vk - bg)
+
+    F_all = np.fft.rfft2(patches, axes=(-2, -1))
+    fy = np.fft.fftfreq(h, d=1.0)[:, None]
+    fx = np.fft.rfftfreq(w, d=1.0)[None, :]
+    fr = np.hypot(fx, fy)
+    band = (fr >= f_lo) & (fr <= f_hi)
+    if int(band.sum()) < 20:
+        band = (fr >= 0.02) & (fr <= 0.42)
+    if int(band.sum()) < 8:
+        return float("nan")
+
+    fr_b = fr[band]
+    wf = np.ones(int(band.sum()), dtype=np.float64)
+    bw_t = 0.12 * (f_hi - f_lo)
+    if bw_t > 1e-4:
+        lo_m = fr_b < (f_lo + bw_t)
+        hi_m = fr_b > (f_hi - bw_t)
+        wf[lo_m] *= 0.5 * (1.0 - np.cos(math.pi * (fr_b[lo_m] - f_lo) / bw_t))
+        wf[hi_m] *= 0.5 * (1.0 + np.cos(math.pi * (fr_b[hi_m] - (f_hi - bw_t)) / bw_t))
+    wf *= (2.0 * math.pi * fr_b) ** 2
+
+    iy_b, ix_b = np.where(band)
+    wx = (2.0 * math.pi * fx)[0, ix_b]
+    wy = (2.0 * math.pi * fy)[iy_b, 0]
+    Fb = F_all[:, band]
+    norms = np.sqrt(np.sum(wf[None, :] * (np.abs(Fb) ** 2), axis=1))
+    if np.any(~np.isfinite(norms)):
+        return float("nan")
+    max_norm = float(np.max(norms)) if norms.size else 0.0
+    if not math.isfinite(max_norm) or max_norm <= 1e-6:
+        return float("nan")
+    sig_ok = norms > (1e-3 * max_norm)
+    if int(sig_ok.sum()) < 9:
+        return float("nan")
+    Fb = Fb[sig_ok]
+    norms = norms[sig_ok]
+    uv_sub = uv_sub[sig_ok]
+    if float(np.sum(uv_sub[:, 0] ** 2)) < 4.0 or float(np.sum(uv_sub[:, 1] ** 2)) < 4.0:
+        return float("nan")
+    Fb_n = Fb / norms[:, None]
+
+    theta = uv_sub[:, 0:1] * wx[None, :] + uv_sub[:, 1:2] * wy[None, :]
+    pwr = np.sum(np.abs(Fb_n) ** 2, axis=0) * wf
+    top_idx = np.argpartition(pwr, -1200)[-1200:] if len(pwr) > 1200 else np.arange(len(pwr))
+    wF_c, th_c, wf_c = Fb_n[:, top_idx], theta[:, top_idx], wf[top_idx]
+
+    d_grid = np.linspace(-0.70, 0.85, 21)
+    dd = float(d_grid[1] - d_grid[0])
+    cur = wF_c * np.exp(-1j * th_c * float(d_grid[0]))
+    step_e = np.exp(-1j * th_c * dd)
+    vals = []
+    for gi in range(len(d_grid)):
+        if gi > 0:
+            cur *= step_e
+        Zc = np.sum(cur, axis=0)
+        vals.append(float(np.sum(wf_c * (Zc.real ** 2 + Zc.imag ** 2))))
+    peak_val = float(max(vals))
+    med_val = float(np.median(vals))
+    if not math.isfinite(peak_val) or peak_val <= 1e-9 or (peak_val - med_val) / max(peak_val, 1e-12) < 1e-3:
+        return float("nan")
+    D = float(d_grid[int(np.argmax(vals))])
+
+    final_g2 = 0.0
+    for _ in range(6):
+        wFp = Fb_n * np.exp(-1j * theta * D)
+        Z = np.sum(wFp, axis=0)
+        Zp = np.sum((-1j * theta) * wFp, axis=0)
+        Zpp = np.sum((-(theta ** 2)) * wFp, axis=0)
+        g1 = 2.0 * float(np.sum(wf * np.real(np.conj(Z) * Zp)))
+        g2 = 2.0 * float(np.sum(wf * (np.abs(Zp) ** 2 + np.real(np.conj(Z) * Zpp))))
+        final_g2 = g2
+        if g2 >= -1e-12:
+            break
+        step = max(-0.08, min(0.08, -g1 / g2))
+        D += step
+        if abs(step) < 1e-7:
+            break
+    if final_g2 >= -1e-12:
+        return float("nan")
+    return float(D) if math.isfinite(D) else float("nan")
+
+
+_EST_POOL: concurrent.futures.ThreadPoolExecutor | None = None
+_EST_POOL_LOCK = threading.Lock()
+
+
+def _get_est_pool() -> concurrent.futures.ThreadPoolExecutor:
+    global _EST_POOL
+    with _EST_POOL_LOCK:
+        if _EST_POOL is None:
+            _EST_POOL = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="b1-est")
+        return _EST_POOL
+
+
+def required_estimators_for_calib(calib: dict[str, Any] | None) -> set[str] | None:
+    """Return minimal set of disparity estimators needed by a frozen calib (None = compute all 7)."""
+    if not isinstance(calib, dict):
+        return None
+    est_name = str(calib.get("estimator") or "").strip()
+    if not est_name:
+        return None
+    comps = calib.get("blend_components")
+    if isinstance(comps, (list, tuple)) and comps:
+        return {str(c) for c in comps}
+    if est_name == "blend_fftbp_jf49":
+        return {"D_fft_bp_45v", "D_jf49"}
+    if est_name == "blend_esf_jf49":
+        return {"D_jf49", "D_esf_fixed"}
+    return {est_name}
+
+
 def measure_b1_disparities(
     views_ff: np.ndarray,
     uv: np.ndarray,
@@ -425,143 +1081,180 @@ def measure_b1_disparities(
     cy_loc: float,
     rin: float,
     valid_mask: np.ndarray | None = None,
+    estimators: Collection[str] | None = None,
 ) -> dict[str, Any]:
-    """Compute D_2d_ecc, D_esf_cent, D_lsf_peak, D_disk_cent on cropped 9x9 views (V, h, w).
+    """Compute requested (or all 7) B1 disparity estimators on cropped 9x9 views (V, h, w).
 
     Sign convention (matching analyze_workstream_f_corridor_ranging.py):
       If mov(x + dx, y + dy) ~= ref(x, y) with dx = -du * D, dy = -dv * D,
       then D = -(sum(du*dx + dv*dy)) / sum(du^2 + dv^2) > 0 for objects closer than Z0.
     """
+    est_set = set(estimators) if estimators is not None else None
+    need_ecc = (est_set is None) or ("D_2d_ecc" in est_set)
+    need_legacy = (est_set is None) or bool({"D_esf_cent", "D_lsf_peak", "D_disk_cent"} & est_set)
+    need_esf_fixed = (est_set is None) or ("D_esf_fixed" in est_set)
+    need_jf49 = (est_set is None) or ("D_jf49" in est_set)
+    need_fft_bp = (est_set is None) or ("D_fft_bp_45v" in est_set)
+
     n_v, h, w = views_ff.shape
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
-    rr = np.hypot(xx - cx_loc, yy - cy_loc)
+    r2_arr = np.sum(np.asarray(uv, dtype=np.float64) ** 2, axis=1)
 
-    # 1. 2D ECC translational disparity (r <= 1.38 * rin)
-    mask_2d = (rr <= 1.38 * rin)
-    mask_u8 = (mask_2d.astype(np.uint8) * 255)
-    ref_2d = views_ff[center_idx]
+    D_ecc_u = D_ecc_v = D_ecc_iso = ecc_cc_mean = float("nan")
+    ecc_n_views = 0
+    D_esf_cent = D_lsf_peak = D_disk_cent = float("nan")
 
-    uu_e, vv_e, dx_e, dy_e, cc_e = [], [], [], [], []
-    for k in range(n_v):
-        if k == center_idx:
-            continue
-        if valid_mask is not None and float(np.mean(valid_mask[k][mask_2d])) < 0.80:
-            continue
-        dx, dy, cc = _ecc_shift_2d(ref_2d, views_ff[k], mask_u8)
-        if math.isfinite(dx) and math.isfinite(dy) and math.isfinite(cc) and cc > 0.55:
-            uu_e.append(float(uv[k, 0]))
-            vv_e.append(float(uv[k, 1]))
-            dx_e.append(dx)
-            dy_e.append(dy)
-            cc_e.append(cc)
+    if need_ecc or need_legacy:
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+        rr = np.hypot(xx - cx_loc, yy - cy_loc)
+        mask_2d = (rr <= 1.38 * rin)
 
-    if len(uu_e) >= 6:
-        ua, va = np.array(uu_e), np.array(vv_e)
-        dxa, dya = np.array(dx_e), np.array(dy_e)
-        D_ecc_u = float(-np.dot(ua, dxa) / max(np.dot(ua, ua), 1e-9))
-        D_ecc_v = float(-np.dot(va, dya) / max(np.dot(va, va), 1e-9))
-        D_ecc_iso = float(-(np.dot(ua, dxa) + np.dot(va, dya)) / max(np.dot(ua, ua) + np.dot(va, va), 1e-9))
-        ecc_cc_mean = float(np.mean(cc_e))
-    else:
-        D_ecc_u = D_ecc_v = D_ecc_iso = ecc_cc_mean = float("nan")
+    if need_ecc:
+        # 1. 2D ECC translational disparity (r <= 1.38 * rin, strictly inner r^2 <= 13 views)
+        mask_u8 = (mask_2d.astype(np.uint8) * 255)
+        ref_2d = views_ff[center_idx]
 
-    # 2. Radial ESF-centroid & LSF-peak on circle edge (192 angles, continuous bilinear sampling)
-    s_lim = min(10.0, max(5.0, 0.42 * rin))
-    ds = 0.20
-    s_grid = np.arange(-s_lim, s_lim + 1e-6, ds, dtype=np.float32)
-    n_s = len(s_grid)
-    angs = np.linspace(0.0, 2.0 * math.pi, 192, endpoint=False)
-    nx_a = np.cos(angs)
-    ny_a = np.sin(angs)
-    sx_rad = (cx_loc + nx_a[:, None] * (rin + s_grid[None, :])).astype(np.float32)
-    sy_rad = (cy_loc + ny_a[:, None] * (rin + s_grid[None, :])).astype(np.float32)
-
-    n_tail = max(4, int(round(1.6 / ds)))
-    heav_fall = (s_grid < 0.0).astype(np.float64)
-    in_m = np.abs(s_grid) <= (s_lim - 1.0)
-    kx = np.arange(-4, 5, dtype=np.float64)
-    g_ker = np.exp(-0.5 * (kx / 1.5) ** 2)
-    g_ker /= g_ker.sum()
-
-    q_ct, s_ct_list, q_pk, s_pk_list = [], [], [], []
-    # Also compute 3. 2D disk flux centroid (with fitted local dark-ring background plane)
-    dark_ring = (rr >= 1.15 * rin) & (rr <= 1.38 * rin)
-    inside_disk = rr <= 1.13 * rin
-    use_disk_cent = (int(dark_ring.sum()) >= 20) and (int(inside_disk.sum()) >= 20)
-    if use_disk_cent:
-        A_bg = np.column_stack([xx[dark_ring] - cx_loc, yy[dark_ring] - cy_loc, np.ones(int(dark_ring.sum()))])
-        dx_in = xx[inside_disk] - cx_loc
-        dy_in = yy[inside_disk] - cy_loc
-    uu_d, vv_d, xc_d, yc_d = [], [], [], []
-
-    for k in range(n_v):
-        du, dv = float(uv[k, 0]), float(uv[k, 1])
-        v_img = views_ff[k].astype(np.float32, copy=False)
-
-        # Disk flux centroid for every valid view
-        if use_disk_cent and (valid_mask is None or float(np.mean(valid_mask[k][inside_disk])) >= 0.80):
-            bg = np.linalg.lstsq(A_bg, v_img[dark_ring].astype(np.float64), rcond=None)[0]
-            wt = v_img[inside_disk].astype(np.float64) - (bg[0] * dx_in + bg[1] * dy_in + bg[2])
-            w_sum = float(np.sum(wt))
-            if w_sum > 1e-3:
-                uu_d.append(du)
-                vv_d.append(dv)
-                xc_d.append(float(np.dot(dx_in, wt) / w_sum))
-                yc_d.append(float(np.dot(dy_in, wt) / w_sum))
-
-        q_r = math.hypot(du, dv)
-        if q_r < 0.5:
-            continue
-        if valid_mask is not None and float(np.mean(valid_mask[k][mask_2d])) < 0.80:
-            continue
-
-        profs = cv2.remap(v_img, sx_rad, sy_rad, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float64)
-        cos_al = (du * nx_a + dv * ny_a) / q_r
-        for sgn in (1.0, -1.0):
-            ms = (cos_al >= 0.70) if sgn > 0 else (cos_al <= -0.70)
-            if int(ms.sum()) < 12:
+        uu_e, vv_e, dx_e, dy_e, cc_e = [], [], [], [], []
+        for k in range(n_v):
+            if k == center_idx or r2_arr[k] > 13.0 + 1e-6:
                 continue
-            prof = np.mean(profs[ms], axis=0)
-            b_v = float(np.median(prof[:n_tail]))
-            d_v = float(np.median(prof[-n_tail:]))
-            if b_v - d_v < 1e-4:
+            if valid_mask is not None and float(np.mean(valid_mask[k][mask_2d])) < 0.80:
                 continue
-            esf = (prof - d_v) / (b_v - d_v)
-            s_ct = float(np.sum((esf[in_m] - heav_fall[in_m]) * ds))
-            esf_sm = np.convolve(np.pad(esf, 4, mode="edge"), g_ker, mode="valid")
-            lsf = -np.gradient(esf_sm, ds)
-            idxs = np.nonzero(in_m)[0]
-            ip = int(idxs[int(np.argmax(lsf[idxs]))])
-            if 0 < ip < n_s - 1:
-                denom = lsf[ip - 1] - 2.0 * lsf[ip] + lsf[ip + 1]
-                off = 0.5 * (lsf[ip - 1] - lsf[ip + 1]) / denom if abs(denom) > 1e-12 else 0.0
-                off = max(-0.5, min(0.5, off))
-                s_pk = float(s_grid[ip] + off * ds)
-            else:
-                s_pk = float(s_grid[ip])
-            q_eff = float(np.mean(du * nx_a[ms] + dv * ny_a[ms]))
-            q_ct.append(q_eff)
-            s_ct_list.append(s_ct)
-            q_pk.append(q_eff)
-            s_pk_list.append(s_pk)
+            dx, dy, cc = _ecc_shift_2d(ref_2d, views_ff[k], mask_u8)
+            if math.isfinite(dx) and math.isfinite(dy) and math.isfinite(cc) and cc > 0.55:
+                uu_e.append(float(uv[k, 0]))
+                vv_e.append(float(uv[k, 1]))
+                dx_e.append(dx)
+                dy_e.append(dy)
+                cc_e.append(cc)
 
-    if len(q_ct) >= 6:
-        qca, sca = np.array(q_ct), np.array(s_ct_list)
-        qpa, spa = np.array(q_pk), np.array(s_pk_list)
-        D_esf_cent = float(-np.dot(qca, sca) / max(np.dot(qca, qca), 1e-9))
-        D_lsf_peak = float(-np.dot(qpa, spa) / max(np.dot(qpa, qpa), 1e-9))
-    else:
-        D_esf_cent = D_lsf_peak = float("nan")
+        ecc_n_views = int(len(uu_e))
+        if len(uu_e) >= 6:
+            ua, va = np.array(uu_e), np.array(vv_e)
+            dxa, dya = np.array(dx_e), np.array(dy_e)
+            D_ecc_u = float(-np.dot(ua, dxa) / max(np.dot(ua, ua), 1e-9))
+            D_ecc_v = float(-np.dot(va, dya) / max(np.dot(va, va), 1e-9))
+            D_ecc_iso = float(-(np.dot(ua, dxa) + np.dot(va, dya)) / max(np.dot(ua, ua) + np.dot(va, va), 1e-9))
+            ecc_cc_mean = float(np.mean(cc_e))
 
-    if len(uu_d) >= 6:
-        ud, vd = np.array(uu_d), np.array(vv_d)
-        xd, yd = np.array(xc_d), np.array(yc_d)
-        # Subtract center mean before OLS
-        xd -= float(np.mean(xd))
-        yd -= float(np.mean(yd))
-        D_disk_cent = float(-(np.dot(ud, xd) + np.dot(vd, yd)) / max(np.dot(ud, ud) + np.dot(vd, vd), 1e-9))
+    if need_legacy:
+        # 2. Radial ESF-centroid & LSF-peak on circle edge (192 angles, continuous bilinear sampling, r^2 <= 13)
+        s_lim = min(10.0, max(5.0, 0.42 * rin))
+        ds = 0.20
+        s_grid = np.arange(-s_lim, s_lim + 1e-6, ds, dtype=np.float32)
+        n_s = len(s_grid)
+        angs = np.linspace(0.0, 2.0 * math.pi, 192, endpoint=False)
+        nx_a = np.cos(angs)
+        ny_a = np.sin(angs)
+        sx_rad = (cx_loc + nx_a[:, None] * (rin + s_grid[None, :])).astype(np.float32)
+        sy_rad = (cy_loc + ny_a[:, None] * (rin + s_grid[None, :])).astype(np.float32)
+
+        n_tail = max(4, int(round(1.6 / ds)))
+        heav_fall = (s_grid < 0.0).astype(np.float64)
+        in_m = np.abs(s_grid) <= (s_lim - 1.0)
+        kx = np.arange(-4, 5, dtype=np.float64)
+        g_ker = np.exp(-0.5 * (kx / 1.5) ** 2)
+        g_ker /= g_ker.sum()
+
+        q_ct, s_ct_list, q_pk, s_pk_list = [], [], [], []
+        # Also compute 3. 2D disk flux centroid (with fitted local dark-ring background plane, r^2 <= 13)
+        dark_ring = (rr >= 1.15 * rin) & (rr <= 1.38 * rin)
+        inside_disk = rr <= 1.13 * rin
+        use_disk_cent = (int(dark_ring.sum()) >= 20) and (int(inside_disk.sum()) >= 20)
+        if use_disk_cent:
+            A_bg = np.column_stack([xx[dark_ring] - cx_loc, yy[dark_ring] - cy_loc, np.ones(int(dark_ring.sum()))])
+            dx_in = xx[inside_disk] - cx_loc
+            dy_in = yy[inside_disk] - cy_loc
+        uu_d, vv_d, xc_d, yc_d = [], [], [], []
+
+        for k in range(n_v):
+            if r2_arr[k] > 13.0 + 1e-6:
+                continue
+            du, dv = float(uv[k, 0]), float(uv[k, 1])
+            v_img = views_ff[k].astype(np.float32, copy=False)
+
+            if use_disk_cent and (valid_mask is None or float(np.mean(valid_mask[k][inside_disk])) >= 0.80):
+                bg = np.linalg.lstsq(A_bg, v_img[dark_ring].astype(np.float64), rcond=None)[0]
+                wt = v_img[inside_disk].astype(np.float64) - (bg[0] * dx_in + bg[1] * dy_in + bg[2])
+                w_sum = float(np.sum(wt))
+                if w_sum > 1e-3:
+                    uu_d.append(du)
+                    vv_d.append(dv)
+                    xc_d.append(float(np.dot(dx_in, wt) / w_sum))
+                    yc_d.append(float(np.dot(dy_in, wt) / w_sum))
+
+            q_r = math.hypot(du, dv)
+            if q_r < 0.5:
+                continue
+            if valid_mask is not None and float(np.mean(valid_mask[k][mask_2d])) < 0.80:
+                continue
+
+            profs = cv2.remap(v_img, sx_rad, sy_rad, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float64)
+            cos_al = (du * nx_a + dv * ny_a) / q_r
+            for sgn in (1.0, -1.0):
+                ms = (cos_al >= 0.70) if sgn > 0 else (cos_al <= -0.70)
+                if int(ms.sum()) < 12:
+                    continue
+                prof = np.mean(profs[ms], axis=0)
+                b_v = float(np.median(prof[:n_tail]))
+                d_v = float(np.median(prof[-n_tail:]))
+                if b_v - d_v < 1e-4:
+                    continue
+                esf = (prof - d_v) / (b_v - d_v)
+                s_ct = float(np.sum((esf[in_m] - heav_fall[in_m]) * ds))
+                esf_sm = np.convolve(np.pad(esf, 4, mode="edge"), g_ker, mode="valid")
+                lsf = -np.gradient(esf_sm, ds)
+                idxs = np.nonzero(in_m)[0]
+                ip = int(idxs[int(np.argmax(lsf[idxs]))])
+                if 0 < ip < n_s - 1:
+                    denom = lsf[ip - 1] - 2.0 * lsf[ip] + lsf[ip + 1]
+                    off = 0.5 * (lsf[ip - 1] - lsf[ip + 1]) / denom if abs(denom) > 1e-12 else 0.0
+                    off = max(-0.5, min(0.5, off))
+                    s_pk = float(s_grid[ip] + off * ds)
+                else:
+                    s_pk = float(s_grid[ip])
+                q_eff = float(np.mean(du * nx_a[ms] + dv * ny_a[ms]))
+                q_ct.append(q_eff)
+                s_ct_list.append(s_ct)
+                q_pk.append(q_eff)
+                s_pk_list.append(s_pk)
+
+        if len(q_ct) >= 6:
+            qca, sca = np.array(q_ct), np.array(s_ct_list)
+            qpa, spa = np.array(q_pk), np.array(s_pk_list)
+            D_esf_cent = float(-np.dot(qca, sca) / max(np.dot(qca, qca), 1e-9))
+            D_lsf_peak = float(-np.dot(qpa, spa) / max(np.dot(qpa, qpa), 1e-9))
+
+        if len(uu_d) >= 6:
+            ud, vd = np.array(uu_d), np.array(vv_d)
+            xd, yd = np.array(xc_d), np.array(yc_d)
+            xd -= float(np.mean(xd))
+            yd -= float(np.mean(yd))
+            D_disk_cent = float(-(np.dot(ud, xd) + np.dot(vd, yd)) / max(np.dot(ud, ud) + np.dot(vd, vd), 1e-9))
+
+    # 4. Fixed-bright-band radial ESF (45 inner views, 0.66-0.88 r_in bright plateau)
+    D_esf_fixed = (
+        _measure_esf_fixed_45v(views_ff, uv, cx_loc, cy_loc, rin, valid_mask=valid_mask)
+        if need_esf_fixed
+        else float("nan")
+    )
+
+    # 5 & 6. Run JF49 and FFT_BP_45v in parallel when both are needed (NumPy FFT/ufuncs release GIL)
+    if need_jf49 and need_fft_bp:
+        pool = _get_est_pool()
+        f_jf = pool.submit(_measure_joint_fourier_49v, views_ff, uv, cx_loc, cy_loc, rin, 16.0)
+        D_fft_bp_45v = _measure_fft_bp_45v(views_ff, uv, cx_loc, cy_loc, rin, max_r2=13.0, valid_mask=valid_mask)
+        D_jf49 = float(f_jf.result())
     else:
-        D_disk_cent = float("nan")
+        D_jf49 = (
+            _measure_joint_fourier_49v(views_ff, uv, cx_loc, cy_loc, rin, max_r2=16.0)
+            if need_jf49
+            else float("nan")
+        )
+        D_fft_bp_45v = (
+            _measure_fft_bp_45v(views_ff, uv, cx_loc, cy_loc, rin, max_r2=13.0, valid_mask=valid_mask)
+            if need_fft_bp
+            else float("nan")
+        )
 
     def _r(v: float) -> float | None:
         return round(float(v), 6) if math.isfinite(v) else None
@@ -571,7 +1264,10 @@ def measure_b1_disparities(
         "D_2d_ecc_u": _r(D_ecc_u),
         "D_2d_ecc_v": _r(D_ecc_v),
         "ecc_mean_cc": round(ecc_cc_mean, 4) if math.isfinite(ecc_cc_mean) else None,
-        "ecc_n_views": int(len(uu_e)),
+        "ecc_n_views": ecc_n_views,
+        "D_fft_bp_45v": _r(D_fft_bp_45v),
+        "D_jf49": _r(D_jf49),
+        "D_esf_fixed": _r(D_esf_fixed),
         "D_esf_cent": _r(D_esf_cent),
         "D_lsf_peak": _r(D_lsf_peak),
         "D_disk_cent": _r(D_disk_cent),
@@ -584,6 +1280,8 @@ def measure_b1_lf_station(
     dark_f32: np.ndarray | float,
     white_net_f32: np.ndarray,
     search_box: tuple[int, int, int, int] | None = None,
+    estimators: Collection[str] | None = None,
+    hint_circle: tuple[float, float, float] | None = None,
 ) -> tuple[dict[str, Any], np.ndarray]:
     """Full strictly-independent LF measurement on a 1..N frame Mono12 stack (N, 7000, 9344).
 
@@ -594,7 +1292,7 @@ def measure_b1_lf_station(
     raw_mean = raw_stack_u16.mean(axis=0, dtype=np.float32)
 
     ctr_view = lat.decode_center_view_full(raw_mean, dark_f32, white_net_f32)
-    circ = detect_board1_circle(ctr_view, search_box=search_box)
+    circ = detect_board1_circle(ctr_view, search_box=search_box, hint_circle=hint_circle)
     if not circ.get("ok"):
         return {
             "ok": False,
@@ -622,7 +1320,9 @@ def measure_b1_lf_station(
     roi_max_adu = int(roi_raw[:, in_b1_raw].max()) if np.any(in_b1_raw) else 0
 
     views_ff, valid_m = lat.decode_views_roi(raw_mean, dark_f32, white_net_f32, y0, y1, x0, x1)
-    disp = measure_b1_disparities(views_ff, lat.uv, lat.center_idx, cx - x0, cy - y0, rin, valid_mask=valid_m)
+    disp = measure_b1_disparities(
+        views_ff, lat.uv, lat.center_idx, cx - x0, cy - y0, rin, valid_mask=valid_m, estimators=estimators
+    )
 
     return {
         "ok": True,
@@ -647,6 +1347,15 @@ def _trimmed_mean(vals: np.ndarray, trim_frac: float = 0.20) -> float:
     return float(np.mean(a[k : n - k]))
 
 
+def _fast_median_axis0(stack: np.ndarray) -> np.ndarray:
+    """Exact median along axis 0 using O(N) partition on odd counts (~2.5x faster than np.median)."""
+    n = stack.shape[0]
+    if n % 2 == 1:
+        k = n // 2
+        return np.partition(stack, k, axis=0)[k]
+    return np.median(stack, axis=0)
+
+
 def measure_b1_lf_temporal(
     raw_frames_u16: list[np.ndarray] | np.ndarray,
     timestamps_s: list[float] | None,
@@ -656,151 +1365,436 @@ def measure_b1_lf_temporal(
     trim_frac: float = 0.20,
     min_ecc_cc: float = 0.90,
     search_box: tuple[int, int, int, int] | None = None,
+    per_frame_ecc: bool = False,
+    estimators: Collection[str] | None = None,
+    hint_circle: tuple[float, float, float] | None = None,
+    predecoded_reps: dict[int, np.ndarray] | None = None,
+    streaming_cache: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], np.ndarray]:
-    """Anti-turbulence multi-frame LF measurement across a temporal window (e.g. 5-10 s at 7 fps).
+    """Fast anti-turbulence multi-frame LF measurement (~120 ms for 20 frames; zero full-frame float32 loops).
 
-    For N <= 3 frames, delegates to measure_b1_lf_station (identical fast burst behavior).
+    For N <= 3 frames, delegates to measure_b1_lf_station.
     For N >= 4 frames:
-      1. Detects Board 1 once on the temporal mean center view (high SNR, zero LiDAR input).
-      2. Decodes ONLY the cropped B1 ROI per frame and measures D_2d_ecc (r <= 3.61) on each frame,
-         avoiding raw pixel blurring from tip-tilt turbulence.
-      3. Rejects corrupted/pedestrian frames (cc < min_ecc_cc or > 3.5*MAD from median) and aggregates
-         remaining temporal samples via symmetric trimmed mean (default 20% trim each tail).
-      4. Also computes auxiliary estimators (D_lsf_peak, D_disk_cent, D_esf_cent) on the inlier-averaged
-         views so full multi-estimator diagnostics remain available.
+      1. Builds a pedestrian-resistant center view from 7 representative frames and detects Board 1
+         (zero LiDAR input).
+      2. Slices ONLY the tight raw ROI [ry0:ry1, rx0:rx1] across all N frames (zero 65MP copies).
+      3. Rejects pedestrian / corrupted frames via center-view ROI correlation & MAD brightness residual
+         against the burst median (< 5 ms for 20 frames).
+      4. Averages the clean inlier raw ROIs, decodes all 49 views ONCE, and computes the requested
+         estimators (all 7 by default, or only the active calib estimators in live mode).
+         (Pass per_frame_ecc=True only when single-frame ECC traces are explicitly needed.)
     """
     frames = [np.asarray(f, dtype=np.uint16) for f in raw_frames_u16]
     n_f = len(frames)
     if n_f <= 3:
         stack = np.stack(frames, axis=0)
-        return measure_b1_lf_station(stack, lat, dark_f32, white_net_f32, search_box=search_box)
+        return measure_b1_lf_station(
+            stack, lat, dark_f32, white_net_f32,
+            search_box=search_box, estimators=estimators, hint_circle=hint_circle,
+        )
 
-    # 1. Detect circle once on full-burst mean center view
-    # Compute mean in float32 incrementally to avoid doubling peak RAM on 20+ 65MP frames
-    raw_acc = np.zeros_like(frames[0], dtype=np.float32)
-    for fr in frames:
-        raw_acc += fr
-    raw_mean = raw_acc / float(n_f)
+    # 1. Pedestrian-resistant center view from up to 7 evenly spaced frames, scored by real circle metrics
+    def _circ_quality(c_dict: dict[str, Any]) -> tuple[float, float]:
+        ncc = float(c_dict.get("ncc_score", 0.0))
+        contrast = float(c_dict.get("bright_lvl", 0.0)) - float(c_dict.get("dark_lvl", 0.0))
+        return (ncc, contrast)
 
-    ctr_view = lat.decode_center_view_full(raw_mean, dark_f32, white_net_f32)
-    circ = detect_board1_circle(ctr_view, search_box=search_box)
-    if not circ.get("ok"):
+    n_rep = min(n_f, 7)
+    rep_idxs = sorted({int(round(i * (n_f - 1) / max(n_rep - 1, 1))) for i in range(n_rep)})
+    rep_cache = predecoded_reps or {}
+    ctr_reps = [
+        rep_cache[i] if i in rep_cache else lat.decode_center_view_full(frames[i], dark_f32, white_net_f32)
+        for i in rep_idxs
+    ]
+    ctr_med = _fast_median_axis0(np.stack(ctr_reps, axis=0)).astype(np.float32, copy=False)
+
+    best_c: dict[str, Any] | None = None
+    best_ctr: np.ndarray = ctr_med
+    best_rep_fi: int | None = None
+    c_med = detect_board1_circle(ctr_med, search_box=search_box, hint_circle=hint_circle)
+    if c_med.get("ok"):
+        best_c = c_med
+        best_ctr = ctr_med
+    # Only run full circle detection on representative frames that differ from c_med (or when c_med failed/low-NCC),
+    # saving 7 redundant full-frame template scans on clean bursts while preserving full occlusion rescue!
+    need_rep_scan = (best_c is None) or (float(best_c.get("ncc_score", 0.0)) < 0.65)
+    rep_scan_idxs: list[int] = list(range(len(rep_idxs))) if need_rep_scan else []
+    if not need_rep_scan and best_c is not None:
+        cx_m, cy_m, r_m = float(best_c["cx"]), float(best_c["cy"]), float(best_c["r_in"])
+        p_m = int(math.ceil(1.45 * r_m)) + 4
+        my0, my1 = max(0, int(round(cy_m)) - p_m), min(lat.nr, int(round(cy_m)) + p_m + 1)
+        mx0, mx1 = max(0, int(round(cx_m)) - p_m), min(lat.nc, int(round(cx_m)) + p_m + 1)
+        yy_m, xx_m = np.mgrid[my0:my1, mx0:mx1].astype(np.float64)
+        rr_m = np.hypot(xx_m - cx_m, yy_m - cy_m)
+        m_m = rr_m <= 1.38 * r_m
+        med_p = ctr_med[my0:my1, mx0:mx1][m_m].astype(np.float64)
+        med_mc = med_p - float(np.mean(med_p))
+        med_mn = max(float(np.linalg.norm(med_mc)), 1e-6)
+        ib_m = (rr_m >= 0.58 * r_m) & (rr_m <= 0.86 * r_m)
+        id_m = (rr_m >= 1.14 * r_m) & (rr_m <= 1.42 * r_m)
+        med_sp = (
+            float(np.percentile(ctr_med[my0:my1, mx0:mx1][ib_m], 75) - np.percentile(ctr_med[my0:my1, mx0:mx1][id_m], 25))
+            if (int(ib_m.sum()) >= 10 and int(id_m.sum()) >= 10)
+            else 0.0
+        )
+        for idx_r, c_im in enumerate(ctr_reps):
+            rp = c_im[my0:my1, mx0:mx1][m_m].astype(np.float64)
+            rc = rp - float(np.mean(rp))
+            rn = float(np.linalg.norm(rc))
+            cc_r = float(np.dot(rc, med_mc) / (rn * med_mn)) if rn > 1e-6 else 0.0
+            sp_r = (
+                float(np.percentile(c_im[my0:my1, mx0:mx1][ib_m], 75) - np.percentile(c_im[my0:my1, mx0:mx1][id_m], 25))
+                if med_sp > 1e-3
+                else 0.0
+            )
+            if cc_r < 0.97 or (med_sp > 1e-3 and sp_r > 1.02 * med_sp):
+                rep_scan_idxs.append(idx_r)
+    for idx_r in rep_scan_idxs:
+        rep_fi = rep_idxs[idx_r]
+        c_im = ctr_reps[idx_r]
+        cand = detect_board1_circle(c_im, search_box=search_box)
+        if cand.get("ok"):
+            if best_c is None or _circ_quality(cand) > _circ_quality(best_c):
+                best_c = cand
+                best_ctr = c_im
+                best_rep_fi = rep_fi
+    # If none of the representative frames yielded a valid circle, scan remaining non-rep frames
+    if best_c is None:
+        rep_set = set(rep_idxs)
+        for fi in range(n_f):
+            if fi in rep_set:
+                continue
+            c_im = lat.decode_center_view_full(frames[fi], dark_f32, white_net_f32)
+            cand = detect_board1_circle(c_im, search_box=search_box)
+            if cand.get("ok"):
+                best_c = cand
+                best_ctr = c_im
+                best_rep_fi = fi
+                break
+
+    if best_c is None:
         return {
             "ok": False,
-            "reason": circ.get("reason", "b1_not_found"),
-            "circle": circ,
+            "reason": c_med.get("reason", "b1_not_found"),
+            "circle": c_med,
             "disparities": {},
             "roi_sat_px": 0,
-            "temporal": {"n_frames": n_f, "n_valid": 0},
-        }, ctr_view
+            "temporal": {"n_frames": n_f, "n_valid": 0, "n_clean_strict": 0, "degraded_gate": True, "keep_indices": []},
+        }, ctr_med
+
+    circ = best_c
+    ctr_view = best_ctr
 
     cx, cy, rin = float(circ["cx"]), float(circ["cy"]), float(circ["r_in"])
     pad = int(math.ceil(1.65 * rin)) + 14
     y0, y1 = max(0, int(round(cy)) - pad), min(lat.nr, int(round(cy)) + pad + 1)
     x0, x1 = max(0, int(round(cx)) - pad), min(lat.nc, int(round(cx)) + pad + 1)
 
-    ry0, ry1, rx0, rx1 = lat.roi_raw_box(y0, y1, x0, x1)
+    cx_c = lat.cx[y0:y1, x0:x1]
+    cy_c = lat.cy[y0:y1, x0:x1]
+    rx0 = max(0, int(math.floor(float(cx_c.min()))) - 8)
+    rx1 = min(frames[0].shape[1], int(math.ceil(float(cx_c.max()))) + 9)
+    ry0 = max(0, int(math.floor(float(cy_c.min()))) - 8)
+    ry1 = min(frames[0].shape[0], int(math.ceil(float(cy_c.max()))) + 9)
+
     cy_raw = float(lat.cy[min(lat.nr - 1, max(0, int(round(cy)))), min(lat.nc - 1, max(0, int(round(cx))))])
     cx_raw = float(lat.cx[min(lat.nr - 1, max(0, int(round(cy)))), min(lat.nc - 1, max(0, int(round(cx))))])
     r_eval_raw = 1.38 * rin * 0.5 * (lat.pitch_x + lat.pitch_y)
     yy_r, xx_r = np.ogrid[ry0:ry1, rx0:rx1]
     in_b1_raw = ((xx_r - cx_raw) ** 2 + (yy_r - cy_raw) ** 2) <= (r_eval_raw ** 2)
 
-    roi_sat_px = 0
-    roi_max_adu = 0
     h, w = y1 - y0, x1 - x0
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
     mask_2d = np.hypot(xx - (cx - x0), yy - (cy - y0)) <= 1.38 * rin
     mask_u8 = (mask_2d.astype(np.uint8) * 255)
 
-    # 2. Per-frame ROI decode + fast 2D ECC across all valid views (r <= 3.61)
+    # 2. Slice ONLY tight raw ROI across all N frames (or reuse exact matching burst-streamed buffers) + audit saturation
+    used_roi_cache = bool(
+        streaming_cache is not None
+        and streaming_cache.get("n_frames") == n_f
+        and streaming_cache.get("box_ml") == (y0, y1, x0, x1)
+        and streaming_cache.get("box_raw") == (ry0, ry1, rx0, rx1)
+        and streaming_cache.get("roi_stack_buf") is not None
+        and streaming_cache.get("ctr_rois_buf") is not None
+    )
+    if used_roi_cache:
+        roi_stack = streaming_cache["roi_stack_buf"]  # type: ignore[index]
+    else:
+        roi_stack = np.stack([fr[ry0:ry1, rx0:rx1] for fr in frames], axis=0)
+    if np.any(in_b1_raw):
+        v_in = roi_stack[:, in_b1_raw]
+        roi_sat_px = int(np.count_nonzero(v_in >= 4090))
+        roi_max_adu = int(v_in.max())
+    else:
+        roi_sat_px = 0
+        roi_max_adu = 0
+
+    # 3. Fast circle-locked center-view ROI pedestrian & occlusion gate (< 6 ms for 20 frames)
+    # Flat-field all N center-view ROIs in the exact same spatial gain field as decode_center_view_full
+    # so contrast and correlation comparisons across rep and non-rep frames share identical units.
+    if used_roi_cache:
+        ctr_rois = streaming_cache["ctr_rois_buf"]  # type: ignore[index]
+    else:
+        cx_loc_map = (cx_c - float(rx0)).astype(np.float32)
+        cy_loc_map = (cy_c - float(ry0)).astype(np.float32)
+        dark_roi = dark_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False) if isinstance(dark_f32, np.ndarray) else float(dark_f32)
+        if white_net_f32 is not None:
+            w_sub_roi = white_net_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+            w_roi = cv2.remap(w_sub_roi, cx_loc_map, cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            w_pos = w_roi[w_roi > 0]
+            w_sc = float(np.percentile(w_pos, 99.5)) if w_pos.size > 0 else 1.0
+            gain_roi = np.maximum(w_roi / max(w_sc, 1.0), 0.15)
+        else:
+            gain_roi = None
+
+        ctr_rois = np.empty((n_f, h, w), dtype=np.float32)
+        for fi in range(n_f):
+            net_roi = roi_stack[fi].astype(np.float32) - dark_roi
+            rm = cv2.remap(net_roi, cx_loc_map, cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            ctr_rois[fi] = (rm / gain_roi) if gain_roi is not None else rm
+
+    # Same-domain ring contrast and correlation against initial template across all N frames.
+    # Guards against majority partial occlusion where all 7 representatives land on veiled frames.
+    rr_loc = np.hypot(xx - (cx - x0), yy - (cy - y0))
+    in_b_loc = (rr_loc >= 0.58 * rin) & (rr_loc <= 0.86 * rin)
+    in_d_loc = (rr_loc >= 1.14 * rin) & (rr_loc <= 1.42 * rin)
+    if int(in_b_loc.sum()) >= 10 and int(in_d_loc.sum()) >= 10:
+        ring_spans = np.array(
+            [float(np.percentile(ctr_rois[fi][in_b_loc], 75) - np.percentile(ctr_rois[fi][in_d_loc], 25)) for fi in range(n_f)],
+            dtype=np.float64,
+        )
+    else:
+        ring_spans = np.array(
+            [float(np.percentile(ctr_rois[fi][mask_2d], 92) - np.percentile(ctr_rois[fi][mask_2d], 10)) for fi in range(n_f)],
+            dtype=np.float64,
+        )
+    ref_span = float(ring_spans[best_rep_fi]) if best_rep_fi is not None else float(np.median([ring_spans[i] for i in rep_idxs]))
+
+    ref_tmpl0 = ctr_view[y0:y1, x0:x1][mask_2d].astype(np.float64)
+    ref_c0 = ref_tmpl0 - float(np.mean(ref_tmpl0))
+    ref_n0 = max(float(np.linalg.norm(ref_c0)), 1e-6)
+    cc_init = np.empty(n_f, dtype=np.float64)
+    for fi in range(n_f):
+        fv = ctr_rois[fi][mask_2d].astype(np.float64)
+        fc = fv - float(np.mean(fv))
+        fn = float(np.linalg.norm(fc))
+        cc_init[fi] = float(np.dot(fc, ref_c0) / (fn * ref_n0)) if fn > 1e-6 else 0.0
+
+    rep_set = set(rep_idxs)
+    non_rep = [fi for fi in range(n_f) if fi not in rep_set]
+    extra_cands: list[int] = []
+    if non_rep:
+        fi_hi = max(non_rep, key=lambda i: ring_spans[i])
+        if ring_spans[fi_hi] > 1.02 * max(ref_span, 1e-3):
+            extra_cands.append(fi_hi)
+        alt_idxs = [fi for fi in non_rep if cc_init[fi] < 0.96]
+        if alt_idxs:
+            extra_cands.append(max(alt_idxs, key=lambda i: ring_spans[i]))
+            alt_med = np.median(ctr_rois[alt_idxs], axis=0)
+            fi_med = min(alt_idxs, key=lambda i: float(np.mean(np.abs(ctr_rois[i][mask_2d] - alt_med[mask_2d]))))
+            extra_cands.append(fi_med)
+
+    seen_cands: set[int] = set()
+    for fi in extra_cands:
+        if fi in seen_cands:
+            continue
+        seen_cands.add(fi)
+        c_im = lat.decode_center_view_full(frames[fi], dark_f32, white_net_f32)
+        c_cand = detect_board1_circle(c_im, search_box=search_box)
+        if c_cand.get("ok") and _circ_quality(c_cand) > _circ_quality(circ):
+            circ = c_cand
+            ctr_view = c_im
+            best_rep_fi = fi
+            cx, cy, rin = float(circ["cx"]), float(circ["cy"]), float(circ["r_in"])
+            mask_2d = np.hypot(xx - (cx - x0), yy - (cy - y0)) <= 1.38 * rin
+            mask_u8 = (mask_2d.astype(np.uint8) * 255)
+            ref_span = float(ring_spans[fi])
+
+    # Stage A: anchor against the verified cleanest same-domain ROI template using BOTH
+    # correlation and absolute intensity agreement so a >50% partially-occluded majority
+    # cannot sneak into Stage A and hijack the Stage-B burst median.
+    ref_roi_2d = ctr_rois[best_rep_fi] if best_rep_fi is not None else np.median(ctr_rois[rep_idxs], axis=0)
+    ref_tmpl = ref_roi_2d[mask_2d].astype(np.float64)
+    ref_c = ref_tmpl - float(np.mean(ref_tmpl))
+    ref_n = max(float(np.linalg.norm(ref_c)), 1e-6)
+    cc_tmpl = np.empty(n_f, dtype=np.float64)
+    mae_tmpl = np.empty(n_f, dtype=np.float64)
+    for fi in range(n_f):
+        fv = ctr_rois[fi][mask_2d].astype(np.float64)
+        mae_tmpl[fi] = float(np.mean(np.abs(fv - ref_tmpl)))
+        fc = fv - float(np.mean(fv))
+        fn = float(np.linalg.norm(fc))
+        cc_tmpl[fi] = float(np.dot(fc, ref_c) / (fn * ref_n)) if fn > 1e-6 else 0.0
+
+    stage_a_thr = max(0.85, min_ecc_cc - 0.05)
+    stage_a_mae_thr = max(65.0, 0.08 * max(ref_span, 1.0))
+    cand_clean = (cc_tmpl >= stage_a_thr) & (mae_tmpl <= stage_a_mae_thr)
+    n_stage_a = int(cand_clean.sum())
+    if n_stage_a == 0:
+        return {
+            "ok": False,
+            "reason": "no_clean_frames_after_gate",
+            "circle": circ,
+            "disparities": {},
+            "roi_sat_px": roi_sat_px,
+            "roi_max_adu": roi_max_adu,
+            "temporal": {
+                "n_frames": int(n_f),
+                "n_valid": 0,
+                "n_clean_strict": 0,
+                "degraded_gate": True,
+                "template_ncc": round(float(circ.get("ncc_score", 0.0)), 4),
+                "keep_indices": [],
+            },
+        }, ctr_view
+
+    # Stage B: build guaranteed-clean burst median from Stage-A inliers and run strict cc + MAD gate
+    med_ctr = _fast_median_axis0(ctr_rois[cand_clean])
+    med_v = med_ctr[mask_2d].astype(np.float64)
+    med_c = med_v - float(np.mean(med_v))
+    med_n = max(float(np.linalg.norm(med_c)), 1e-6)
+
+    mae_list: list[float] = []
+    cc_list: list[float] = []
+    for fi in range(n_f):
+        fv = ctr_rois[fi][mask_2d].astype(np.float64)
+        mae_list.append(float(np.mean(np.abs(fv - med_v))))
+        fc = fv - float(np.mean(fv))
+        fn = float(np.linalg.norm(fc))
+        cc_list.append(float(np.dot(fc, med_c) / (fn * med_n)) if fn > 1e-6 else 0.0)
+
+    mae_arr = np.asarray(mae_list, dtype=np.float64)
+    cc_arr = np.asarray(cc_list, dtype=np.float64)
+    mae_in = mae_arr[cand_clean]
+    mae_med = float(np.median(mae_in))
+    mae_mad = float(np.median(np.abs(mae_in - mae_med)))
+    mae_thr = max(45.0, mae_med + max(25.0, 3.5 * 1.4826 * mae_mad))
+    strict_mask = (cc_arr >= min_ecc_cc) & (mae_arr <= mae_thr) & cand_clean
+    n_clean_strict = int(strict_mask.sum())
+    template_ncc = float(circ.get("ncc_score", 0.0))
+    low_template_ncc = template_ncc < 0.70
+    degraded_gate = (n_stage_a < 3) or (n_clean_strict < 3) or low_template_ncc
+    if n_clean_strict >= 1:
+        keep_mask = strict_mask
+    else:
+        return {
+            "ok": False,
+            "reason": "no_clean_frames_after_gate",
+            "circle": circ,
+            "disparities": {},
+            "roi_sat_px": roi_sat_px,
+            "roi_max_adu": roi_max_adu,
+            "temporal": {
+                "n_frames": int(n_f),
+                "n_valid": 0,
+                "n_clean_strict": 0,
+                "degraded_gate": True,
+                "template_low_ncc": bool(low_template_ncc),
+                "template_ncc": round(template_ncc, 4),
+                "keep_indices": [],
+                "cc_trace": [round(float(v), 4) for v in cc_list],
+                "mae_trace": [round(float(v), 2) for v in mae_list],
+            },
+        }, ctr_view
+
     d_list: list[float] = []
     du_list: list[float] = []
     dv_list: list[float] = []
-    cc_list: list[float] = []
-    valid_idx: list[int] = []
-    views_cache: list[tuple[np.ndarray, np.ndarray]] = []
+    d_raw_list: list[float] = []
+    cc_ecc_list: list[float] = []
+    d_ecc_std: float | None = None
+    d_ecc_se: float | None = None
+    n_clean = int(keep_mask.sum())
+    keep_indices = [int(i) for i in np.flatnonzero(keep_mask)]
 
-    for fi, fr in enumerate(frames):
-        roi_f = fr[ry0:ry1, rx0:rx1]
-        if np.any(in_b1_raw):
-            v_in = roi_f[in_b1_raw]
-            roi_sat_px += int(np.count_nonzero(v_in >= 4090))
-            roi_max_adu = max(roi_max_adu, int(v_in.max()))
-        views_ff, valid_m = lat.decode_views_roi(fr.astype(np.float32, copy=False), dark_f32, white_net_f32, y0, y1, x0, x1)
-        ref_2d = views_ff[lat.center_idx]
-        uu_e, vv_e, dx_e, dy_e, cc_e = [], [], [], [], []
-        for k in range(views_ff.shape[0]):
-            if k == lat.center_idx:
-                continue
-            if float(np.mean(valid_m[k][mask_2d])) < 0.80:
-                continue
-            dx, dy, cc = _ecc_shift_2d(ref_2d, views_ff[k], mask_u8)
-            if math.isfinite(dx) and math.isfinite(dy) and math.isfinite(cc) and cc > 0.55:
-                uu_e.append(float(lat.uv[k, 0]))
-                vv_e.append(float(lat.uv[k, 1]))
-                dx_e.append(dx)
-                dy_e.append(dy)
-                cc_e.append(cc)
-        if len(uu_e) >= 8:
-            ua, va = np.array(uu_e), np.array(vv_e)
-            dxa, dya = np.array(dx_e), np.array(dy_e)
-            d_u = float(-np.dot(ua, dxa) / max(np.dot(ua, ua), 1e-9))
-            d_v = float(-np.dot(va, dya) / max(np.dot(va, va), 1e-9))
-            d_iso = float(-(np.dot(ua, dxa) + np.dot(va, dya)) / max(np.dot(ua, ua) + np.dot(va, va), 1e-9))
-            cc_m = float(np.mean(cc_e))
-            d_list.append(d_iso)
-            du_list.append(d_u)
-            dv_list.append(d_v)
-            cc_list.append(cc_m)
-            if cc_m >= min_ecc_cc:
-                valid_idx.append(len(d_list) - 1)
-                views_cache.append((views_ff, valid_m))
+    # 4. Average clean raw ROIs ONCE, decode all 49 views ONCE, run requested estimators ONCE
+    if (
+        used_roi_cache
+        and streaming_cache is not None
+        and streaming_cache.get("roi_sum_f32") is not None
+        and n_clean > n_f // 2
+    ):
+        if n_clean == n_f:
+            roi_mean_f32 = (streaming_cache["roi_sum_f32"] * (1.0 / float(n_f))).astype(np.float32, copy=False)
         else:
-            d_list.append(float("nan"))
-            du_list.append(float("nan"))
-            dv_list.append(float("nan"))
-            cc_list.append(0.0)
-
-    # 3. Robust outlier rejection (cc gate + 3.5*MAD) + symmetric trimmed mean
-    if len(valid_idx) >= 3:
-        d_val = np.array([d_list[i] for i in valid_idx], dtype=np.float64)
-        med = float(np.median(d_val))
-        mad = float(np.median(np.abs(d_val - med)))
-        keep_mask = np.abs(d_val - med) <= max(0.025, 3.5 * 1.4826 * mad)
-        if int(keep_mask.sum()) < 3:
-            keep_mask = np.ones_like(d_val, dtype=bool)
-        d_clean = d_val[keep_mask]
-        du_clean = np.array([du_list[valid_idx[j]] for j in range(len(valid_idx)) if keep_mask[j]], dtype=np.float64)
-        dv_clean = np.array([dv_list[valid_idx[j]] for j in range(len(valid_idx)) if keep_mask[j]], dtype=np.float64)
-        cc_clean = np.array([cc_list[valid_idx[j]] for j in range(len(valid_idx)) if keep_mask[j]], dtype=np.float64)
-
-        d_ecc_trim = _trimmed_mean(d_clean, trim_frac=trim_frac)
-        d_u_trim = _trimmed_mean(du_clean, trim_frac=trim_frac)
-        d_v_trim = _trimmed_mean(dv_clean, trim_frac=trim_frac)
-        d_ecc_std = float(np.std(d_clean, ddof=1)) if len(d_clean) >= 2 else 0.0
-        d_ecc_se = float(d_ecc_std / math.sqrt(len(d_clean))) if len(d_clean) >= 2 else 0.0
-
-        # Compute auxiliary estimators (LSF, disk centroid, ESF) on inlier-averaged ROI views
-        inl_views = [views_cache[j][0] for j in range(len(valid_idx)) if keep_mask[j]]
-        inl_masks = [views_cache[j][1] for j in range(len(valid_idx)) if keep_mask[j]]
-        v_mean = np.mean(np.stack(inl_views, axis=0), axis=0, dtype=np.float32)
-        m_mean = np.mean(np.stack(inl_masks, axis=0), axis=0) >= 0.5
-        aux = measure_b1_disparities(v_mean, lat.uv, lat.center_idx, cx - x0, cy - y0, rin, valid_mask=m_mean)
-        disp = dict(aux)
-        disp["D_2d_ecc_mean_views"] = aux.get("D_2d_ecc")
-        disp["D_2d_ecc"] = round(d_ecc_trim, 6)
-        disp["D_2d_ecc_u"] = round(d_u_trim, 6)
-        disp["D_2d_ecc_v"] = round(d_v_trim, 6)
-        disp["ecc_mean_cc"] = round(float(np.mean(cc_clean)), 4)
-        n_clean = int(len(d_clean))
+            acc = streaming_cache["roi_sum_f32"].copy()
+            for rej_i in np.flatnonzero(~keep_mask):
+                acc -= roi_stack[int(rej_i)]
+            roi_mean_f32 = (acc * (1.0 / float(n_clean))).astype(np.float32, copy=False)
     else:
-        # Fallback to mean-frame measurement if too few valid single frames
-        views_ff, valid_m = lat.decode_views_roi(raw_mean, dark_f32, white_net_f32, y0, y1, x0, x1)
-        disp = measure_b1_disparities(views_ff, lat.uv, lat.center_idx, cx - x0, cy - y0, rin, valid_mask=valid_m)
-        d_ecc_std = 0.0
-        d_ecc_se = 0.0
-        n_clean = len(valid_idx)
+        roi_mean_f32 = roi_stack[keep_mask].mean(axis=0, dtype=np.float32)
+    if used_roi_cache and streaming_cache is not None and streaming_cache.get("prepared_views") is not None:
+        views_ff, valid_m = lat.decode_views_with_prepared_maps(
+            roi_mean_f32, dark_f32, ry0, ry1, rx0, rx1, streaming_cache["prepared_views"]
+        )
+    else:
+        views_ff, valid_m = lat.decode_views_from_roi_crop(
+            roi_mean_f32, dark_f32, white_net_f32, y0, y1, x0, x1, ry0, ry1, rx0, rx1
+        )
+    disp = measure_b1_disparities(
+        views_ff, lat.uv, lat.center_idx, cx - x0, cy - y0, rin, valid_mask=valid_m, estimators=estimators
+    )
+    disp["D_2d_ecc_mean_views"] = disp.get("D_2d_ecc")
+
+    # Optional slow single-frame ECC trace mode (only for explicit turbulence Allan-deviation bench).
+    # Clean statistics and published D_ecc_trace strictly obey keep_mask; unmasked raw values stay in D_ecc_trace_raw.
+    if per_frame_ecc:
+        valid_idx: list[int] = []
+        for fi in range(n_f):
+            v_f, m_f = lat.decode_views_from_roi_crop(
+                roi_stack[fi].astype(np.float32), dark_f32, white_net_f32, y0, y1, x0, x1, ry0, ry1, rx0, rx1
+            )
+            ref_2d = v_f[lat.center_idx]
+            uu_e, vv_e, dx_e, dy_e, cc_e = [], [], [], [], []
+            for k in range(v_f.shape[0]):
+                if k == lat.center_idx or float(lat.r2[k]) > 13.0 + 1e-6:
+                    continue
+                if float(np.mean(m_f[k][mask_2d])) < 0.80:
+                    continue
+                dx, dy, cc = _ecc_shift_2d(ref_2d, v_f[k], mask_u8)
+                if math.isfinite(dx) and math.isfinite(dy) and math.isfinite(cc) and cc > 0.55:
+                    uu_e.append(float(lat.uv[k, 0]))
+                    vv_e.append(float(lat.uv[k, 1]))
+                    dx_e.append(dx)
+                    dy_e.append(dy)
+                    cc_e.append(cc)
+            if len(uu_e) >= 8:
+                ua, va = np.array(uu_e), np.array(vv_e)
+                dxa, dya = np.array(dx_e), np.array(dy_e)
+                d_val_f = float(-(np.dot(ua, dxa) + np.dot(va, dya)) / max(np.dot(ua, ua) + np.dot(va, va), 1e-9))
+                du_val_f = float(-np.dot(ua, dxa) / max(np.dot(ua, ua), 1e-9))
+                dv_val_f = float(-np.dot(va, dya) / max(np.dot(va, va), 1e-9))
+                cc_m = float(np.mean(cc_e))
+                d_raw_list.append(d_val_f)
+                cc_ecc_list.append(cc_m)
+                if bool(keep_mask[fi]) and cc_m >= min_ecc_cc:
+                    d_list.append(d_val_f)
+                    du_list.append(du_val_f)
+                    dv_list.append(dv_val_f)
+                    valid_idx.append(fi)
+                else:
+                    d_list.append(float("nan"))
+                    du_list.append(float("nan"))
+                    dv_list.append(float("nan"))
+            else:
+                d_raw_list.append(float("nan"))
+                d_list.append(float("nan"))
+                du_list.append(float("nan"))
+                dv_list.append(float("nan"))
+                cc_ecc_list.append(0.0)
+        if len(valid_idx) >= 2:
+            d_val = np.array([d_list[i] for i in valid_idx], dtype=np.float64)
+            if len(d_val) >= 3:
+                med = float(np.median(d_val))
+                mad = float(np.median(np.abs(d_val - med)))
+                km = np.abs(d_val - med) <= max(0.025, 3.5 * 1.4826 * mad)
+                if int(km.sum()) < 2:
+                    km = np.ones_like(d_val, dtype=bool)
+                d_clean = d_val[km]
+            else:
+                d_clean = d_val
+            d_ecc_std = float(np.std(d_clean, ddof=1)) if len(d_clean) >= 2 else 0.0
+            d_ecc_se = float(d_ecc_std / math.sqrt(len(d_clean))) if len(d_clean) >= 2 else 0.0
 
     t_rel = [round(float(t - timestamps_s[0]), 3) for t in timestamps_s] if (timestamps_s and len(timestamps_s) == n_f) else [round(i * 0.15, 3) for i in range(n_f)]
     span_s = round(float(t_rel[-1] - t_rel[0]), 2) if len(t_rel) >= 2 else 0.0
@@ -817,17 +1811,238 @@ def measure_b1_lf_temporal(
         "temporal": {
             "n_frames": int(n_f),
             "n_valid": int(n_clean),
+            "n_clean_strict": int(n_clean_strict),
+            "degraded_gate": bool(degraded_gate),
+            "template_low_ncc": bool(low_template_ncc),
+            "template_ncc": round(template_ncc, 4),
+            "keep_indices": keep_indices,
             "span_s": span_s,
             "trim_frac": float(trim_frac),
-            "D_ecc_std": round(d_ecc_std, 6),
-            "D_ecc_se": round(d_ecc_se, 6),
+            "streaming_fast_path": bool(used_roi_cache),
+            "D_ecc_std": round(d_ecc_std, 6) if d_ecc_std is not None else None,
+            "D_ecc_se": round(d_ecc_se, 6) if d_ecc_se is not None else None,
             "t_rel_s": t_rel,
             "D_ecc_trace": [round(float(v), 5) if math.isfinite(v) else None for v in d_list],
+            "D_ecc_trace_raw": [round(float(v), 5) if math.isfinite(v) else None for v in d_raw_list],
             "D_u_trace": [round(float(v), 5) if math.isfinite(v) else None for v in du_list],
             "D_v_trace": [round(float(v), 5) if math.isfinite(v) else None for v in dv_list],
             "cc_trace": [round(float(v), 4) for v in cc_list],
+            "cc_ecc_trace": [round(float(v), 4) for v in cc_ecc_list],
+            "mae_trace": [round(float(v), 2) for v in mae_list],
         },
     }, ctr_view
+
+
+class StreamingB1BurstSession:
+    """Overlap 7-rep center-view decode, tight ROI slicing, static white remap prep, and ROI flat-fielding
+    with camera burst exposure, then hand precomputed buffers into the single canonical measure_b1_lf_temporal
+    implementation so circle quality, template_ncc, degraded_gate, and frame gating remain 100% identical to batch.
+    """
+
+    def __init__(
+        self,
+        n_frames: int,
+        lat: Lattice9x9,
+        dark_f32: np.ndarray | float,
+        white_net_f32: np.ndarray,
+        *,
+        trim_frac: float = 0.20,
+        min_ecc_cc: float = 0.90,
+        search_box: tuple[int, int, int, int] | None = None,
+        estimators: Collection[str] | None = None,
+        hint_circle: tuple[float, float, float] | None = None,
+    ) -> None:
+        self.n_frames = int(n_frames)
+        self.lat = lat
+        self.dark_f32 = dark_f32
+        self.white_net_f32 = white_net_f32
+        self.trim_frac = float(trim_frac)
+        self.min_ecc_cc = float(min_ecc_cc)
+        self.search_box = search_box
+        self.estimators = set(estimators) if estimators is not None else None
+        self.hint_circle = hint_circle
+
+        n_rep = min(max(self.n_frames, 1), 7)
+        self.rep_idxs = sorted({int(round(i * max(self.n_frames - 1, 0) / max(n_rep - 1, 1))) for i in range(n_rep)})
+        self._rep_set = set(self.rep_idxs)
+        self._ctr_reps: dict[int, np.ndarray] = {}
+
+        # Tentative ROI pre-slicing buffers locked from the earliest clean representative frame
+        self._locked = False
+        self._box_ml: tuple[int, int, int, int] | None = None
+        self._box_raw: tuple[int, int, int, int] | None = None
+        self._cx_loc_map: np.ndarray | None = None
+        self._cy_loc_map: np.ndarray | None = None
+        self._dark_roi: np.ndarray | float = 0.0
+        self._gain_roi: np.ndarray | None = None
+        self._prepared_views: dict[str, Any] | None = None
+
+        self._roi_subs: dict[int, np.ndarray] = {}
+        self._roi_stack_buf: np.ndarray | None = None
+        self._ctr_rois_buf: np.ndarray | None = None
+        self._roi_sum_f32: np.ndarray | None = None
+        self._roi_filled_mask: list[bool] = [False] * max(self.n_frames, 0)
+        self._early_frames: list[tuple[int, np.ndarray]] = []
+        self._worker_err: Exception | None = None
+
+        self._enabled = self.n_frames >= 4
+        self._q: queue.Queue[tuple[int, np.ndarray] | None] = queue.Queue()
+        self._closed = False
+        self._stopped_cleanly = not self._enabled
+        self._thread: threading.Thread | None = None
+        if self._enabled:
+            self._thread = threading.Thread(target=self._loop, daemon=True, name="b1-stream-accum")
+            self._thread.start()
+
+    @property
+    def stopped_cleanly(self) -> bool:
+        return bool(self._stopped_cleanly)
+
+    def submit_frame(self, fi: int, frame_u16: np.ndarray, _ts: float) -> None:
+        if self._enabled and not self._closed:
+            self._q.put((int(fi), frame_u16))
+
+    def close(self) -> bool:
+        if not self._closed:
+            self._closed = True
+            if self._enabled:
+                self._q.put(None)
+                if self._thread is not None:
+                    self._thread.join(timeout=4.0)
+                    self._stopped_cleanly = not self._thread.is_alive()
+                else:
+                    self._stopped_cleanly = True
+            else:
+                self._stopped_cleanly = True
+        return bool(self._stopped_cleanly)
+
+    def _try_lock_roi(self, _fi: int, frame_u16: np.ndarray, ctr_im: np.ndarray) -> None:
+        cand = detect_board1_circle(ctr_im, search_box=self.search_box, hint_circle=self.hint_circle)
+        if not cand.get("ok") or float(cand.get("ncc_score", 0.0)) < 0.65:
+            return
+        cx, cy, rin = float(cand["cx"]), float(cand["cy"]), float(cand["r_in"])
+        pad = int(math.ceil(1.65 * rin)) + 14
+        y0, y1 = max(0, int(round(cy)) - pad), min(self.lat.nr, int(round(cy)) + pad + 1)
+        x0, x1 = max(0, int(round(cx)) - pad), min(self.lat.nc, int(round(cx)) + pad + 1)
+        cx_c = self.lat.cx[y0:y1, x0:x1]
+        cy_c = self.lat.cy[y0:y1, x0:x1]
+        rx0 = max(0, int(math.floor(float(cx_c.min()))) - 8)
+        rx1 = min(frame_u16.shape[1], int(math.ceil(float(cx_c.max()))) + 9)
+        ry0 = max(0, int(math.floor(float(cy_c.min()))) - 8)
+        ry1 = min(frame_u16.shape[0], int(math.ceil(float(cy_c.max()))) + 9)
+
+        cx_loc_map = (cx_c - float(rx0)).astype(np.float32)
+        cy_loc_map = (cy_c - float(ry0)).astype(np.float32)
+        dark_roi = (
+            self.dark_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+            if isinstance(self.dark_f32, np.ndarray)
+            else float(self.dark_f32)
+        )
+        if self.white_net_f32 is not None:
+            w_sub_roi = self.white_net_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+            w_roi = cv2.remap(w_sub_roi, cx_loc_map, cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            w_pos = w_roi[w_roi > 0]
+            w_sc = float(np.percentile(w_pos, 99.5)) if w_pos.size > 0 else 1.0
+            gain_roi: np.ndarray | None = np.maximum(w_roi / max(w_sc, 1.0), 0.15)
+            prepared = self.lat.prepare_roi_maps(self.white_net_f32, y0, y1, x0, x1, ry0, ry1, rx0, rx1)
+        else:
+            gain_roi = None
+            prepared = None
+
+        self._locked = True
+        self._box_ml = (y0, y1, x0, x1)
+        self._box_raw = (ry0, ry1, rx0, rx1)
+        self._cx_loc_map = cx_loc_map
+        self._cy_loc_map = cy_loc_map
+        self._dark_roi = dark_roi
+        self._gain_roi = gain_roi
+        self._prepared_views = prepared
+        self._roi_stack_buf = np.empty((self.n_frames, ry1 - ry0, rx1 - rx0), dtype=np.uint16)
+        self._ctr_rois_buf = np.empty((self.n_frames, y1 - y0, x1 - x0), dtype=np.float32)
+        self._roi_sum_f32 = np.zeros((ry1 - ry0, rx1 - rx0), dtype=np.float32)
+
+        for prev_fi, prev_fr in self._early_frames:
+            self._process_locked_frame(prev_fi, prev_fr)
+        self._early_frames.clear()
+
+    def _process_locked_frame(self, fi: int, frame_u16: np.ndarray) -> None:
+        ry0, ry1, rx0, rx1 = self._box_raw  # type: ignore[misc]
+        if self._roi_stack_buf is None or self._ctr_rois_buf is None or not (0 <= fi < self.n_frames):
+            return
+        roi = self._roi_stack_buf[fi]
+        roi[...] = frame_u16[ry0:ry1, rx0:rx1]
+        if not self._roi_filled_mask[fi] and self._roi_sum_f32 is not None:
+            self._roi_sum_f32 += roi
+            self._roi_filled_mask[fi] = True
+        self._roi_subs[fi] = roi
+        net_roi = roi.astype(np.float32) - self._dark_roi
+        rm = cv2.remap(net_roi, self._cx_loc_map, self._cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        self._ctr_rois_buf[fi] = (rm / self._gain_roi) if self._gain_roi is not None else rm
+
+    def _loop(self) -> None:
+        try:
+            while True:
+                item = self._q.get()
+                if item is None:
+                    break
+                fi, fr = item
+                if fi in self._rep_set and fi not in self._ctr_reps:
+                    self._ctr_reps[fi] = self.lat.decode_center_view_full(fr, self.dark_f32, self.white_net_f32)
+                    if not self._locked:
+                        self._try_lock_roi(fi, fr, self._ctr_reps[fi])
+                if self._locked:
+                    self._process_locked_frame(fi, fr)
+                else:
+                    self._early_frames.append((fi, fr))
+        except Exception as exc:
+            self._worker_err = exc
+
+    def finalize(
+        self,
+        raw_frames_u16: list[np.ndarray] | np.ndarray,
+        timestamps_s: list[float] | None,
+    ) -> tuple[dict[str, Any], np.ndarray]:
+        joined_cleanly = self.close()
+        frames = [np.asarray(f, dtype=np.uint16) for f in raw_frames_u16]
+        n_f = len(frames)
+        # Never touch _ctr_reps or pre-sliced ROI buffers if the worker thread failed to join cleanly!
+        safe_reps = self._ctr_reps if joined_cleanly else None
+        cache: dict[str, Any] | None = None
+        if (
+            joined_cleanly
+            and self._enabled
+            and (n_f == self.n_frames)
+            and (self._worker_err is None)
+            and self._locked
+            and (self._box_ml is not None)
+            and (self._box_raw is not None)
+            and (self._roi_stack_buf is not None)
+            and (self._ctr_rois_buf is not None)
+            and all(self._roi_filled_mask)
+        ):
+            cache = {
+                "n_frames": n_f,
+                "box_ml": self._box_ml,
+                "box_raw": self._box_raw,
+                "roi_stack_buf": self._roi_stack_buf,
+                "ctr_rois_buf": self._ctr_rois_buf,
+                "roi_sum_f32": self._roi_sum_f32,
+                "prepared_views": self._prepared_views,
+            }
+        return measure_b1_lf_temporal(
+            frames,
+            timestamps_s,
+            self.lat,
+            self.dark_f32,
+            self.white_net_f32,
+            trim_frac=self.trim_frac,
+            min_ecc_cc=self.min_ecc_cc,
+            search_box=self.search_box,
+            estimators=self.estimators,
+            hint_circle=self.hint_circle,
+            predecoded_reps=safe_reps,
+            streaming_cache=cache,
+        )
 
 
 # =============================================================================
@@ -1058,28 +2273,25 @@ def extract_b1_lidar_apd2(
 # =============================================================================
 # 5. Frozen Calibration Model & LODO Fitting
 # =============================================================================
-def predict_depth_m(calib: dict[str, Any], disparities: dict[str, Any], cx_px: float) -> tuple[float | None, float | None]:
-    """Apply strictly frozen calibration model (linear A/Z + C or optional quad_invz) -> (z_lf_m, d_corr)."""
-    est_name = str(calib.get("estimator", "D_2d_ecc"))
-    d_raw = disparities.get(est_name)
+def _predict_single_model(model: dict[str, Any], d_raw: Any, cx_px: float) -> tuple[float | None, float | None]:
     if d_raw is None or not math.isfinite(float(d_raw)):
         return None, None
-    ku = float(calib.get("k_u_per_px", 0.0))
-    ku2 = float(calib.get("k_u2_per_px2", 0.0))
-    u0 = float(calib.get("u0_px", 517.5))
+    ku = float(model.get("k_u_per_px", 0.0))
+    ku2 = float(model.get("k_u2_per_px2", 0.0))
+    u0 = float(model.get("u0_px", 517.5))
     du = float(cx_px) - u0
     d_corr = float(d_raw) - (ku * du + ku2 * du * du)
-    if calib.get("model_type") == "quad_invz":
-        p2 = float(calib["p2"])
-        p1 = float(calib["p1"])
-        p0 = float(calib["p0"])
+    if model.get("model_type") == "quad_invz":
+        p2 = float(model["p2"])
+        p1 = float(model["p1"])
+        p0 = float(model["p0"])
         invz = p2 * d_corr * d_corr + p1 * d_corr + p0
         if not math.isfinite(invz) or invz <= 1e-4:
             return None, d_corr
         z = 1.0 / invz
     else:
-        A = float(calib["A_px_m"])
-        C = float(calib["C_px"])
+        A = float(model["A_px_m"])
+        C = float(model["C_px"])
         denom = d_corr - C
         if abs(denom) < 1e-6:
             return None, d_corr
@@ -1087,6 +2299,31 @@ def predict_depth_m(calib: dict[str, Any], disparities: dict[str, Any], cx_px: f
     if not math.isfinite(z) or z <= 0.5 or z > 500.0:
         return None, d_corr
     return float(z), d_corr
+
+
+def predict_depth_m(calib: dict[str, Any], disparities: dict[str, Any], cx_px: float) -> tuple[float | None, float | None]:
+    """Apply strictly frozen calibration model (single estimator or equal-weight blend) -> (z_lf_m, d_corr)."""
+    est_name = str(calib.get("estimator", "D_2d_ecc"))
+    if est_name in ("blend_esf_jf49", "blend_fftbp_jf49") or calib.get("blend_components"):
+        default_comps = ["D_fft_bp_45v", "D_jf49"] if est_name == "blend_fftbp_jf49" else ["D_jf49", "D_esf_fixed"]
+        comps = list(calib.get("blend_components") or default_comps)
+        fits_map = calib.get("all_estimators_lodo") or {}
+        zs: list[float] = []
+        d_first: float | None = None
+        for cname in comps:
+            sub_m = fits_map.get(cname)
+            if not isinstance(sub_m, dict):
+                continue
+            zv, dc = _predict_single_model(sub_m, disparities.get(cname), cx_px)
+            if zv is not None:
+                zs.append(zv)
+                if d_first is None:
+                    d_first = dc
+        if len(zs) != len(comps):
+            return None, d_first
+        return float(sum(zs) / len(zs)), d_first
+
+    return _predict_single_model(calib, disparities.get(est_name), cx_px)
 
 
 def fit_b1_calibration_lodo(
