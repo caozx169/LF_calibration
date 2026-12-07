@@ -174,6 +174,8 @@ def main() -> int:
     ap.add_argument("--no-configure", action="store_true", help="do not touch exposure / pixel format")
     ap.add_argument("--save-frames", action="store_true", help="save one full-frame TIFF at the end of each segment (130 MB each)")
     ap.add_argument("--allow-wide", action="store_true", help=f"allow setpoints outside {SAFE_SETPOINT_RANGE_C}")
+    ap.add_argument("--restore-target-c", type=float, default=None,
+                    help="restore to this target instead of the one found on the camera (use when resuming after a killed run)")
     ap.add_argument("--note", default="", help="free text for capture_note.txt (ambient temperature, scene, power-on time)")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--mock", action="store_true", help="dry run with a simulated camera")
@@ -214,6 +216,9 @@ def main() -> int:
             if not (float(rng["min"]) <= sp <= float(rng["max"])):
                 cam.close()
                 raise SystemExit(f"setpoint {sp} outside node range {rng}")
+    found_target = orig_target
+    if args.restore_target_c is not None:
+        orig_target = float(args.restore_target_c)
     print(f"[{now_iso()}] opened {info}; original TEC enable={orig_enable} target={orig_target} C; sensor={t0_temps.get('sensor_temp_c')} C")
 
     cfg = None
@@ -306,7 +311,8 @@ def main() -> int:
     restore = {"ok": None, "msg": "", "readback_c": None}
     try:
         stream(True)
-        run_segment(f"baseline_{orig_target:g}C", float(orig_target), args.baseline_min, False, time.monotonic())
+        if args.baseline_min > 0:
+            run_segment(f"baseline_{float(found_target):g}C", float(found_target), args.baseline_min, False, time.monotonic())
         for sp in setpoints:
             ok, msg, rb = write_and_verify_tec(cam, True, sp)
             events.append({"t_iso": now_iso(), "t_rel_s": round(time.monotonic() - state["t_start"], 1),
