@@ -453,6 +453,8 @@ class B1RangingApp:
 
         self.lock = threading.Lock()
         self.cap_lock = threading.Lock()
+        self._shutdown_lock = threading.Lock()
+        self._shutdown_result: tuple[bool, str] | None = None
         self.busy = False
         self.last_error = ""
         self._last_circle: tuple[float, float, float] | None = None
@@ -1604,11 +1606,24 @@ class B1RangingApp:
         }
 
     def shutdown(self) -> tuple[bool, str]:
-        if self.cam is not None:
-            self.cam.shutdown()
-        if self.lidar is not None:
-            self.lidar.shutdown()
-        return self._disk_writer.shutdown()
+        sd_lock = getattr(self, "_shutdown_lock", None)
+        if sd_lock is None:
+            if getattr(self, "cam", None) is not None:
+                self.cam.shutdown()
+            if getattr(self, "lidar", None) is not None:
+                self.lidar.shutdown()
+            dw = getattr(self, "_disk_writer", None)
+            return dw.shutdown() if dw is not None else (True, "")
+        with sd_lock:
+            if self._shutdown_result is not None:
+                return self._shutdown_result
+            if self.cam is not None:
+                self.cam.shutdown()
+            if self.lidar is not None:
+                self.lidar.shutdown()
+            res = self._disk_writer.shutdown()
+            self._shutdown_result = res
+            return res
 
 
 # =============================================================================
