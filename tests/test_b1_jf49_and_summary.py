@@ -1232,3 +1232,92 @@ def test_r3_interrupted_undo_recovery_migrated_undo_and_status_lidar_isolation(t
         th.join(timeout=2.0)
         app_s.shutdown()
         srv.server_close()
+
+
+def test_r4_migrated_undo_wal_recovery_post_write_err_and_turb_bench_lidar_isolation(tmp_path: pathlib.Path, monkeypatch):
+    """R4 P0/P2 regression: archived undo crash before invalidate rolls forward cleanly via WAL; post-write invalidate exception finishes undo consistently; run_turb_bench isolates corrupt LiDAR buffer."""
+    from lf_common.capture_store import CaptureStore
+
+    # 1. Simulate crash AFTER writing records.json+CSV and BEFORE CaptureStore.invalidate() -> startup WAL rolls forward!
+    d1 = tmp_path / "r4_wal_crash"
+    store1 = CaptureStore(d1)
+    cap1 = store1.append_capture(
+        role="data",
+        files=["frame.tiff"],
+        verify_files_exist=False,
+        extra={
+            "legacy_source": "old/b1",
+            "legacy_bucket": "b1_campaign",
+            "legacy_files": {"frame.tiff": {"legacy_rel_path": "pos_059/lf_00.tiff"}},
+        },
+    )
+    (d1 / "records.json").write_text("[]", encoding="utf-8")
+    (d1 / "measurements.csv").write_text("id,time_local\n", encoding="utf-8-sig")
+    (d1 / "_pending_undo.json").write_text(json.dumps({"id": "pos_059", "capture_id": cap1["capture_id"]}), encoding="utf-8")
+
+    app1 = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app1.out_dir = store1.experiment_dir
+    app1.records = []
+    app1.cap_lock, app1.lock = threading.Lock(), threading.Lock()
+    app1._load_existing_records()
+    assert app1.records == []
+    assert app1._archived_stations["pos_059"].record["valid"] is False
+    assert not (d1 / "_pending_undo.json").exists()
+
+    # 2. Exception raised AFTER CaptureStore.invalidate already wrote invalidation -> undo completes cleanly, no divergence!
+    d2 = tmp_path / "r4_post_inv_err"
+    store2 = CaptureStore(d2)
+    store2.append_capture(
+        role="data",
+        files=["frame.tiff"],
+        verify_files_exist=False,
+        extra={
+            "legacy_source": "old/b1",
+            "legacy_bucket": "b1_campaign",
+            "legacy_files": {"frame.tiff": {"legacy_rel_path": "pos_060/lf_00.tiff"}},
+        },
+    )
+    (d2 / "records.json").write_text('[{"id":"pos_060","error_m":0.1}]', encoding="utf-8")
+    app2 = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app2.out_dir = store2.experiment_dir
+    app2.records = []
+    app2.cap_lock, app2.lock = threading.Lock(), threading.Lock()
+    app2._load_existing_records()
+    assert [r["id"] for r in app2.records] == ["pos_060"]
+
+    orig_inv = CaptureStore.invalidate
+    def _inv_then_boom(self_s, cid, reason):
+        orig_inv(self_s, cid, reason)
+        raise OSError("post-write flush glitch")
+    monkeypatch.setattr(CaptureStore, "invalidate", _inv_then_boom)
+
+    u2 = app2.undo_last()
+    assert u2["ok"] is True and u2["removed"] == "pos_060"
+    assert app2.records == []
+    assert json.loads((d2 / "records.json").read_text(encoding="utf-8")) == []
+    assert not (d2 / "_pending_undo.json").exists()
+    monkeypatch.setattr(CaptureStore, "invalidate", orig_inv)
+
+    # 3. run_turb_bench isolates 1-byte corrupt LiDAR buffer without losing LF results
+    tb_dir = tmp_path / "r4_turb_iso"
+    app_tb = b1v.B1RangingApp(out_dir=tb_dir, exp_ms=30, lf_frames=1, lidar_frames=1, mock=True)
+    try:
+        assert app_tb.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        app_tb.white_net_f32 = np.full((180, 180), 1000.0, dtype=np.float32)
+        app_tb.white_net_f32.setflags(write=False)
+
+        class _OneByteLidar:
+            def status(self):
+                return {"connected": True, "scanning": True}
+            def collect_frames(self, n_frames=3, timeout=10.0):
+                return {"ok": True, "frames": [b"\x01"]}
+            def shutdown(self):
+                pass
+        if app_tb.lidar is not None:
+            app_tb.lidar.shutdown()
+        app_tb.lidar = _OneByteLidar()
+        tb_res = app_tb.run_turb_bench(n_frames=6, min_interval_s=0.01)
+        assert tb_res["ok"] is True
+        assert tb_res["z_ref_m"] is None
+    finally:
+        app_tb.shutdown()

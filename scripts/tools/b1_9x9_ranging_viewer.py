@@ -688,6 +688,33 @@ class B1RangingApp:
                     continue
                 kept.append(r)
             self.records = kept
+        # Crash-recovery for interrupted migrated/archived station undo (_pending_undo.json WAL)
+        wal_path = self.out_dir / "_pending_undo.json"
+        if wal_path.is_file():
+            try:
+                wal = json.loads(wal_path.read_text(encoding="utf-8"))
+                wal_sid = str(wal.get("id", ""))
+                wal_cap = str(wal.get("capture_id", ""))
+                in_recs = any(str(r.get("id", "")) == wal_sid for r in self.records)
+                arch_st = self._archived_stations.get(wal_sid)
+                if arch_st is not None and bool(arch_st.record["valid"]) and (not in_recs):
+                    # Indexes already committed undo before hard crash prior to CaptureStore.invalidate -> roll forward
+                    CaptureStore(self.out_dir).invalidate(wal_cap or arch_st.capture_id, "B1 Viewer undo (recovery)")
+                    self._archived_stations = {
+                        st.name: st for st in store.iter_legacy_stations(legacy_source="b1_campaign", include_invalid=True)
+                        if st.name.startswith("pos_") and st.name[4:].isdigit()
+                    }
+                    reconciled = True
+                elif arch_st is not None and not bool(arch_st.record["valid"]) and in_recs:
+                    self.records = [r for r in self.records if str(r.get("id", "")) != wal_sid]
+                    reconciled = True
+            except Exception:
+                pass
+            try:
+                wal_path.unlink()
+            except OSError:
+                pass
+
         # Crash-recovery: reconcile any committed pos_*/meta.json directories missing from records.json
         seen_ids = {str(r.get("id")) for r in self.records}
         for p in sorted(self.out_dir.iterdir()):
@@ -1319,20 +1346,50 @@ class B1RangingApp:
             archived = self._archived_stations.get(st_id)
             st_dir = self.out_dir / st_id
             if archived is not None:
-                # Migrated/archived station: CaptureStore.invalidate is append-only (irreversible),
-                # so write CSV+records.json FIRST before invalidating; roll back indexes if invalidate fails.
+                # Migrated/archived station: write-ahead intent (_pending_undo.json) so any crash between
+                # index rewrite and append-only CaptureStore.invalidate reconciles deterministically on restart.
+                wal_path = self.out_dir / "_pending_undo.json"
+                try:
+                    _atomic_write_json(wal_path, {"id": st_id, "capture_id": archived.capture_id})
+                except Exception as exc:
+                    return {"ok": False, "error": f"撤销失败(意图记录异常): {exc}"}
                 try:
                     self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
                 except Exception as exc:
+                    try:
+                        wal_path.unlink()
+                    except OSError:
+                        pass
                     return {"ok": False, "error": f"撤销失败(索引写入异常): {exc}"}
                 try:
                     CaptureStore(self.out_dir).invalidate(archived.capture_id, "B1 Viewer undo")
                 except Exception as exc:
+                    # Check whether CaptureStore already persisted invalidation before throwing
+                    still_valid = True
                     try:
-                        self._write_records_and_csv_snapshot(prev_records)
+                        store_chk = CaptureStore(self.out_dir)
+                        refreshed = {
+                            st.name: st for st in store_chk.iter_legacy_stations(legacy_source="b1_campaign", include_invalid=True)
+                            if st.name.startswith("pos_") and st.name[4:].isdigit()
+                        }
+                        self._archived_stations = refreshed
+                        still_valid = bool(refreshed[st_id].record["valid"]) if st_id in refreshed else False
                     except Exception:
-                        pass
-                    return {"ok": False, "error": f"撤销失败(归档失效写入异常): {exc}"}
+                        still_valid = True
+                    if still_valid:
+                        try:
+                            self._write_records_and_csv_snapshot(prev_records)
+                        except Exception:
+                            pass
+                        try:
+                            wal_path.unlink()
+                        except OSError:
+                            pass
+                        return {"ok": False, "error": f"撤销失败(归档失效写入异常): {exc}"}
+                try:
+                    wal_path.unlink()
+                except OSError:
+                    pass
                 if st_dir.is_dir():
                     trash = self.out_dir / "_undone"
                     trash.mkdir(exist_ok=True)
@@ -1404,23 +1461,26 @@ class B1RangingApp:
             )
             z_ref = None
             if lidar_active and lid_res.get("ok") and lid_res.get("frames"):
-                chunks, fidxs = [], []
-                for fi, buf in enumerate(lid_res["frames"]):
-                    arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
-                    sub_p = arr_p[arr_p["z"] > 0]
-                    chunks.append(sub_p)
-                    fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
-                if chunks:
-                    all_p = np.concatenate(chunks)
-                    lres = core.extract_b1_lidar_apd2({
-                        "x_mm": all_p["x"].astype(np.int32),
-                        "y_mm": all_p["y"].astype(np.int32),
-                        "z_mm": all_p["z"].astype(np.int32),
-                        "apd_id": all_p["apd_id"].astype(np.uint8),
-                        "frame_idx": np.concatenate(fidxs),
-                    })
-                    if lres.get("ok"):
-                        z_ref = lres["z_apd2_m"]
+                try:
+                    chunks, fidxs = [], []
+                    for fi, buf in enumerate(lid_res["frames"]):
+                        arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
+                        sub_p = arr_p[arr_p["z"] > 0]
+                        chunks.append(sub_p)
+                        fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
+                    if chunks:
+                        all_p = np.concatenate(chunks)
+                        lres = core.extract_b1_lidar_apd2({
+                            "x_mm": all_p["x"].astype(np.int32),
+                            "y_mm": all_p["y"].astype(np.int32),
+                            "z_mm": all_p["z"].astype(np.int32),
+                            "apd_id": all_p["apd_id"].astype(np.uint8),
+                            "frame_idx": np.concatenate(fidxs),
+                        })
+                        if lres.get("ok"):
+                            z_ref = lres["z_apd2_m"]
+                except Exception:
+                    z_ref = None
             z_lf = None
             z_trace = []
             if calib is not None and lf_res.get("ok"):
