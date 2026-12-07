@@ -665,13 +665,31 @@ class B1RangingApp:
             if st.name.startswith("pos_") and st.name[4:].isdigit()
         }
         rp = resolve_topic_asset(self.out_dir / "records.json", self.out_dir / "analysis/b1_campaign/records.json")
+        reconciled = False
+        undone_dir = self.out_dir / "_undone"
         if rp.is_file():
             records = json.loads(rp.read_text(encoding="utf-8-sig"))
-            self.records = [r for r in records if r["id"] not in self._archived_stations
-                            or self._archived_stations[r["id"]].record["valid"]]
+            kept: list[dict[str, Any]] = []
+            for r in records:
+                sid = str(r.get("id", ""))
+                if sid in self._archived_stations and not self._archived_stations[sid].record["valid"]:
+                    reconciled = True
+                    continue
+                if (
+                    sid not in self._archived_stations
+                    and sid.startswith("pos_")
+                    and sid[4:].isdigit()
+                    and not (self.out_dir / sid).is_dir()
+                    and undone_dir.is_dir()
+                    and any(undone_dir.glob(f"{sid}_*"))
+                ):
+                    # Durable undo completed (folder moved to _undone) before crash prior to records.json update
+                    reconciled = True
+                    continue
+                kept.append(r)
+            self.records = kept
         # Crash-recovery: reconcile any committed pos_*/meta.json directories missing from records.json
         seen_ids = {str(r.get("id")) for r in self.records}
-        recovered = False
         for p in sorted(self.out_dir.iterdir()):
             if not (p.is_dir() and p.name.startswith("pos_") and p.name[4:].isdigit()):
                 continue
@@ -686,10 +704,23 @@ class B1RangingApp:
                     if isinstance(rec_m, dict) and rec_m.get("id") == p.name:
                         self.records.append(rec_m)
                         seen_ids.add(p.name)
-                        recovered = True
+                        reconciled = True
                 except Exception:
                     pass
-        if recovered or ((self.out_dir / "records.json").is_file() and not (self.out_dir / "measurements.csv").is_file()):
+        csv_stale = False
+        if (self.out_dir / "records.json").is_file():
+            csv_path = self.out_dir / "measurements.csv"
+            if not csv_path.is_file():
+                csv_stale = True
+            else:
+                try:
+                    with open(csv_path, "r", newline="", encoding="utf-8-sig") as f:
+                        csv_ids = [str(row.get("id", "")) for row in csv.DictReader(f)]
+                    if csv_ids != [str(r.get("id", "")) for r in self.records]:
+                        csv_stale = True
+                except Exception:
+                    csv_stale = True
+        if reconciled or csv_stale:
             self.records.sort(key=lambda r: int(str(r.get("id", "pos_0")).replace("pos_", "")) if str(r.get("id", "")).replace("pos_", "").isdigit() else 0)
             self._save_records_and_csv()
 
@@ -1284,37 +1315,59 @@ class B1RangingApp:
                 prev_records = list(self.records)
                 last = prev_records[-1]
                 candidate = prev_records[:-1]
-            # 1. Move durable station directory FIRST so a rename failure never diverges memory/indexes/restart
-            st_dir = self.out_dir / str(last["id"])
-            moved_dst: pathlib.Path | None = None
-            if st_dir.is_dir():
-                trash = self.out_dir / "_undone"
-                trash.mkdir(exist_ok=True)
-                dst = trash / f"{last['id']}_{time.time_ns()}"
+            st_id = str(last["id"])
+            archived = self._archived_stations.get(st_id)
+            st_dir = self.out_dir / st_id
+            if archived is not None:
+                # Migrated/archived station: CaptureStore.invalidate is append-only (irreversible),
+                # so write CSV+records.json FIRST before invalidating; roll back indexes if invalidate fails.
                 try:
-                    st_dir.rename(dst)
-                    moved_dst = dst
+                    self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
                 except Exception as exc:
-                    return {"ok": False, "error": f"撤销失败(目录移动异常): {exc}"}
-            # 2. Rewrite indexes; if writing fails, move station directory back to restore 100% consistency
-            try:
-                archived = self._archived_stations.get(last["id"])
-                if archived is not None:
+                    return {"ok": False, "error": f"撤销失败(索引写入异常): {exc}"}
+                try:
                     CaptureStore(self.out_dir).invalidate(archived.capture_id, "B1 Viewer undo")
-                self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
-            except Exception as exc:
-                if moved_dst is not None and moved_dst.is_dir():
+                except Exception as exc:
                     try:
-                        moved_dst.rename(st_dir)
+                        self._write_records_and_csv_snapshot(prev_records)
                     except Exception:
                         pass
-                return {"ok": False, "error": f"撤销失败(索引写入异常): {exc}"}
+                    return {"ok": False, "error": f"撤销失败(归档失效写入异常): {exc}"}
+                if st_dir.is_dir():
+                    trash = self.out_dir / "_undone"
+                    trash.mkdir(exist_ok=True)
+                    try:
+                        st_dir.rename(trash / f"{st_id}_{time.time_ns()}")
+                    except Exception:
+                        pass
+            else:
+                # Normal station: move durable station directory FIRST (single durable commit point);
+                # startup _load_existing_records() reconciles _undone/<id>_* if interrupted mid-index write.
+                moved_dst: pathlib.Path | None = None
+                if st_dir.is_dir():
+                    trash = self.out_dir / "_undone"
+                    trash.mkdir(exist_ok=True)
+                    dst = trash / f"{st_id}_{time.time_ns()}"
+                    try:
+                        st_dir.rename(dst)
+                        moved_dst = dst
+                    except Exception as exc:
+                        return {"ok": False, "error": f"撤销失败(目录移动异常): {exc}"}
+                try:
+                    self._write_records_and_csv_snapshot(candidate, rollback_records=prev_records)
+                except Exception as exc:
+                    if moved_dst is not None and moved_dst.is_dir():
+                        try:
+                            moved_dst.rename(st_dir)
+                        except Exception:
+                            pass
+                    return {"ok": False, "error": f"撤销失败(索引写入异常): {exc}"}
             with self.lock:
                 self.records = candidate
                 ov_cache = getattr(self, "_overlay_cache", None)
                 if ov_cache is not None:
-                    ov_cache.pop(str(last["id"]), None)
-            return {"ok": True, "removed": last["id"]}
+                    ov_cache.pop(st_id, None)
+            return {"ok": True, "removed": st_id}
         finally:
             self.cap_lock.release()
 
@@ -1333,9 +1386,15 @@ class B1RangingApp:
             n_req = max(6, min(80, int(n_frames)))
             lf_to = max(15.0, n_req * max(0.35, float(min_interval_s)) + 12.0)
             lid_res = {"ok": False, "frames": []}
-            lidar_active = bool(self.lidar is not None and self.lidar.status().get("scanning"))
-            if lidar_active:
-                lid_res = self.lidar.collect_frames(n_frames=3, timeout=10.0)
+            lidar_active = False
+            if self.lidar is not None:
+                try:
+                    lidar_active = bool((self.lidar.status() or {}).get("scanning"))
+                    if lidar_active:
+                        lid_res = self.lidar.collect_frames(n_frames=3, timeout=10.0)
+                except Exception:
+                    lidar_active = False
+                    lid_res = {"ok": False, "frames": []}
             burst = self.cam.grab_raw_burst(n_frames=n_req, timeout=lf_to, min_interval_s=float(min_interval_s))
             if not burst["ok"]:
                 return {"ok": False, "error": burst["error"]}
@@ -1408,7 +1467,15 @@ class B1RangingApp:
                 "error": "",
             }
             prog_cur, prog_tot = 0, 0
-        lid_st = self.lidar.status() if self.lidar is not None else {"connected": False, "scanning": False}
+        lid_err = ""
+        if self.lidar is not None:
+            try:
+                lid_st = self.lidar.status() or {}
+            except Exception as exc:
+                lid_st = {"connected": False, "scanning": False}
+                lid_err = f"lidar_status_err: {exc}"
+        else:
+            lid_st = {"connected": False, "scanning": False}
         with self.lock:
             recs = list(self.records)
             pending_recs = list(self._pending_records.values())
@@ -1451,6 +1518,7 @@ class B1RangingApp:
             "lidar": {
                 "connected": bool(lid_st.get("connected")),
                 "scanning": bool(lid_st.get("scanning")),
+                "error": lid_err,
             },
             "has_calib": has_calib,
             "has_white": has_white,

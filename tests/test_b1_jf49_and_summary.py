@@ -1127,3 +1127,108 @@ def test_r2_async_writer_shutdown_rejects_racing_enqueue(tmp_path: pathlib.Path)
     finally:
         gate.set()
         b1v.llv.write_tiff_u16 = orig_write
+
+
+def test_r3_interrupted_undo_recovery_migrated_undo_and_status_lidar_isolation(tmp_path: pathlib.Path, monkeypatch):
+    """R3 P0/P1 regression: interrupted undo (folder moved to _undone + stale records.json) reconciles cleanly on restart; migrated station undo CSV failure does NOT invalidate CaptureStore; /api/status survives lidar.status() crash."""
+    from lf_common.capture_store import CaptureStore
+
+    # 1. Normal station undo interrupted after moving pos_001 -> _undone and writing empty CSV, BEFORE records.json update
+    crash_dir = tmp_path / "r3_crash_undo"
+    app = b1v.B1RangingApp(out_dir=crash_dir, exp_ms=30, lf_frames=1, lidar_frames=1, mock=True)
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        res = app.capture_and_measure(manual_ref_m=100.0, mode="fast")
+        assert res["ok"] is True
+        st_id = res["record"]["id"]
+        ok_fl, err_fl = app.flush_disk_writes(timeout=10.0)
+        assert ok_fl is True and err_fl == ""
+    finally:
+        app.shutdown()
+
+    # Simulate exact hard crash mid-undo: move pos_001 -> _undone/pos_001_..., overwrite CSV empty, leave stale records.json!
+    undone = crash_dir / "_undone"
+    undone.mkdir(exist_ok=True)
+    (crash_dir / st_id).rename(undone / f"{st_id}_123456")
+    (crash_dir / "measurements.csv").write_text("id,time_local\n", encoding="utf-8-sig")
+    assert len(json.loads((crash_dir / "records.json").read_text(encoding="utf-8"))) == 1
+
+    # Restart MUST recognize durable _undone/<st_id>_*, drop st_id from memory, and rewrite both records.json & CSV!
+    app_rec = b1v.B1RangingApp(out_dir=crash_dir, exp_ms=30, lf_frames=1, lidar_frames=1, mock=True)
+    try:
+        assert app_rec.records == []
+        assert json.loads((crash_dir / "records.json").read_text(encoding="utf-8")) == []
+        assert st_id not in (crash_dir / "measurements.csv").read_text(encoding="utf-8-sig")
+    finally:
+        app_rec.shutdown()
+
+    # 2. Migrated/archived station undo with CSV os.replace failure MUST NOT invalidate CaptureStore!
+    mig_dir = tmp_path / "r3_mig_undo"
+    store = CaptureStore(mig_dir)
+    store.append_capture(
+        role="data",
+        files=["frame.tiff"],
+        verify_files_exist=False,
+        extra={
+            "legacy_source": "old/b1",
+            "legacy_bucket": "b1_campaign",
+            "legacy_files": {"frame.tiff": {"legacy_rel_path": "pos_059/lf_00.tiff"}},
+        },
+    )
+    folder = store.analysis_dir / "b1_campaign"
+    folder.mkdir(parents=True)
+    (folder / "records.json").write_text('[{"id":"pos_059","error_m":0.1}]', encoding="utf-8")
+
+    app_m = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app_m.out_dir = store.experiment_dir
+    app_m.records = []
+    app_m.cap_lock, app_m.lock = threading.Lock(), threading.Lock()
+    app_m._load_existing_records()
+    assert [r["id"] for r in app_m.records] == ["pos_059"]
+
+    real_replace = b1v.os.replace
+    def _fail_csv(src, dst):
+        if str(dst).endswith("measurements.csv"):
+            raise PermissionError("locked csv")
+        return real_replace(src, dst)
+    monkeypatch.setattr(b1v.os, "replace", _fail_csv)
+
+    u_res = app_m.undo_last()
+    assert u_res["ok"] is False
+    assert [r["id"] for r in app_m.records] == ["pos_059"]
+    # Restart MUST still keep pos_059 valid in CaptureStore & memory!
+    monkeypatch.setattr(b1v.os, "replace", real_replace)
+    app_m2 = b1v.B1RangingApp.__new__(b1v.B1RangingApp)
+    app_m2.out_dir = store.experiment_dir
+    app_m2.records = []
+    app_m2.cap_lock, app_m2.lock = threading.Lock(), threading.Lock()
+    app_m2._load_existing_records()
+    assert [r["id"] for r in app_m2.records] == ["pos_059"]
+    assert app_m2._archived_stations["pos_059"].record["valid"] is True
+
+    # 3. /api/status must return HTTP 200 with camera/summary intact even when lidar.status() raises!
+    st_dir = tmp_path / "r3_status_iso"
+    app_s = b1v.B1RangingApp(out_dir=st_dir, exp_ms=30, lf_frames=1, lidar_frames=1, mock=True)
+    srv = b1v.create_http_server(app_s, "127.0.0.1", 0)
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        class _CrashLidar:
+            def status(self):
+                raise RuntimeError("lidar status exploded")
+            def shutdown(self):
+                pass
+        if app_s.lidar is not None:
+            app_s.lidar.shutdown()
+        app_s.lidar = _CrashLidar()
+        st = json.loads(urllib.request.urlopen(f"{base}/api/status", timeout=5).read().decode("utf-8"))
+        assert st["lidar"]["connected"] is False
+        assert st["lidar"]["scanning"] is False
+        assert "lidar status exploded" in st["lidar"]["error"]
+        assert "cam" in st and "summary" in st
+    finally:
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app_s.shutdown()
+        srv.server_close()
