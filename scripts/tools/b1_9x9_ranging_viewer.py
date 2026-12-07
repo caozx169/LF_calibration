@@ -29,6 +29,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 from typing import Any, Callable
 from urllib.parse import urlparse
 
@@ -98,8 +99,22 @@ def _encode_jpg(bgr: np.ndarray, quality: int = 86) -> bytes:
     return encode_jpg(bgr, quality=quality)
 
 
-def _find_best_dark_master(dark_dir: pathlib.Path, exp_ms: int) -> tuple[np.ndarray | float, str]:
+def _array_sha256(arr: np.ndarray | float | None) -> str:
+    if arr is None:
+        return ""
+    if isinstance(arr, (int, float)):
+        return f"scalar:{float(arr):.6g}"
+    a = np.ascontiguousarray(arr)
+    h = hashlib.sha256()
+    h.update(f"{a.shape}|{a.dtype.str}|".encode("ascii"))
+    h.update(memoryview(a).cast("B"))
+    return h.hexdigest()
+
+
+def _find_best_dark_master(dark_dir: pathlib.Path | None, exp_ms: int) -> tuple[np.ndarray | float, str]:
     """Load exact-exposure 9x9 real master dark if available, else nearest exposure, else scalar 94.5."""
+    if dark_dir is None:
+        return 94.5, "scalar_94.5_fallback"
     if dark_dir and dark_dir.is_file() and dark_dir.suffix.lower() == ".npy":
         return np.load(dark_dir).astype(np.float32), str(dark_dir)
     if dark_dir and dark_dir.is_dir():
@@ -508,6 +523,21 @@ class B1RangingApp:
         self._dark_cache: dict[int, tuple[np.ndarray | float, str]] = {}
         self.white_net_f32: np.ndarray | None = None
         self.white_src: str = ""
+        self._white_sha_pair: tuple[int, str] = (0, "")
+        self._centers_sha_pair: tuple[int, str] = (0, "")
+        self._dark_sha_pair: tuple[int, str] = (0, "")
+        self._max_station_num: int = 0
+        self._anchor_session: dict[str, Any] | None = None
+        self._ended_anchor_cids: collections.deque[str] = collections.deque(maxlen=256)
+        self._reload_state: dict[str, Any] = {
+            "in_progress": False,
+            "target_sha256": "",
+            "target_path": "",
+            "last_ok": None,
+            "last_sha256": "",
+            "last_error": "",
+            "seq": 0,
+        }
 
         if self.calib_path and self.calib_path.is_file():
             res_cal = self.load_calib_file(self.calib_path, _init=True)
@@ -540,6 +570,181 @@ class B1RangingApp:
             arr.setflags(write=False)
         return arr
 
+    def _cached_array_sha(self, arr: np.ndarray | float | None, cache_attr: str) -> str:
+        if arr is None:
+            return ""
+        if isinstance(arr, (int, float)):
+            return _array_sha256(arr)
+        # Recompute directly for small test/mock arrays so even in-place edits are caught; cache 65MP frozen arrays by id
+        if arr.size <= 2_000_000:
+            return _array_sha256(arr)
+        pair = getattr(self, cache_attr, None)
+        aid = id(arr)
+        if pair is not None and pair[0] == aid and pair[1]:
+            return pair[1]
+        sha = _array_sha256(arr)
+        setattr(self, cache_attr, (aid, sha))
+        return sha
+
+    def _check_anchor_guard_locked(
+        self,
+        anchor_token: str | None,
+        *,
+        require_phase: str | None = None,
+    ) -> str | None:
+        sess = getattr(self, "_anchor_session", None)
+        if sess is not None and time.monotonic() > float(sess.get("expires_at", 0.0)):
+            self._anchor_session = None
+            sess = None
+        if anchor_token is not None:
+            tok = str(anchor_token).strip()
+            if sess is None or str(sess.get("token", "")) != tok:
+                return "anchor_session_inactive_or_expired"
+            if require_phase is not None and str(sess.get("phase", "")) != require_phase:
+                return f"anchor_session_wrong_phase(got={sess.get('phase')},need={require_phase})"
+            ttl_s = float(sess.get("ttl_s", 300.0))
+            sess["expires_at"] = max(float(sess.get("expires_at", 0.0)), time.monotonic() + ttl_s)
+            return None
+        if sess is not None:
+            return f"锚定会话进行中(phase={sess.get('phase')})，禁止正式采集或修改"
+        return None
+
+    def begin_anchor_session(
+        self,
+        *,
+        ttl_s: float = 300.0,
+        allow_nonempty: bool = False,
+        client_session_id: str | None = None,
+    ) -> dict[str, Any]:
+        if not self.cap_lock.acquire(blocking=False):
+            return {"ok": False, "error": "采集中，无法开启锚定会话"}
+        try:
+            dw = getattr(self, "_disk_writer", None)
+            if dw is not None:
+                ok_fl, err_fl = dw.wait_idle(timeout=15.0)
+                if not ok_fl:
+                    return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
+            ttl_val = max(30.0, min(1800.0, float(ttl_s)))
+            cid = str(client_session_id).strip() if client_session_id is not None and str(client_session_id).strip() else ""
+            with self.lock:
+                ended_cids = getattr(self, "_ended_anchor_cids", None)
+                if cid and ended_cids is not None and cid in ended_cids:
+                    return {"ok": False, "error": "anchor_client_session_id_already_ended"}
+                sess = getattr(self, "_anchor_session", None)
+                if sess is not None and time.monotonic() > float(sess.get("expires_at", 0.0)):
+                    self._anchor_session = None
+                    sess = None
+                if sess is not None:
+                    if cid and str(sess.get("client_session_id", "")) == cid:
+                        sess["expires_at"] = max(float(sess.get("expires_at", 0.0)), time.monotonic() + ttl_val)
+                        return {
+                            "ok": True,
+                            "anchor_token": str(sess["token"]),
+                            "session_id": str(sess["session_id"]),
+                            "client_session_id": cid,
+                            "phase": str(sess["phase"]),
+                            "initial_records_count": int(sess.get("initial_records_count", len(self.records))),
+                            "out_dir": str(self.out_dir.resolve()),
+                            "anchor_run_dir": str((self.out_dir / "_anchor_runs" / str(sess["session_id"])).resolve()),
+                            "idempotent_replay": True,
+                        }
+                    return {"ok": False, "error": "anchor_session_already_active"}
+                if self.records and not allow_nonempty:
+                    return {
+                        "ok": False,
+                        "error": f"viewer_has_existing_records(n={len(self.records)})",
+                    }
+                tok = uuid.uuid4().hex
+                sess_id = f"{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}_{tok[:8]}"
+                cid_use = cid or tok
+                self._anchor_session = {
+                    "token": tok,
+                    "session_id": sess_id,
+                    "client_session_id": cid_use,
+                    "phase": "capturing",
+                    "ttl_s": ttl_val,
+                    "expires_at": time.monotonic() + ttl_val,
+                    "started_at": time.time(),
+                    "initial_records_count": len(self.records),
+                    "shot_seq": 0,
+                }
+                init_rc = len(self.records)
+            return {
+                "ok": True,
+                "anchor_token": tok,
+                "session_id": sess_id,
+                "client_session_id": cid_use,
+                "phase": "capturing",
+                "initial_records_count": init_rc,
+                "out_dir": str(self.out_dir.resolve()),
+                "anchor_run_dir": str((self.out_dir / "_anchor_runs" / sess_id).resolve()),
+            }
+        finally:
+            self.cap_lock.release()
+
+    def seal_anchor_session(self, anchor_token: str, *, timeout_s: float = 25.0) -> dict[str, Any]:
+        if not self.cap_lock.acquire(timeout=float(timeout_s)):
+            return {"ok": False, "error": "anchor_seal_lock_timeout"}
+        try:
+            dw = getattr(self, "_disk_writer", None)
+            if dw is not None:
+                ok_fl, err_fl = dw.wait_idle(timeout=float(timeout_s))
+                if not ok_fl:
+                    return {"ok": False, "error": f"anchor_seal_flush_timeout: {err_fl}"}
+            tok = str(anchor_token or "").strip()
+            with self.lock:
+                sess = getattr(self, "_anchor_session", None)
+                if sess is None or str(sess.get("token", "")) != tok:
+                    return {"ok": False, "error": "anchor_session_inactive_or_expired"}
+                sess["phase"] = "cleanup_and_reload"
+                sess["expires_at"] = max(
+                    float(sess.get("expires_at", 0.0)),
+                    time.monotonic() + max(60.0, float(sess.get("ttl_s", 300.0))),
+                )
+                rc = len(self.records)
+            return {"ok": True, "phase": "cleanup_and_reload", "records_count": rc}
+        finally:
+            self.cap_lock.release()
+
+    def end_anchor_session(
+        self,
+        anchor_token: str | None = None,
+        *,
+        client_session_id: str | None = None,
+        timeout_s: float = 25.0,
+    ) -> dict[str, Any]:
+        tok = str(anchor_token or "").strip()
+        cid = str(client_session_id or "").strip()
+        if not tok and not cid:
+            return {"ok": False, "error": "anchor_token_or_client_session_id_required"}
+        if not self.cap_lock.acquire(timeout=float(timeout_s)):
+            return {"ok": False, "error": "anchor_end_lock_timeout"}
+        try:
+            dw = getattr(self, "_disk_writer", None)
+            if dw is not None:
+                dw.wait_idle(timeout=float(timeout_s))
+            with self.lock:
+                ended_cids = getattr(self, "_ended_anchor_cids", None)
+                if ended_cids is None:
+                    ended_cids = collections.deque(maxlen=256)
+                    self._ended_anchor_cids = ended_cids
+                if cid and cid not in ended_cids:
+                    ended_cids.append(cid)
+                sess = getattr(self, "_anchor_session", None)
+                if sess is None:
+                    return {"ok": True, "already_ended": True}
+                tok_ok = bool(tok) and str(sess.get("token", "")) == tok
+                cid_ok = bool(cid) and str(sess.get("client_session_id", "")) == cid
+                if not (tok_ok or cid_ok):
+                    return {"ok": False, "error": "anchor_token_mismatch"}
+                sess_cid = str(sess.get("client_session_id", "")).strip()
+                if sess_cid and sess_cid not in ended_cids:
+                    ended_cids.append(sess_cid)
+                self._anchor_session = None
+            return {"ok": True}
+        finally:
+            self.cap_lock.release()
+
     def _get_dark_cached(self, exp_ms: int) -> tuple[np.ndarray | float, str]:
         k = int(exp_ms)
         with self.lock:
@@ -556,7 +761,7 @@ class B1RangingApp:
     def _build_optical_assets(
         self,
         centers_path: pathlib.Path | None,
-        dark_dir: pathlib.Path,
+        dark_dir: pathlib.Path | None,
         white_path: pathlib.Path | None,
         exp_ms: int,
     ) -> tuple[core.Lattice9x9, np.ndarray | float, str, np.ndarray | None, str, dict[int, tuple[np.ndarray | float, str]]]:
@@ -597,36 +802,79 @@ class B1RangingApp:
             self.white_src = white_src
             self._last_circle = None
 
-    def load_calib_file(self, path: pathlib.Path, *, _init: bool = False) -> dict[str, Any]:
+    def load_calib_file(
+        self,
+        path: pathlib.Path,
+        *,
+        expected_sha256: str | None = None,
+        anchor_token: str | None = None,
+        expected_records_count: int | None = None,
+        _init: bool = False,
+    ) -> dict[str, Any]:
         """Atomically load calibration + optical assets (serialized with cap_lock when live)."""
         acquired = False
         if not _init:
             if not self.cap_lock.acquire(blocking=False):
                 return {"ok": False, "error": "采集中，禁止重载标定"}
             acquired = True
+        reload_tracked = False
+        reload_committed = False
+        err_msg = ""
         try:
             if not _init:
                 ok_fl, err_fl = self._disk_writer.wait_idle(timeout=15.0)
                 if not ok_fl:
                     return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
+                with self.lock:
+                    g_err = self._check_anchor_guard_locked(anchor_token)
+                    if g_err is not None:
+                        return {"ok": False, "error": g_err}
+                    if expected_records_count is not None:
+                        if len(self.records) != int(expected_records_count) or len(self._pending_records) > 0:
+                            return {
+                                "ok": False,
+                                "error": (
+                                    f"records_count_mismatch(got={len(self.records)},"
+                                    f"pending={len(self._pending_records)},expected={int(expected_records_count)})"
+                                ),
+                            }
+                    rs = getattr(self, "_reload_state", None)
+                    if isinstance(rs, dict):
+                        rs["in_progress"] = True
+                        rs["target_sha256"] = str(expected_sha256 or "")
+                        rs["target_path"] = str(path)
+                        rs["seq"] = int(rs.get("seq", 0)) + 1
+                        reload_tracked = True
             p = pathlib.Path(path)
-            cfg = json.loads(p.read_text(encoding="utf-8"))
-            sha = _sha256_file(p)
+            raw_bytes = p.read_bytes()
+            sha = hashlib.sha256(raw_bytes).hexdigest()
+            if expected_sha256 is not None and sha != str(expected_sha256):
+                err_msg = f"calib_sha256_mismatch(got={sha[:12]},expected={str(expected_sha256)[:12]})"
+                return {
+                    "ok": False,
+                    "error": err_msg,
+                    "sha256": sha,
+                }
+            cfg = json.loads(raw_bytes.decode("utf-8"))
             with self.lock:
                 new_centers = self.centers_path
-                new_dark_dir = self.dark_dir
+                new_dark_dir: pathlib.Path | None = self.dark_dir
                 new_white = self.white_path
             if cfg.get("centers_path"):
                 cp_c = pathlib.Path(cfg["centers_path"])
                 if not cp_c.is_file():
                     raise FileNotFoundError(f"centers_path not found: {cp_c}")
                 new_centers = cp_c
-            if cfg.get("dark_path"):
+            if cfg.get("dark_mode") == "scalar_94.5_fallback":
+                new_dark_dir = None
+            elif cfg.get("dark_path"):
                 dp_c = pathlib.Path(cfg["dark_path"])
                 if not dp_c.exists():
                     raise FileNotFoundError(f"dark_path not found: {dp_c}")
                 new_dark_dir = dp_c
-            if cfg.get("white_path"):
+            if cfg.get("white_mode") == "uniform_fallback":
+                new_white = None
+            elif cfg.get("white_path"):
                 wp_c = pathlib.Path(cfg["white_path"])
                 if not wp_c.is_file():
                     raise FileNotFoundError(f"white_path not found: {wp_c}")
@@ -637,6 +885,18 @@ class B1RangingApp:
             new_lat, new_dark, new_dark_src, new_white_net, new_white_src, new_dark_cache = (
                 self._build_optical_assets(new_centers, new_dark_dir, new_white, exp_ms)
             )
+            new_w_sha = _array_sha256(new_white_net)
+            new_c_sha = _array_sha256(new_lat.centers_native) if new_lat is not None else ""
+            new_d_sha = _array_sha256(new_dark)
+            if cfg.get("white_sha256") and cfg["white_sha256"] != "uniform_fallback" and new_w_sha != str(cfg["white_sha256"]):
+                raise ValueError(f"white_sha256_mismatch(got={new_w_sha[:12]},expected={str(cfg['white_sha256'])[:12]})")
+            if cfg.get("centers_sha256") and new_c_sha != str(cfg["centers_sha256"]):
+                raise ValueError(f"centers_sha256_mismatch(got={new_c_sha[:12]},expected={str(cfg['centers_sha256'])[:12]})")
+            if cfg.get("dark_sha256") and not str(cfg["dark_sha256"]).startswith("scalar:") and new_d_sha != str(cfg["dark_sha256"]):
+                raise ValueError(f"dark_sha256_mismatch(got={new_d_sha[:12]},expected={str(cfg['dark_sha256'])[:12]})")
+            # Apply preview maps BEFORE single atomic commit point so any exception leaves live calib untouched!
+            if self.cam is not None:
+                self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
             with self.lock:
                 self.centers_path = new_centers
                 self.dark_dir = new_dark_dir
@@ -647,16 +907,34 @@ class B1RangingApp:
                 self._dark_cache = new_dark_cache
                 self.white_net_f32 = new_white_net
                 self.white_src = new_white_src
+                self._white_sha_pair = (id(new_white_net), new_w_sha) if new_white_net is not None else (0, "")
+                self._centers_sha_pair = (id(new_lat.centers_native), new_c_sha) if new_lat is not None else (0, "")
+                self._dark_sha_pair = (id(new_dark), new_d_sha) if isinstance(new_dark, np.ndarray) else (0, new_d_sha)
                 self.calib_path = p
                 self.calib = cfg
                 self.calib_sha256 = sha
                 self._last_circle = None
-            if self.cam is not None:
-                self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
+                if reload_tracked:
+                    rs = getattr(self, "_reload_state", None)
+                    if isinstance(rs, dict):
+                        rs["in_progress"] = False
+                        rs["last_ok"] = True
+                        rs["last_sha256"] = sha
+                        rs["last_error"] = ""
+                    reload_committed = True
             return {"ok": True, "calib": cfg, "sha256": sha}
         except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+            err_msg = str(exc)
+            return {"ok": False, "error": err_msg}
         finally:
+            if reload_tracked and not reload_committed:
+                with self.lock:
+                    rs = getattr(self, "_reload_state", None)
+                    if isinstance(rs, dict):
+                        rs["in_progress"] = False
+                        rs["last_ok"] = False
+                        rs["last_sha256"] = str(self.calib_sha256 or "")
+                        rs["last_error"] = err_msg
             if acquired:
                 self.cap_lock.release()
 
@@ -886,7 +1164,15 @@ class B1RangingApp:
                 tok = p.name.split("_")[1]
                 if tok.isdigit():
                     mx = max(mx, int(tok))
+        undone_dir = self.out_dir / "_undone"
+        if undone_dir.is_dir():
+            for p in undone_dir.iterdir():
+                if p.name.startswith("pos_"):
+                    parts = p.name.split("_")
+                    if len(parts) >= 2 and parts[1].isdigit():
+                        mx = max(mx, int(parts[1]))
         with self.lock:
+            mx = max(mx, int(getattr(self, "_max_station_num", 0)))
             rec_ids = [str(r.get("id", "")) for r in self.records]
             pend_recs = getattr(self, "_pending_records", None)
             pend_rec_ids = list(pend_recs.keys()) if pend_recs else []
@@ -922,7 +1208,7 @@ class B1RangingApp:
         out = cv2.resize(bgr, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA)
         return _encode_jpg(out, quality=88)
 
-    def capture_white_field(self, n_frames: int = 5) -> dict[str, Any]:
+    def capture_white_field(self, n_frames: int = 5, *, anchor_token: str | None = None) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         try:
@@ -931,6 +1217,9 @@ class B1RangingApp:
                 return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
             self._disk_writer.clear_ui_error_if_idle()
             with self.lock:
+                g_err = self._check_anchor_guard_locked(anchor_token)
+                if g_err is not None:
+                    return {"ok": False, "error": g_err}
                 self.busy = True
                 self.last_error = ""
             if self.cam is None or self.cam.has_pending_cmd():
@@ -998,17 +1287,23 @@ class B1RangingApp:
 
             self._freeze_array(dark_f32)
             self._freeze_array(white_net)
+            w_sha = _array_sha256(white_net)
+            d_sha = _array_sha256(dark_f32)
+            c_sha = _array_sha256(new_lat.centers_native) if new_lat is not None else ""
             with self.lock:
                 self.dark_f32 = dark_f32
                 self.dark_src = dark_src
                 self._dark_cache[int(exp_ms)] = (dark_f32, dark_src)
+                self._dark_sha_pair = (id(dark_f32), d_sha) if isinstance(dark_f32, np.ndarray) else (0, d_sha)
                 self.white_net_f32 = white_net
                 self.white_path = wdir / "white_net_f32.npy"
                 self.white_src = str(self.white_path)
+                self._white_sha_pair = (id(white_net), w_sha)
                 self._last_circle = None
                 if new_lat is not None:
                     self.lat = new_lat
                     self.centers_path = wdir / "mla_centers_refined.npy"
+                    self._centers_sha_pair = (id(new_lat.centers_native), c_sha)
                     if self.cam is not None:
                         self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
             self._write_capture_note()
@@ -1022,18 +1317,40 @@ class B1RangingApp:
                 self.busy = False
             self.cap_lock.release()
 
-    def capture_and_measure(self, manual_ref_m: float | None = None, mode: str = "steady5") -> dict[str, Any]:
+    def capture_and_measure(
+        self,
+        manual_ref_m: float | None = None,
+        mode: str = "steady5",
+        capture_uuid: str | None = None,
+        anchor_token: str | None = None,
+    ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         stream_sess: core.StreamingB1BurstSession | None = None
         t_lf: threading.Thread | None = None
+        cap_uuid = (
+            str(capture_uuid).strip()
+            if capture_uuid is not None and str(capture_uuid).strip()
+            else uuid.uuid4().hex
+        )
         try:
             self._disk_writer.clear_ui_error_if_idle()
             with self.lock:
+                g_err = self._check_anchor_guard_locked(anchor_token, require_phase="capturing")
+                if g_err is not None:
+                    return {"ok": False, "error": g_err}
+                anchor_sess_id = ""
+                if anchor_token is not None:
+                    sess_cur = getattr(self, "_anchor_session", None)
+                    anchor_sess_id = str(sess_cur.get("session_id", "")) if isinstance(sess_cur, dict) else ""
                 self.busy = True
                 self.last_error = ""
                 lat = self.lat
                 white_net = self.white_net_f32
+                white_src_snap = str(self.white_src or "")
+                centers_src_snap = str(self.centers_path) if self.centers_path is not None else ""
+                white_sha_snap = self._cached_array_sha(white_net, "_white_sha_pair")
+                centers_sha_snap = self._cached_array_sha(lat.centers_native if lat is not None else None, "_centers_sha_pair")
                 calib = dict(self.calib) if self.calib is not None else None
                 calib_sha = self.calib_sha256
                 hint_circle = self._last_circle
@@ -1140,6 +1457,7 @@ class B1RangingApp:
 
             # Match exact-exposure 9x9 real dark master (RAM-cached & read-only)
             dark_f32, dark_src = self._get_dark_cached(exp_ms)
+            dark_sha_snap = self._cached_array_sha(dark_f32, "_dark_sha_pair")
             if white_net is None:
                 white_use = np.full(raw_frames[0].shape, 1000.0, dtype=np.float32)
                 white_real = False
@@ -1230,8 +1548,25 @@ class B1RangingApp:
             else:
                 status_tag = "正常"
 
-            # 5. Prepare compact archival payload & enqueue non-blocking two-phase atomic disk write
-            st_id = self._next_station_id()
+            # 5. Prepare compact archival payload:
+            #    - Anchor-session captures archive strictly under _anchor_runs/<session_id>/anchor_NNN/ and NEVER touch
+            #      formal self.records, records.json, measurements.csv, or pos_NNN!
+            #    - Formal captures enqueue non-blocking two-phase atomic disk write.
+            if anchor_token is not None:
+                with self.lock:
+                    sess_cur = getattr(self, "_anchor_session", None)
+                    if isinstance(sess_cur, dict):
+                        sess_cur["shot_seq"] = int(sess_cur.get("shot_seq", 0)) + 1
+                        a_seq = int(sess_cur["shot_seq"])
+                    else:
+                        a_seq = 1
+                st_id = f"anchor_{a_seq:03d}"
+            else:
+                st_id = self._next_station_id()
+                with self.lock:
+                    st_tok = st_id.replace("pos_", "")
+                    if st_tok.isdigit():
+                        self._max_station_num = max(int(getattr(self, "_max_station_num", 0)), int(st_tok))
             if len(raw_frames) <= 3:
                 save_idxs = list(range(len(raw_frames)))
             else:
@@ -1271,6 +1606,7 @@ class B1RangingApp:
             now_local = datetime.datetime.now().strftime("%H:%M:%S")
             rec = {
                 "id": st_id,
+                "capture_uuid": cap_uuid,
                 "time_local": now_local,
                 "captured_at": datetime.datetime.now().isoformat(timespec="seconds"),
                 "exp_ms": exp_ms,
@@ -1278,7 +1614,11 @@ class B1RangingApp:
                 "n_lf_frames": len(raw_frames),
                 "sensor_temp_c": self.cam.status().get("sensor_temp_c"),
                 "dark_src": dark_src,
-                "white_src": self.white_src if white_real else "uniform_fallback",
+                "dark_sha256": dark_sha_snap,
+                "white_src": white_src_snap if white_real else "uniform_fallback",
+                "white_sha256": white_sha_snap if white_real else "uniform_fallback",
+                "centers_src": centers_src_snap,
+                "centers_sha256": centers_sha_snap,
                 "calib_sha256": calib_sha,
                 "estimator": calib.get("estimator") if calib else None,
                 "z_lf_m": z_lf_m,
@@ -1298,6 +1638,36 @@ class B1RangingApp:
                 "dt_lf_ms": dt_lf_ms,
                 "dt_post_ms": dt_post_ms,
             }
+
+            if anchor_token is not None:
+                rec["is_anchor_shot"] = True
+                rec["anchor_session_id"] = anchor_sess_id
+                anchor_root = self.out_dir / "_anchor_runs" / (anchor_sess_id or "anchor")
+                anchor_root.mkdir(parents=True, exist_ok=True)
+                tmp_adir = anchor_root / f"_tmp_{st_id}_{time.time_ns()}"
+                final_adir = anchor_root / st_id
+                try:
+                    tmp_adir.mkdir(parents=True, exist_ok=False)
+                    for fi, fr in enumerate(save_frames):
+                        llv.write_tiff_u16(tmp_adir / f"lf_raw_{fi:02d}.tiff", fr)
+                    if roi_payload is not None:
+                        np.savez(tmp_adir / "lf_roi_stack.npz", **roi_payload)
+                    if pts_dict is not None:
+                        np.savez(tmp_adir / "lidar_raw.npz", **pts_dict)
+                    (tmp_adir / "shot_overlay.jpg").write_bytes(overlay_jpg)
+                    _atomic_write_json(tmp_adir / "meta.json", rec)
+                    tmp_adir.rename(final_adir)
+                except Exception:
+                    if tmp_adir.exists():
+                        shutil.rmtree(tmp_adir, ignore_errors=True)
+                    raise
+                return {
+                    "ok": True,
+                    "record": rec,
+                    "archiving": False,
+                    "isolated_anchor": True,
+                    "anchor_dir": str(final_adir),
+                }
 
             # Register ONLY in pending/overlay preview before enqueue; official self.records waits for disk commit!
             with self.lock:
@@ -1337,7 +1707,12 @@ class B1RangingApp:
                 self.busy = False
             self.cap_lock.release()
 
-    def undo_last(self) -> dict[str, Any]:
+    def undo_last(
+        self,
+        expected_id: str | None = None,
+        expected_capture_uuid: str | None = None,
+        anchor_token: str | None = None,
+    ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         try:
@@ -1347,12 +1722,31 @@ class B1RangingApp:
                 if not ok_fl:
                     return {"ok": False, "error": f"后台落盘未完成，未执行撤销: {err_fl}"}
             with self.lock:
+                g_err = self._check_anchor_guard_locked(anchor_token)
+                if g_err is not None:
+                    return {"ok": False, "error": g_err}
                 if not self.records:
                     return {"ok": False, "error": "无记录"}
                 prev_records = list(self.records)
                 last = prev_records[-1]
+                actual_id = str(last.get("id", ""))
+                actual_uuid = str(last.get("capture_uuid") or "")
+                if expected_id is not None and actual_id != str(expected_id):
+                    return {
+                        "ok": False,
+                        "error": f"undo_id_mismatch(expected={expected_id},actual={actual_id})",
+                        "actual_id": actual_id,
+                        "actual_capture_uuid": actual_uuid,
+                    }
+                if expected_capture_uuid is not None and actual_uuid != str(expected_capture_uuid):
+                    return {
+                        "ok": False,
+                        "error": f"undo_uuid_mismatch(expected={expected_capture_uuid},actual={actual_uuid})",
+                        "actual_id": actual_id,
+                        "actual_capture_uuid": actual_uuid,
+                    }
                 candidate = prev_records[:-1]
-            st_id = str(last["id"])
+            st_id = actual_id
             wal_path = self.out_dir / "_pending_undo.json"
             if wal_path.exists():
                 return {"ok": False, "error": "存在未完成的归档撤销意图，请重启恢复"}
@@ -1439,7 +1833,7 @@ class B1RangingApp:
                 ov_cache = getattr(self, "_overlay_cache", None)
                 if ov_cache is not None:
                     ov_cache.pop(st_id, None)
-            return {"ok": True, "removed": st_id}
+            return {"ok": True, "removed": st_id, "removed_capture_uuid": actual_uuid}
         finally:
             self.cap_lock.release()
 
@@ -1449,6 +1843,9 @@ class B1RangingApp:
             return {"ok": False, "error": "采集中"}
         try:
             with self.lock:
+                g_err = self._check_anchor_guard_locked(None)
+                if g_err is not None:
+                    return {"ok": False, "error": g_err}
                 self.busy = True
                 lat = self.lat
                 white_net = self.white_net_f32
@@ -1560,6 +1957,25 @@ class B1RangingApp:
             has_white = self.white_net_f32 is not None
             calib_est = str(self.calib.get("estimator", "")) if self.calib else ""
             calib_model = str(self.calib.get("model_type", "")) if self.calib else ""
+            calib_sha = str(self.calib_sha256 or "")
+            calib_path_str = str(self.calib_path) if self.calib_path is not None else ""
+            calib_blend = list(self.calib.get("blend_components") or []) if self.calib else []
+            calib_exp_ms = self.calib.get("exp_ms") if self.calib else None
+            white_src_str = str(self.white_src or "") if has_white else ""
+            centers_path_str = str(self.centers_path) if self.centers_path is not None else ""
+            dark_src_str = str(self.dark_src or "")
+            white_sha_str = self._cached_array_sha(self.white_net_f32, "_white_sha_pair") if has_white else ""
+            centers_sha_str = self._cached_array_sha(self.lat.centers_native if self.lat is not None else None, "_centers_sha_pair")
+            dark_sha_str = self._cached_array_sha(self.dark_f32, "_dark_sha_pair")
+            rs_snap = dict(getattr(self, "_reload_state", {}))
+            sess = getattr(self, "_anchor_session", None)
+            if sess is not None and time.monotonic() > float(sess.get("expires_at", 0.0)):
+                self._anchor_session = None
+                sess = None
+            anchor_active = sess is not None
+            anchor_phase = str(sess.get("phase", "")) if sess is not None else ""
+            anchor_cid = str(sess.get("client_session_id", "")) if sess is not None else ""
+            ended_cids_snap = list(getattr(self, "_ended_anchor_cids", ()))
 
         errs = [
             float(r["error_m"])
@@ -1599,8 +2015,25 @@ class B1RangingApp:
             "has_white": has_white,
             "calib_estimator": calib_est,
             "calib_model_type": calib_model,
+            "calib_sha256": calib_sha,
+            "calib_path": calib_path_str,
+            "calib_blend_components": calib_blend,
+            "calib_exp_ms": calib_exp_ms,
+            "out_dir": str(self.out_dir.resolve()),
+            "white_src": white_src_str,
+            "white_sha256": white_sha_str,
+            "centers_path": centers_path_str,
+            "centers_sha256": centers_sha_str,
+            "dark_src": dark_src_str,
+            "dark_sha256": dark_sha_str,
+            "reload_state": rs_snap,
+            "anchor_session_active": anchor_active,
+            "anchor_session_phase": anchor_phase,
+            "anchor_client_session_id": anchor_cid,
+            "ended_anchor_cids": ended_cids_snap,
             "default_mode": self.default_mode,
             "eval_mode": self.eval_mode,
+            "capture_only": bool(self.capture_only),
             "summary": summary,
             "records": recs,
         }
@@ -1995,15 +2428,30 @@ def create_http_server(
             return
         send_jpg(h, jp.read_bytes())
 
+    def _opt_nonempty_str(body: dict[str, Any], key: str) -> str | None:
+        val = body.get(key)
+        if val is None:
+            return None
+        if not isinstance(val, str) or not val.strip():
+            raise ValueError(f"{key} must be a non-empty string")
+        return val.strip()
+
     def _post_capture(h, body: dict[str, Any]) -> None:
         try:
             mref = body.get("manual_ref_m")
             mref_val = float(mref) if mref is not None else None
             mode = str(body.get("mode", "steady5"))
+            cap_uuid = _opt_nonempty_str(body, "capture_uuid")
+            anchor_tok = _opt_nonempty_str(body, "anchor_token")
         except (TypeError, ValueError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
-        res = app.capture_and_measure(manual_ref_m=mref_val, mode=mode)
+        res = app.capture_and_measure(
+            manual_ref_m=mref_val,
+            mode=mode,
+            capture_uuid=cap_uuid,
+            anchor_token=anchor_tok,
+        )
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_turb_bench(h, body: dict[str, Any]) -> None:
@@ -2019,34 +2467,103 @@ def create_http_server(
     def _post_capture_white(h, body: dict[str, Any]) -> None:
         try:
             n_f = int(body.get("n_frames", 5))
+            anchor_tok = _opt_nonempty_str(body, "anchor_token")
         except (TypeError, ValueError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
-        res = app.capture_white_field(n_frames=n_f)
+        res = app.capture_white_field(n_frames=n_f, anchor_token=anchor_tok)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
-    def _post_undo(h, _body: dict[str, Any]) -> None:
-        res = app.undo_last()
+    def _post_undo(h, body: dict[str, Any]) -> None:
+        try:
+            exp_id = body.get("expected_id")
+            exp_uuid = body.get("expected_capture_uuid")
+            if exp_id is not None and not isinstance(exp_id, str):
+                raise ValueError("expected_id must be a string")
+            if exp_uuid is not None and not isinstance(exp_uuid, str):
+                raise ValueError("expected_capture_uuid must be a string")
+            anchor_tok = _opt_nonempty_str(body, "anchor_token")
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.undo_last(expected_id=exp_id, expected_capture_uuid=exp_uuid, anchor_token=anchor_tok)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_exposure(h, body: dict[str, Any]) -> None:
-        if app.busy or app.cap_lock.locked():
+        if not app.cap_lock.acquire(blocking=False):
             send_json(h, {"ok": False, "error": "busy"}, code=409)
             return
         try:
-            exp_ms = int(body.get("exp_ms", 30))
-        except (TypeError, ValueError) as exc:
-            send_json(h, {"ok": False, "error": str(exc)}, code=400)
-            return
-        app.cam.set_exposure_ms(exp_ms)
-        send_json(h, {"ok": True})
+            with app.lock:
+                g_err = app._check_anchor_guard_locked(None)
+            if g_err is not None:
+                send_json(h, {"ok": False, "error": g_err}, code=409)
+                return
+            try:
+                exp_ms = int(body.get("exp_ms", 30))
+            except (TypeError, ValueError) as exc:
+                send_json(h, {"ok": False, "error": str(exc)}, code=400)
+                return
+            app.cam.set_exposure_ms(exp_ms)
+            send_json(h, {"ok": True})
+        finally:
+            app.cap_lock.release()
 
     def _post_reload_calib(h, body: dict[str, Any]) -> None:
         cp = body.get("calib_path")
         if not cp or not pathlib.Path(cp).is_file():
             send_json(h, {"ok": False, "error": "calib file not found"}, code=400)
             return
-        res = app.load_calib_file(pathlib.Path(cp))
+        try:
+            exp_sha = _opt_nonempty_str(body, "expected_sha256")
+            anchor_tok = _opt_nonempty_str(body, "anchor_token")
+            exp_rc_raw = body.get("expected_records_count")
+            exp_rc = int(exp_rc_raw) if exp_rc_raw is not None else None
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.load_calib_file(
+            pathlib.Path(cp),
+            expected_sha256=exp_sha,
+            anchor_token=anchor_tok,
+            expected_records_count=exp_rc,
+        )
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_anchor_begin(h, body: dict[str, Any]) -> None:
+        try:
+            ttl_s = float(body.get("ttl_s", 300.0))
+            allow_ne = bool(body.get("allow_nonempty", False))
+            cid = _opt_nonempty_str(body, "client_session_id")
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.begin_anchor_session(ttl_s=ttl_s, allow_nonempty=allow_ne, client_session_id=cid)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_anchor_seal(h, body: dict[str, Any]) -> None:
+        try:
+            tok = _opt_nonempty_str(body, "anchor_token")
+            if not tok:
+                raise ValueError("anchor_token required")
+            to_s = float(body.get("timeout_s", 25.0))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.seal_anchor_session(tok, timeout_s=to_s)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_anchor_end(h, body: dict[str, Any]) -> None:
+        try:
+            tok = _opt_nonempty_str(body, "anchor_token")
+            cid = _opt_nonempty_str(body, "client_session_id")
+            if not tok and not cid:
+                raise ValueError("anchor_token or client_session_id required")
+            to_s = float(body.get("timeout_s", 25.0))
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.end_anchor_session(tok, client_session_id=cid, timeout_s=to_s)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_shutdown(h, _body: dict[str, Any]) -> None:
@@ -2087,6 +2604,9 @@ def create_http_server(
         "/api/undo": _post_undo,
         "/api/exposure": _post_exposure,
         "/api/reload_calib": _post_reload_calib,
+        "/api/anchor/begin": _post_anchor_begin,
+        "/api/anchor/seal": _post_anchor_seal,
+        "/api/anchor/end": _post_anchor_end,
         "/api/shutdown": _post_shutdown,
     }
     return create_viewer_server(
