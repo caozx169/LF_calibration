@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime
+import http.client
 import json
 import math
 import os
@@ -556,6 +557,25 @@ class LiveDepthEngine:
             self._thread.join(timeout=3.0)
 
 
+def _classify_remote_url(url: str) -> str:
+    u = str(url or "").strip().lower()
+    if not u:
+        return "none"
+    if (
+        u.startswith(("/mtx/", "whep://", "mtx://"))
+        or "/whep" in u
+        or ":8889/" in u
+        or u.endswith(":8889")
+    ):
+        return "whep"
+    if ("vdo.ninja" in u) or (
+        u.startswith("https://")
+        and not any(k in u for k in (".mjpg", ".mjpeg", "/video", "/mjpeg"))
+    ):
+        return "iframe"
+    return "mjpeg"
+
+
 class RemoteCamRelay:
     """Single-connection MJPEG pull relay with auto-reconnect and multi-browser fan-out.
 
@@ -600,12 +620,7 @@ class RemoteCamRelay:
                 url = self._url
                 enabled = self._enabled
                 gen = self._gen
-            is_mjpeg = bool(
-                enabled
-                and url
-                and url.lower().startswith(("http://", "https://"))
-                and not ("vdo.ninja" in url.lower())
-            )
+            is_mjpeg = bool(enabled and url and _classify_remote_url(url) == "mjpeg")
             if not is_mjpeg:
                 self._wake_ev.wait(timeout=0.5)
                 self._wake_ev.clear()
@@ -964,8 +979,12 @@ h1{margin:0;font-size:23px;font-weight:700;letter-spacing:.3px;color:#0f172a}
 .card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .frame{position:relative;width:100%;height:336px;background:#0f172a;display:flex;align-items:center;justify-content:center}
 .frame.click-hint{cursor:crosshair}
-.frame img,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
+.frame img,.frame video,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
+.frame video.cover{object-fit:cover}
 .frame img:not([src]){display:none}
+.remote-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#cbd5e1;font-size:14px;font-weight:600;z-index:2;pointer-events:none}
+.vaction-r{position:absolute;bottom:10px;right:12px;z-index:5;padding:4px 10px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.72);color:#f8fafc;cursor:pointer}
+.vaction-r:hover{background:rgba(30,41,59,.92)}
 .vbadge{position:absolute;top:10px;left:12px;z-index:4;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;background:rgba(15,23,42,.68);color:#f8fafc;backdrop-filter:blur(4px);display:flex;align-items:center;gap:6px;pointer-events:none}
 .vdot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
 .vdot.idle{background:#94a3b8}
@@ -1079,7 +1098,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <button id="btnWhite" type="button">拍白场</button>
   <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
   <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
-  <input id="remoteUrl" type="text" style="width:240px" placeholder="远端机位 URL (如 http://100.x:8080/video)">
+  <input id="remoteUrl" type="text" style="width:240px" placeholder="远端机位 URL (如 /mtx/target/whep)">
   <button id="btnRemoteToggle" type="button">显示远端机位</button>
   <a id="btnCsvR" class="btn" href="/ranging/measurements.csv" download>测距 CSV</a>
   <a id="btnCsvP" class="btn" href="/perception/table10_measurements.csv" download>感知 CSV</a>
@@ -1110,8 +1129,11 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <div class="card hidden" id="remoteCard">
     <div class="frame" id="remoteFrame">
       <img id="remoteImg" class="hidden" alt="">
+      <video id="remoteVideo" class="hidden" autoplay muted playsinline></video>
       <iframe id="remoteIframe" class="hidden" allow="autoplay; fullscreen"></iframe>
-      <div class="vbadge"><span class="vdot"></span><span>远端靶标机位</span></div>
+      <div id="remoteMsg" class="remote-msg hidden"></div>
+      <div class="vbadge"><span id="remoteDot" class="vdot idle"></span><span id="remoteLabel">远端靶标机位</span></div>
+      <button id="btnRemoteFit" class="vaction-r hidden" type="button" title="切换完整画面或铺满裁切">铺满</button>
     </div>
   </div>
 </section>
@@ -1215,6 +1237,7 @@ const $=id=>document.getElementById(id);
 let st=null, activeTab='ranging', ended=false, busyCli=false, pollLock=false;
 let selIdR=null, selIdP=null, rShowFrozen=false;
 let lastShotSrc='', lastRemoteSrc='', modeInitR=false, modeInitP=false, engOpen=false;
+let mtxReader=null, mtxScriptPromise=null, remoteCover=false;
 let errR='', errP='';
 
 const fmt2=v=>Number.isFinite(v)?v.toFixed(2):'—';
@@ -1377,6 +1400,75 @@ function updateRightCanvas(curR, curP, dSt){
   }
 }
 
+function normalizeWhepUrl(raw){
+  const u=String(raw||'').trim();
+  if(!u) return '';
+  if(u.startsWith('/mtx/')){
+    if(u.endsWith('/whep')) return u;
+    return u.replace(/\/+$/,'')+'/whep';
+  }
+  const mMtx=u.match(/^(?:mtx|whep):\/\/(?:[^/]+\/)?([^/?#]+)/i);
+  if(mMtx) return `/mtx/${mMtx[1]}/whep`;
+  const m8889=u.match(/^https?:\/\/(?:127\.0\.0\.1|localhost|100\.\d+\.\d+\.\d+|[^/:]+):8889\/([^/?#]+)/i);
+  if(m8889) return `/mtx/${m8889[1]}/whep`;
+  if(/\/whep(?:\?|$)/i.test(u)) return u;
+  return '';
+}
+
+function loadMtxReaderScript(){
+  if(window.MediaMTXWebRTCReader) return Promise.resolve();
+  if(!mtxScriptPromise){
+    mtxScriptPromise=new Promise((resolve, reject)=>{
+      const sc=document.createElement('script');
+      sc.src='/mtx/target/reader.js';
+      sc.onload=()=>resolve();
+      sc.onerror=()=>reject(new Error('无法加载本机 MediaMTX reader.js'));
+      document.head.appendChild(sc);
+    });
+  }
+  return mtxScriptPromise;
+}
+
+function stopMtxReader(){
+  if(mtxReader){
+    try{ mtxReader.close(); }catch(_){}
+    mtxReader=null;
+  }
+  const rv=$('remoteVideo');
+  if(rv && rv.srcObject){ rv.srcObject=null; }
+}
+
+function startMtxReader(whepUrl){
+  stopMtxReader();
+  const rv=$('remoteVideo'), rm=$('remoteMsg'), rd=$('remoteDot'), rl=$('remoteLabel');
+  rm.textContent='等待远端手机推流...'; rm.classList.remove('hidden');
+  rd.className='vdot idle'; rl.textContent='远端靶标机位';
+  loadMtxReaderScript().then(()=>{
+    if(lastRemoteSrc!==('whep:'+whepUrl)) return;
+    const absUrl=new URL(whepUrl, window.location.origin).href;
+    mtxReader=new window.MediaMTXWebRTCReader({
+      url: absUrl,
+      onError: (err)=>{
+        const s=String(err||'');
+        rm.textContent=/404|not found/i.test(s)?'等待远端手机推流（打开推送页后自动连入）':('远端推流重连中：'+s);
+        rm.classList.remove('hidden');
+        rd.className='vdot idle';
+        rl.textContent='远端靶标机位';
+      },
+      onTrack: (evt)=>{
+        rm.classList.add('hidden');
+        rd.className='vdot';
+        rv.srcObject=evt.streams[0];
+        rv.play().catch(()=>{});
+      },
+    });
+  }).catch((e)=>{
+    rm.textContent='本机推流服务未就绪：'+String(e.message||e);
+    rm.classList.remove('hidden');
+    rd.className='vdot idle';
+  });
+}
+
 function updateRemoteCard(rem){
   const en=!!(rem && rem.enabled && rem.url);
   const url=(rem && rem.url)||'';
@@ -1386,18 +1478,33 @@ function updateRemoteCard(rem){
   if(document.activeElement!==$('remoteUrl') && url && !$('remoteUrl').value){
     $('remoteUrl').value=url;
   }
-  const rImg=$('remoteImg'), rIf=$('remoteIframe');
+  const rImg=$('remoteImg'), rVid=$('remoteVideo'), rIf=$('remoteIframe'), rMsg=$('remoteMsg'), rFit=$('btnRemoteFit');
   if(!en){
+    stopMtxReader();
     if(lastRemoteSrc){ rImg.removeAttribute('src'); rIf.removeAttribute('src'); lastRemoteSrc=''; }
-    rImg.classList.add('hidden'); rIf.classList.add('hidden');
+    rImg.classList.add('hidden'); rVid.classList.add('hidden'); rIf.classList.add('hidden');
+    rMsg.classList.add('hidden'); rFit.classList.add('hidden');
     return;
   }
+  const whepUrl=normalizeWhepUrl(url);
+  if(whepUrl){
+    rImg.classList.add('hidden'); rIf.classList.add('hidden'); rVid.classList.remove('hidden');
+    rFit.classList.remove('hidden');
+    rImg.removeAttribute('src'); rIf.removeAttribute('src');
+    const key='whep:'+whepUrl;
+    if(lastRemoteSrc!==key){ lastRemoteSrc=key; startMtxReader(whepUrl); }
+    return;
+  }
+  stopMtxReader();
+  rVid.classList.add('hidden'); rMsg.classList.add('hidden'); rFit.classList.add('hidden');
   const isIframe=/vdo\.ninja|^https:\/\//i.test(url) && !/(\.mjpg|\.mjpeg|\/video(\?|$)|\/mjpeg)/i.test(url);
   if(isIframe){
     rImg.classList.add('hidden'); rIf.classList.remove('hidden');
+    $('remoteDot').className='vdot'; $('remoteLabel').textContent='远端靶标机位';
     if(lastRemoteSrc!==url){ rIf.src=url; lastRemoteSrc=url; }
   }else{
     rIf.classList.add('hidden'); rImg.classList.remove('hidden');
+    $('remoteDot').className='vdot'+(rem.connected?'':' idle'); $('remoteLabel').textContent='远端靶标机位';
     const proxy='/stream/remote.mjpg';
     if(lastRemoteSrc!==proxy){ rImg.src=proxy; lastRemoteSrc=proxy; }
   }
@@ -1599,6 +1706,18 @@ $('btnRemoteToggle').onclick=async()=>{
   await post('/api/remote_cam',{url, enabled:!curEn});
   await poll();
 };
+$('btnRemoteFit').onclick=()=>{
+  remoteCover=!remoteCover;
+  $('remoteVideo').classList.toggle('cover', remoteCover);
+  $('btnRemoteFit').textContent=remoteCover?'完整':'铺满';
+};
+$('remoteVideo').addEventListener('resize', ()=>{
+  const rv=$('remoteVideo');
+  if(rv.videoWidth && rv.videoHeight){
+    $('remoteLabel').textContent=`远端靶标机位 · ${rv.videoWidth}×${rv.videoHeight}`;
+  }
+});
+window.addEventListener('beforeunload', stopMtxReader);
 
 $('btnShotR').onclick=async()=>{
   if($('btnShotR').disabled) return;
@@ -1704,7 +1823,14 @@ poll(); setInterval(poll, 700);
 """
 
 
-def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int = 8768) -> ThreadingHTTPServer:
+def create_http_server(
+    app: UnifiedDemoApp,
+    host: str = "127.0.0.1",
+    port: int = 8768,
+    *,
+    mtx_host: str = "127.0.0.1",
+    mtx_port: int = 8889,
+) -> ThreadingHTTPServer:
     def _get_live_jpg(h) -> None:
         _, jpg = app.cam.get_preview("main")
         send_jpg(h, jpg)
@@ -1834,7 +1960,7 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
         res = app.capture_white_shared(n_frames=n_f)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
-    return create_viewer_server(
+    srv = create_viewer_server(
         host,
         port,
         get_routes={
@@ -1881,6 +2007,91 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
         shutdown_delay_s=0.1,
     )
 
+    _base_cls = srv.RequestHandlerClass
+
+    def _proxy_mtx(handler, method: str) -> None:
+        upstream_path = handler.path[len("/mtx") :] or "/"
+        raw_len = int(handler.headers.get("Content-Length", "0") or "0")
+        body = handler.rfile.read(raw_len) if raw_len > 0 else None
+        fwd_hdrs: dict[str, str] = {}
+        for k in ("Content-Type", "Accept", "If-Match", "Authorization"):
+            v = handler.headers.get(k)
+            if v is not None:
+                fwd_hdrs[k] = v
+        conn: http.client.HTTPConnection | None = None
+        try:
+            conn = http.client.HTTPConnection(mtx_host, int(mtx_port), timeout=10)
+            conn.request(method, upstream_path, body=body, headers=fwd_hdrs)
+            resp = conn.getresponse()
+            data = resp.read()
+            handler.send_response(resp.status)
+            for k, v in resp.getheaders():
+                kl = k.lower()
+                if kl in ("transfer-encoding", "connection", "content-length", "keep-alive"):
+                    continue
+                if kl == "location":
+                    if v.startswith("/"):
+                        v = "/mtx" + v
+                    elif v.startswith(f"http://{mtx_host}:{int(mtx_port)}/"):
+                        v = "/mtx/" + v[len(f"http://{mtx_host}:{int(mtx_port)}/") :]
+                handler.send_header(k, v)
+            handler.send_header("Cache-Control", "no-store")
+            if resp.status != 204:
+                handler.send_header("Content-Length", str(len(data)))
+            handler.end_headers()
+            if resp.status != 204 and data:
+                handler.wfile.write(data)
+        except Exception as exc:
+            msg = f"MediaMTX proxy error: {exc}".encode("utf-8", errors="ignore")
+            handler.send_response(503)
+            handler.send_header("Content-Type", "text/plain; charset=utf-8")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("Content-Length", str(len(msg)))
+            handler.end_headers()
+            handler.wfile.write(msg)
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    class _DemoHandler(_base_cls):
+        def do_GET(self) -> None:
+            if urlparse(self.path).path.startswith("/mtx/"):
+                _proxy_mtx(self, "GET")
+                return
+            super().do_GET()
+
+        def do_POST(self) -> None:
+            if urlparse(self.path).path.startswith("/mtx/"):
+                _proxy_mtx(self, "POST")
+                return
+            super().do_POST()
+
+        def do_OPTIONS(self) -> None:
+            if urlparse(self.path).path.startswith("/mtx/"):
+                _proxy_mtx(self, "OPTIONS")
+                return
+            self.send_response(204)
+            self.send_header("Allow", "GET, POST, OPTIONS")
+            self.end_headers()
+
+        def do_PATCH(self) -> None:
+            if urlparse(self.path).path.startswith("/mtx/"):
+                _proxy_mtx(self, "PATCH")
+                return
+            self.send_error(405)
+
+        def do_DELETE(self) -> None:
+            if urlparse(self.path).path.startswith("/mtx/"):
+                _proxy_mtx(self, "DELETE")
+                return
+            self.send_error(405)
+
+    srv.RequestHandlerClass = _DemoHandler
+    return srv
+
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Unified 9x9 Light-Field Demo Viewer (Ranging + Live Depth + Perception MTF)")
@@ -1904,6 +2115,7 @@ def main() -> None:
     ap.add_argument("--disp-vmin", type=float, default=-0.50)
     ap.add_argument("--disp-vmax", type=float, default=2.80)
     ap.add_argument("--remote-cam-url", type=str, default="")
+    ap.add_argument("--mediamtx-port", type=int, default=8889)
     ap.add_argument("--no-lidar", action="store_true")
     ap.add_argument("--no-depth-gpu", action="store_true")
     ap.add_argument("--mock", action="store_true")
@@ -1933,7 +2145,7 @@ def main() -> None:
         disable_depth_gpu=args.no_depth_gpu,
         mock=args.mock,
     )
-    srv = create_http_server(app, "127.0.0.1", int(args.port))
+    srv = create_http_server(app, "127.0.0.1", int(args.port), mtx_port=int(args.mediamtx_port))
     print(
         f"LF_9X9_DEMO_VIEWER_READY http://127.0.0.1:{args.port} "
         f"out_dir={args.out_dir} usaf_out_dir={app.usaf_out_dir} depth={app.depth.backend_kind}",
