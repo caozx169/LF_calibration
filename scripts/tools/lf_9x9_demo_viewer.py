@@ -575,11 +575,12 @@ class UnifiedDemoApp:
         tmpl_path: pathlib.Path | None = None,
         model_dir: pathlib.Path | None = None,
         ranging_mode: str = "steady15",
-        usaf_mode: str = "steady5",
+        usaf_mode: str = "fast",
         depth_mode: str = "live",
         depth_fps: float = 2.5,
         disp_vmin: float = -0.50,
         disp_vmax: float = 2.80,
+        remote_cam_url: str = "",
         demo_clean: bool = True,
         use_lidar: bool = True,
         disable_depth_gpu: bool = False,
@@ -592,6 +593,10 @@ class UnifiedDemoApp:
         self.usaf_out_dir.mkdir(parents=True, exist_ok=True)
         self.demo_clean = bool(demo_clean)
         self.mock = bool(mock)
+        self._ui_lock = threading.Lock()
+        self.active_tab: str = "ranging"
+        self.remote_cam_url: str = str(remote_cam_url or "").strip()
+        self.remote_cam_enabled: bool = bool(self.remote_cam_url)
 
         self.cap_lock = threading.Lock()
         self._depth_shot_lock = threading.Lock()
@@ -641,7 +646,7 @@ class UnifiedDemoApp:
         # Keep optical references tightly synced from ranging app
         self._sync_shared_optics()
 
-        # 3. Construct Live GPU Depth Engine (pauses automatically while capturing/anchoring)
+        # 3. Construct Live GPU Depth Engine (auto-pauses on perception tab or during burst capture)
         self.depth = LiveDepthEngine(
             model_dir=model_dir,
             mock=mock,
@@ -650,14 +655,34 @@ class UnifiedDemoApp:
             disp_vmin=disp_vmin,
             disp_vmax=disp_vmax,
             initial_mode=depth_mode,
-            is_paused_fn=self._is_capture_busy,
+            is_paused_fn=self._is_depth_paused,
         )
         self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, self.ranging.dark_f32)
         if self.cam is not None:
             self.cam.set_on_raw_frame(self.depth.submit_raw_frame)
 
-    def _is_capture_busy(self) -> bool:
-        return bool(self.ranging.busy or self.perception.busy or self.ranging.is_anchor_job_running())
+    def _is_depth_paused(self) -> bool:
+        with self._ui_lock:
+            on_perception = self.active_tab != "ranging"
+        return bool(on_perception or self.ranging.busy or self.perception.busy or self.ranging.is_anchor_job_running())
+
+    def set_active_tab(self, tab: str) -> str:
+        t = "perception" if str(tab) == "perception" else "ranging"
+        with self._ui_lock:
+            self.active_tab = t
+        if t == "ranging":
+            self.depth._new_frame_ev.set()
+        return t
+
+    def set_remote_cam(self, url: str | None = None, enabled: bool | None = None) -> dict[str, Any]:
+        with self._ui_lock:
+            if url is not None:
+                self.remote_cam_url = str(url).strip()
+            if enabled is not None:
+                self.remote_cam_enabled = bool(enabled) and bool(self.remote_cam_url)
+            elif url is not None:
+                self.remote_cam_enabled = bool(self.remote_cam_url)
+            return {"url": self.remote_cam_url, "enabled": self.remote_cam_enabled}
 
     def _sync_shared_optics(self) -> None:
         if self.ranging.lat is not None:
@@ -757,9 +782,13 @@ class UnifiedDemoApp:
         r_st = self.ranging.status()
         p_st = self.perception.status()
         d_st = self.depth.status()
-        # Strip internal estimator name from demo_clean metadata display while preserving raw fields
+        with self._ui_lock:
+            act_tab = self.active_tab
+            rem_cfg = {"url": self.remote_cam_url, "enabled": self.remote_cam_enabled}
         return {
             "demo_clean": self.demo_clean,
+            "active_tab": act_tab,
+            "remote_cam": rem_cfg,
             "busy": bool(r_st.get("busy") or p_st.get("busy")),
             "cam": r_st.get("cam", {}),
             "lidar": r_st.get("lidar", {}),
@@ -805,10 +834,11 @@ h1{margin:0;font-size:23px;font-weight:700;letter-spacing:.3px;color:#0f172a}
 .clock{font-family:Consolas,"Cascadia Mono",monospace;font-size:18px;font-weight:700;color:#1f2937;background:#fff;border:1px solid #d7e0ea;border-radius:10px;padding:5px 11px;letter-spacing:.5px}
 .head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.views.with-remote{grid-template-columns:1fr 1fr 0.78fr}
 .card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .frame{position:relative;width:100%;height:336px;background:#0f172a;display:flex;align-items:center;justify-content:center}
 .frame.click-hint{cursor:crosshair}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame img,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
 .frame img:not([src]){display:none}
 .vbadge{position:absolute;top:10px;left:12px;z-index:4;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;background:rgba(15,23,42,.68);color:#f8fafc;backdrop-filter:blur(4px);display:flex;align-items:center;gap:6px;pointer-events:none}
 .vdot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
@@ -868,6 +898,28 @@ tbody tr{cursor:pointer}
 tbody tr:hover,tbody tr.sel{background:#eff6ff}
 .err-inline{color:#b91c1c;font-size:14px;font-weight:600}
 .hidden{display:none!important}
+@media (max-width:1260px){
+  body{padding:8px 12px}
+  h1{font-size:19px}
+  .tab{font-size:14px;padding:6px 13px}
+  .clock{font-size:15px;padding:4px 9px}
+  .pill{font-size:13px;padding:4px 10px}
+  .frame{height:300px}
+  button,.btn,select,input{font-size:14px;padding:7px 12px}
+  .primary-r,.primary-p{font-size:16px;padding:8px 22px}
+  .mval{font-size:36px}
+  .munit{font-size:16px}
+  .plotbox,.tablebox{height:180px;max-height:180px}
+}
+@media (max-width:1020px){
+  h1{font-size:17px}
+  .frame{height:255px}
+  .views.with-remote{grid-template-columns:1fr 1fr}
+  .mval{font-size:31px}
+  .metric{padding:8px 12px}
+  .bottom{grid-template-columns:1fr;gap:8px}
+  .plotbox,.tablebox{height:164px;max-height:164px}
+}
 </style>
 </head>
 <body>
@@ -901,6 +953,8 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <button id="btnWhite" type="button">拍白场</button>
   <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
   <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
+  <input id="remoteUrl" type="text" style="width:240px" placeholder="远端机位 URL (如 http://100.x:8080/video)">
+  <button id="btnRemoteToggle" type="button">显示远端机位</button>
   <a id="btnCsvR" class="btn" href="/ranging/measurements.csv" download>测距 CSV</a>
   <a id="btnCsvP" class="btn" href="/perception/table10_measurements.csv" download>感知 CSV</a>
   <button id="btnQuit" class="danger" type="button">退出服务</button>
@@ -911,7 +965,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <div class="anchor-r"><span id="anchorDots" class="dots hidden"></span><span id="anchorDetail"></span></div>
 </section>
 
-<section class="views">
+<section class="views" id="viewsGrid">
   <div class="card">
     <div class="frame" id="liveFrame">
       <img id="live" src="/stream/live.mjpg" alt="">
@@ -925,6 +979,13 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
       <img id="shotImg" class="hidden" alt="">
       <div class="vbadge"><span id="rightDot" class="vdot"></span><span id="rightLabel">全幅深度伪彩图</span></div>
       <button id="btnBackLive" class="vaction hidden" type="button">返回实时深度</button>
+    </div>
+  </div>
+  <div class="card hidden" id="remoteCard">
+    <div class="frame" id="remoteFrame">
+      <img id="remoteImg" class="hidden" alt="">
+      <iframe id="remoteIframe" class="hidden" allow="autoplay; fullscreen"></iframe>
+      <div class="vbadge"><span class="vdot"></span><span>远端靶标机位</span></div>
     </div>
   </div>
 </section>
@@ -979,10 +1040,10 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
   <section class="bar">
     <button id="btnShotP" class="primary-p" type="button" disabled>拍照测 MTF</button>
     <select id="modeSelP">
-      <option value="steady5" selected>5s 稳态</option>
-      <option value="steady10">10s 稳态</option>
+      <option value="fast" selected>0.5s 快拍</option>
       <option value="steady3">3s 稳态</option>
-      <option value="fast">0.5s 快拍</option>
+      <option value="steady5">5s 稳态</option>
+      <option value="steady10">10s 稳态</option>
     </select>
     <select id="usafSel">
       <option value="auto" selected>自动 (表9)</option>
@@ -991,10 +1052,6 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
       <option value="-6-3">USAF -6-3</option>
       <option value="-6-2">USAF -6-2</option>
     </select>
-    <div class="seg-toggle" title="感知模式右侧视图切换">
-      <button id="btnPRightShot" class="on" type="button">重构与波形</button>
-      <button id="btnPRightDepth" type="button">实时深度</button>
-    </div>
     <button id="btnClearHint" class="hidden" type="button">清除靶心</button>
     <button id="btnUndoP" type="button">撤销</button>
     <span id="errP" class="err-inline"></span>
@@ -1030,8 +1087,8 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 <script>
 const $=id=>document.getElementById(id);
 let st=null, activeTab='ranging', ended=false, busyCli=false, pollLock=false;
-let selIdR=null, selIdP=null, rShowFrozen=false, pShowDepth=false;
-let lastShotSrc='', modeInitR=false, modeInitP=false, engOpen=false;
+let selIdR=null, selIdP=null, rShowFrozen=false;
+let lastShotSrc='', lastRemoteSrc='', modeInitR=false, modeInitP=false, engOpen=false;
 let errR='', errP='';
 
 const fmt2=v=>Number.isFinite(v)?v.toFixed(2):'—';
@@ -1059,6 +1116,8 @@ function setTab(tab){
   $('liveFrame').classList.toggle('click-hint', tab==='perception');
   $('liveFrame').title=tab==='perception'?'左键点击锁定靶心，右键清除':'';
   $('liveLabel').textContent=tab==='perception'?'光场实时画面（可点选靶心）':'光场实时画面';
+  lastShotSrc='';
+  post('/api/active_tab', {tab}).catch(()=>{});
   render();
 }
 
@@ -1177,24 +1236,44 @@ function updateRightCanvas(curR, curP, dSt){
       rd.className='vdot idle';
     }
   }else{
-    if(pShowDepth){
-      dl.classList.remove('hidden'); si.classList.add('hidden'); btnBack.classList.add('hidden');
-      rb.textContent='实时深度伪彩图';
-      rd.className='vdot'+(dSt.ready?'':' idle');
+    dl.classList.add('hidden'); btnBack.classList.add('hidden');
+    if(curP){
+      si.classList.remove('hidden');
+      const want=`/perception/shot/${curP.id}.jpg`;
+      if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
+      rb.textContent=`测站 ${curP.id.replace('pos_','#')} 重构与 MTF 波形`;
+      rd.className='vdot frozen';
     }else{
-      dl.classList.add('hidden'); btnBack.classList.add('hidden');
-      if(curP){
-        si.classList.remove('hidden');
-        const want=`/perception/shot/${curP.id}.jpg`;
-        if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
-        rb.textContent=`测站 ${curP.id.replace('pos_','#')} 重构与 MTF 波形`;
-        rd.className='vdot frozen';
-      }else{
-        si.classList.add('hidden');
-        rb.textContent='点击「拍照测 MTF」生成重构图';
-        rd.className='vdot idle';
-      }
+      si.classList.add('hidden');
+      rb.textContent='点击「拍照测 MTF」生成重构图';
+      rd.className='vdot idle';
     }
+  }
+}
+
+function updateRemoteCard(rem){
+  const en=!!(rem && rem.enabled && rem.url);
+  const url=(rem && rem.url)||'';
+  $('viewsGrid').classList.toggle('with-remote', en);
+  $('remoteCard').classList.toggle('hidden', !en);
+  $('btnRemoteToggle').textContent=en?'隐藏远端机位':'显示远端机位';
+  if(document.activeElement!==$('remoteUrl') && url && !$('remoteUrl').value){
+    $('remoteUrl').value=url;
+  }
+  const rImg=$('remoteImg'), rIf=$('remoteIframe');
+  if(!en){
+    if(lastRemoteSrc){ rImg.removeAttribute('src'); rIf.removeAttribute('src'); lastRemoteSrc=''; }
+    rImg.classList.add('hidden'); rIf.classList.add('hidden');
+    return;
+  }
+  const isIframe=/vdo\.ninja|^https:\/\//i.test(url) && !/(\.mjpg|\.mjpeg|\/video(\?|$)|\/mjpeg)/i.test(url);
+  if(isIframe){
+    rImg.classList.add('hidden'); rIf.classList.remove('hidden');
+    if(lastRemoteSrc!==url){ rIf.src=url; lastRemoteSrc=url; }
+  }else{
+    rIf.classList.add('hidden'); rImg.classList.remove('hidden');
+    const proxy=`/stream/remote.mjpg?u=${encodeURIComponent(url)}`;
+    if(lastRemoteSrc!==proxy){ rImg.src=proxy; lastRemoteSrc=proxy; }
   }
 }
 
@@ -1330,8 +1409,6 @@ function render(){
   $('modeSelP').disabled=ended||busy;
   $('usafSel').disabled=ended||busy;
   $('btnUndoP').disabled=ended||busy||recsP.length===0;
-  $('btnPRightShot').className=!pShowDepth?'on':'';
-  $('btnPRightDepth').className=pShowDepth?'on':'';
   $('errP').textContent=errP||pSt.error||'';
 
   const smP=pSt.summary||{};
@@ -1365,12 +1442,13 @@ function render(){
     if(r.id===selIdP) tr.className='sel';
     const mc=Number.isFinite(r.mtf)&&r.valid_for_range!==false?(r.mtf>0.2?'good':'bad'):'';
     tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt2(r.z_ref_m)} m</td><td>${r.usaf_id||'—'}</td><td class="${mc}">${fmt3(r.mtf)}</td><td class="${mc}">${r.status_tag||'—'}</td>`;
-    tr.onclick=()=>{selIdP=r.id; pShowDepth=false; lastShotSrc=''; render();};
+    tr.onclick=()=>{selIdP=r.id; lastShotSrc=''; render();};
     tbP.appendChild(tr);
   }
   drawPlotP(recsP, smP);
   drawHint();
   updateRightCanvas(curR, curP, dSt);
+  updateRemoteCard(st.remote_cam);
 }
 
 async function poll(){
@@ -1388,9 +1466,13 @@ $('btnBackLive').onclick=()=>{ rShowFrozen=false; render(); };
 $('btnDepthLive').onclick=async()=>{ await post('/api/depth_config',{mode:'live'}); rShowFrozen=false; await poll(); };
 $('btnDepthCap').onclick=async()=>{ await post('/api/depth_config',{mode:'on_capture'}); rShowFrozen=true; await poll(); };
 $('btnBlend').onclick=async()=>{ const cur=!!(st?.depth?.blend_gray); await post('/api/depth_config',{blend_gray:!cur}); await poll(); };
-
-$('btnPRightShot').onclick=()=>{ pShowDepth=false; lastShotSrc=''; render(); };
-$('btnPRightDepth').onclick=()=>{ pShowDepth=true; render(); };
+$('btnRemoteToggle').onclick=async()=>{
+  const curEn=!!(st?.remote_cam?.enabled);
+  const url=$('remoteUrl').value.trim();
+  if(!curEn && !url){ $('remoteUrl').focus(); return; }
+  await post('/api/remote_cam',{url, enabled:!curEn});
+  await poll();
+};
 
 $('btnShotR').onclick=async()=>{
   if($('btnShotR').disabled) return;
@@ -1424,7 +1506,7 @@ $('btnShotP').onclick=async()=>{
     const payload={mode:$('modeSelP').value, usaf_override:$('usafSel').value};
     if(mv) payload.manual_ref_m=Number(mv);
     const res=await post('/api/perception/capture', payload);
-    if(res.ok && res.record){ selIdP=res.record.id; pShowDepth=false; lastShotSrc=''; $('manualRef').value=''; }
+    if(res.ok && res.record){ selIdP=res.record.id; lastShotSrc=''; $('manualRef').value=''; }
     else errP=res.error||'采集失败';
   }catch(e){ errP=String(e); }
   finally{ busyCli=false; render(); await poll(); }
@@ -1482,7 +1564,7 @@ $('btnAnchor').onclick=async()=>{
 $('btnQuit').onclick=async()=>{ ended=true; render(); try{await post('/api/shutdown',{});}catch(_){} };
 
 window.addEventListener('keydown', e=>{
-  if(e.code==='Space' && document.activeElement!==$('manualRef')){
+  if(e.code==='Space' && document.activeElement!==$('manualRef') && document.activeElement!==$('remoteUrl')){
     e.preventDefault();
     if(activeTab==='ranging') $('btnShotR').click();
     else $('btnShotP').click();
@@ -1505,6 +1587,41 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
         with app.depth.lock:
             jpg = app.depth.latest_jpg
         send_jpg(h, jpg)
+
+    def _get_remote_mjpg(h) -> None:
+        import urllib.request
+        with app._ui_lock:
+            target = app.remote_cam_url.strip()
+            enabled = app.remote_cam_enabled
+        if not enabled or not target or not target.lower().startswith(("http://", "https://")):
+            h.send_error(404); return
+        try:
+            req = urllib.request.Request(target, headers={"User-Agent": "LF9x9Demo/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                ctype = resp.headers.get("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                h.send_response(200)
+                h.send_header("Content-Type", ctype)
+                h.send_header("Cache-Control", "no-store")
+                h.end_headers()
+                while not app.cam.stop_event.is_set():
+                    chunk = resp.read(16384)
+                    if not chunk:
+                        break
+                    h.wfile.write(chunk)
+                    h.wfile.flush()
+        except Exception:
+            pass
+
+    def _post_active_tab(h, body: dict[str, Any]) -> None:
+        tab = app.set_active_tab(str(body.get("tab", "ranging")))
+        send_json(h, {"ok": True, "active_tab": tab})
+
+    def _post_remote_cam(h, body: dict[str, Any]) -> None:
+        res = app.set_remote_cam(
+            url=body.get("url") if "url" in body else None,
+            enabled=body.get("enabled") if "enabled" in body else None,
+        )
+        send_json(h, {"ok": True, "remote_cam": res})
 
     def _get_ranging_csv(h) -> None:
         p = app.out_dir / "measurements.csv"
@@ -1625,12 +1742,15 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
             "/stream/depth.mjpg": lambda h: stream_mjpg(
                 h, app.depth.cond, lambda: app.depth.frame_seq, lambda: app.depth.latest_jpg, app.depth.stop_event
             ),
+            "/stream/remote.mjpg": _get_remote_mjpg,
             "/ranging/measurements.csv": _get_ranging_csv,
             "/perception/table10_measurements.csv": _get_perception_csv,
             "/ranging/depth_shot/": _get_ranging_depth_shot,
             "/perception/shot/": _get_perception_shot,
         },
         post_routes={
+            "/api/active_tab": _post_active_tab,
+            "/api/remote_cam": _post_remote_cam,
             "/api/depth_config": _post_depth_config,
             "/api/exposure": _post_exposure,
             "/api/capture_white": _post_capture_white,
@@ -1664,11 +1784,12 @@ def main() -> None:
     ap.add_argument("--tmpl", type=str, default="")
     ap.add_argument("--model-dir", type=str, default="")
     ap.add_argument("--ranging-mode", type=str, default="steady15", choices=("fast", "steady5", "steady10", "steady15"))
-    ap.add_argument("--usaf-mode", type=str, default="steady5", choices=("fast", "steady3", "steady5", "steady10"))
+    ap.add_argument("--usaf-mode", type=str, default="fast", choices=("fast", "steady3", "steady5", "steady10"))
     ap.add_argument("--depth-mode", type=str, default="live", choices=("live", "on_capture"))
     ap.add_argument("--depth-fps", type=float, default=2.5)
     ap.add_argument("--disp-vmin", type=float, default=-0.50)
     ap.add_argument("--disp-vmax", type=float, default=2.80)
+    ap.add_argument("--remote-cam-url", type=str, default="")
     ap.add_argument("--no-lidar", action="store_true")
     ap.add_argument("--no-depth-gpu", action="store_true")
     ap.add_argument("--mock", action="store_true")
@@ -1693,6 +1814,7 @@ def main() -> None:
         depth_fps=args.depth_fps,
         disp_vmin=args.disp_vmin,
         disp_vmax=args.disp_vmax,
+        remote_cam_url=args.remote_cam_url,
         use_lidar=not args.no_lidar,
         disable_depth_gpu=args.no_depth_gpu,
         mock=args.mock,
