@@ -2048,7 +2048,7 @@ class StreamingB1BurstSession:
 # =============================================================================
 # 4. Pure-APD2 3D Board 1 LiDAR Ground-Truth & Foreground Occlusion Check
 # =============================================================================
-def extract_b1_lidar_apd2(
+def _extract_b1_lidar_apd2_single(
     pts: dict[str, np.ndarray],
     z_min: float = 10.0,
     z_max: float = 122.0,
@@ -2268,6 +2268,48 @@ def extract_b1_lidar_apd2(
             }
 
     return {"ok": False, "reason": last_reject, "occluded": False}
+
+
+def extract_b1_lidar_apd2(
+    pts: dict[str, np.ndarray],
+    z_min: float = 10.0,
+    z_max: float = 122.0,
+    board_w: float = 0.80,
+    ax_lim: tuple[float, float] = (-0.060, 0.075),
+    y_lim: tuple[float, float] = (-0.55, 1.25),
+    max_plane_rms_mm: float = 22.0,
+) -> dict[str, Any]:
+    """Pure APD2 3D front-facing vertical plane extractor for Board 1 (works 12-120 m, matte or retro).
+
+    Runs the primary height band y in [-0.55, 1.25] m first (strictly above far-field floor specular
+    reflections). If no valid board is found or only the corridor backwall (z > 115.5 m) matched,
+    retries once with y in [-0.55, 1.45] m (capped at z <= 115.5 m) to catch low-mounted boards
+    whose bottom edge sits between y = 1.25 and 1.43 m.
+    """
+    res = _extract_b1_lidar_apd2_single(
+        pts,
+        z_min=z_min,
+        z_max=z_max,
+        board_w=board_w,
+        ax_lim=ax_lim,
+        y_lim=y_lim,
+        max_plane_rms_mm=max_plane_rms_mm,
+    )
+    if y_lim == (-0.55, 1.25) and (not res.get("ok") or float(res.get("z_apd2_m") or 0.0) > 115.5):
+        z_fb_max = min(float(z_max), 115.5)
+        if z_fb_max > float(z_min):
+            res_fb = _extract_b1_lidar_apd2_single(
+                pts,
+                z_min=z_min,
+                z_max=z_fb_max,
+                board_w=board_w,
+                ax_lim=ax_lim,
+                y_lim=(-0.55, 1.45),
+                max_plane_rms_mm=max_plane_rms_mm,
+            )
+            if res_fb.get("ok"):
+                return res_fb
+    return res
 
 
 # =============================================================================
