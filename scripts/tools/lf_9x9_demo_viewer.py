@@ -684,6 +684,126 @@ class RemoteCamRelay:
             self._thread.join(timeout=2.0)
 
 
+class LiveLidarProbe:
+    """Lightweight 3-frame rolling-window Board-1 LiDAR distance probe for target placement."""
+
+    def __init__(
+        self,
+        lidar: Any,
+        *,
+        window_frames: int = 3,
+        min_period_s: float = 0.55,
+        is_paused_fn: Callable[[], bool] | None = None,
+    ):
+        self.lidar = lidar
+        self.window_frames = max(1, int(window_frames))
+        self.min_period_s = max(0.25, float(min_period_s))
+        self._is_paused_fn = is_paused_fn
+        self.lock = threading.Lock()
+        self.stop_event = threading.Event()
+        self._state: dict[str, Any] = {
+            "ok": False,
+            "z_m": None,
+            "n_pts": 0,
+            "occluded": False,
+            "frames": 0,
+            "reason": "init",
+            "updated_unix": 0.0,
+        }
+        self._thread: threading.Thread | None = None
+        if lidar is not None and hasattr(lidar, "raw_cond"):
+            self._thread = threading.Thread(target=self._run_loop, daemon=True, name="live-lidar-probe")
+            self._thread.start()
+
+    def _run_loop(self) -> None:
+        ring: collections.deque[tuple[int, bytes]] = collections.deque(maxlen=self.window_frames)
+        last_seq = -1
+        last_eval_seq = -1
+        last_eval_t = 0.0
+        while not self.stop_event.is_set():
+            if self._is_paused_fn is not None and self._is_paused_fn():
+                self.stop_event.wait(timeout=0.3)
+                continue
+            buf: bytes | None = None
+            seq = last_seq
+            try:
+                if not bool(self.lidar.status().get("scanning")):
+                    self.stop_event.wait(timeout=0.5)
+                    continue
+                with self.lidar.raw_cond:
+                    seq = int(getattr(self.lidar, "latest_raw_seq", 0))
+                    buf = getattr(self.lidar, "latest_raw_buf", None)
+            except Exception:
+                self.stop_event.wait(timeout=0.5)
+                continue
+
+            if buf is not None and seq != last_seq:
+                ring.append((seq, buf))
+                last_seq = seq
+
+            now = time.monotonic()
+            if not ring or last_seq == last_eval_seq or (now - last_eval_t) < self.min_period_s:
+                self.stop_event.wait(timeout=0.22)
+                continue
+
+            last_eval_seq = last_seq
+            last_eval_t = now
+            try:
+                chunks = []
+                fidxs = []
+                for fi, (_s, b) in enumerate(ring):
+                    arr_p = np.frombuffer(b, dtype=llv.NEUV_DTYPE)
+                    v = arr_p["z"] > 0
+                    sub_p = arr_p[v]
+                    if len(sub_p):
+                        chunks.append(sub_p)
+                        fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
+                if chunks:
+                    all_p = np.concatenate(chunks)
+                    all_fi = np.concatenate(fidxs)
+                    pts_dict = {
+                        "x_mm": all_p["x"].astype(np.int32),
+                        "y_mm": all_p["y"].astype(np.int32),
+                        "z_mm": all_p["z"].astype(np.int32),
+                        "row": all_p["row"].astype(np.uint16),
+                        "col": all_p["col"].astype(np.uint16),
+                        "intensity": all_p["intensity"].astype(np.uint8),
+                        "apd_id": all_p["apd_id"].astype(np.uint8),
+                        "frame_idx": all_fi,
+                    }
+                    res = b1core.extract_b1_lidar_apd2(pts_dict)
+                else:
+                    res = {"ok": False, "reason": "empty", "occluded": False}
+                with self.lock:
+                    self._state = {
+                        "ok": bool(res.get("ok")),
+                        "z_m": float(res["z_apd2_m"]) if res.get("ok") and res.get("z_apd2_m") is not None else None,
+                        "n_pts": int(res.get("n_pts_apd2") or 0),
+                        "occluded": bool(res.get("occluded")),
+                        "frames": len(ring),
+                        "reason": str(res.get("reason") or ""),
+                        "updated_unix": time.time(),
+                    }
+            except Exception as exc:
+                with self.lock:
+                    self._state["ok"] = False
+                    self._state["z_m"] = None
+                    self._state["reason"] = f"probe_err:{exc}"
+                    self._state["updated_unix"] = time.time()
+
+    def status(self) -> dict[str, Any]:
+        with self.lock:
+            out = dict(self._state)
+        u = float(out.get("updated_unix") or 0.0)
+        out["age_s"] = round(max(0.0, time.time() - u), 2) if u > 0.0 else None
+        return out
+
+    def shutdown(self) -> None:
+        self.stop_event.set()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=1.5)
+
+
 class UnifiedDemoApp:
     """Fuses Indicator 1.4 Ranging + Live GPU Depth Preview + Indicator 1.3 USAF MTF Perception on 1 shared rig."""
 
@@ -793,6 +913,17 @@ class UnifiedDemoApp:
         self.remote_relay = RemoteCamRelay()
         if self.remote_cam_enabled and self.remote_cam_url:
             self.remote_relay.configure(self.remote_cam_url, True)
+
+        # 5. Rolling 3-frame live LiDAR target probe (placement aid inside engineering drawer; yields during capture)
+        self.live_lidar = LiveLidarProbe(
+            self.lidar,
+            window_frames=3,
+            min_period_s=0.55,
+            is_paused_fn=self._is_capture_busy,
+        )
+
+    def _is_capture_busy(self) -> bool:
+        return bool(self.ranging.busy or self.perception.busy or self.ranging.is_anchor_job_running())
 
     def _is_depth_paused(self) -> bool:
         with self._ui_lock:
@@ -925,13 +1056,15 @@ class UnifiedDemoApp:
                 "enabled": self.remote_cam_enabled,
                 **self.remote_relay.status(),
             }
+        lidar_st = dict(r_st.get("lidar", {}) or {})
+        lidar_st["live_target"] = self.live_lidar.status()
         return {
             "demo_clean": self.demo_clean,
             "active_tab": act_tab,
             "remote_cam": rem_cfg,
             "busy": bool(r_st.get("busy") or p_st.get("busy")),
             "cam": r_st.get("cam", {}),
-            "lidar": r_st.get("lidar", {}),
+            "lidar": lidar_st,
             "depth": d_st,
             "ranging": r_st,
             "perception": p_st,
@@ -940,6 +1073,7 @@ class UnifiedDemoApp:
     def shutdown(self) -> tuple[bool, str]:
         if self.cam is not None:
             self.cam.set_on_raw_frame(None)
+        self.live_lidar.shutdown()
         self.remote_relay.shutdown()
         self.depth.shutdown()
         self.perception.shutdown()
@@ -1095,6 +1229,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 
 <section id="engDrawer" class="eng-drawer hidden">
   <span class="eng-tag">现场设置</span>
+  <span id="liveLidarPill" class="pill" style="font-family:Consolas,'Cascadia Mono',monospace" title="最新3帧点云滑动窗口，仅作摆靶参考">实时雷达 —</span>
   <button id="btnWhite" type="button">拍白场</button>
   <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
   <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
@@ -1555,6 +1690,15 @@ function render(){
 
   // Engineering drawer controls
   $('engDrawer').classList.toggle('hidden', !engOpen);
+  const ll=st?.lidar?.live_target||null;
+  const llp=$('liveLidarPill');
+  if(ll && ll.ok && Number.isFinite(ll.z_m) && (ll.age_s===null || ll.age_s<5.0)){
+    llp.textContent=ll.occluded?`实时雷达 ${ll.z_m.toFixed(2)} m (遮挡)`:`实时雷达 ${ll.z_m.toFixed(2)} m`;
+    llp.className=ll.occluded?'pill warn':'pill ok';
+  }else{
+    llp.textContent='实时雷达 —';
+    llp.className='pill';
+  }
   $('btnWhite').disabled=ended||busy||!cam.fresh;
   $('btnWhite').textContent=rSt.has_white?'白场 ✓':'拍白场';
   const btnA=$('btnAnchor');
@@ -1967,6 +2111,7 @@ def create_http_server(
             "/": lambda h: send_html(h, HTML_PAGE),
             "/index.html": lambda h: send_html(h, HTML_PAGE),
             "/api/status": lambda h: send_json(h, app.status()),
+            "/api/lidar_live": lambda h: send_json(h, app.live_lidar.status()),
             "/snap/live.jpg": _get_live_jpg,
             "/snap/depth.jpg": _get_depth_jpg,
             "/snap/remote.jpg": _get_remote_jpg,

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>远端靶标机位推流</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#0f172a;color:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;padding:12px 14px 20px;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.3px}
+.badges{display:flex;align-items:center;gap:8px}
+.pill{padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;background:#334155;color:#e2e8f0}
+.pill.live{background:#166534;color:#dcfce7}
+.pill.conn{background:#1e40af;color:#dbeafe}
+.pill.err{background:#991b1b;color:#fee2e2}
+.pill.wake{background:#0f766e;color:#ccfbf1;font-size:12px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:56dvh;background:#020617;border:1px solid #334155;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:contain;background:#020617}
+.overlay-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#cbd5e1;font-size:15px;font-weight:600;background:rgba(2,6,23,.55);pointer-events:none}
+.overlay-msg.hidden{display:none}
+.meta{position:absolute;bottom:8px;left:10px;padding:3px 9px;border-radius:7px;font-size:12px;font-family:ui-monospace,Consolas,monospace;background:rgba(15,23,42,.75);color:#e2e8f0;pointer-events:none}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:540px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1 / -1}
+label{font-size:12px;font-weight:600;color:#94a3b8}
+select,button{font:inherit;border-radius:10px;outline:none}
+select{width:100%;padding:9px 11px;font-size:14px;background:#0f172a;color:#f8fafc;border:1px solid #475569}
+select:focus{border-color:#38bdf8}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-main{flex:1;min-width:180px;padding:13px 20px;font-size:17px;font-weight:700;border:none;background:#2563eb;color:#fff;cursor:pointer;transition:background .15s}
+.btn-main:hover{background:#1d4ed8}
+.btn-main.stop{background:#dc2626}
+.btn-main.stop:hover{background:#b91c1c}
+.btn-main:disabled{opacity:.5;cursor:not-allowed}
+.btn-sub{padding:12px 14px;font-size:14px;font-weight:600;border:1px solid #475569;background:#0f172a;color:#e2e8f0;cursor:pointer}
+.btn-sub:hover{background:#334155}
+.hint{font-size:12px;line-height:1.55;color:#94a3b8}
+</style>
+<script src="/target/publisher.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>远端靶标机位推流</h1>
+    <div class="badges">
+      <span id="wakePill" class="pill wake" style="display:none">常亮已开</span>
+      <span id="statusPill" class="pill">待机</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <video id="video" autoplay muted playsinline></video>
+    <div id="overlayMsg" class="overlay-msg">点击下方“开始推流”自动选择 Pocket 3 / 后置相机</div>
+    <div id="metaTag" class="meta">未连接</div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="field full">
+        <label for="camSel">摄像头（优先自动选中 Osmo Pocket 3 / 后置相机）</label>
+        <select id="camSel"><option value="">授权后加载设备列表...</option></select>
+      </div>
+      <div class="field">
+        <label for="resSel">分辨率与帧率</label>
+        <select id="resSel">
+          <option value="1280x720x30" selected>1280×720 · 30 fps（推荐）</option>
+          <option value="1920x1080x30">1920×1080 · 30 fps</option>
+          <option value="1920x1080x60">1920×1080 · 60 fps</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="brSel">码率（kbps）</label>
+        <select id="brSel">
+          <option value="2000">2000 kbps（极低延迟）</option>
+          <option value="2500" selected>2500 kbps（推荐）</option>
+          <option value="4000">4000 kbps（高清晰）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="codecSel">视频编码（默认 H264 硬件编码）</label>
+        <select id="codecSel"><option value="h264/90000">H264</option></select>
+      </div>
+      <div class="field">
+        <label for="audioSel">音频</label>
+        <select id="audioSel">
+          <option value="none" selected>关闭音频（推荐）</option>
+          <option value="default">开启麦克风</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnToggle" class="btn-main" type="button">开始推流</button>
+      <button id="btnRefresh" class="btn-sub" type="button">刷新设备</button>
+    </div>
+
+    <div class="hint">
+      推流地址：Tailscale 内网直连 <code>/target/whip</code>（无音频、零公网中转）。<br>
+      Pocket 3 请选「网络摄像头（Webcam）」并关闭智能跟随；MBA 长时间挂机建议终端运行 <code>caffeinate -di</code>。
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video'), camSel=$('camSel'), resSel=$('resSel'), brSel=$('brSel');
+const codecSel=$('codecSel'), audioSel=$('audioSel'), btnToggle=$('btnToggle'), btnRefresh=$('btnRefresh');
+const statusPill=$('statusPill'), wakePill=$('wakePill'), overlayMsg=$('overlayMsg'), metaTag=$('metaTag');
+
+let stream=null, publisher=null, wakeLock=null, publishing=false, devicesReady=false;
+
+function setStatus(text, cls){
+  statusPill.textContent=text;
+  statusPill.className='pill'+(cls?(' '+cls):'');
+}
+
+function setOverlay(text){
+  if(text){ overlayMsg.textContent=text; overlayMsg.classList.remove('hidden'); }
+  else{ overlayMsg.classList.add('hidden'); }
+}
+
+function scoreCameraLabel(label){
+  const s=String(label||'').toLowerCase();
+  let sc=0;
+  if(/osmo|pocket|dji/.test(s)) sc+=120;
+  if(/back|rear|environment|后置/.test(s)) sc+=60;
+  if(/usb|uvc|cam link|capture/.test(s)) sc+=35;
+  if(/ultra\s*wide|超广角|telephoto|长焦/.test(s)) sc-=12;
+  if(/front|facetime|truedepth|前置/.test(s)) sc-=30;
+  if(/desk view|桌上视角|virtual|continuity|iphone/.test(s)) sc-=50;
+  return sc;
+}
+
+async function populateCodecs(){
+  codecSel.innerHTML='';
+  const offered=[];
+  try{
+    const pc=new RTCPeerConnection({});
+    pc.addTransceiver('video',{direction:'sendonly'});
+    const desc=await pc.createOffer();
+    const sdp=String(desc.sdp||'').toLowerCase();
+    pc.close();
+    for(const c of ['h264/90000','av1/90000','vp8/90000','vp9/90000','h265/90000']){
+      if(sdp.includes(c)) offered.push(c);
+    }
+  }catch(_){}
+  if(!offered.length) offered.push('h264/90000');
+  for(const c of offered){
+    const opt=document.createElement('option');
+    opt.value=c; opt.textContent=c.split('/')[0].toUpperCase();
+    codecSel.appendChild(opt);
+  }
+}
+
+async function listCameras(keepSelected){
+  const prev=keepSelected?camSel.value:'';
+  const devs=await navigator.mediaDevices.enumerateDevices();
+  const cams=devs.filter(d=>d.kind==='videoinput' && d.deviceId);
+  camSel.innerHTML='';
+  if(!cams.length){
+    const opt=document.createElement('option');
+    opt.value=''; opt.textContent='未检测到摄像头（请允许权限后点刷新）';
+    camSel.appendChild(opt);
+    return [];
+  }
+  cams.sort((a,b)=>scoreCameraLabel(b.label)-scoreCameraLabel(a.label));
+  for(const d of cams){
+    const opt=document.createElement('option');
+    opt.value=d.deviceId;
+    opt.textContent=d.label||('摄像头 '+d.deviceId.slice(0,6));
+    camSel.appendChild(opt);
+  }
+  if(prev && cams.some(d=>d.deviceId===prev)) camSel.value=prev;
+  else camSel.value=cams[0].deviceId;
+  devicesReady=true;
+  return cams;
+}
+
+async function requestWakeLock(){
+  if(!('wakeLock' in navigator)) return;
+  try{
+    wakeLock=await navigator.wakeLock.request('screen');
+    wakePill.style.display='';
+    wakeLock.addEventListener('release',()=>{ wakePill.style.display='none'; });
+  }catch(_){ wakePill.style.display='none'; }
+}
+
+async function releaseWakeLock(){
+  if(wakeLock){
+    try{ await wakeLock.release(); }catch(_){}
+    wakeLock=null;
+  }
+  wakePill.style.display='none';
+}
+
+function stopStreamTracks(){
+  if(stream){
+    for(const t of stream.getTracks()){ try{ t.stop(); }catch(_){} }
+    stream=null;
+  }
+  video.srcObject=null;
+}
+
+function parseRes(){
+  const [w,h,fps]=resSel.value.split('x').map(Number);
+  return {w:w||1280, h:h||720, fps:fps||30};
+}
+
+async function openCameraStream(deviceId){
+  stopStreamTracks();
+  const {w,h,fps}=parseRes();
+  const videoOpts={width:{ideal:w}, height:{ideal:h}, frameRate:{ideal:fps}};
+  if(deviceId){ videoOpts.deviceId={exact:deviceId}; }
+  else{ videoOpts.facingMode={ideal:'environment'}; }
+  const audioOpts=audioSel.value==='default'?{autoGainControl:false,echoCancellation:false,noiseSuppression:false}:false;
+  const s=await navigator.mediaDevices.getUserMedia({video:videoOpts, audio:audioOpts});
+  stream=s;
+  video.srcObject=s;
+  await video.play().catch(()=>{});
+  const vt=s.getVideoTracks()[0];
+  const st=vt&&vt.getSettings?vt.getSettings():{};
+  if(st.width && st.height){
+    metaTag.textContent=`${st.width}×${st.height} @ ${Math.round(st.frameRate||fps)}fps · ${codecSel.value.split('/')[0].toUpperCase()}`;
+  }
+  return s;
+}
+
+async function stopPublish(){
+  publishing=false;
+  if(publisher){
+    try{ publisher.close(); }catch(_){}
+    publisher=null;
+  }
+  await releaseWakeLock();
+  btnToggle.textContent='开始推流';
+  btnToggle.classList.remove('stop');
+  setControlsDisabled(false);
+  setStatus('待机','');
+  setOverlay('');
+}
+
+function setControlsDisabled(dis){
+  camSel.disabled=dis; resSel.disabled=dis; brSel.disabled=dis;
+  codecSel.disabled=dis; audioSel.disabled=dis; btnRefresh.disabled=dis;
+}
+
+async function startPublish(){
+  if(typeof window.MediaMTXWebRTCPublisher!=='function'){
+    setStatus('缺少脚本','err');
+    setOverlay('未能加载 /target/publisher.js，请确认 MediaMTX 运行正常');
+    return;
+  }
+  btnToggle.disabled=true;
+  setStatus('连接中','conn');
+  setOverlay('正在打开摄像头并建立内网直连...');
+  try{
+    if(!devicesReady){
+      // First get permission so browser reveals real labels (Osmo Pocket 3 / Back Camera)
+      const tmp=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+      for(const t of tmp.getTracks()) t.stop();
+      await listCameras(false);
+    }
+    const devId=camSel.value||'';
+    const s=await openCameraStream(devId);
+    publishing=true;
+    setControlsDisabled(true);
+    btnToggle.textContent='停止推流';
+    btnToggle.classList.add('stop');
+    await requestWakeLock();
+
+    const whipUrl=new URL('/target/whip', window.location.origin).href;
+    publisher=new window.MediaMTXWebRTCPublisher({
+      url: whipUrl,
+      stream: s,
+      videoCodec: codecSel.value||'h264/90000',
+      videoBitrate: brSel.value||'2500',
+      audioCodec: 'opus/48000',
+      audioBitrate: '32',
+      audioVoice: false,
+      onError: (err)=>{
+        if(!publishing) return;
+        setStatus('重连中','err');
+        setOverlay('连接波动，自动重连中：'+String(err||''));
+      },
+      onConnected: ()=>{
+        if(!publishing) return;
+        setStatus('推流中','live');
+        setOverlay('');
+      },
+    });
+  }catch(err){
+    await stopPublish();
+    setStatus('打开失败','err');
+    setOverlay('摄像头或推流启动失败：'+String(err.message||err));
+  }finally{
+    btnToggle.disabled=false;
+  }
+}
+
+btnToggle.onclick=()=>{ if(publishing) stopPublish(); else startPublish(); };
+
+btnRefresh.onclick=async()=>{
+  if(publishing) return;
+  try{
+    const tmp=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+    for(const t of tmp.getTracks()) t.stop();
+    await listCameras(false);
+    if(camSel.value){
+      await openCameraStream(camSel.value);
+      setOverlay('');
+    }
+  }catch(err){
+    setOverlay('无法获取摄像头权限：'+String(err.message||err));
+  }
+};
+
+camSel.onchange=async()=>{
+  if(publishing || !camSel.value) return;
+  try{ await openCameraStream(camSel.value); setOverlay(''); }catch(_){}
+};
+
+document.addEventListener('visibilitychange',()=>{
+  if(publishing && document.visibilityState==='visible') requestWakeLock();
+});
+window.addEventListener('beforeunload',()=>{
+  if(publisher){ try{ publisher.close(); }catch(_){} }
+  stopStreamTracks();
+});
+
+(async()=>{
+  await populateCodecs();
+  try{
+    const cams=await listCameras(false);
+    if(cams.length){
+      await openCameraStream(camSel.value);
+      setOverlay('');
+    }
+  }catch(_){}
+})();
+</script>
+</body>
+</html>
