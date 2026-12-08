@@ -475,6 +475,32 @@ def _refine_b1_circle_radial(
     }
 
 
+def _match_template_safe(
+    roi_n: np.ndarray,
+    tmpl: np.ndarray,
+    *,
+    integ: tuple[np.ndarray, np.ndarray, int, int] | None = None,
+) -> tuple[float, int, int]:
+    """TM_CCOEFF_NORMED with float64 integral-image variance guard (blocks OpenCV DFT 0/0 spikes on flat patches)."""
+    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
+    th, tw = tmpl.shape[:2]
+    ch, cw = corr.shape[:2]
+    if integ is not None:
+        s1_full, s2_full, oy0, ox0 = integ
+        s1 = s1_full[oy0 : oy0 + roi_n.shape[0] + 1, ox0 : ox0 + roi_n.shape[1] + 1]
+        s2 = s2_full[oy0 : oy0 + roi_n.shape[0] + 1, ox0 : ox0 + roi_n.shape[1] + 1]
+    else:
+        s1, s2 = cv2.integral2(roi_n.astype(np.float64))
+    area = float(th * tw)
+    sum1 = s1[th : th + ch, tw : tw + cw] - s1[:ch, tw : tw + cw] - s1[th : th + ch, :cw] + s1[:ch, :cw]
+    sum2 = s2[th : th + ch, tw : tw + cw] - s2[:ch, tw : tw + cw] - s2[th : th + ch, :cw] + s2[:ch, :cw]
+    var_p = (sum2 / area) - (sum1 / area) ** 2
+    if np.any(var_p <= 1e-4):
+        corr = np.where(var_p > 1e-4, corr, 0.0)
+    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+    return float(sc), int(ix), int(iy)
+
+
 def detect_board1_circle(
     center_view: np.ndarray,
     r_min: float = 14.0,
@@ -525,8 +551,7 @@ def detect_board1_circle(
                     roi_n = norm[ly0:ly1, lx0:lx1]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl)
                     if sc > h_best[0]:
                         h_best = (float(sc), float(ly0 + iy + sz), float(lx0 + ix + sz), float(r_try))
             else:
@@ -543,8 +568,7 @@ def detect_board1_circle(
                     roi_n = norm2_h[ly0:ly1, lx0:lx1]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl)
                     if sc > h_best[0]:
                         h_best = (float(sc), float((ly0 + iy + sz) * 2.0), float((lx0 + ix + sz) * 2.0), float(r_try))
             if h_best[0] >= 0.65 and (y0 <= h_best[1] <= y1) and (x0 <= h_best[2] <= x1):
@@ -563,10 +587,12 @@ def detect_board1_circle(
     if use_pyr:
         # Coarse-to-fine pyramid (~12x faster than full-res 20-scale brute-force with identical sub-pixel refinement)
         norm2 = cv2.resize(norm, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+        s1_2, s2_2 = cv2.integral2(norm2.astype(np.float64))
         h2, w2 = norm2.shape
         y0_2, y1_2 = y0 // 2, y1 // 2
         x0_2, x1_2 = x0 // 2, x1 // 2
-        coarse_cands: list[tuple[float, float, float, float]] = []
+        coarse_cands_t1: list[tuple[float, float, float, float]] = []
+        coarse_cands_t2: list[tuple[float, float, float, float]] = []
 
         # Tier 1 on 2x downsampled image (r in [r_min, min(r_max, 46)] -> r2 in [6, 23])
         r_split = min(r_max, 46.0)
@@ -576,19 +602,21 @@ def detect_board1_circle(
                 tmpl, sz = _make_b1_template(float(rad) * 0.5)
                 if 2 * sz + 1 >= min(y1_2 - y0_2, x1_2 - x0_2) - 2:
                     continue
-                roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
+                ry_a, ry_b = max(0, y0_2 - sz), min(h2, y1_2 + sz)
+                rx_a, rx_b = max(0, x0_2 - sz), min(w2, x1_2 + sz)
+                roi_n = norm2[ry_a:ry_b, rx_a:rx_b]
                 if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                     continue
-                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
-                oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
-                ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
-                coarse_cands.append((float(sc), float(oy), float(ox), float(rad)))
+                sc, ix, iy = _match_template_safe(roi_n, tmpl, integ=(s1_2, s2_2, ry_a, rx_a))
+                oy = (ry_a + iy + sz) * 2.0
+                ox = (rx_a + ix + sz) * 2.0
+                coarse_cands_t1.append((float(sc), float(oy), float(ox), float(rad)))
 
         # Tier 2 on 4x downsampled image when large enough (r in [42, r_max]), else 2x
         if r_max > 42.0:
             if min(h, w) >= 400:
                 norm4 = cv2.resize(norm2, (w2 // 2, h2 // 2), interpolation=cv2.INTER_AREA)
+                s1_4, s2_4 = cv2.integral2(norm4.astype(np.float64))
                 h4, w4 = norm4.shape
                 y0_4, y1_4 = y0 // 4, y1 // 4
                 x0_4, x1_4 = x0 // 4, x1 // 4
@@ -597,37 +625,44 @@ def detect_board1_circle(
                     tmpl, sz = _make_b1_template(float(rad4))
                     if 2 * sz + 1 >= min(h4, w4) - 4:
                         continue
-                    roi_n = norm4[max(0, y0_4 - sz) : min(h4, y1_4 + sz), max(0, x0_4 - sz) : min(w4, x1_4 + sz)]
+                    ry_a, ry_b = max(0, y0_4 - sz), min(h4, y1_4 + sz)
+                    rx_a, rx_b = max(0, x0_4 - sz), min(w4, x1_4 + sz)
+                    roi_n = norm4[ry_a:ry_b, rx_a:rx_b]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
-                    oy = (max(0, y0_4 - sz) + iy + sz) * 4.0
-                    ox = (max(0, x0_4 - sz) + ix + sz) * 4.0
-                    coarse_cands.append((float(sc), float(oy), float(ox), float(rad4 * 4.0)))
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl, integ=(s1_4, s2_4, ry_a, rx_a))
+                    oy = (ry_a + iy + sz) * 4.0
+                    ox = (rx_a + ix + sz) * 4.0
+                    coarse_cands_t2.append((float(sc), float(oy), float(ox), float(rad4 * 4.0)))
             else:
                 rads_near = np.geomspace(max(r_min, 42.0) * 0.5, r_max * 0.5, 16)
                 for rad2 in rads_near:
                     tmpl, sz = _make_b1_template(float(rad2))
                     if 2 * sz + 1 >= min(h2, w2) - 4:
                         continue
-                    roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
+                    ry_a, ry_b = max(0, y0_2 - sz), min(h2, y1_2 + sz)
+                    rx_a, rx_b = max(0, x0_2 - sz), min(w2, x1_2 + sz)
+                    roi_n = norm2[ry_a:ry_b, rx_a:rx_b]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
-                    oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
-                    ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
-                    coarse_cands.append((float(sc), float(oy), float(ox), float(rad2 * 2.0)))
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl, integ=(s1_2, s2_2, ry_a, rx_a))
+                    oy = (ry_a + iy + sz) * 2.0
+                    ox = (rx_a + ix + sz) * 2.0
+                    coarse_cands_t2.append((float(sc), float(oy), float(ox), float(rad2 * 2.0)))
 
-        # Local full-res (or 2x for r>46) peak verification around top-3 distinct coarse peaks (~2 ms)
-        coarse_cands.sort(key=lambda t: -t[0])
-        peaks: list[tuple[float, float, float, float]] = []
-        for cand in coarse_cands:
-            if all(abs(cand[1] - p[1]) > 14.0 or abs(cand[2] - p[2]) > 14.0 or abs(cand[3] - p[3]) > 0.25 * p[3] for p in peaks):
-                peaks.append(cand)
-            if len(peaks) >= 3:
-                break
+        # Keep top-2 distinct coarse peaks from Tier 1 AND top-2 from Tier 2 so small background features
+        # can never crowd out a large near-range (25-35 m, r=65-100 px) Board 1 target!
+        def _top_distinct(cands: list[tuple[float, float, float, float]], k_max: int) -> list[tuple[float, float, float, float]]:
+            cands.sort(key=lambda t: -t[0])
+            out_p: list[tuple[float, float, float, float]] = []
+            for cand in cands:
+                if all(abs(cand[1] - p[1]) > 14.0 or abs(cand[2] - p[2]) > 14.0 or abs(cand[3] - p[3]) > 0.25 * p[3] for p in out_p):
+                    out_p.append(cand)
+                if len(out_p) >= k_max:
+                    break
+            return out_p
+
+        peaks: list[tuple[float, float, float, float]] = _top_distinct(coarse_cands_t1, 2) + _top_distinct(coarse_cands_t2, 2)
         for _, cy_c, cx_c, rad_c in peaks:
             if rad_c <= 48.0:
                 win = 10
@@ -641,8 +676,7 @@ def detect_board1_circle(
                     roi_n = norm[ly0:ly1, lx0:lx1]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl)
                     if sc > best[0]:
                         best = (float(sc), float(ly0 + iy + sz), float(lx0 + ix + sz), float(r_try))
             else:
@@ -657,8 +691,7 @@ def detect_board1_circle(
                     roi_n = norm2[ly0:ly1, lx0:lx1]
                     if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                         continue
-                    corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                    _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                    sc, ix, iy = _match_template_safe(roi_n, tmpl)
                     if sc > best[0]:
                         best = (float(sc), float((ly0 + iy + sz) * 2.0), float((lx0 + ix + sz) * 2.0), float(r_try))
     else:
@@ -673,8 +706,7 @@ def detect_board1_circle(
                 roi_n = norm[max(0, y0 - sz) : min(h, y1 + sz), max(0, x0 - sz) : min(w, x1 + sz)]
                 if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                     continue
-                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                sc, ix, iy = _match_template_safe(roi_n, tmpl)
                 if sc > best[0]:
                     oy = max(0, y0 - sz) + iy + sz
                     ox = max(0, x0 - sz) + ix + sz
@@ -693,8 +725,7 @@ def detect_board1_circle(
                 roi_n = norm2[max(0, y0_2 - sz) : min(h2, y1_2 + sz), max(0, x0_2 - sz) : min(w2, x1_2 + sz)]
                 if roi_n.shape[0] <= tmpl.shape[0] or roi_n.shape[1] <= tmpl.shape[1]:
                     continue
-                corr = cv2.matchTemplate(roi_n, tmpl, cv2.TM_CCOEFF_NORMED)
-                _, sc, _, (ix, iy) = cv2.minMaxLoc(corr)
+                sc, ix, iy = _match_template_safe(roi_n, tmpl)
                 if sc > best[0]:
                     oy = (max(0, y0_2 - sz) + iy + sz) * 2.0
                     ox = (max(0, x0_2 - sz) + ix + sz) * 2.0
@@ -2502,27 +2533,55 @@ def extract_b1_lidar_apd2(
                 continue
 
             # Connected coplanar horizontal width check (rejects 2.2-2.5 m doorway walls and 117 m corridor backwall).
-            # Include both extrapolated plane tolerance (<=0.09 m) AND constant-z tolerance (<=0.12 m) so a noisy
-            # local dz/dx slope over a 0.6 m patch at 117 m cannot clip a flat 2.3 m backwall down below 1.72 m.
-            m_lat = (
+            # 1) Primary coplanar check uses tight +-0.075 m tolerance to the fitted plane so a freestanding 30 m board
+            #    next to a side surface 9-11 cm deeper is never merged into a wide wall.
+            # 2) Separate depth-step-guarded flat-wall check catches flat far corridor backwalls (~117 m) whose noisy
+            #    local dz/dx slope over a 0.6 m patch would otherwise extrapolate >7.5 cm away from the true wall,
+            #    while stopping immediately at any >=4.5 cm adjacent-bin depth step or >=6.0 cm departure from z_plane.
+            m_lat_band = (
                 m_apd2
                 & (np.abs(x - xm) <= 2.20)
                 & (y >= y_top_true + 0.08)
                 & (y <= min(y_top_true + 1.05, y_lim[1]))
-                & ((np.abs(z - z_pred_all) <= 0.09) | (np.abs(z - z_plane) <= 0.12))
             )
+            xe = np.arange(xm - 2.20, xm + 2.21, 0.20)
+            lat_tol = 0.055 if z_plane < 60.0 else 0.075
+            res_step_tol = 0.022 if z_plane < 60.0 else 0.045
+            m_lat = m_lat_band & (np.abs(z - z_pred_all) <= lat_tol)
             x_lat = x[m_lat]
             if x_lat.size >= 12:
-                xe = np.arange(xm - 2.20, xm + 2.21, 0.20)
-                xh_l, _ = np.histogram(x_lat, bins=xe)
-                ci_x = int(np.clip(np.searchsorted(xe, xm, side="right") - 1, 0, len(xh_l) - 1))
-                pk_x = int(xh_l[max(0, ci_x - 2) : min(len(xh_l), ci_x + 3)].max())
+                r_lat = z[m_lat] - z_pred_all[m_lat]
+                n_xb = len(xe) - 1
+                bi_l = np.clip(np.searchsorted(xe, x_lat, side="right") - 1, 0, n_xb - 1)
+                xh_l = np.bincount(bi_l, minlength=n_xb)
+                ci_x = int(np.clip(np.searchsorted(xe, xm, side="right") - 1, 0, n_xb - 1))
+                pk_x = int(xh_l[max(0, ci_x - 2) : min(n_xb, ci_x + 3)].max())
                 thr_x = max(1, int(0.10 * pk_x))
+                r_bin_med = np.full(n_xb, np.nan, dtype=np.float64)
+                for bi in range(n_xb):
+                    if xh_l[bi] >= thr_x:
+                        r_bin_med[bi] = float(np.median(r_lat[bi_l == bi]))
                 li = ci_x
-                while li > 0 and xh_l[li - 1] >= thr_x:
+                while (
+                    li > 0
+                    and xh_l[li - 1] >= thr_x
+                    and (
+                        (not math.isfinite(float(r_bin_med[li])))
+                        or (not math.isfinite(float(r_bin_med[li - 1])))
+                        or abs(float(r_bin_med[li - 1]) - float(r_bin_med[li])) <= res_step_tol
+                    )
+                ):
                     li -= 1
                 ri = ci_x
-                while ri + 1 < len(xh_l) and xh_l[ri + 1] >= thr_x:
+                while (
+                    ri + 1 < n_xb
+                    and xh_l[ri + 1] >= thr_x
+                    and (
+                        (not math.isfinite(float(r_bin_med[ri])))
+                        or (not math.isfinite(float(r_bin_med[ri + 1])))
+                        or abs(float(r_bin_med[ri + 1]) - float(r_bin_med[ri])) <= res_step_tol
+                    )
+                ):
                     ri += 1
                 m_conn = (x_lat >= xe[li]) & (x_lat <= xe[ri + 1])
                 x_wall_w = float(np.percentile(x_lat[m_conn], 98) - np.percentile(x_lat[m_conn], 2)) if int(m_conn.sum()) >= 10 else x_ext
@@ -2531,6 +2590,47 @@ def extract_b1_lidar_apd2(
             if x_wall_w > 1.72:
                 last_reject = f"wide_wall(z={z_plane:.2f}m,w={x_wall_w:.2f}m)"
                 continue
+
+            # Independent depth-step-guarded flat-wall check (rejects flat 2.3 m backwall without merging >=9 cm steps)
+            m_lat_flat = m_lat_band & (np.abs(z - z_plane) <= 0.12)
+            x_flat = x[m_lat_flat]
+            z_flat = z[m_lat_flat]
+            if x_flat.size >= 12:
+                n_xb = len(xe) - 1
+                b_idx = np.clip(np.searchsorted(xe, x_flat, side="right") - 1, 0, n_xb - 1)
+                xh_f = np.bincount(b_idx, minlength=n_xb)
+                ci_f = int(np.clip(np.searchsorted(xe, xm, side="right") - 1, 0, n_xb - 1))
+                pk_f = int(xh_f[max(0, ci_f - 2) : min(n_xb, ci_f + 3)].max())
+                thr_f = max(2, int(0.10 * pk_f))
+                z_bin_med = np.full(n_xb, np.nan, dtype=np.float64)
+                for bi in range(n_xb):
+                    if xh_f[bi] >= thr_f:
+                        z_bin_med[bi] = float(np.median(z_flat[b_idx == bi]))
+                z_ref_c = z_bin_med[ci_f] if math.isfinite(float(z_bin_med[ci_f])) else z_plane
+                li_f = ci_f
+                while (
+                    li_f > 0
+                    and xh_f[li_f - 1] >= thr_f
+                    and math.isfinite(float(z_bin_med[li_f - 1]))
+                    and abs(float(z_bin_med[li_f - 1]) - float(z_bin_med[li_f])) <= 0.045
+                    and abs(float(z_bin_med[li_f - 1]) - float(z_ref_c)) <= 0.060
+                ):
+                    li_f -= 1
+                ri_f = ci_f
+                while (
+                    ri_f + 1 < n_xb
+                    and xh_f[ri_f + 1] >= thr_f
+                    and math.isfinite(float(z_bin_med[ri_f + 1]))
+                    and abs(float(z_bin_med[ri_f + 1]) - float(z_bin_med[ri_f])) <= 0.045
+                    and abs(float(z_bin_med[ri_f + 1]) - float(z_ref_c)) <= 0.060
+                ):
+                    ri_f += 1
+                m_conn_f = (x_flat >= xe[li_f]) & (x_flat <= xe[ri_f + 1])
+                x_flat_w = float(np.percentile(x_flat[m_conn_f], 98) - np.percentile(x_flat[m_conn_f], 2)) if int(m_conn_f.sum()) >= 10 else x_ext
+                if x_flat_w > 1.72:
+                    last_reject = f"wide_flat_wall(z={z_plane:.2f}m,w={x_flat_w:.2f}m)"
+                    continue
+                x_wall_w = max(x_wall_w, x_flat_w)
 
             # Upper-coplanar mirror-reflection check: a glossy floor specular reflection sits below a real
             # (possibly sparse) board at the same depth with a clear gap between them (>0.45 m above y_top_true).

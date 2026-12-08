@@ -1026,8 +1026,8 @@ class UnifiedDemoApp:
         sp = st_dir / "shot_overlay.jpg"
         return sp.read_bytes() if sp.is_file() else None
 
-    def capture_white_shared(self, n_frames: int = 5) -> dict[str, Any]:
-        res = self.ranging.capture_white_field(n_frames=n_frames)
+    def capture_white_shared(self, n_frames: int = 5, *, allow_overwrite: bool = False) -> dict[str, Any]:
+        res = self.ranging.capture_white_field(n_frames=n_frames, allow_overwrite=allow_overwrite)
         if res.get("ok"):
             self._sync_shared_optics()
             self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, self.ranging.dark_f32)
@@ -1389,9 +1389,16 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 500);
 
-async function post(url, body){
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-  return await r.json();
+async function post(url, body, timeoutMs){
+  const ms=Number.isFinite(timeoutMs)?timeoutMs:(url.includes('/capture')?120000:25000);
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const tid=ctrl?setTimeout(()=>ctrl.abort(), ms):null;
+  try{
+    const opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})};
+    if(ctrl) opts.signal=ctrl.signal;
+    const r=await fetch(url, opts);
+    return await r.json();
+  }finally{if(tid!==null) clearTimeout(tid);}
 }
 
 function setTab(tab){
@@ -1755,7 +1762,8 @@ function render(){
     }
     adots.innerHTML=dHtml; adots.classList.remove('hidden');
     const seVals=Object.values(aj.se_mpx||{}).filter(v=>Number.isFinite(v));
-    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)}/${tse} mpx`:`${cs}/${tot} 组`;
+    const cntFallback=(aj.adaptive && cs>=tot)?`已攒 ${cs} 组`:`${cs}/${tot} 组`;
+    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)}/${tse} mpx`:cntFallback;
     const sk=Number(aj.skipped_blocks)||0;
     $('anchorDetail').textContent=sk>0?`${seStr} · 跳过 ${sk}`:seStr;
   }else if(aj.state==='failed'){
@@ -2186,9 +2194,19 @@ def create_http_server(
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_capture_white(h, body: dict[str, Any]) -> None:
-        n_f = int(body.get("n_frames", 5))
-        res = app.capture_white_shared(n_frames=n_f)
-        send_json(h, res, code=200 if res.get("ok") else 409)
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
+        try:
+            n_f = b1v.parse_strict_int(body, "n_frames", 5)
+            if not 1 <= n_f <= 20:
+                raise ValueError("n_frames must be in [1, 20]")
+            allow_ow = b1v.parse_strict_bool(body, "allow_overwrite", False)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.capture_white_shared(n_frames=n_f, allow_overwrite=allow_ow)
+        send_json(h, res, code=200 if res.get("ok") else int(res.get("http_status", 409)))
 
     srv = create_viewer_server(
         host,

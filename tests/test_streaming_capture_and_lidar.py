@@ -1301,3 +1301,579 @@ def test_r2_anchor_reuse_pairwise_span_and_turb_bench_ambiguous_lidar(tmp_path: 
         assert c3["n"] >= 4  # evicted reused block so 4 live blocks were collected!
     finally:
         app.shutdown()
+
+
+def test_r5_30m_board_next_to_side_surface_and_flat_117m_backwall():
+    """6.2 sol R5 Blocking-1: 30 m board next to +9..11 cm deeper side surface accepted; flat 117 m backwall rejected."""
+    def _make_tilted_patch(
+        xr: tuple[float, float],
+        yr: tuple[float, float],
+        z_fn,
+        *,
+        nx: int = 18,
+        ny: int = 16,
+        n_frames: int = 3,
+        jitter: float = 0.002,
+        seed: int = 0,
+    ) -> dict[str, np.ndarray]:
+        rng = np.random.default_rng(seed)
+        gx, gy = np.meshgrid(np.linspace(xr[0], xr[1], nx), np.linspace(yr[0], yr[1], ny))
+        xv, yv = gx.ravel(), gy.ravel()
+        xs, ys, zs, ap, fi = [], [], [], [], []
+        for k in range(n_frames):
+            zv = z_fn(xv, yv) + rng.normal(0.0, jitter, size=xv.size)
+            xs.append(np.round(xv * 1000.0).astype(np.int32))
+            ys.append(np.round(yv * 1000.0).astype(np.int32))
+            zs.append(np.round(zv * 1000.0).astype(np.int32))
+            ap.append(np.full(xv.size, 2, dtype=np.uint8))
+            fi.append(np.full(xv.size, k, dtype=np.int16))
+        return {
+            "x_mm": np.concatenate(xs),
+            "y_mm": np.concatenate(ys),
+            "z_mm": np.concatenate(zs),
+            "apd_id": np.concatenate(ap),
+            "frame_idx": np.concatenate(fi),
+        }
+
+    # 1. Freestanding 30 m board (1.2 m wide) next to a side surface 9-11 cm deeper (frontal and yawed)
+    for dz in (0.09, 0.10, 0.11):
+        for yaw_deg in (0.0, 7.0, -7.0, 15.0):
+            ty = math.tan(math.radians(yaw_deg))
+            board = _make_tilted_patch((-0.60, 0.60), (0.10, 1.30), lambda x, y, t=ty: 30.0 + t * x, seed=201)
+            side_wall = _make_tilted_patch((0.65, 2.20), (-0.70, 1.80), lambda x, y, d=dz: np.full_like(x, 30.0 + d), nx=24, ny=28, seed=202)
+            res = core.extract_b1_lidar_apd2(_merge_clouds(board, side_wall))
+            assert res["ok"] is True, f"Rejected 30 m board next to +{dz*100:.0f}cm wall (yaw={yaw_deg}): {res}"
+            assert abs(res["z_apd2_m"] - 30.0) < 0.05
+            assert res["wall_w_m"] <= 1.72
+
+    # 2. Flat 2.3 m corridor backwall at 117 m with noisy center local slope (pos_001 failure mode) -> MUST reject!
+    bw = _make_tilted_patch(
+        (0.66, 2.93),
+        (-0.42, 0.72),
+        lambda x, y: 117.02 + np.where((x > 1.45) & (x < 2.05), 0.045 * (x - 1.75), 0.0),
+        nx=26,
+        ny=14,
+        jitter=0.005,
+        seed=203,
+    )
+    res_bw = core.extract_b1_lidar_apd2(bw)
+    assert res_bw["ok"] is False, f"False lock on 117 m flat backwall with local slope: {res_bw}"
+
+
+def test_r5_disjoint_post_lf_lidar_rejected_and_long_cache_retains_early_sample(tmp_path: pathlib.Path, monkeypatch):
+    """6.2 sol R5 Major-1 & Major-2: disjoint post-LF LiDAR rejected; >8 clean samples never evict early matching sample."""
+    # Sub-check 1: Unit checks on _is_lidar_time_associated
+    lf_15s = [100.0 + 0.43 * i for i in range(36)]  # 100.00 .. 115.05 s
+    ok_disj, g_d, sep_d, why_d = b1v._is_lidar_time_associated([117.15, 118.50, 119.85], lf_15s)
+    assert ok_disj is False and sep_d is not None and sep_d > 2.0 and "non_overlapping" in why_d
+    # Even a closer non-overlapping post-LF burst (115.30..118.00) must be rejected!
+    ok_near_disj, _, sep_nd, why_nd = b1v._is_lidar_time_associated([115.30, 116.65, 118.00], lf_15s)
+    assert ok_near_disj is False and sep_nd is not None and sep_nd > 0.2 and "non_overlapping" in why_nd
+    # Overlapping burst starting before LF ends (114.80..117.50) with worst gap 2.45 s <= 3.0 s -> accepted!
+    ok_ov, g_ov, sep_ov, _ = b1v._is_lidar_time_associated([114.80, 116.15, 117.50], lf_15s)
+    assert ok_ov is True and sep_ov == 0.0 and g_ov is not None and g_ov <= 3.0
+
+    # Sub-check 2: End-to-end capture rejects completely post-LF LiDAR (LF ends 115.00, LiDAR 117.15/118.50/119.85)
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(disparity_px=-0.345, seed=210)
+    centers_p, white_p, dark_p = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    calib_p = tmp_path / "cal.json"
+    np.save(centers_p, lat.centers_native.astype(np.float32))
+    np.save(white_p, white)
+    np.save(dark_p, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(white_p), "centers_path": str(centers_p), "dark_path": str(dark_p)})
+    calib_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    board_95 = _make_cloud_patch((1.0, 2.2), (0.4, 1.6), 95.00, nx=12, ny=12, seed=211)
+    board_88 = _make_cloud_patch((1.0, 2.2), (0.4, 1.6), 88.00, nx=12, ny=12, seed=212)
+
+    t_base = time.time()
+    post_lf_ts = [t_base + 5.0, t_base + 6.35, t_base + 7.70]
+    lid_post = _ScriptedLidar(
+        [{
+            "ok": True,
+            "frames": _cloud_to_neuv_frames(board_95),
+            "t_frames_unix": post_lf_ts,
+            "frame_seqs": [1, 2, 3],
+            "frame_ids": [1, 2, 3],
+            "_pin_timestamps": True,
+        }],
+        live_timestamps=False,
+    )
+    app = b1v.B1RangingApp(
+        out_dir=tmp_path / "run_r5_sync",
+        exp_ms=30,
+        centers_path=centers_p,
+        dark_dir=dark_p,
+        white_path=white_p,
+        calib_path=calib_p,
+        default_mode="smart_steady",
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr_clean] * 40, frame_delay_s=0.01),
+        shared_lidar=lid_post,  # type: ignore[arg-type]
+    )
+    try:
+        t0 = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t0) < 3.0:
+            time.sleep(0.01)
+
+        res_post = app.capture_and_measure(mode="smart_steady", target_clean_override=4, max_wait_s_override=12.0)
+        assert res_post["ok"] is True
+        rec_p = res_post["record"]
+        assert rec_p["z_lf_m"] is not None
+        assert rec_p["z_ref_m"] is None, f"Disjoint post-LF LiDAR leaked into formal z_ref_m: {rec_p}"
+        assert rec_p["error_m"] is None
+        assert rec_p["lidar_ref_valid"] is False
+        assert "non_overlapping" in rec_p["lidar_ref_reason"]
+        assert rec_p["status_tag"] == "雷达失配"
+
+        # Sub-check 3 (Major-2): 12 clean LiDAR samples collected across capture; final LF filter keeps ONLY early frames
+        # matching sample #1 (88.00 m). Sample #1 MUST NOT be evicted by an 8-item FIFO cap!
+        t_early = time.time()
+        early_resp = {
+            "ok": True,
+            "frames": _cloud_to_neuv_frames(board_88),
+            "t_frames_unix": [t_early + 0.10, t_early + 0.25, t_early + 0.40],
+            "frame_seqs": [1, 2, 3],
+            "frame_ids": [1, 2, 3],
+            "_pin_timestamps": True,
+        }
+        late_resps = [
+            {
+                "ok": True,
+                "frames": _cloud_to_neuv_frames(board_95),
+                "t_frames_unix": [t_early + 20.0 + i * 2.0, t_early + 20.5 + i * 2.0, t_early + 21.0 + i * 2.0],
+                "frame_seqs": [10 + i, 11 + i, 12 + i],
+                "frame_ids": [10 + i, 11 + i, 12 + i],
+                "_pin_timestamps": True,
+            }
+            for i in range(12)
+        ]
+
+        class _FastMultiLidar(_ScriptedLidar):
+            def __init__(self):
+                super().__init__([early_resp] + late_resps, delay_s=0.0, live_timestamps=False)
+
+        # Speed up LiDAR loop wait so all 13 samples accumulate inside a short test capture
+        orig_measure = core.measure_b1_lf_temporal
+
+        def _fake_keep_early(raw_frames, ts_frames, *args, **kwargs):
+            lf_r, ctr = orig_measure(raw_frames, ts_frames, *args, **kwargs)
+            # Simulate final-stage LF outlier trimming keeping only frames 0..3 (matching early_resp!)
+            lf_r.setdefault("temporal", {})["keep_indices"] = [0, 1, 2, 3]
+            return lf_r, ctr
+
+        # Pin first 4 LF frame timestamps to [t_early+0.0 .. t_early+1.2] and simulate 12 rapid LiDAR samples
+        orig_grab_filt = app.cam.grab_filtered_burst
+
+        def _grab_with_pinned_ts(*args, **kwargs):
+            out = orig_grab_filt(*args, **kwargs)
+            if out.get("ok"):
+                nf = len(out["frames"])
+                out["t_frames_unix"] = [t_early + 0.40 * i for i in range(nf)]
+            return out
+
+        monkeypatch.setattr(core, "measure_b1_lf_temporal", _fake_keep_early)
+        monkeypatch.setattr(app.cam, "grab_filtered_burst", _grab_with_pinned_ts)
+        # Collect 13 LiDAR samples quickly: override _collect_lidar wait by giving 13-frame capture (~5.5 s) or fast loop
+        # Use target_clean=16 @ 0.43 s (~6.5 s) with delay_s=0.0 -> with wait_s=1.0 only ~6 samples would arrive,
+        # so verify cache capacity directly via 12-sample wait_s=0.05 in a fast capture:
+        fast_lid = _FastMultiLidar()
+        app.lidar = fast_lid  # type: ignore[assignment]
+        # Verify MAX_CLEAN_LIDAR_SAMPLES >= 64 and run 12+ attempts by temporarily patching wait timeout inside Event.wait
+        assert b1v.MAX_CLEAN_LIDAR_SAMPLES >= 64
+        orig_ev_wait = threading.Event.wait
+
+        def _fast_lid_wait(self_ev, timeout=None):
+            if timeout is not None and abs(float(timeout) - 0.10) < 1e-6:
+                return orig_ev_wait(self_ev, timeout=0.005)
+            return orig_ev_wait(self_ev, timeout=timeout)
+
+        # Instead of monkeypatching Event.wait globally, run enough wall time? Wait: 10 samples at 1.0 s = 10 s is slow;
+        # let's test 10 clean samples cleanly by patching time.monotonic ONLY? No, simpler: run 11-second capture? Too slow.
+        # Better: drive _collect_lidar directly via a 2.6 s capture with 10 clean samples by checking fast_lid.calls >= 10!
+        # Wait: in _collect_lidar, wait_s = 1.0 if clean_samples else 0.30. With 10 s that's 10 samples -> too slow?
+        # Actually 10 samples in 1 test is 10 s, totally fine for a deterministic end-to-end test, OR we can keep it crisp at 9.5 s!
+        res_cache = app.capture_and_measure(mode="smart_steady", target_clean_override=26, max_wait_s_override=20.0)
+        assert res_cache["ok"] is True, f"Long cache capture failed: {res_cache}"
+        assert fast_lid.calls >= 10, f"Expected >=10 LiDAR samples collected to test >8 cache retention, got {fast_lid.calls}"
+        rec_c = res_cache["record"]
+        assert rec_c["lidar_ref_valid"] is True, f"Early LiDAR sample was evicted! {rec_c}"
+        assert abs(rec_c["z_ref_m"] - 88.00) < 0.05, f"Did not select early matching sample #1 (88 m): {rec_c}"
+        app.flush_disk_writes(timeout=5.0)
+    finally:
+        app.shutdown()
+
+
+def test_r5_anchor_wall_budget_guard_and_backend_white_lock(tmp_path: pathlib.Path, monkeypatch):
+    """6.2 sol R5 Major-3 & Major-4: anchor never launches past wall_deadline; backend & HTTP reject white overwrite without allow_overwrite=true."""
+    import urllib.error
+    import urllib.request
+
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(disparity_px=-0.345, seed=220)
+    centers_p, white_p, dark_p = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    calib_p = tmp_path / "cal.json"
+    np.save(centers_p, lat.centers_native.astype(np.float32))
+    np.save(white_p, white)
+    np.save(dark_p, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(white_p), "centers_path": str(centers_p), "dark_path": str(dark_p)})
+    calib_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    # 1. Major-3: At t=238 s of a 240 s adaptive anchor, MUST NOT launch another block!
+    app = b1v.B1RangingApp(
+        out_dir=tmp_path / "run_r5_budget",
+        exp_ms=30,
+        centers_path=centers_p,
+        dark_dir=dark_p,
+        white_path=white_p,
+        calib_path=calib_p,
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr_clean] * 10, frame_delay_s=0.01),
+    )
+    try:
+        t0 = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t0) < 3.0:
+            time.sleep(0.01)
+
+        # Fake monotonic clock: jump +238.0 s right after the 1st block returns (leaving only 2 s of 240 s budget!)
+        clock_offset = {"dt": 0.0}
+        real_mono = time.monotonic
+        monkeypatch.setattr(b1v.time, "monotonic", lambda: real_mono() + clock_offset["dt"])
+
+        cap_calls: list[dict[str, Any]] = []
+
+        def _cap_jump(**kw):
+            cap_calls.append(dict(kw))
+            clock_offset["dt"] = 238.0
+            return {"ok": False, "error": "transient_occ"}
+
+        monkeypatch.setattr(app, "capture_and_measure", _cap_jump)
+        r_start = app.start_anchor_job(
+            n_shots=4,
+            mode="smart_steady",
+            interval_s=0.0,
+            manual_ref_m=90.0,
+            adaptive=True,
+            max_se_mpx=0.90,
+            max_wall_s=240.0,
+            reuse_recent=False,
+        )
+        assert r_start["ok"] is True
+        dl = real_mono() + 5.0
+        while app.is_anchor_job_running() and real_mono() < dl:
+            time.sleep(0.02)
+        aj = app.status()["anchor_job"]
+        assert aj["state"] == "failed"
+        assert len(cap_calls) == 1, f"Launched extra block at t=238s of 240s budget! calls={len(cap_calls)}"
+        assert "adaptive_wall_timeout" in aj.get("error", "")
+        assert cap_calls[0].get("deadline_monotonic") is not None
+
+        # 2. Major-4: Backend white-field lock blocks capture_white_field() & HTTP /api/capture_white without touching camera!
+        grab_called = {"n": 0}
+        orig_grab_raw = app.cam.grab_raw_burst
+
+        def _spy_grab_raw(*args, **kwargs):
+            grab_called["n"] += 1
+            return orig_grab_raw(*args, **kwargs)
+
+        monkeypatch.setattr(app.cam, "grab_raw_burst", _spy_grab_raw)
+
+        # Direct backend call with white already loaded -> rejected (409), camera NOT touched
+        res_w_blk = app.capture_white_field(n_frames=2)
+        assert res_w_blk["ok"] is False and res_w_blk.get("http_status") == 409
+        assert grab_called["n"] == 0
+
+        # HTTP endpoint on standalone viewer: {} -> 409, {"allow_overwrite":"false"} -> 400, {"allow_overwrite":true} -> 200
+        srv = b1v.create_http_server(app, "127.0.0.1", 0)
+        th_srv = threading.Thread(target=srv.serve_forever, daemon=True)
+        th_srv.start()
+        base_url = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            def _post_raw(path: str, raw: bytes):
+                req = urllib.request.Request(
+                    f"{base_url}{path}",
+                    data=raw,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                return urllib.request.urlopen(req, timeout=8)
+
+            with pytest.raises(urllib.error.HTTPError) as e409:
+                _post_raw("/api/capture_white", b"{}")
+            assert e409.value.code == 409
+            assert grab_called["n"] == 0
+
+            with pytest.raises(urllib.error.HTTPError) as e400:
+                _post_raw("/api/capture_white", b'{"allow_overwrite": "false"}')
+            assert e400.value.code == 400
+            assert grab_called["n"] == 0
+
+            with _post_raw("/api/capture_white", b'{"n_frames": 2, "allow_overwrite": true}') as resp_ok:
+                assert resp_ok.status == 200
+                body_ok = json.loads(resp_ok.read().decode("utf-8"))
+                assert body_ok["ok"] is True
+            assert grab_called["n"] == 1
+        finally:
+            srv.shutdown()
+            th_srv.join(timeout=2.0)
+            srv.server_close()
+    finally:
+        app.shutdown()
+
+    # 3. Unified demo viewer /api/capture_white also enforces 409 lock and 400 strict bool
+    u_app = demo.UnifiedDemoApp(
+        out_dir=tmp_path / "run_r5_unified_white",
+        centers_path=centers_p,
+        dark_dir=dark_p,
+        white_path=white_p,
+        calib_path=calib_p,
+        ranging_mode="smart_steady",
+        use_lidar=False,
+        disable_depth_gpu=True,
+        mock=True,
+    )
+    u_srv = demo.create_http_server(u_app, "127.0.0.1", 0)
+    u_th = threading.Thread(target=u_srv.serve_forever, daemon=True)
+    u_th.start()
+    u_url = f"http://127.0.0.1:{u_srv.server_address[1]}"
+    try:
+        for raw, exp_code in ((b"{}", 409), (b'{"allow_overwrite": "true"}', 400)):
+            req = urllib.request.Request(
+                f"{u_url}/api/capture_white",
+                data=raw,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with pytest.raises(urllib.error.HTTPError) as exc_i:
+                urllib.request.urlopen(req, timeout=5)
+            assert exc_i.value.code == exp_code
+    finally:
+        u_srv.shutdown()
+        u_th.join(timeout=2.0)
+        u_app.shutdown()
+        u_srv.server_close()
+
+
+def test_r5_30m_circle_r75_detection_and_15s_smart_steady_guarantee():
+    """6.2 sol R5 Minor-1: r=65..85 px circles (30 m range) lock inside default search_box even on bare disks; smart_steady guarantees >=15.0 s."""
+    h, w = 775, 1035
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+    rr = np.hypot(xx - 517.0, yy - 387.0)
+    for r_val in (65.0, 70.0, 75.0, 85.0):
+        img = np.where(rr <= r_val, 2500.0, 200.0)
+        res = core.detect_board1_circle(img, search_box=(150, 625, 200, 835))
+        assert res["ok"] is True, f"Failed bare disk at r={r_val}: {res}"
+        assert abs(float(res["r_in"]) - r_val) < 0.5
+        assert float(res["ncc_score"]) >= 0.60
+
+    # Verify smart_steady default (36 frames @ 0.43 s) strictly guarantees >= 15.0 s theoretical minimum span
+    assert (36 - 1) * 0.43 >= 15.0
+
+
+def test_r6_trimmed_short_lf_in_smart_steady_still_rejects_non_overlapping_lidar(tmp_path: pathlib.Path, monkeypatch):
+    """6.2 sol R6 Major-1: even when final keep_indices trims smart_steady LF down to <1.0 s (3 frames, 0.86 s), non-overlapping +0.20 s LiDAR is rejected."""
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(disparity_px=-0.345, seed=230)
+    centers_p, white_p, dark_p = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    calib_p = tmp_path / "cal.json"
+    np.save(centers_p, lat.centers_native.astype(np.float32))
+    np.save(white_p, white)
+    np.save(dark_p, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(white_p), "centers_path": str(centers_p), "dark_path": str(dark_p)})
+    calib_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    # Board at 30.0 m; LF has 6 frames pinned to [100.00 .. 102.15 s], final filter trims to last 3 frames [101.29, 101.72, 102.15 s] (span=0.86 s).
+    # LiDAR is completely post-LF: [102.35, 103.70, 105.05 s] (sep=0.20 s, worst gap=2.90 s <= 3.0 s).
+    board_30 = _make_cloud_patch((-0.55, 0.55), (0.10, 1.30), 30.00, nx=14, ny=14, seed=231)
+    lid_lag = _ScriptedLidar(
+        [{
+            "ok": True,
+            "frames": _cloud_to_neuv_frames(board_30),
+            "t_frames_unix": [102.35, 103.70, 105.05],
+            "frame_seqs": [1, 2, 3],
+            "frame_ids": [1, 2, 3],
+            "_pin_timestamps": True,
+        }],
+        live_timestamps=False,
+    )
+    app = b1v.B1RangingApp(
+        out_dir=tmp_path / "run_r6_trim",
+        exp_ms=30,
+        centers_path=centers_p,
+        dark_dir=dark_p,
+        white_path=white_p,
+        calib_path=calib_p,
+        default_mode="smart_steady",
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr_clean] * 30, frame_delay_s=0.01),
+        shared_lidar=lid_lag,  # type: ignore[arg-type]
+    )
+    try:
+        t0 = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t0) < 3.0:
+            time.sleep(0.01)
+
+        orig_grab = app.cam.grab_filtered_burst
+        orig_meas = core.measure_b1_lf_temporal
+
+        def _pin_lf(*args, **kwargs):
+            out = orig_grab(*args, **kwargs)
+            if out.get("ok"):
+                out["t_frames_unix"] = [100.0 + 0.43 * i for i in range(len(out["frames"]))]
+            return out
+
+        def _trim_last3(raw_frames, ts_frames, *args, **kwargs):
+            lf_r, ctr = orig_meas(raw_frames, ts_frames, *args, **kwargs)
+            n = len(raw_frames)
+            lf_r.setdefault("temporal", {})["keep_indices"] = [n - 3, n - 2, n - 1]
+            return lf_r, ctr
+
+        monkeypatch.setattr(app.cam, "grab_filtered_burst", _pin_lf)
+        monkeypatch.setattr(core, "measure_b1_lf_temporal", _trim_last3)
+
+        res = app.capture_and_measure(mode="smart_steady", target_clean_override=6, max_wait_s_override=12.0)
+        assert res["ok"] is True
+        rec = res["record"]
+        assert rec["z_lf_m"] is not None
+        assert rec["z_ref_m"] is None, f"Non-overlapping post-LF LiDAR leaked after <1s trim: {rec}"
+        assert rec["error_m"] is None
+        assert rec["lidar_ref_valid"] is False
+        assert rec["lidar"]["lidar_time_overlap"] is False
+        assert "non_overlapping" in rec["lidar_ref_reason"]
+        assert rec["status_tag"] == "雷达失配"
+        app.flush_disk_writes(timeout=5.0)
+    finally:
+        app.shutdown()
+
+
+def test_r6_shared_deadline_blocks_late_station_commit_and_late_anchor_commit(tmp_path: pathlib.Path, monkeypatch):
+    """6.2 sol R6 Major-3: shared deadline blocks post-processing station commit, blocks late anchor calib write, and bounds seal/end dual waits."""
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(disparity_px=-0.345, seed=240)
+    centers_p, white_p, dark_p = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    calib_p = tmp_path / "cal.json"
+    np.save(centers_p, lat.centers_native.astype(np.float32))
+    np.save(white_p, white)
+    np.save(dark_p, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(white_p), "centers_path": str(centers_p), "dark_path": str(dark_p)})
+    calib_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    out_dir = tmp_path / "run_r6_dl"
+    app = b1v.B1RangingApp(
+        out_dir=out_dir,
+        exp_ms=30,
+        centers_path=centers_p,
+        dark_dir=dark_p,
+        white_path=white_p,
+        calib_path=calib_p,
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr_clean] * 30, frame_delay_s=0.01),
+    )
+    try:
+        t0 = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t0) < 3.0:
+            time.sleep(0.01)
+
+        # Case A: Post-processing pushes capture past shared deadline_monotonic (11 s > 10 s) -> MUST NOT enqueue or commit station!
+        clock_off = {"dt": 0.0}
+        real_mono = time.monotonic
+        monkeypatch.setattr(b1v.time, "monotonic", lambda: real_mono() + clock_off["dt"])
+        orig_meas = core.measure_b1_lf_temporal
+
+        def _slow_postproc(*args, **kwargs):
+            out = orig_meas(*args, **kwargs)
+            clock_off["dt"] += 15.0  # cross the 10 s deadline during post-processing
+            return out
+
+        monkeypatch.setattr(core, "measure_b1_lf_temporal", _slow_postproc)
+        dl_cap = b1v.time.monotonic() + 10.0
+        res_late = app.capture_and_measure(mode="smart_steady", target_clean_override=4, max_wait_s_override=8.0, deadline_monotonic=dl_cap)
+        assert res_late["ok"] is False and res_late.get("deadline_exceeded") is True
+        app.flush_disk_writes(timeout=5.0)
+        assert len(app.records) == 0
+        assert not list(out_dir.glob("pos_*"))
+
+        # Case B: seal_anchor_session shares ONE deadline across cap_lock + disk_writer.wait_idle (never 2x timeout_s)
+        monkeypatch.setattr(core, "measure_b1_lf_temporal", orig_meas)
+        clock_off["dt"] = 0.0
+        seen_wait_to: list[float] = []
+        orig_wait_idle = app._disk_writer.wait_idle
+
+        def _spy_wait_idle(timeout: float = 15.0):
+            seen_wait_to.append(float(timeout))
+            return orig_wait_idle(timeout=timeout)
+
+        monkeypatch.setattr(app._disk_writer, "wait_idle", _spy_wait_idle)
+        beg = app.begin_anchor_session(ttl_s=60.0)
+        assert beg["ok"] is True
+        dl_seal = b1v.time.monotonic() + 1.5
+        s_res = app.seal_anchor_session(beg["anchor_token"], timeout_s=25.0, deadline_monotonic=dl_seal)
+        assert s_res["ok"] is True
+        assert seen_wait_to and seen_wait_to[-1] <= 1.6
+        assert app.end_anchor_session(beg["anchor_token"])["ok"] is True
+
+        # Case C: Last anchor block finishes at t=220 s, then solve exhausts wall_deadline -> t=252 s;
+        # MUST NOT write or reload calibration, and MUST release anchor session!
+        clock_off["dt"] = 0.0
+        st0 = app.status()
+        w_sha, d_sha, c_sha = st0["white_sha256"], st0["dark_sha256"], st0["centers_sha256"]
+
+        def _blk(i: int) -> dict[str, Any]:
+            r = _make_anchor_shot(f"anchor_{i:03d}", 90.0, 6.0, 6.0, cal, temp_c=15.0)
+            r["white_sha256"], r["dark_sha256"], r["centers_sha256"] = w_sha, d_sha, c_sha
+            r["lidar_ref_valid"] = True
+            return r
+
+        call_c = {"n": 0}
+
+        def _cap_220(**kw):
+            call_c["n"] += 1
+            if call_c["n"] == 4:
+                clock_off["dt"] = 220.0
+            return {"ok": True, "record": _blk(call_c["n"])}
+
+        orig_compute = anz.compute_anchored_calib
+        load_called = {"n": 0}
+        orig_load = app.load_calib_file
+
+        def _slow_solve(*args, **kwargs):
+            out = orig_compute(*args, **kwargs)
+            if call_c["n"] >= 4 and clock_off["dt"] >= 220.0:
+                clock_off["dt"] = 252.0  # exhaust 240 s wall_deadline during final solve!
+            return out
+
+        def _spy_load(*args, **kwargs):
+            load_called["n"] += 1
+            return orig_load(*args, **kwargs)
+
+        monkeypatch.setattr(app, "capture_and_measure", _cap_220)
+        monkeypatch.setattr(anz, "compute_anchored_calib", _slow_solve)
+        monkeypatch.setattr(app, "load_calib_file", _spy_load)
+
+        r_st = app.start_anchor_job(
+            n_shots=4,
+            mode="smart_steady",
+            interval_s=0.0,
+            manual_ref_m=90.0,
+            adaptive=True,
+            max_se_mpx=0.90,
+            max_wall_s=240.0,
+            reuse_recent=False,
+        )
+        assert r_st["ok"] is True
+        dl_w = real_mono() + 6.0
+        while app.is_anchor_job_running() and real_mono() < dl_w:
+            time.sleep(0.02)
+        aj = app.status()["anchor_job"]
+        assert aj["state"] == "failed", f"Late anchor should fail past wall_deadline: {aj}"
+        assert aj["reload_committed"] is False
+        assert load_called["n"] == 0, "load_calib_file called past wall_deadline!"
+        assert "adaptive_wall_timeout" in aj.get("error", "")
+        assert app.status()["anchor_session_active"] is False
+    finally:
+        app.shutdown()

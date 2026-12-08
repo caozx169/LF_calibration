@@ -112,7 +112,8 @@ def _array_sha256(arr: np.ndarray | float | None) -> str:
     return h.hexdigest()
 
 
-MAX_LIDAR_LF_TIME_GAP_S = 5.0
+MAX_LIDAR_LF_TIME_GAP_S = 3.0
+MAX_CLEAN_LIDAR_SAMPLES = 128
 SUPPORTED_RANGING_MODES = ("smart_steady", "steady5", "steady10", "steady15", "fast")
 
 
@@ -247,6 +248,49 @@ def _lidar_to_lf_gap_s(
         if d_min > worst:
             worst = d_min
     return worst
+
+
+def _lidar_lf_interval_sep_s(
+    lid_ts: list[float] | None,
+    lf_ts: list[float] | None,
+) -> float | None:
+    """Gap (s) separating [min(lid), max(lid)] and [min(lf), max(lf)]; 0.0 means the two bursts overlap."""
+    if not lid_ts or not lf_ts:
+        return None
+    lid_lo, lid_hi = min(lid_ts), max(lid_ts)
+    lf_lo, lf_hi = min(lf_ts), max(lf_ts)
+    if lid_hi < lf_lo:
+        return lf_lo - lid_hi
+    if lid_lo > lf_hi:
+        return lid_lo - lf_hi
+    return 0.0
+
+
+def _is_lidar_time_associated(
+    lid_ts: list[float] | None,
+    lf_ts: list[float] | None,
+    *,
+    require_overlap: bool | None = None,
+) -> tuple[bool, float | None, float | None, str]:
+    """Verify both interval overlap and worst-frame proximity against actual kept LF frames.
+
+    Non-fast modes (e.g. smart_steady, steady5/10/15) ALWAYS enforce strict temporal overlap (sep_s == 0.0)
+    even if final-stage outlier filtering trims the surviving LF timestamps below 1.0 s, so a completely
+    post-LF LiDAR burst can never silently enter formal error. Only explicit fast bursts (require_overlap=False)
+    allow <= 0.5 s start skew while still enforcing worst-frame gap <= 3.0 s.
+    """
+    gap_s = _lidar_to_lf_gap_s(lid_ts, lf_ts)
+    sep_s = _lidar_lf_interval_sep_s(lid_ts, lf_ts)
+    if gap_s is None or sep_s is None:
+        return False, gap_s, sep_s, "lidar_time_missing"
+    lf_span = (max(lf_ts) - min(lf_ts)) if lf_ts else 0.0
+    need_overlap = (lf_span >= 1.0) if require_overlap is None else bool(require_overlap)
+    max_sep = 0.0 if need_overlap else 0.5
+    if sep_s > max_sep + 1e-9:
+        return False, gap_s, sep_s, f"lidar_time_desync(non_overlapping,sep={sep_s:.2f}s,gap={gap_s:.2f}s)"
+    if gap_s > MAX_LIDAR_LF_TIME_GAP_S:
+        return False, gap_s, sep_s, f"lidar_time_desync(gap={gap_s:.2f}s>{MAX_LIDAR_LF_TIME_GAP_S:.1f}s)"
+    return True, gap_s, sep_s, ""
 
 
 def _effective_lf_timestamps(ts_frames: Any, lf_res: dict[str, Any] | None) -> list[float]:
@@ -1012,14 +1056,22 @@ class B1RangingApp:
         anchor_token: str,
         *,
         timeout_s: float = 25.0,
+        deadline_monotonic: float | None = None,
         allow_ui_owner: bool = False,
     ) -> dict[str, Any]:
-        if not self.cap_lock.acquire(timeout=float(timeout_s)):
+        dl = time.monotonic() + max(0.0, float(timeout_s))
+        if deadline_monotonic is not None:
+            dl = min(dl, float(deadline_monotonic))
+        rem_lock = dl - time.monotonic()
+        if rem_lock <= 0.0 or (not self.cap_lock.acquire(timeout=rem_lock)):
             return {"ok": False, "error": "anchor_seal_lock_timeout"}
         try:
             dw = getattr(self, "_disk_writer", None)
             if dw is not None:
-                ok_fl, err_fl = dw.wait_idle(timeout=float(timeout_s))
+                rem_flush = dl - time.monotonic()
+                if rem_flush <= 0.0:
+                    return {"ok": False, "error": "anchor_seal_flush_timeout: deadline_exceeded"}
+                ok_fl, err_fl = dw.wait_idle(timeout=rem_flush)
                 if not ok_fl:
                     return {"ok": False, "error": f"anchor_seal_flush_timeout: {err_fl}"}
             tok = str(anchor_token or "").strip()
@@ -1045,18 +1097,25 @@ class B1RangingApp:
         *,
         client_session_id: str | None = None,
         timeout_s: float = 25.0,
+        deadline_monotonic: float | None = None,
         allow_ui_owner: bool = False,
     ) -> dict[str, Any]:
         tok = str(anchor_token or "").strip()
         cid = str(client_session_id or "").strip()
         if not tok and not cid:
             return {"ok": False, "error": "anchor_token_or_client_session_id_required"}
-        if not self.cap_lock.acquire(timeout=float(timeout_s)):
+        dl = time.monotonic() + max(0.0, float(timeout_s))
+        if deadline_monotonic is not None:
+            dl = min(dl, float(deadline_monotonic))
+        rem_lock = dl - time.monotonic()
+        if rem_lock <= 0.0 or (not self.cap_lock.acquire(timeout=rem_lock)):
             return {"ok": False, "error": "anchor_end_lock_timeout"}
         try:
             dw = getattr(self, "_disk_writer", None)
             if dw is not None:
-                dw.wait_idle(timeout=float(timeout_s))
+                rem_flush = dl - time.monotonic()
+                if rem_flush > 0.0:
+                    dw.wait_idle(timeout=rem_flush)
             with self.lock:
                 sess = getattr(self, "_anchor_session", None)
                 ended_cids = getattr(self, "_ended_anchor_cids", None)
@@ -1838,6 +1897,7 @@ class B1RangingApp:
             return out_d
 
         try:
+            wall_deadline: float | None = None
             if adaptive:
                 min_blocks = int(n_shots)
                 eff_se = float(max_se_mpx) if max_se_mpx is not None else 0.80
@@ -1894,15 +1954,18 @@ class B1RangingApp:
                     kept_reused.reverse()
                     return kept_reused + live_cur, len(kept_reused)
 
+                tail_reserve_s = min(8.0, 0.15 * float(max_wall_s))
+                min_block_need_s = 10.0 if (mode == "smart_steady" and float(max_wall_s) >= 40.0) else 2.5
+
                 for attempt in range(max_attempts):
                     if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
                         break
                     rem_wall = wall_deadline - time.monotonic()
-                    if rem_wall <= 1.5:
+                    if (rem_wall - tail_reserve_s) < min_block_need_s:
                         capture_errors.append("adaptive_wall_timeout")
                         break
                     if attempt > 0 and float(interval_s) > 0.0:
-                        wait_s = min(float(interval_s), max(0.0, rem_wall - 1.5))
+                        wait_s = min(float(interval_s), max(0.0, rem_wall - tail_reserve_s - min_block_need_s))
                         if wait_s > 0.0:
                             w_end = time.monotonic() + wait_s
                             while True:
@@ -1922,6 +1985,13 @@ class B1RangingApp:
                                 if self._anchor_cancel_event.wait(timeout=min(0.25, rem_w)):
                                     break
                     if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+
+                    # Re-check shared wall budget right before launching a new block (never inflate past wall_deadline!)
+                    rem_wall_now = wall_deadline - time.monotonic()
+                    avail_block_s = rem_wall_now - tail_reserve_s
+                    if avail_block_s < min_block_need_s:
+                        capture_errors.append("adaptive_wall_timeout")
                         break
 
                     se_txt = ""
@@ -1948,7 +2018,8 @@ class B1RangingApp:
                     )
 
                     shot_uuid = uuid.uuid4().hex
-                    rem_cap = max(12.0, min(55.0, wall_deadline - time.monotonic()))
+                    block_deadline = min(time.monotonic() + min(55.0, avail_block_s), wall_deadline - max(1.0, tail_reserve_s * 0.5))
+                    rem_cap = min(55.0, max(1.0, block_deadline - time.monotonic() - 4.5))
                     res = self.capture_and_measure(
                         manual_ref_m=manual_ref_m,
                         mode=mode,
@@ -1956,6 +2027,7 @@ class B1RangingApp:
                         anchor_token=anchor_token,
                         target_clean_override=18 if mode == "smart_steady" else None,
                         max_wait_s_override=rem_cap if mode == "smart_steady" else None,
+                        deadline_monotonic=block_deadline,
                     )
                     if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
                         break
@@ -2187,31 +2259,74 @@ class B1RangingApp:
                     else:
                         capture_errors.append(f"shot_{i + 1}:{res.get('error', '')}")
 
-            seal_res = self.seal_anchor_session(anchor_token, timeout_s=25.0, allow_ui_owner=True)
+            seal_res = self.seal_anchor_session(
+                anchor_token,
+                timeout_s=25.0,
+                deadline_monotonic=wall_deadline,
+                allow_ui_owner=True,
+            )
             if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
                 _finish_cancelled("capturing")
                 return
 
             if not seal_res.get("ok"):
-                raise RuntimeError(f"anchor_seal_failed:{seal_res.get('error', '')}")
-
-            self._set_anchor_job_fields(phase="solving", wait_rem_s=0, message="正在验稳并计算零点偏移")
-            if adaptive:
-                shots, reused_blocks = _prune_reused_shots(shots)
-                self._set_anchor_job_fields(reused_blocks=reused_blocks)
-                eff_se_final = float(max_se_mpx) if max_se_mpx is not None else 0.80
-                if hard_abort_reason.startswith("anchor_target_moved"):
+                if wall_deadline is not None and time.monotonic() >= wall_deadline:
+                    capture_errors.append("adaptive_wall_timeout")
                     calc = {
                         "ok": False,
-                        "reason": hard_abort_reason,
+                        "reason": "adaptive_wall_timeout",
                         "calib": None,
                         "report": {
                             "n_shots_total": len(shots),
                             "n_stage1_valid": len(shots),
                             "kept_ids": [],
-                            "fail_reason": hard_abort_reason,
+                            "fail_reason": "adaptive_wall_timeout",
+                            "seal_error": str(seal_res.get("error", "")),
                         },
                     }
+                else:
+                    raise RuntimeError(f"anchor_seal_failed:{seal_res.get('error', '')}")
+            else:
+                self._set_anchor_job_fields(phase="solving", wait_rem_s=0, message="正在验稳并计算零点偏移")
+                if adaptive:
+                    shots, reused_blocks = _prune_reused_shots(shots)
+                    self._set_anchor_job_fields(reused_blocks=reused_blocks)
+                    eff_se_final = float(max_se_mpx) if max_se_mpx is not None else 0.80
+                    if hard_abort_reason.startswith("anchor_target_moved"):
+                        calc = {
+                            "ok": False,
+                            "reason": hard_abort_reason,
+                            "calib": None,
+                            "report": {
+                                "n_shots_total": len(shots),
+                                "n_stage1_valid": len(shots),
+                                "kept_ids": [],
+                                "fail_reason": hard_abort_reason,
+                            },
+                        }
+                    else:
+                        calc = anz.compute_anchored_calib(
+                            base_calib,
+                            shots,
+                            base_calib_path=str(base_p),
+                            base_calib_sha256=base_sha,
+                            manual_ref_m=manual_ref_m,
+                            min_valid_shots=int(n_shots),
+                            max_se_mpx=eff_se_final,
+                            max_std_mpx=3.5,
+                            max_ptp_mpx=12.0,
+                            live_assets=live_assets,
+                        )
+                        if (not calc.get("ok")) and hard_abort_reason:
+                            calc["reason"] = hard_abort_reason
+                            calc["report"]["fail_reason"] = hard_abort_reason
+                        elif (
+                            (not calc.get("ok"))
+                            and ("adaptive_wall_timeout" in capture_errors)
+                            and ("adaptive_wall_timeout" not in str(calc.get("reason") or ""))
+                        ):
+                            calc["reason"] = f"{calc.get('reason') or 'failed'};adaptive_wall_timeout"
+                            calc["report"]["fail_reason"] = calc["reason"]
                 else:
                     calc = anz.compute_anchored_calib(
                         base_calib,
@@ -2219,24 +2334,8 @@ class B1RangingApp:
                         base_calib_path=str(base_p),
                         base_calib_sha256=base_sha,
                         manual_ref_m=manual_ref_m,
-                        min_valid_shots=int(n_shots),
-                        max_se_mpx=eff_se_final,
-                        max_std_mpx=3.5,
-                        max_ptp_mpx=12.0,
                         live_assets=live_assets,
                     )
-                    if (not calc.get("ok")) and hard_abort_reason:
-                        calc["reason"] = hard_abort_reason
-                        calc["report"]["fail_reason"] = hard_abort_reason
-            else:
-                calc = anz.compute_anchored_calib(
-                    base_calib,
-                    shots,
-                    base_calib_path=str(base_p),
-                    base_calib_sha256=base_sha,
-                    manual_ref_m=manual_ref_m,
-                    live_assets=live_assets,
-                )
             calc["report"]["capture_errors"] = capture_errors
             calc["report"]["skipped_blocks"] = skipped_blocks
             calc["report"]["reused_blocks"] = reused_blocks
@@ -2244,10 +2343,17 @@ class B1RangingApp:
             calc["report"]["anchor_run_dir"] = anchor_run_dir
             calc["report"]["source"] = "viewer_ui"
 
-            # Atomic cancel/commit boundary: cancel before this lock aborts cleanly; cancel after gets HTTP 409!
+            # Atomic cancel / wall-deadline / commit boundary:
+            #   - cancel before this lock aborts cleanly; cancel after gets HTTP 409;
+            #   - if the shared adaptive wall_deadline has already expired before commit starts,
+            #     refuse to write or hot-reload calibration and fail cleanly with adaptive_wall_timeout.
+            wall_expired_before_commit = False
             with self._anchor_job_lock:
                 if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
                     abort_now = True
+                elif wall_deadline is not None and time.monotonic() > wall_deadline:
+                    abort_now = False
+                    wall_expired_before_commit = True
                 elif not calc["ok"] or calc["calib"] is None:
                     abort_now = False
                 else:
@@ -2258,9 +2364,18 @@ class B1RangingApp:
                 _finish_cancelled("solving")
                 return
 
+            if wall_expired_before_commit:
+                calc["ok"] = False
+                calc["calib"] = None
+                if "adaptive_wall_timeout" not in str(calc.get("reason") or ""):
+                    prev_r = str(calc.get("reason") or "").strip()
+                    calc["reason"] = f"{prev_r};adaptive_wall_timeout" if prev_r else "adaptive_wall_timeout"
+                calc["report"]["fail_reason"] = calc["reason"]
+
             if not calc["ok"] or calc["calib"] is None:
+                end_to = min(25.0, max(1.0, wall_deadline - time.monotonic())) if wall_deadline is not None else 25.0
                 end_res = self.end_anchor_session(
-                    anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+                    anchor_token, client_session_id=client_session_id, timeout_s=end_to, allow_ui_owner=True
                 )
                 session_ended = bool(end_res.get("ok"))
                 calc["report"]["session_released"] = session_ended
@@ -2863,18 +2978,30 @@ class B1RangingApp:
         out = cv2.resize(bgr, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA)
         return _encode_jpg(out, quality=88)
 
-    def capture_white_field(self, n_frames: int = 5, *, anchor_token: str | None = None) -> dict[str, Any]:
+    def capture_white_field(
+        self,
+        n_frames: int = 5,
+        *,
+        anchor_token: str | None = None,
+        allow_overwrite: bool = False,
+    ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
-            return {"ok": False, "error": "采集中"}
+            return {"ok": False, "error": "采集中", "http_status": 409}
         try:
             ok_fl, err_fl = self._disk_writer.wait_idle(timeout=15.0)
             if not ok_fl:
-                return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
+                return {"ok": False, "error": f"后台落盘未完成: {err_fl}", "http_status": 409}
             self._disk_writer.clear_ui_error_if_idle()
             with self.lock:
                 g_err = self._check_anchor_guard_locked(anchor_token)
                 if g_err is not None:
-                    return {"ok": False, "error": g_err}
+                    return {"ok": False, "error": g_err, "http_status": 409}
+                if self.white_net_f32 is not None and not allow_overwrite:
+                    return {
+                        "ok": False,
+                        "error": "已加载配对白场（后端防误触锁定）；如确需重拍请显式传入 allow_overwrite=true",
+                        "http_status": 409,
+                    }
                 self.busy = True
                 self.last_error = ""
             if self.cam is None or self.cam.has_pending_cmd():
@@ -2980,6 +3107,7 @@ class B1RangingApp:
         anchor_token: str | None = None,
         target_clean_override: int | None = None,
         max_wait_s_override: float | None = None,
+        deadline_monotonic: float | None = None,
     ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
@@ -3029,11 +3157,11 @@ class B1RangingApp:
             mode_k = str(mode or "steady5")
             is_smart = (mode_k == "smart_steady") and (not self.capture_only)
             if is_smart:
-                # Default smart_steady: 36 clean frames @ >=0.42 s (~15.5 s clean span when unobstructed;
-                # automatically extends past pedestrian occlusions until 36 clean frames are banked).
+                # Default smart_steady: 36 clean frames @ >=0.43 s (35 * 0.43 = 15.05 s >= 15.0 s strictly
+                # guaranteed when unobstructed; automatically extends past occlusions until 36 clean frames).
                 n_lf = max(4, min(45, int(target_clean_override))) if target_clean_override is not None else 36
-                min_iv = 0.42
-                lf_to = max(8.0, float(max_wait_s_override)) if max_wait_s_override is not None else 75.0
+                min_iv = 0.43
+                lf_to = max(2.0, float(max_wait_s_override)) if max_wait_s_override is not None else 75.0
             elif mode_k == "steady15":
                 n_lf, min_iv, lf_to = 30, (0.0 if self.capture_only else 0.40), 30.0
             elif mode_k == "steady10":
@@ -3043,6 +3171,12 @@ class B1RangingApp:
             else:
                 mode_k = "steady5"
                 n_lf, min_iv, lf_to = 12, (0.0 if self.capture_only else 0.36), 16.0
+
+            if deadline_monotonic is not None:
+                rem_dl = float(deadline_monotonic) - time.monotonic()
+                if rem_dl <= 1.5:
+                    return {"ok": False, "error": "预算已耗尽，停止采集"}
+                lf_to = min(lf_to, max(1.0, rem_dl - 4.5))
 
             active_ests = None if (self.all_estimators or calib is None) else core.required_estimators_for_calib(calib)
             expected_exp_ms = int(round(self.cam.exp_ms))
@@ -3147,15 +3281,6 @@ class B1RangingApp:
                     if cap_cancel_ev.wait(timeout=min(0.10, rem)):
                         return True
 
-            def _has_time_matched_clean(samples: list[tuple[Any, Any, Any]], lf_ts_cur: list[float] | None) -> bool:
-                if not samples or not lf_ts_cur:
-                    return False
-                for lts, _pts, _met in samples:
-                    g = _lidar_to_lf_gap_s(lts, lf_ts_cur)
-                    if g is not None and g <= MAX_LIDAR_LF_TIME_GAP_S:
-                        return True
-                return False
-
             def _collect_lidar():
                 if self.lidar is None:
                     return
@@ -3166,24 +3291,21 @@ class B1RangingApp:
                     best_met: dict[str, Any] = {"ok": False, "reason": "lidar_no_frames", "occluded": False}
                     best_rank = -1
                     clean_samples: list[tuple[list[float], dict[str, np.ndarray] | None, dict[str, Any]]] = []
-                    hard_deadline = t_cap_start + (lf_to + 6.0 if is_smart else 12.0)
-                    grace_deadline: float | None = None
-                    max_tries = 60 if is_smart else 1
+                    hard_deadline = t_cap_start + (lf_to + 1.0 if is_smart else 12.0)
+                    if deadline_monotonic is not None:
+                        hard_deadline = min(hard_deadline, float(deadline_monotonic) - 1.5)
+                    max_tries = MAX_CLEAN_LIDAR_SAMPLES if is_smart else 1
 
                     for attempt_i in range(max_tries):
                         if cap_cancel_ev.is_set() or lidar_stop_ev.is_set():
                             break
+                        # In smart_steady mode, stop launching new post-LF grabs once LF completes:
+                        # any in-flight collect_frames started before LF finished is already evaluated,
+                        # whereas a newly launched post-LF burst cannot temporally overlap LF anyway.
+                        if is_smart and lf_done_ev.is_set():
+                            break
                         now_m = time.monotonic()
-                        if lf_done_ev.is_set():
-                            lf_ts_cur = lf_box.get("t_frames_unix")
-                            if is_smart and _has_time_matched_clean(clean_samples, lf_ts_cur):
-                                break
-                            if grace_deadline is None:
-                                grace_deadline = min(hard_deadline, now_m + (6.0 if is_smart else 2.0))
-                            if now_m >= grace_deadline:
-                                break
-                        eff_dl = min(hard_deadline, grace_deadline) if grace_deadline is not None else hard_deadline
-                        rem_s = eff_dl - now_m
+                        rem_s = hard_deadline - now_m
                         if rem_s <= 0.35:
                             break
                         lid_box["attempts"] = attempt_i + 1
@@ -3218,7 +3340,7 @@ class B1RangingApp:
                         cur_lts = _finite_unix_list(cur_pts.get("frame_timestamps")) if cur_pts is not None else []
                         if is_clean_lid:
                             clean_samples.append((cur_lts, cur_pts, cur_met))
-                            if len(clean_samples) > 8:
+                            if len(clean_samples) > MAX_CLEAN_LIDAR_SAMPLES:
                                 clean_samples.pop(0)
 
                         rank = 3 if is_clean_lid else (2 if (cur_met.get("ok") and not cur_met.get("occluded") and not cur_met.get("ambiguous")) else (1 if cur_met.get("ok") else 0))
@@ -3227,19 +3349,12 @@ class B1RangingApp:
                             best_pts = cur_pts
                             best_met = cur_met
 
-                        if not is_smart:
+                        if not is_smart or lf_done_ev.is_set():
                             break
-                        if lf_done_ev.is_set():
-                            lf_ts_cur = lf_box.get("t_frames_unix")
-                            if _has_time_matched_clean(clean_samples, lf_ts_cur):
-                                break
-                            if _wait_lid_interruptible(0.25, wake_on_lf_done=False):
-                                break
-                        else:
-                            # Keep refreshing clean LiDAR samples while LF is still collecting so the two windows overlap
-                            wait_s = 1.0 if clean_samples else 0.30
-                            if _wait_lid_interruptible(wait_s, wake_on_lf_done=True):
-                                break
+                        # Keep refreshing clean LiDAR samples while LF is still collecting so the two windows overlap
+                        wait_s = 1.0 if clean_samples else 0.30
+                        if _wait_lid_interruptible(wait_s, wake_on_lf_done=True):
+                            break
 
                     lid_box["clean_samples"] = clean_samples
                     lid_box["pts_dict"] = best_pts
@@ -3251,24 +3366,30 @@ class B1RangingApp:
             t_lid = threading.Thread(target=_collect_lidar, daemon=True)
             t_lid.start()
 
-            t_lf.join(timeout=lf_to + 4.0)
+            t_lf.join(timeout=lf_to + 1.5)
             if t_lf.is_alive():
                 self.cam.cancel_active_capture(reason="lf_join_timeout")
-                t_lf.join(timeout=3.0)
+                t_lf.join(timeout=2.0)
             lf_burst = lf_box.get("res") or {"ok": False, "error": "LF timeout", "frames": []}
             if cap_cancel_ev.is_set() or (not lf_burst["ok"]):
                 lidar_stop_ev.set()
-                t_lid.join(timeout=8.0)
+                lid_abort_to = 5.0
+                if deadline_monotonic is not None:
+                    lid_abort_to = min(lid_abort_to, max(0.5, float(deadline_monotonic) - time.monotonic()))
+                t_lid.join(timeout=lid_abort_to)
                 return {
                     "ok": False,
                     "error": "已取消采集" if cap_cancel_ev.is_set() else lf_burst["error"],
                     "cancelled": bool(cap_cancel_ev.is_set() or lf_burst.get("cancelled", False)),
                 }
 
-            t_lid.join(timeout=9.0 if is_smart else 13.0)
+            lid_join_to = 5.5 if is_smart else 12.0
+            if deadline_monotonic is not None:
+                lid_join_to = min(lid_join_to, max(0.5, float(deadline_monotonic) - time.monotonic() - 0.5))
+            t_lid.join(timeout=lid_join_to)
             lidar_stop_ev.set()
             if t_lid.is_alive():
-                t_lid.join(timeout=3.0)
+                t_lid.join(timeout=1.5)
             if cap_cancel_ev.is_set():
                 return {"ok": False, "error": "已取消采集", "cancelled": True}
 
@@ -3352,16 +3473,19 @@ class B1RangingApp:
                     z_lf_m = round(z_lf_m, 3)
 
             # Reference depth: manual override if typed, else auto pure-APD2 LiDAR
-            # Associated against the exact LF frames that survived final-stage selection (rejects empty mid-burst gaps!)
+            # Associated against the exact LF frames that survived final-stage selection (rejects empty mid-burst gaps
+            # AND completely non-overlapping post-LF LiDAR bursts; non-fast modes strictly require overlap even if
+            # outlier trimming leaves < 1.0 s of surviving LF timestamps!).
+            need_lid_overlap = mode_k != "fast"
             lf_used_ts = _effective_lf_timestamps(ts_frames, lf_res)
             if clean_samples_all:
                 if lf_used_ts:
                     lf_med_t = float(np.median(lf_used_ts))
                     def _sample_key(ent):
                         lts = ent[0]
-                        g = _lidar_to_lf_gap_s(lts, lf_used_ts)
+                        t_ok, g, sep, _why = _is_lidar_time_associated(lts, lf_used_ts, require_overlap=need_lid_overlap)
                         mid_d = abs(float(np.median(lts)) - lf_med_t) if lts else 1e9
-                        return (g if g is not None else 1e9, mid_d)
+                        return (0 if t_ok else 1, sep if sep is not None else 1e9, g if g is not None else 1e9, mid_d)
                     _best_lts, best_sp_pts, best_sp_met = min(clean_samples_all, key=_sample_key)
                     pts_dict = best_sp_pts
                     lidar_metrics = dict(best_sp_met)
@@ -3370,28 +3494,27 @@ class B1RangingApp:
                     lidar_metrics = dict(clean_samples_all[-1][2])
 
             lid_used_ts = _finite_unix_list(pts_dict.get("frame_timestamps")) if pts_dict is not None else []
-            lidar_lf_gap_s = _lidar_to_lf_gap_s(lid_used_ts, lf_used_ts)
+            lid_time_ok, lidar_lf_gap_s, lidar_lf_sep_s, lid_time_why = _is_lidar_time_associated(
+                lid_used_ts, lf_used_ts, require_overlap=need_lid_overlap
+            )
             lid_clean_ok, lid_clean_why = _evaluate_lidar_cleanliness(
                 lidar_metrics,
                 expected_frames=self.lidar_frames,
                 strict_smart=is_smart,
             )
-            lid_time_ok = (lidar_lf_gap_s is not None) and (lidar_lf_gap_s <= MAX_LIDAR_LF_TIME_GAP_S)
             lidar_ref_valid = bool(lid_clean_ok and lid_time_ok)
             if lidar_ref_valid:
                 lidar_ref_reason = ""
             elif lid_clean_ok and not lid_time_ok:
-                lidar_ref_reason = (
-                    f"lidar_time_desync(gap={lidar_lf_gap_s:.2f}s>{MAX_LIDAR_LF_TIME_GAP_S:.1f}s)"
-                    if lidar_lf_gap_s is not None
-                    else "lidar_time_missing"
-                )
+                lidar_ref_reason = lid_time_why
             else:
                 lidar_ref_reason = lid_clean_why
 
             lidar_metrics["ref_valid"] = lidar_ref_valid
             lidar_metrics["ref_invalid_reason"] = lidar_ref_reason
             lidar_metrics["lidar_lf_gap_s"] = round(lidar_lf_gap_s, 3) if lidar_lf_gap_s is not None else None
+            lidar_metrics["lidar_lf_sep_s"] = round(lidar_lf_sep_s, 3) if lidar_lf_sep_s is not None else None
+            lidar_metrics["lidar_time_overlap"] = (lidar_lf_sep_s is not None) and (lidar_lf_sep_s <= 1e-9)
 
             if manual_ref_m is not None and math.isfinite(float(manual_ref_m)) and float(manual_ref_m) > 0:
                 z_ref_m = round(float(manual_ref_m), 3)
@@ -3431,11 +3554,14 @@ class B1RangingApp:
             else:
                 status_tag = "正常"
 
-            # Atomic cancel / commit boundary: once committing starts, late cancel returns 409;
-            # if cancelled before commit starts, abort cleanly without allocating a station ID or enqueueing!
+            # Atomic cancel / deadline / commit boundary: once committing starts, late cancel returns 409;
+            # if cancelled or past shared deadline_monotonic before commit starts, abort cleanly without
+            # allocating a station ID or enqueueing a disk write!
             with self._active_cap_lock:
                 if cap_cancel_ev.is_set():
                     return {"ok": False, "error": "已取消采集", "cancelled": True}
+                if deadline_monotonic is not None and time.monotonic() > float(deadline_monotonic):
+                    return {"ok": False, "error": "采集超出共享截止时间", "deadline_exceeded": True}
                 self._active_cap_committing = True
 
             # 5. Prepare compact archival payload:
@@ -4221,9 +4347,16 @@ function tickClock(){
 tickClock();
 setInterval(tickClock, 500);
 
-async function post(url, body){
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-  return await r.json();
+async function post(url, body, timeoutMs){
+  const ms=Number.isFinite(timeoutMs)?timeoutMs:(url.includes('/capture')?120000:25000);
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const tid=ctrl?setTimeout(()=>ctrl.abort(), ms):null;
+  try{
+    const opts={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})};
+    if(ctrl) opts.signal=ctrl.signal;
+    const r=await fetch(url, opts);
+    return await r.json();
+  }finally{if(tid!==null) clearTimeout(tid);}
 }
 
 function drawPlot(recs){
@@ -4310,8 +4443,9 @@ function render(){
   $('btnShot').disabled=ended||busy||ancLocked||!st.cam.fresh;
   $('modeSel').disabled=ended||busy||ancLocked;
   $('manualRef').disabled=ended||busy||ancLocked;
-  $('btnWhite').disabled=ended||busy||ancLocked||!st.cam.fresh;
+  $('btnWhite').disabled=ended||busy||ancLocked||!st.cam.fresh||!!st.has_white;
   $('btnWhite').textContent=st.has_white?'白场 ✓':'拍白场';
+  $('btnWhite').title=st.has_white?'已加载配对白场（锁定防误触）':'镜头前放置白板后拍摄白场';
   $('btnWhite').style.borderColor=st.has_white?'#16a34a':'#cbd5e1';
   $('btnWhite').style.color=st.has_white?'#15803d':'#1f2937';
   $('btnUndo').disabled=ended||busy||ancLocked||recs.length===0;
@@ -4339,7 +4473,8 @@ function render(){
     if(hasRecs) btnA.title='已有正式记录，请新建目录后再锚定';
     else if(noBase) btnA.title=st.base_calib_lineage_error||'未加载底座标定 JSON';
     else if(noWhite) btnA.title='请先拍白场';
-    else btnA.title='连拍 5 组（间隔 15s）做现场零点锚定并自动热载，不污染正式记录';
+    else if($('modeSel').value==='smart_steady') btnA.title='自适应微块锚定（每块 18 帧 ≈ 7.7 s，SE ≤ 0.90 mpx 自动收敛，上限 240 s）';
+    else btnA.title='连拍 5 组（间隔 15 s）做现场零点锚定并自动热载，不污染正式记录';
   }
 
   const curJobSig=jobSigOf(aj);
@@ -4360,21 +4495,30 @@ function render(){
   }
   if(uiAncRun){
     abar.className='anchor-bar run';
-    const tot=Number(aj.shot_tot)||5, curS=Number(aj.shot_cur)||0;
+    const tot=Number(aj.shot_tot)||(aj.adaptive?4:5);
+    const curS=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
+    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.90';
     let phaseTxt=aj.message||'零点锚定进行中';
-    if(aj.phase==='capturing' && st.cap_tot>1) phaseTxt=`零点锚定中 · 第 ${curS}/${tot} 组（${st.cap_cur}/${st.cap_tot} 帧）`;
-    else if(aj.phase==='waiting') phaseTxt=`零点锚定中 · ${aj.message||''}`;
+    if(aj.phase==='capturing' && st.cap_tot>1){
+      const blkLbl=(aj.adaptive && curS>=tot)?`已攒 ${curS} 组（目标 SE ≤ ${tse}）`:`第 ${curS}/${tot} 组`;
+      phaseTxt=`零点锚定中 · ${blkLbl}（${st.cap_cur}/${st.cap_tot} 帧）`;
+    }else if(aj.phase==='waiting') phaseTxt=`零点锚定中 · ${aj.message||''}`;
     else if(aj.phase==='solving') phaseTxt='零点锚定中 · 验稳与拟合零点';
     else if(aj.phase==='reloading') phaseTxt='零点锚定中 · 写入并热载冻结标定';
     atitle.textContent=phaseTxt;
     adots.classList.remove('hidden');
-    for(let k=1;k<=tot;k++){
+    const nDots=Math.min(12, Math.max(tot, curS));
+    for(let k=1;k<=nDots;k++){
       const sp=document.createElement('span');
       const done=(aj.phase==='waiting'||aj.phase==='solving'||aj.phase==='reloading')?(k<=curS):(k<curS);
       sp.className='dot'+(done?' done':(k===curS && aj.phase==='capturing'?' cur':''));
       adots.appendChild(sp);
     }
-    adet.textContent=`${curS}/${tot} 组`;
+    const seVals=Object.values(aj.se_mpx||{}).filter(v=>Number.isFinite(v));
+    const cntLbl=(aj.adaptive && curS>=tot)?`已攒 ${curS} 组`:`${curS}/${tot} 组`;
+    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)}/${tse} mpx`:cntLbl;
+    const sk=Number(aj.skipped_blocks)||0;
+    adet.textContent=sk>0?`${seStr} · 跳过 ${sk}`:seStr;
   }else if(extAncRun){
     abar.className='anchor-bar run';
     atitle.textContent='外部零点锚定进行中（正式采集已锁定）';
@@ -4516,6 +4660,7 @@ $('btnShot').onclick=async()=>{
 };
 $('btnWhite').onclick=async()=>{
   if($('btnWhite').disabled)return;
+  if(!window.confirm('确认镜头前已放置均匀白板，开始拍摄白场？'))return;
   ancCliErr='';
   busyCli=true; render();
   try{await post('/api/capture_white',{});}
@@ -4546,7 +4691,10 @@ $('btnAnchor').onclick=async()=>{
     return;
   }
   const mv=$('manualRef').value.trim();
-  const payload={mode:$('modeSel').value, n_shots:5, interval_s:15};
+  const modeVal=$('modeSel').value;
+  const payload=(modeVal==='smart_steady')
+    ? {adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.90, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true}
+    : {mode:modeVal, n_shots:5, interval_s:15};
   if(mv){
     const num=Number(mv);
     if(!Number.isFinite(num)){
@@ -4685,14 +4833,20 @@ def create_http_server(
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_capture_white(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
         try:
-            n_f = int(body.get("n_frames", 5))
+            n_f = parse_strict_int(body, "n_frames", 5)
+            if not 1 <= n_f <= 20:
+                raise ValueError("n_frames must be in [1, 20]")
+            allow_ow = parse_strict_bool(body, "allow_overwrite", False)
             anchor_tok = _opt_nonempty_str(body, "anchor_token")
         except (TypeError, ValueError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
-        res = app.capture_white_field(n_frames=n_f, anchor_token=anchor_tok)
-        send_json(h, res, code=200 if res.get("ok") else 409)
+        res = app.capture_white_field(n_frames=n_f, anchor_token=anchor_tok, allow_overwrite=allow_ow)
+        send_json(h, res, code=200 if res.get("ok") else int(res.get("http_status", 409)))
 
     def _post_undo(h, body: dict[str, Any]) -> None:
         try:
