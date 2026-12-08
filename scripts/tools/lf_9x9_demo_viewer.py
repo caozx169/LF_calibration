@@ -1868,7 +1868,7 @@ $('btnShotR').onclick=async()=>{
   errR=''; busyCli=true; render();
   try{
     const mv=$('manualRef').value.trim();
-    const payload={mode:$('modeSelR').value};
+    const payload={mode:'steady5', n_shots:3, interval_s:1.0};
     if(mv) payload.manual_ref_m=Number(mv);
     const res=await post('/api/ranging/capture', payload);
     if(res.ok && res.record){ selIdR=res.record.id; rShowFrozen=true; lastShotSrc=''; $('manualRef').value=''; }
@@ -1944,7 +1944,7 @@ $('btnAnchor').onclick=async()=>{
   if(aj.state==='running'){ await post('/api/ranging/anchor_cancel',{}); }
   else{
     const mv=$('manualRef').value.trim();
-    const payload={mode:$('modeSelR').value};
+    const payload={mode:'steady5', n_shots:3, interval_s:1.0};
     if(mv) payload.manual_ref_m=Number(mv);
     await post('/api/ranging/anchor_start', payload);
   }
@@ -2057,8 +2057,15 @@ def create_http_server(
     def _post_ranging_anchor_start(h, body: dict[str, Any]) -> None:
         mref = body.get("manual_ref_m")
         mref_val = float(mref) if mref is not None else None
-        mode = str(body.get("mode", app.ranging.default_mode))
-        res = app.ranging.start_anchor_job(manual_ref_m=mref_val, mode=mode)
+        mode = str(body.get("mode", "steady5"))
+        n_shots = int(body.get("n_shots", 3))
+        interval_s = float(body.get("interval_s", 1.0))
+        res = app.ranging.start_anchor_job(
+            n_shots=n_shots,
+            mode=mode,
+            interval_s=interval_s,
+            manual_ref_m=mref_val,
+        )
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_ranging_anchor_cancel(h, _body: dict[str, Any]) -> None:
