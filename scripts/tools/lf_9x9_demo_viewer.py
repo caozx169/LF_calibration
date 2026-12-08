@@ -1281,7 +1281,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
     <button id="btnShotR" class="primary-r" type="button" disabled>拍照测距</button>
     <button id="btnCancelR" class="danger hidden" type="button">取消</button>
     <select id="modeSelR">
-      <option value="smart_steady" selected>智能稳态</option>
+      <option value="smart_steady" selected>智能稳态 (≥15s)</option>
       <option value="steady15">15s 稳态</option>
       <option value="steady10">10s 稳态</option>
       <option value="steady5">5s 稳态</option>
@@ -1673,7 +1673,8 @@ function render(){
   if(ended){ptxt='已退出';pcls='pill';}
   else if(ancRun){
     const ancCur=aj.adaptive?(aj.n_valid||aj.shot_cur||0):(aj.shot_cur||1);
-    ptxt=aj.shot_tot?`锚定 ${ancCur}/${aj.shot_tot}`:'锚定中';
+    if(aj.adaptive && aj.shot_tot && ancCur>=aj.shot_tot){ ptxt=`锚定 ${ancCur}组`; }
+    else{ ptxt=aj.shot_tot?`锚定 ${ancCur}/${aj.shot_tot}`:'锚定中'; }
     pcls='pill busy';
   }
   else if(busy){
@@ -1744,15 +1745,17 @@ function render(){
   if(aj.state==='running'){
     abar.className='anchor-bar run';
     const tot=Number(aj.shot_tot)||4, cs=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
-    $('anchorTitle').textContent=aj.message||`零点锚定中 · 已攒 ${cs}/${tot} 组`;
+    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.90';
+    $('anchorTitle').textContent=aj.message||(aj.adaptive && cs>=tot?`零点锚定中 · 已攒 ${cs} 组（目标 SE ≤ ${tse} mpx）`:`零点锚定中 · 已攒 ${cs}/${tot} 组`);
+    const nDots=Math.min(12, Math.max(tot, cs));
     let dHtml='';
-    for(let k=0;k<tot;k++){
+    for(let k=0;k<nDots;k++){
       const cls=k<cs?'dot done':(k===cs?'dot cur':'dot');
       dHtml+=`<span class="${cls}"></span>`;
     }
     adots.innerHTML=dHtml; adots.classList.remove('hidden');
     const seVals=Object.values(aj.se_mpx||{}).filter(v=>Number.isFinite(v));
-    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)} mpx`:`${cs}/${tot} 组`;
+    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)}/${tse} mpx`:`${cs}/${tot} 组`;
     const sk=Number(aj.skipped_blocks)||0;
     $('anchorDetail').textContent=sk>0?`${seStr} · 跳过 ${sk}`:seStr;
   }else if(aj.state==='failed'){
@@ -1998,7 +2001,7 @@ $('btnAnchor').onclick=async()=>{
       res=await post('/api/ranging/anchor_cancel',{});
     }else{
       const mv=$('manualRef').value.trim();
-      const payload={adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.80, interval_s:1.0, reuse_recent:true};
+      const payload={adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.90, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true};
       if(mv){
         const num=Number(mv);
         if(!Number.isFinite(num)){ errR='手输参考距离格式无效'; render(); return; }
@@ -2129,7 +2132,7 @@ def create_http_server(
                 default_adaptive=True,
                 default_n_shots=4,
                 default_interval_s=1.0,
-                default_max_se_mpx=0.80,
+                default_max_se_mpx=0.90,
             )
         except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)

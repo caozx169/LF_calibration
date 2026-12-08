@@ -112,7 +112,7 @@ def _array_sha256(arr: np.ndarray | float | None) -> str:
     return h.hexdigest()
 
 
-MAX_LIDAR_LF_TIME_GAP_S = 3.0
+MAX_LIDAR_LF_TIME_GAP_S = 5.0
 SUPPORTED_RANGING_MODES = ("smart_steady", "steady5", "steady10", "steady15", "fast")
 
 
@@ -175,11 +175,11 @@ def parse_anchor_start_body(
     reuse_recent = parse_strict_bool(body, "reuse_recent", True)
     max_se = parse_strict_float(body, "max_se_mpx", default_max_se_mpx if adaptive else None)
     max_blocks = (
-        parse_strict_int(body, "max_blocks", max(n_shots + 4, 12))
+        parse_strict_int(body, "max_blocks", max(n_shots + 8, 16))
         if "max_blocks" in body and body["max_blocks"] is not None
         else None
     )
-    max_wall_s = parse_strict_float(body, "max_wall_s", 180.0)
+    max_wall_s = parse_strict_float(body, "max_wall_s", 240.0)
     assert max_wall_s is not None
     if n_shots < 3 or n_shots > 10:
         raise ValueError(f"n_shots must be in 3..10 (got {n_shots})")
@@ -1235,8 +1235,8 @@ class B1RangingApp:
             if (not math.isfinite(eff_se)) or eff_se <= 0.05 or eff_se > 5.0:
                 return {"ok": False, "error": f"max_se_mpx 必须在 (0.05, 5.0] 之间（收到 {max_se_mpx}）", "http_status": 400}
         elif adaptive:
-            eff_se = 0.80
-        eff_max_blocks = int(max_blocks) if max_blocks is not None else max(n_req + 4, 12)
+            eff_se = 0.90
+        eff_max_blocks = int(max_blocks) if max_blocks is not None else max(n_req + 8, 16)
         if eff_max_blocks < n_req or eff_max_blocks > 20:
             return {"ok": False, "error": f"max_blocks 必须在 [{n_req}, 20] 之间", "http_status": 400}
         if isinstance(max_wall_s, bool) or not math.isfinite(float(max_wall_s)) or float(max_wall_s) < 15.0 or float(max_wall_s) > 600.0:
@@ -1930,6 +1930,11 @@ class B1RangingApp:
                         if vals_se:
                             se_txt = f" · SE {max(vals_se):.2f} mpx"
                     skip_txt = f" · 已跳过 {skipped_blocks}" if skipped_blocks > 0 else ""
+                    prog_lbl = (
+                        f"已攒 {len(shots)}/{min_blocks} 组"
+                        if len(shots) < min_blocks
+                        else f"已攒 {len(shots)} 组（目标≤{eff_se:.2f}）"
+                    )
                     self._set_anchor_job_fields(
                         phase="capturing",
                         shot_cur=len(shots),
@@ -1939,17 +1944,17 @@ class B1RangingApp:
                         reused_blocks=reused_blocks,
                         se_mpx=cur_se_map,
                         wait_rem_s=0,
-                        message=f"已攒 {len(shots)}/{min_blocks} 组{se_txt}{skip_txt} · 正在采集",
+                        message=f"{prog_lbl}{se_txt}{skip_txt} · 正在采集",
                     )
 
                     shot_uuid = uuid.uuid4().hex
-                    rem_cap = max(8.0, min(35.0, wall_deadline - time.monotonic()))
+                    rem_cap = max(12.0, min(55.0, wall_deadline - time.monotonic()))
                     res = self.capture_and_measure(
                         manual_ref_m=manual_ref_m,
                         mode=mode,
                         capture_uuid=shot_uuid,
                         anchor_token=anchor_token,
-                        target_clean_override=10 if mode == "smart_steady" else None,
+                        target_clean_override=18 if mode == "smart_steady" else None,
                         max_wait_s_override=rem_cap if mode == "smart_steady" else None,
                     )
                     if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
@@ -1959,7 +1964,7 @@ class B1RangingApp:
                         capture_errors.append(f"attempt_{attempt + 1}:{res.get('error', '')}")
                         self._set_anchor_job_fields(
                             skipped_blocks=skipped_blocks,
-                            message=f"已攒 {len(shots)}/{min_blocks} 组 · 等待清场重试（跳过 {skipped_blocks}）",
+                            message=f"{prog_lbl} · 等待清场重试（跳过 {skipped_blocks}）",
                         )
                         continue
 
@@ -1970,7 +1975,7 @@ class B1RangingApp:
                         capture_errors.append(f"attempt_{attempt + 1}:skip_{blk_why}")
                         self._set_anchor_job_fields(
                             skipped_blocks=skipped_blocks,
-                            message=f"已攒 {len(shots)}/{min_blocks} 组 · 跳过干扰组({blk_why})，继续重试",
+                            message=f"{prog_lbl} · 跳过干扰组({blk_why})，继续重试",
                         )
                         continue
 
@@ -3024,9 +3029,11 @@ class B1RangingApp:
             mode_k = str(mode or "steady5")
             is_smart = (mode_k == "smart_steady") and (not self.capture_only)
             if is_smart:
-                n_lf = max(4, min(30, int(target_clean_override))) if target_clean_override is not None else 14
-                min_iv = 0.20
-                lf_to = max(8.0, float(max_wait_s_override)) if max_wait_s_override is not None else 45.0
+                # Default smart_steady: 36 clean frames @ >=0.42 s (~15.5 s clean span when unobstructed;
+                # automatically extends past pedestrian occlusions until 36 clean frames are banked).
+                n_lf = max(4, min(45, int(target_clean_override))) if target_clean_override is not None else 36
+                min_iv = 0.42
+                lf_to = max(8.0, float(max_wait_s_override)) if max_wait_s_override is not None else 75.0
             elif mode_k == "steady15":
                 n_lf, min_iv, lf_to = 30, (0.0 if self.capture_only else 0.40), 30.0
             elif mode_k == "steady10":
@@ -4153,7 +4160,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 <section class="bar">
   <button id="btnShot" class="primary" disabled>拍照测距</button>
   <select id="modeSel">
-    <option value="smart_steady" selected>智能清场</option>
+    <option value="smart_steady" selected>智能稳态 (≥15s)</option>
     <option value="steady5">5s 稳态</option>
     <option value="steady10">10s 稳态</option>
     <option value="steady15">15s 稳态</option>

@@ -2501,13 +2501,15 @@ def extract_b1_lidar_apd2(
                 last_reject = f"wall_or_door(z={z_plane:.2f}m,x={xm:+.2f},ytop={y_top_true:+.2f},head={head_ratio:.2f})"
                 continue
 
-            # Connected coplanar horizontal width check (rejects 2.2-2.5 m doorway walls and 117 m corridor backwall)
+            # Connected coplanar horizontal width check (rejects 2.2-2.5 m doorway walls and 117 m corridor backwall).
+            # Include both extrapolated plane tolerance (<=0.09 m) AND constant-z tolerance (<=0.12 m) so a noisy
+            # local dz/dx slope over a 0.6 m patch at 117 m cannot clip a flat 2.3 m backwall down below 1.72 m.
             m_lat = (
                 m_apd2
                 & (np.abs(x - xm) <= 2.20)
                 & (y >= y_top_true + 0.08)
                 & (y <= min(y_top_true + 1.05, y_lim[1]))
-                & (np.abs(z - z_pred_all) <= 0.075)
+                & ((np.abs(z - z_pred_all) <= 0.09) | (np.abs(z - z_plane) <= 0.12))
             )
             x_lat = x[m_lat]
             if x_lat.size >= 12:
