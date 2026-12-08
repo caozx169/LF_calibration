@@ -909,6 +909,7 @@ class UnifiedDemoApp:
         )
         self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, self.ranging.dark_f32)
         if self.cam is not None:
+            self.cam.set_show_guide_box(False)
             self.cam.set_on_raw_frame(self.depth.submit_raw_frame)
 
         # 4. Single-connection MJPEG fan-out relay for optional remote target camera (e.g. DroidCam over Tailscale)
@@ -1063,6 +1064,7 @@ class UnifiedDemoApp:
         return {
             "demo_clean": self.demo_clean,
             "active_tab": act_tab,
+            "show_guide_box": bool(self.cam.get_show_guide_box()) if self.cam is not None else False,
             "remote_cam": rem_cfg,
             "busy": bool(r_st.get("busy") or p_st.get("busy")),
             "cam": r_st.get("cam", {}),
@@ -1083,7 +1085,7 @@ class UnifiedDemoApp:
 
 
 # =============================================================================
-# Clean Unified Expert Presentation HTML UI (Indicator 1.4 + Depth + Indicator 1.3)
+# Clean Unified 70-inch Wall Demo Frontend V2 (Indicator 1.4 + Depth + Indicator 1.3)
 # =============================================================================
 HTML_PAGE = r"""<!doctype html>
 <html lang="zh-CN">
@@ -1091,62 +1093,39 @@ HTML_PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <title>光场远距感知与测距系统</title>
 <style>
-:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#0f172a}
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f3f6fb;color:#0f172a}
 *{box-sizing:border-box}
 body{margin:0;padding:10px 18px}
-main{max-width:1460px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
-.head-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:23px;font-weight:700;letter-spacing:.3px;color:#0f172a}
-.tabs{display:inline-flex;background:#e2e8f0;border-radius:11px;padding:3px;gap:3px}
-.tab{border:none;background:transparent;color:#475569;font-size:16px;font-weight:700;padding:7px 18px;border-radius:9px;cursor:pointer;transition:all .15s}
-.tab:hover{color:#0f172a;background:rgba(255,255,255,.55)}
+main{max-width:1520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:8px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04);flex-wrap:wrap}
+.head-l{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.3px;color:#0f172a}
+.tabs{display:inline-flex;background:#eef2f7;border:1px solid #d7e0ea;border-radius:11px;padding:3px;gap:3px}
+.tab{border:none;background:transparent;color:#475569;font-size:16px;font-weight:700;padding:6px 18px;border-radius:8px;cursor:pointer;transition:all .15s}
+.tab:hover{color:#0f172a;background:rgba(255,255,255,.7)}
 .tab.active-r{background:#2563eb;color:#fff;box-shadow:0 1px 3px rgba(37,99,235,.28)}
 .tab.active-p{background:#0d9488;color:#fff;box-shadow:0 1px 3px rgba(13,148,136,.28)}
-.pill{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;background:#e5e7eb;color:#374151}
-.pill.ok{background:#dcfce7;color:#15803d}
-.pill.busy{background:#dbeafe;color:#1d4ed8}
-.pill.bad{background:#fee2e2;color:#b91c1c}
-.pill.warn{background:#fef3c7;color:#b45309}
-.clock{font-family:Consolas,"Cascadia Mono",monospace;font-size:18px;font-weight:700;color:#1f2937;background:#fff;border:1px solid #d7e0ea;border-radius:10px;padding:5px 11px;letter-spacing:.5px}
-.head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.views.with-remote{grid-template-columns:1fr 1fr 0.78fr}
-.card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.frame{position:relative;width:100%;height:336px;background:#0f172a;display:flex;align-items:center;justify-content:center}
-.frame.click-hint{cursor:crosshair}
-.frame img,.frame video,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
-.frame video.cover{object-fit:cover}
-.frame img:not([src]){display:none}
-.remote-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#cbd5e1;font-size:14px;font-weight:600;z-index:2;pointer-events:none}
-.vaction-r{position:absolute;bottom:10px;right:12px;z-index:5;padding:4px 10px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.72);color:#f8fafc;cursor:pointer}
-.vaction-r:hover{background:rgba(30,41,59,.92)}
-.vbadge{position:absolute;top:10px;left:12px;z-index:4;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;background:rgba(15,23,42,.68);color:#f8fafc;backdrop-filter:blur(4px);display:flex;align-items:center;gap:6px;pointer-events:none}
-.vdot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
-.vdot.idle{background:#94a3b8}
-.vdot.frozen{background:#f59e0b}
-.vaction{position:absolute;bottom:10px;left:12px;z-index:5;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.38);background:rgba(37,99,235,.88);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.28)}
-.vaction:hover{background:#1d4ed8}
-.hint-dot{position:absolute;width:18px;height:18px;border:2px solid #0d9488;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85);z-index:5}
-.bar{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
-button,.btn{font:inherit;font-size:16px;font-weight:600;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:9px 16px;cursor:pointer;text-decoration:none;transition:background .12s}
-button:hover,.btn:hover{background:#eff6ff}
-button:disabled{opacity:.42;cursor:not-allowed}
-.primary-r{background:#2563eb;border-color:#2563eb;color:#fff;font-size:19px;padding:10px 34px}
-.primary-r:hover{background:#1d4ed8}
-.primary-p{background:#0d9488;border-color:#0d9488;color:#fff;font-size:19px;padding:10px 32px}
-.primary-p:hover{background:#0f766e}
-.seg-toggle{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}
-.seg-toggle button{border:none;border-radius:0;padding:8px 13px;font-size:14px;font-weight:700;color:#475569;background:transparent}
-.seg-toggle button.on{background:#1e293b;color:#fff}
-.accent{color:#0f766e;border-color:#5eead4;background:#f0fdfa}
-.accent:hover{background:#ccfbf1}
-.danger{color:#b91c1c;border-color:#fecaca}
-select,input{font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;background:#fff;color:#111827;outline:none}
-input{width:145px}
-input:focus,select:focus{border-color:#2563eb}
-.eng-drawer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 14px;margin:0 0 10px 0}
-.eng-tag{font-size:13px;font-weight:700;color:#64748b;margin-right:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;background:#eef2f7;color:#334155;border:1px solid #d7e0ea}
+.pill.ok{background:#ecfdf5;color:#15803d;border-color:#a7f3d0}
+.pill.busy{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.pill.bad{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.pill.warn{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.sdot{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
+.pill.ok .sdot{background:#22c55e}
+.pill.busy .sdot{background:#2563eb;animation:pulseDot 1.2s ease-in-out infinite}
+.pill.warn .sdot{background:#f59e0b}
+.pill.bad .sdot{background:#ef4444}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{font-family:Consolas,"Cascadia Mono",monospace;font-size:17px;font-weight:700;color:#475569;padding:4px 8px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.head-r{display:flex;align-items:center;gap:10px}
+.gear-btn{width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:#475569;font-size:19px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.25;transition:opacity .18s,background .15s,border-color .15s}
+.gear-btn:hover,.gear-btn.open{opacity:1;background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+.eng-drawer{display:flex;flex-direction:column;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;margin:0 0 10px 0}
+.eng-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eng-tag{font-size:13px;font-weight:700;color:#64748b;background:#e2e8f0;padding:3px 9px;border-radius:7px}
+.eng-hint{font-size:12px;color:#64748b}
+.eng-drawer button,.eng-drawer .btn,.eng-drawer select,.eng-drawer input{font-size:13px;padding:6px 10px;border-radius:8px}
+.eng-drawer .pill{font-size:13px;padding:4px 10px}
 .anchor-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:12px;padding:8px 16px;margin:0 0 10px 0;font-size:15px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#1f2937}
 .anchor-bar.run{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
 .anchor-bar.ok{background:#f0fdf4;border-color:#86efac;color:#166534}
@@ -1158,48 +1137,97 @@ input:focus,select:focus{border-color:#2563eb}
 .dot{width:10px;height:10px;border-radius:50%;background:#bfdbfe;border:1px solid #60a5fa}
 .dot.done{background:#2563eb;border-color:#1d4ed8}
 .dot.cur{background:#60a5fa;border-color:#1d4ed8;box-shadow:0 0 0 2px #dbeafe}
-.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.metric{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 18px}
-.mlabel{font-size:15px;font-weight:600;color:#4b5563;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center}
-.mtag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4}
-.mval{font-size:42px;font-weight:700;line-height:1.06;letter-spacing:-.5px}
-.munit{font-size:18px;font-weight:600;color:#6b7280;margin-left:6px}
-.good{color:#15803d}.bad{color:#dc2626}.teal{color:#0f766e}
-.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:8px 18px;margin-top:8px;font-size:17px;font-weight:700;color:#374151}
-.sum-items{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.sum-item span{margin-left:6px;font-size:20px}
-.bottom{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;margin-top:8px}
-.plotbox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:8px 12px;height:194px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.views.with-remote{grid-template-columns:1fr 1fr 1fr}
+.card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);padding:6px}
+.frame{position:relative;width:100%;height:336px;background:#0b1220;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.frame.click-hint{cursor:crosshair}
+.frame img,.frame video,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
+.frame video.cover,.frame img.cover{object-fit:cover}
+.frame img:not([src]){display:none}
+.remote-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#cbd5e1;font-size:15px;font-weight:600;z-index:2;pointer-events:none}
+.vbadge{position:absolute;top:10px;left:10px;z-index:4;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(15,23,42,.74);color:#f8fafc;backdrop-filter:blur(4px);display:inline-flex;align-items:center;gap:6px;pointer-events:none}
+.vdot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.28);display:inline-block}
+.vdot.idle{background:#94a3b8;box-shadow:none}
+.focus-hint{position:absolute;right:10px;top:10px;z-index:4;background:rgba(15,23,42,.72);color:#f8fafc;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;opacity:0;transition:opacity .18s;pointer-events:none;backdrop-filter:blur(4px)}
+.frame:hover .focus-hint{opacity:1}
+.hint-dot{position:absolute;width:18px;height:18px;border:2px solid #0d9488;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85);z-index:5}
+button,.btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:8px 14px;cursor:pointer;text-decoration:none;transition:background .12s,border-color .12s}
+button:hover,.btn:hover{background:#eff6ff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg-toggle{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff}
+.seg-toggle button{border:none;border-radius:0;padding:6px 11px;font-size:13px;font-weight:700;color:#475569;background:transparent}
+.seg-toggle button.on{background:#1e293b;color:#fff}
+.accent{color:#0f766e;border-color:#5eead4;background:#f0fdfa}
+.accent:hover{background:#ccfbf1}
+.danger{color:#b91c1c;border-color:#fecaca}
+select,input{font:inherit;font-size:14px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;color:#111827;outline:none}
+input{width:130px}
+input:focus,select:focus{border-color:#2563eb}
+.hero-row{display:grid;grid-template-columns:240px 1fr 1fr 1fr;gap:12px;align-items:stretch}
+.hero-btn{position:relative;overflow:hidden;width:100%;min-height:86px;border-radius:14px;border:none;font-size:23px;font-weight:800;letter-spacing:.6px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.22);transition:background .15s,transform .1s}
+.hero-btn:active:not(:disabled){transform:scale(.99)}
+.hero-btn:disabled{opacity:.92;cursor:not-allowed}
+.hero-btn.r{background:#2563eb}
+.hero-btn.r:hover:not(:disabled){background:#1d4ed8}
+.hero-btn.p{background:#0d9488;box-shadow:0 4px 12px rgba(13,148,136,.22)}
+.hero-btn.p:hover:not(:disabled){background:#0f766e}
+.hero-prog{position:absolute;inset:0 auto 0 0;width:0%;background:rgba(15,23,42,.28);transition:width .22s ease;pointer-events:none}
+.hero-prog.indet{width:100%!important;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 100%);background-size:200% 100%;animation:heroShimmer 1.3s linear infinite}
+@keyframes heroShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hero-lbl{position:relative;z-index:2}
+.metric{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.mlabel{font-size:15px;font-weight:700;color:#475569;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.mtag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569}
+.mtag.ok{background:#ecfdf5;color:#15803d}
+.mtag.blue{background:#eff6ff;color:#1d4ed8}
+.mtag.teal{background:#f0fdfa;color:#0f766e}
+.mval-wrap{display:flex;align-items:baseline;gap:6px}
+.mval{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:#0f172a}
+.munit{font-size:18px;font-weight:600;color:#64748b}
+.good{color:#15803d}.bad{color:#dc2626}.teal{color:#0f766e}.muted{color:#94a3b8}.neutral{color:#1e293b}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 18px;margin-top:10px;font-size:17px;font-weight:700;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.sum-items{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.sum-item span{margin-left:8px;font-size:20px;font-variant-numeric:tabular-nums}
+.bottom{display:grid;grid-template-columns:1.18fr 1fr;gap:12px;margin-top:10px}
+.plotbox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 12px;height:212px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .plotbox svg{width:100%;height:100%}
-.tablebox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:auto;max-height:194px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{position:sticky;top:0;background:#eef2f7;color:#374151;font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid #d7e0ea}
-td{padding:7px 10px;border-bottom:1px solid #eef2f7}
-tbody tr{cursor:pointer}
+.tablebox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:auto;max-height:212px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#f1f5f9;color:#475569;font-size:14px;font-weight:700;text-align:left;padding:9px 14px;border-bottom:1px solid #d7e0ea}
+td{padding:9px 14px;border-bottom:1px solid #eef2f7;font-weight:600;color:#0f172a}
+th.num,td.num{text-align:right}
+tbody tr{cursor:pointer;transition:background .1s}
 tbody tr:hover,tbody tr.sel{background:#eff6ff}
-.err-inline{color:#b91c1c;font-size:14px;font-weight:600}
+.err-inline{color:#b91c1c;font-size:13px;font-weight:600}
+.focus-modal{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px}
+.focus-box{width:min(1160px,92vw);background:#0f172a;border:1px solid #334155;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.focus-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:16px;font-weight:700}
+.focus-head-l{display:flex;align-items:center;gap:8px}
+.focus-close{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.focus-close:hover{background:#334155}
+.focus-stage{position:relative;width:100%;height:min(76vh,760px);background:#000;display:flex;align-items:center;justify-content:center}
+.focus-stage img,.focus-stage video,.focus-stage iframe{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border:0}
 .hidden{display:none!important}
 @media (max-width:1260px){
   body{padding:8px 12px}
   h1{font-size:19px}
-  .tab{font-size:14px;padding:6px 13px}
-  .clock{font-size:15px;padding:4px 9px}
+  .tab{font-size:14px;padding:5px 13px}
+  .clock{font-size:15px}
   .pill{font-size:13px;padding:4px 10px}
-  .frame{height:300px}
-  button,.btn,select,input{font-size:14px;padding:7px 12px}
-  .primary-r,.primary-p{font-size:16px;padding:8px 22px}
+  .frame{height:290px}
+  .hero-row{grid-template-columns:190px 1fr 1fr 1fr}
+  .hero-btn{font-size:19px;min-height:76px}
   .mval{font-size:36px}
   .munit{font-size:16px}
-  .plotbox,.tablebox{height:180px;max-height:180px}
+  .plotbox,.tablebox{height:186px;max-height:186px}
+  table{font-size:15px}
 }
 @media (max-width:1020px){
-  h1{font-size:17px}
-  .frame{height:255px}
+  .frame{height:245px}
   .views.with-remote{grid-template-columns:1fr 1fr}
-  .mval{font-size:31px}
-  .metric{padding:8px 12px}
+  .hero-row{grid-template-columns:1fr 1fr}
   .bottom{grid-template-columns:1fr;gap:8px}
-  .plotbox,.tablebox{height:164px;max-height:164px}
 }
 </style>
 </head>
@@ -1210,13 +1238,23 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
     <h1>光场远距感知与测距系统</h1>
     <div class="tabs" role="tablist">
       <button id="tabRanging" class="tab active-r" type="button">深度测距</button>
-      <button id="tabPerception" class="tab" type="button">感知距离</button>
+      <button id="tabPerception" class="tab" type="button">感知范围</button>
     </div>
-    <span id="pill" class="pill">连接中</span>
-    <span id="tempPill" class="pill hidden"></span>
-    <span id="clock" class="clock">--:--:--</span>
+    <span id="pill" class="pill"><span class="sdot"></span><span id="pillTxt">连接中</span></span>
   </div>
   <div class="head-r">
+    <span id="clock" class="clock">--:--:--</span>
+    <button id="btnEng" class="gear-btn" type="button" title="工程工具与调试设置">⚙</button>
+  </div>
+</header>
+
+<section id="engDrawer" class="eng-drawer hidden">
+  <div class="eng-row">
+    <span class="eng-tag">工程工具</span>
+    <span id="calibPill" class="pill hidden" title="当前生效测距标定模型与覆盖范围"></span>
+    <span id="tempPill" class="pill hidden" title="相机传感器温度"></span>
+    <span id="depthFpsPill" class="pill" title="全幅深度预览帧率">深度预览 —</span>
+    <span id="liveLidarPill" class="pill" style="font-family:Consolas,'Cascadia Mono',monospace" title="最新3帧点云滑动窗口，仅作摆靶参考">实时雷达 —</span>
     <select id="expSel" title="相机曝光">
       <option value="10">10 ms</option>
       <option value="20">20 ms</option>
@@ -1225,21 +1263,52 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
       <option value="50">50 ms</option>
       <option value="80">80 ms</option>
     </select>
-    <button id="btnEng" type="button">工程工具</button>
+    <button id="btnGuideBox" type="button" title="切换光场实时画面绿色瞄准方框">瞄准框：关</button>
+    <button id="btnWhite" type="button">拍白场</button>
+    <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
+    <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
   </div>
-</header>
-
-<section id="engDrawer" class="eng-drawer hidden">
-  <span class="eng-tag">现场设置</span>
-  <span id="liveLidarPill" class="pill" style="font-family:Consolas,'Cascadia Mono',monospace" title="最新3帧点云滑动窗口，仅作摆靶参考">实时雷达 —</span>
-  <button id="btnWhite" type="button">拍白场</button>
-  <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
-  <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
-  <input id="remoteUrl" type="text" style="width:240px" placeholder="远端机位 URL (如 /mtx/target/whep)">
-  <button id="btnRemoteToggle" type="button">显示远端机位</button>
-  <a id="btnCsvR" class="btn" href="/ranging/measurements.csv" download>测距 CSV</a>
-  <a id="btnCsvP" class="btn" href="/perception/table10_measurements.csv" download>感知 CSV</a>
-  <button id="btnQuit" class="danger" type="button">退出服务</button>
+  <div class="eng-row">
+    <select id="modeSelR" title="测距采集模式">
+      <option value="smart_steady" selected>测距：智能稳态 (≥15s)</option>
+      <option value="steady15">测距：15s 稳态</option>
+      <option value="steady10">测距：10s 稳态</option>
+      <option value="steady5">测距：5s 稳态</option>
+      <option value="fast">测距：0.5s 快拍</option>
+    </select>
+    <select id="modeSelP" title="感知采集模式">
+      <option value="fast" selected>感知：0.5s 快拍</option>
+      <option value="steady3">感知：3s 稳态</option>
+      <option value="steady5">感知：5s 稳态</option>
+      <option value="steady10">感知：10s 稳态</option>
+    </select>
+    <div class="seg-toggle" title="切换实时深度预览或仅采集时刷新">
+      <button id="btnDepthLive" class="on" type="button">实时深度</button>
+      <button id="btnDepthCap" type="button">仅采集出图</button>
+    </div>
+    <button id="btnBlend" type="button" title="伪彩叠加灰度边缘">叠加原图</button>
+    <button id="btnBackLive" type="button" title="中栏切回实时深度流">返回实时深度</button>
+    <button id="btnUndo" type="button" title="撤销当前页最后一站">撤销上一站</button>
+    <button id="btnCancelR" class="danger hidden" type="button">取消测距</button>
+    <select id="usafSel" title="USAF 条纹档位">
+      <option value="auto" selected>USAF 自动</option>
+      <option value="-6-5">USAF -6-5</option>
+      <option value="-6-4">USAF -6-4</option>
+      <option value="-6-3">USAF -6-3</option>
+      <option value="-6-2">USAF -6-2</option>
+    </select>
+    <button id="btnClearHint" class="hidden" type="button">清除靶心</button>
+    <span id="hintTip" class="eng-hint hidden">展开抽屉时点击左图设靶心</span>
+  </div>
+  <div class="eng-row">
+    <input id="remoteUrl" type="text" style="width:230px" placeholder="远端机位 URL (如 /mtx/target/whep)">
+    <button id="btnRemoteToggle" type="button">显示远端机位</button>
+    <button id="btnRemoteFit" type="button" title="切换远端画面铺满裁切或完整显示">实景：铺满</button>
+    <a id="btnCsvR" class="btn" href="/ranging/measurements.csv" download>测距 CSV</a>
+    <a id="btnCsvP" class="btn" href="/perception/table10_measurements.csv" download>感知 CSV</a>
+    <button id="btnQuit" class="danger" type="button">退出服务</button>
+    <span id="errDrawer" class="err-inline"></span>
+  </div>
 </section>
 
 <section id="anchorBar" class="anchor-bar hidden">
@@ -1253,6 +1322,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
       <img id="live" src="/stream/live.mjpg" alt="">
       <div id="hintDot" class="hint-dot hidden"></div>
       <div class="vbadge"><span id="liveDot" class="vdot"></span><span id="liveLabel">光场实时画面</span></div>
+      <div class="focus-hint">点击放大 [1]</div>
     </div>
   </div>
   <div class="card">
@@ -1260,110 +1330,97 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
       <img id="depthLive" src="/stream/depth.mjpg" alt="">
       <img id="shotImg" class="hidden" alt="">
       <div class="vbadge"><span id="rightDot" class="vdot"></span><span id="rightLabel">全幅深度伪彩图</span></div>
-      <button id="btnBackLive" class="vaction hidden" type="button">返回实时深度</button>
+      <div class="focus-hint">点击放大 [2]</div>
     </div>
   </div>
   <div class="card hidden" id="remoteCard">
     <div class="frame" id="remoteFrame">
-      <img id="remoteImg" class="hidden" alt="">
-      <video id="remoteVideo" class="hidden" autoplay muted playsinline></video>
+      <img id="remoteImg" class="hidden cover" alt="">
+      <video id="remoteVideo" class="hidden cover" autoplay muted playsinline></video>
       <iframe id="remoteIframe" class="hidden" allow="autoplay; fullscreen"></iframe>
       <div id="remoteMsg" class="remote-msg hidden"></div>
-      <div class="vbadge"><span id="remoteDot" class="vdot idle"></span><span id="remoteLabel">远端靶标机位</span></div>
-      <button id="btnRemoteFit" class="vaction-r hidden" type="button" title="切换完整画面或铺满裁切">铺满</button>
+      <div class="vbadge"><span id="remoteDot" class="vdot"></span><span id="remoteLabel">现场靶标实景</span></div>
+      <div class="focus-hint">点击放大 [3]</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== TAB 1: DEPTH RANGING (1.4) ==================== -->
+<!-- ==================== TAB 1: DEPTH RANGING (Indicator 1.4, Table 2-10) ==================== -->
 <div id="paneRanging">
-  <section class="bar">
-    <button id="btnShotR" class="primary-r" type="button" disabled>拍照测距</button>
-    <button id="btnCancelR" class="danger hidden" type="button">取消</button>
-    <select id="modeSelR">
-      <option value="smart_steady" selected>智能稳态 (≥15s)</option>
-      <option value="steady15">15s 稳态</option>
-      <option value="steady10">10s 稳态</option>
-      <option value="steady5">5s 稳态</option>
-      <option value="fast">0.5s 快拍</option>
-    </select>
-    <div class="seg-toggle" title="切换实时深度预览或仅采集时刷新">
-      <button id="btnDepthLive" class="on" type="button">实时深度</button>
-      <button id="btnDepthCap" type="button">仅采集出图</button>
+  <section class="hero-row">
+    <button id="btnShotR" class="hero-btn r" type="button" disabled>
+      <div id="btnProgR" class="hero-prog"></div>
+      <span id="btnLblR" class="hero-lbl">开始测距</span>
+    </button>
+    <div class="metric">
+      <div class="mlabel"><span>光场测距</span><span class="mtag blue">目标深度</span></div>
+      <div class="mval-wrap"><span id="vLf" class="mval">—</span><span class="munit">m</span></div>
     </div>
-    <button id="btnBlend" type="button" title="伪彩叠加灰度边缘">叠加原图</button>
-    <button id="btnUndoR" type="button">撤销</button>
-    <span id="errR" class="err-inline"></span>
-  </section>
-
-  <section class="metrics">
-    <div class="metric"><div class="mlabel"><span>光场测距</span><span class="mtag">目标深度</span></div><span id="vLf" class="mval">—</span><span class="munit">m</span></div>
-    <div class="metric"><div class="mlabel"><span>参考真值</span><span id="tagRefR" class="mtag">激光雷达</span></div><span id="vRefR" class="mval">—</span><span class="munit">m</span></div>
-    <div class="metric"><div class="mlabel"><span>测距误差</span><span class="mtag">指标 ≤ 1.0 m</span></div><span id="vErr" class="mval">—</span><span class="munit">m</span></div>
+    <div class="metric">
+      <div class="mlabel"><span>参考深度</span><span id="tagRefR" class="mtag">激光雷达</span></div>
+      <div class="mval-wrap"><span id="vRefR" class="mval">—</span><span class="munit">m</span></div>
+    </div>
+    <div class="metric">
+      <div class="mlabel"><span>绝对误差</span><span class="mtag ok">平均 &lt; 1.0 m</span></div>
+      <div class="mval-wrap"><span id="vErr" class="mval">—</span><span class="munit">m</span></div>
+    </div>
   </section>
 
   <section id="sumBarR" class="summary hidden">
-    <div id="sumTitleR">累计有效测距 0 次</div>
+    <div id="sumTitleR">累计有效测距 0 站</div>
     <div class="sum-items">
       <div class="sum-item">平均误差<span id="sumMae">—</span></div>
-      <div class="sum-item">最大误差<span id="sumMax">—</span></div>
-      <div class="sum-item">RMSE<span id="sumRmse">—</span></div>
+      <div class="sum-item">最大误差<span id="sumMax" class="neutral">—</span></div>
+      <div class="sum-item">判定<span id="sumJudgeR">—</span></div>
     </div>
   </section>
 
   <section class="bottom">
-    <div class="plotbox"><svg id="plotR" viewBox="0 0 600 216"></svg></div>
+    <div class="plotbox"><svg id="plotR" viewBox="0 0 640 212"></svg></div>
     <div class="tablebox">
       <table>
-        <thead><tr><th>#</th><th>时间</th><th>光场</th><th>真值</th><th>误差</th></tr></thead>
+        <thead><tr><th>序号</th><th>参考深度</th><th>光场测距</th><th class="num">绝对误差</th></tr></thead>
         <tbody id="tbodyR"></tbody>
       </table>
     </div>
   </section>
 </div>
 
-<!-- ==================== TAB 2: PERCEPTION RANGE (1.3 USAF MTF) ==================== -->
+<!-- ==================== TAB 2: PERCEPTION RANGE (Indicator 1.3, Table 2-9) ==================== -->
 <div id="panePerception" class="hidden">
-  <section class="bar">
-    <button id="btnShotP" class="primary-p" type="button" disabled>拍照测 MTF</button>
-    <select id="modeSelP">
-      <option value="fast" selected>0.5s 快拍</option>
-      <option value="steady3">3s 稳态</option>
-      <option value="steady5">5s 稳态</option>
-      <option value="steady10">10s 稳态</option>
-    </select>
-    <select id="usafSel">
-      <option value="auto" selected>自动 (表9)</option>
-      <option value="-6-5">USAF -6-5</option>
-      <option value="-6-4">USAF -6-4</option>
-      <option value="-6-3">USAF -6-3</option>
-      <option value="-6-2">USAF -6-2</option>
-    </select>
-    <button id="btnClearHint" class="hidden" type="button">清除靶心</button>
-    <button id="btnUndoP" type="button">撤销</button>
-    <span id="errP" class="err-inline"></span>
-  </section>
-
-  <section class="metrics">
-    <div class="metric"><div class="mlabel"><span>参考距离</span><span id="tagRefP" class="mtag">激光雷达</span></div><span id="vRefP" class="mval">—</span><span class="munit">m</span></div>
-    <div class="metric"><div class="mlabel"><span>重构 MTF</span><span id="tagUsaf" class="mtag">USAF —</span></div><span id="vMtf" class="mval">—</span><span id="vMtfSub" class="munit"></span></div>
-    <div class="metric"><div class="mlabel"><span>有效感知范围（MTF &gt; 0.2）</span><span class="mtag">指标 ≥ 10 m</span></div><span id="vRange" class="mval">—</span><span class="munit">m</span></div>
+  <section class="hero-row">
+    <button id="btnShotP" class="hero-btn p" type="button" disabled>
+      <div id="btnProgP" class="hero-prog"></div>
+      <span id="btnLblP" class="hero-lbl">开始测量</span>
+    </button>
+    <div class="metric">
+      <div class="mlabel"><span>参考深度</span><span id="tagRefP" class="mtag">激光雷达</span></div>
+      <div class="mval-wrap"><span id="vRefP" class="mval">—</span><span class="munit">m</span></div>
+    </div>
+    <div class="metric">
+      <div class="mlabel"><span>重构 MTF</span><span id="tagUsaf" class="mtag teal">USAF —</span></div>
+      <div class="mval-wrap"><span id="vMtf" class="mval">—</span></div>
+    </div>
+    <div class="metric">
+      <div class="mlabel"><span>有效感知范围</span><span class="mtag ok">指标 ≥ 10 m</span></div>
+      <div class="mval-wrap"><span id="vRange" class="mval">—</span><span class="munit">m</span></div>
+    </div>
   </section>
 
   <section id="sumBarP" class="summary hidden">
-    <div id="sumTitleP">累计测试 0 站</div>
+    <div id="sumTitleP">累计有效测站 0 站</div>
     <div class="sum-items">
       <div class="sum-item">达标区间<span id="sumSpan" class="teal">—</span></div>
-      <div class="sum-item">峰值 MTF<span id="sumPeak">—</span></div>
+      <div class="sum-item">峰值 MTF<span id="sumPeak" class="neutral">—</span></div>
       <div class="sum-item">判定<span id="sumJudge">—</span></div>
     </div>
   </section>
 
   <section class="bottom">
-    <div class="plotbox"><svg id="plotP" viewBox="0 0 620 216"></svg></div>
+    <div class="plotbox"><svg id="plotP" viewBox="0 0 640 212"></svg></div>
     <div class="tablebox">
       <table>
-        <thead><tr><th>#</th><th>时间</th><th>参考深度</th><th>USAF</th><th>MTF</th><th>状态</th></tr></thead>
+        <thead><tr><th>序号</th><th>参考深度</th><th>USAF 编号</th><th>MTF</th><th class="num">状态</th></tr></thead>
         <tbody id="tbodyP"></tbody>
       </table>
     </div>
@@ -1371,12 +1428,28 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 </div>
 </main>
 
+<!-- ==================== CLICK-TO-FOCUS LIGHTBOX (Keys 1/2/3 or Click Panel) ==================== -->
+<div id="focusModal" class="focus-modal hidden" role="dialog" aria-modal="true">
+  <div class="focus-box">
+    <div class="focus-head">
+      <div class="focus-head-l"><span class="vdot"></span><span id="focusTitle">画面特写</span></div>
+      <button id="btnCloseFocus" class="focus-close" type="button">恢复三屏 [Esc]</button>
+    </div>
+    <div class="focus-stage">
+      <img id="focusImg" class="hidden" alt="">
+      <video id="focusVideo" class="hidden" autoplay muted playsinline></video>
+      <iframe id="focusIframe" class="hidden" allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 let st=null, activeTab='ranging', ended=false, busyCli=false, pollLock=false;
 let selIdR=null, selIdP=null, rShowFrozen=false;
 let lastShotSrc='', lastRemoteSrc='', modeInitR=false, modeInitP=false, engOpen=false;
-let mtxReader=null, mtxScriptPromise=null, remoteCover=false;
+let mtxReader=null, mtxScriptPromise=null, remoteCover=true;
+let focusPanel=0;
 let errR='', errP='';
 
 const fmt2=v=>Number.isFinite(v)?v.toFixed(2):'—';
@@ -1408,12 +1481,10 @@ function setTab(tab){
   $('tabPerception').className='tab'+(tab==='perception'?' active-p':'');
   $('paneRanging').classList.toggle('hidden', tab!=='ranging');
   $('panePerception').classList.toggle('hidden', tab!=='perception');
-  $('liveFrame').classList.toggle('click-hint', tab==='perception');
-  $('liveFrame').title=tab==='perception'?'左键点击锁定靶心，右键清除':'';
-  $('liveLabel').textContent=tab==='perception'?'光场实时画面（可点选靶心）':'光场实时画面';
   lastShotSrc='';
   post('/api/active_tab', {tab}).catch(()=>{});
   render();
+  if(focusPanel>0) syncFocusModal();
 }
 
 function imageRect(){
@@ -1438,32 +1509,37 @@ function drawHint(){
 function drawPlotR(recs){
   const svg=$('plotR');
   const pts=recs.filter(r=>Number.isFinite(r.z_ref_m)&&Number.isFinite(r.error_m));
-  const W=600,H=216,L=54,R=20,T=18,B=34, pw=W-L-R, ph=H-T-B;
-  let xmin=80, xmax=110;
+  const W=640,H=212,L=54,R=22,T=20,B=34, pw=W-L-R, ph=H-T-B;
+  let xmin=94, xmax=107;
   if(pts.length){
     const xs=pts.map(p=>p.z_ref_m);
-    xmin=Math.min(...xs)-2; xmax=Math.max(...xs)+2;
+    xmin=Math.min(...xs)-1.5; xmax=Math.max(...xs)+1.5;
     if(xmax-xmin<6){const m=0.5*(xmin+xmax);xmin=m-3;xmax=m+3;}
   }
-  const ymax=Math.max(1.5, ...pts.map(p=>Math.abs(p.error_m)*1.25));
+  const ymax=Math.max(1.4, ...pts.map(p=>Math.abs(p.error_m)*1.28));
   const sx=x=>L+(x-xmin)/(xmax-xmin)*pw;
   const sy=y=>T+(ymax-y)/(2*ymax)*ph;
   const yP=sy(1.0), yM=sy(-1.0), y0=sy(0);
-  let out=`<rect x="${L}" y="${yP}" width="${pw}" height="${yM-yP}" fill="#dcfce7" opacity="0.68"/>`;
-  out+=`<line x1="${L}" y1="${y0}" x2="${W-R}" y2="${y0}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  let out=`<rect x="${L}" y="${yP.toFixed(1)}" width="${pw}" height="${(yM-yP).toFixed(1)}" fill="#dcfce7" opacity="0.72"/>`;
+  out+=`<line x1="${L}" y1="${y0.toFixed(1)}" x2="${W-R}" y2="${y0.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>`;
   out+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
   out+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
   for(const yv of [-1,0,1]){
     const py=sy(yv);
-    out+=`<text x="${L-8}" y="${py+5}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${yv>0?'+1':yv}</text>`;
+    out+=`<text x="${L-8}" y="${(py+5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="600" fill="#475569">${yv>0?'+1':yv}</text>`;
   }
-  out+=`<text x="${L}" y="${H-10}" font-size="13" font-weight="600" fill="#4b5563">${xmin.toFixed(0)} m</text>`;
-  out+=`<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${xmax.toFixed(0)} m</text>`;
+  out+=`<text x="${L}" y="${H-10}" font-size="13" font-weight="600" fill="#475569">${xmin.toFixed(0)} m</text>`;
+  out+=`<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="13" font-weight="600" fill="#475569">${xmax.toFixed(0)} m</text>`;
+  if(pts.length>1){
+    const sorted=[...pts].sort((a,b)=>a.z_ref_m-b.z_ref_m);
+    const poly=sorted.map(p=>`${sx(p.z_ref_m).toFixed(1)},${sy(p.error_m).toFixed(1)}`).join(' ');
+    out+=`<polyline points="${poly}" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.42"/>`;
+  }
   for(const p of pts){
     const cx=sx(p.z_ref_m), cy=sy(p.error_m);
-    const col=Math.abs(p.error_m)<=1.0?'#15803d':'#dc2626';
+    const col=Math.abs(p.error_m)<1.0?'#15803d':'#64748b';
     const rad=p.id===selIdR?8:6;
-    out+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    out+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="2.2"/>`;
   }
   svg.innerHTML=out;
 }
@@ -1471,7 +1547,7 @@ function drawPlotR(recs){
 function drawPlotP(recs, sm){
   const svg=$('plotP');
   const pts=recs.filter(r=>Number.isFinite(r.z_ref_m)&&Number.isFinite(r.mtf)).sort((a,b)=>a.z_ref_m-b.z_ref_m);
-  const W=620,H=216,L=50,R=20,T=18,B=34, pw=W-L-R, ph=H-T-B;
+  const W=640,H=212,L=50,R=22,T=20,B=34, pw=W-L-R, ph=H-T-B;
   let xmin=89, xmax=111;
   if(pts.length){xmin=Math.min(89, pts[0].z_ref_m-1.5); xmax=Math.max(111, pts[pts.length-1].z_ref_m+1.5);}
   const ymax=Math.max(0.65, ...pts.map(p=>p.mtf*1.15));
@@ -1488,10 +1564,10 @@ function drawPlotP(recs, sm){
   out+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
   out+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
   for(const yv of [0.0,0.2,0.4,0.6]){
-    if(yv<=ymax+1e-6) out+=`<text x="${L-8}" y="${(sy(yv)+5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${yv.toFixed(1)}</text>`;
+    if(yv<=ymax+1e-6) out+=`<text x="${L-8}" y="${(sy(yv)+5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="600" fill="#475569">${yv.toFixed(1)}</text>`;
   }
   for(let zv=Math.ceil(xmin/5)*5; zv<=xmax; zv+=5){
-    out+=`<text x="${sx(zv).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="600" fill="#4b5563">${zv} m</text>`;
+    out+=`<text x="${sx(zv).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">${zv} m</text>`;
   }
   let d='', prev=null;
   for(const [z,m] of sm.curve_points||[]){
@@ -1502,7 +1578,7 @@ function drawPlotP(recs, sm){
   out+=`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="2.6"/>`;
   for(const p of pts){
     const cx=sx(p.z_ref_m), cy=sy(p.mtf);
-    const col=p.valid_for_range===false?'#94a3b8':(p.mtf>0.2?'#15803d':'#dc2626');
+    const col=(p.valid_for_range===false || p.mtf<=0.2)?'#94a3b8':'#15803d';
     const rad=p.id===selIdP?8:5.5;
     out+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
   }
@@ -1510,38 +1586,31 @@ function drawPlotP(recs, sm){
 }
 
 function updateRightCanvas(curR, curP, dSt){
-  const dl=$('depthLive'), si=$('shotImg'), rb=$('rightLabel'), rd=$('rightDot'), btnBack=$('btnBackLive');
+  const dl=$('depthLive'), si=$('shotImg'), rb=$('rightLabel'), rd=$('rightDot');
   if(activeTab==='ranging'){
     const isLiveMode=(dSt.mode==='live');
+    // Badge stays fixed green dot + '全幅深度伪彩图' (no FPS, no station #N, no dot toggle)
+    rb.textContent='全幅深度伪彩图';
+    rd.className='vdot';
     if(isLiveMode && !rShowFrozen){
-      dl.classList.remove('hidden'); si.classList.add('hidden'); btnBack.classList.add('hidden');
-      const fpsTxt=dSt.fps>0?` · ${dSt.fps.toFixed(1)} FPS`:'';
-      rb.textContent=`实时深度伪彩图${fpsTxt}`;
-      rd.className='vdot'+(dSt.ready?'':' idle');
+      dl.classList.remove('hidden'); si.classList.add('hidden');
     }else if(curR){
       dl.classList.add('hidden'); si.classList.remove('hidden');
-      btnBack.classList.toggle('hidden', !isLiveMode);
       const want=`/ranging/depth_shot/${curR.id}.jpg`;
       if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
-      rb.textContent=`测站 ${curR.id.replace('pos_','#')} 深度伪彩图`;
-      rd.className='vdot frozen';
     }else{
-      dl.classList.toggle('hidden', !isLiveMode); si.classList.add('hidden'); btnBack.classList.add('hidden');
-      rb.textContent=isLiveMode?'实时深度伪彩图':'点击「拍照测距」生成深度图';
-      rd.className='vdot idle';
+      dl.classList.toggle('hidden', !isLiveMode); si.classList.add('hidden');
     }
   }else{
-    dl.classList.add('hidden'); btnBack.classList.add('hidden');
+    dl.classList.add('hidden');
+    rb.textContent='百米重构与 MTF 波形';
+    rd.className='vdot';
     if(curP){
       si.classList.remove('hidden');
       const want=`/perception/shot/${curP.id}.jpg`;
       if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
-      rb.textContent=`测站 ${curP.id.replace('pos_','#')} 重构与 MTF 波形`;
-      rd.className='vdot frozen';
     }else{
       si.classList.add('hidden');
-      rb.textContent='点击「拍照测 MTF」生成重构图';
-      rd.className='vdot idle';
     }
   }
 }
@@ -1568,7 +1637,7 @@ function loadMtxReaderScript(){
       const sc=document.createElement('script');
       sc.src='/mtx/target/reader.js';
       sc.onload=()=>resolve();
-      sc.onerror=()=>reject(new Error('无法加载本机 MediaMTX reader.js'));
+      sc.onerror=()=>reject(new Error('stream_init_failed'));
       document.head.appendChild(sc);
     });
   }
@@ -1582,34 +1651,37 @@ function stopMtxReader(){
   }
   const rv=$('remoteVideo');
   if(rv && rv.srcObject){ rv.srcObject=null; }
+  const fv=$('focusVideo');
+  if(fv && fv.srcObject){ fv.srcObject=null; }
 }
 
 function startMtxReader(whepUrl){
   stopMtxReader();
   const rv=$('remoteVideo'), rm=$('remoteMsg'), rd=$('remoteDot'), rl=$('remoteLabel');
-  rm.textContent='等待远端手机推流...'; rm.classList.remove('hidden');
-  rd.className='vdot idle'; rl.textContent='远端靶标机位';
+  rm.textContent='现场实景连接中'; rm.classList.remove('hidden');
+  rd.className='vdot idle'; rl.textContent='现场靶标实景';
   loadMtxReaderScript().then(()=>{
     if(lastRemoteSrc!==('whep:'+whepUrl)) return;
     const absUrl=new URL(whepUrl, window.location.origin).href;
     mtxReader=new window.MediaMTXWebRTCReader({
       url: absUrl,
-      onError: (err)=>{
-        const s=String(err||'');
-        rm.textContent=/404|not found/i.test(s)?'等待远端手机推流（打开推送页后自动连入）':('远端推流重连中：'+s);
+      onError: ()=>{
+        rm.textContent='现场实景连接中';
         rm.classList.remove('hidden');
         rd.className='vdot idle';
-        rl.textContent='远端靶标机位';
+        rl.textContent='现场靶标实景';
       },
       onTrack: (evt)=>{
         rm.classList.add('hidden');
         rd.className='vdot';
+        rl.textContent='现场靶标实景';
         rv.srcObject=evt.streams[0];
         rv.play().catch(()=>{});
+        if(focusPanel===3) syncFocusModal();
       },
     });
-  }).catch((e)=>{
-    rm.textContent='本机推流服务未就绪：'+String(e.message||e);
+  }).catch(()=>{
+    rm.textContent='现场实景连接中';
     rm.classList.remove('hidden');
     rd.className='vdot idle';
   });
@@ -1621,39 +1693,110 @@ function updateRemoteCard(rem){
   $('viewsGrid').classList.toggle('with-remote', en);
   $('remoteCard').classList.toggle('hidden', !en);
   $('btnRemoteToggle').textContent=en?'隐藏远端机位':'显示远端机位';
+  $('btnRemoteFit').textContent=remoteCover?'实景：铺满':'实景：完整';
+  $('remoteVideo').classList.toggle('cover', remoteCover);
+  $('remoteImg').classList.toggle('cover', remoteCover);
   if(document.activeElement!==$('remoteUrl') && url && !$('remoteUrl').value){
     $('remoteUrl').value=url;
   }
-  const rImg=$('remoteImg'), rVid=$('remoteVideo'), rIf=$('remoteIframe'), rMsg=$('remoteMsg'), rFit=$('btnRemoteFit');
+  const rImg=$('remoteImg'), rVid=$('remoteVideo'), rIf=$('remoteIframe'), rMsg=$('remoteMsg');
   if(!en){
     stopMtxReader();
     if(lastRemoteSrc){ rImg.removeAttribute('src'); rIf.removeAttribute('src'); lastRemoteSrc=''; }
     rImg.classList.add('hidden'); rVid.classList.add('hidden'); rIf.classList.add('hidden');
-    rMsg.classList.add('hidden'); rFit.classList.add('hidden');
+    rMsg.classList.add('hidden');
+    if(focusPanel===3) closeFocus();
     return;
   }
+  $('remoteLabel').textContent='现场靶标实景';
   const whepUrl=normalizeWhepUrl(url);
   if(whepUrl){
     rImg.classList.add('hidden'); rIf.classList.add('hidden'); rVid.classList.remove('hidden');
-    rFit.classList.remove('hidden');
     rImg.removeAttribute('src'); rIf.removeAttribute('src');
     const key='whep:'+whepUrl;
     if(lastRemoteSrc!==key){ lastRemoteSrc=key; startMtxReader(whepUrl); }
     return;
   }
   stopMtxReader();
-  rVid.classList.add('hidden'); rMsg.classList.add('hidden'); rFit.classList.add('hidden');
+  rVid.classList.add('hidden'); rMsg.classList.add('hidden');
   const isIframe=/vdo\.ninja|^https:\/\//i.test(url) && !/(\.mjpg|\.mjpeg|\/video(\?|$)|\/mjpeg)/i.test(url);
   if(isIframe){
     rImg.classList.add('hidden'); rIf.classList.remove('hidden');
-    $('remoteDot').className='vdot'; $('remoteLabel').textContent='远端靶标机位';
+    $('remoteDot').className='vdot';
     if(lastRemoteSrc!==url){ rIf.src=url; lastRemoteSrc=url; }
   }else{
     rIf.classList.add('hidden'); rImg.classList.remove('hidden');
-    $('remoteDot').className='vdot'+(rem.connected?'':' idle'); $('remoteLabel').textContent='远端靶标机位';
+    $('remoteDot').className='vdot'+(rem.connected?'':' idle');
     const proxy='/stream/remote.mjpg';
     if(lastRemoteSrc!==proxy){ rImg.src=proxy; lastRemoteSrc=proxy; }
   }
+}
+
+function syncFocusModal(){
+  const fi=$('focusImg'), fv=$('focusVideo'), fif=$('focusIframe'), ft=$('focusTitle');
+  if(focusPanel===0){
+    $('focusModal').classList.add('hidden');
+    if(fv.srcObject) fv.srcObject=null;
+    fi.removeAttribute('src');
+    if(fif.getAttribute('src')) fif.removeAttribute('src');
+    fi.classList.add('hidden'); fv.classList.add('hidden'); fif.classList.add('hidden');
+    return;
+  }
+  $('focusModal').classList.remove('hidden');
+  if(focusPanel===1){
+    ft.textContent='光场实时画面（特写）';
+    fv.classList.add('hidden'); if(fv.srcObject) fv.srcObject=null;
+    fif.classList.add('hidden'); if(fif.getAttribute('src')) fif.removeAttribute('src');
+    fi.classList.remove('hidden');
+    if(fi.getAttribute('src')!=='/stream/live.mjpg') fi.src='/stream/live.mjpg';
+  }else if(focusPanel===2){
+    ft.textContent=activeTab==='ranging'?'全幅深度伪彩图（特写）':'百米重构与 MTF 波形（特写）';
+    fv.classList.add('hidden'); if(fv.srcObject) fv.srcObject=null;
+    fif.classList.add('hidden'); if(fif.getAttribute('src')) fif.removeAttribute('src');
+    fi.classList.remove('hidden');
+    const srcEl=!$('shotImg').classList.contains('hidden') ? $('shotImg') : $('depthLive');
+    const want=srcEl.getAttribute('src')||'/stream/depth.mjpg';
+    if(fi.getAttribute('src')!==want) fi.src=want;
+  }else if(focusPanel===3){
+    ft.textContent='现场靶标实景（特写）';
+    const rv=$('remoteVideo'), rIf=$('remoteIframe');
+    if(!rv.classList.contains('hidden')){
+      fi.classList.add('hidden'); fi.removeAttribute('src');
+      fif.classList.add('hidden'); if(fif.getAttribute('src')) fif.removeAttribute('src');
+      fv.classList.remove('hidden');
+      if(rv.srcObject){
+        if(fv.srcObject!==rv.srcObject){ fv.srcObject=rv.srcObject; fv.play().catch(()=>{}); }
+      }else if(fv.srcObject){
+        fv.srcObject=null;
+      }
+    }else if(!rIf.classList.contains('hidden') && rIf.getAttribute('src')){
+      fi.classList.add('hidden'); fi.removeAttribute('src');
+      fv.classList.add('hidden'); if(fv.srcObject) fv.srcObject=null;
+      fif.classList.remove('hidden');
+      const want=rIf.getAttribute('src');
+      if(fif.getAttribute('src')!==want) fif.src=want;
+    }else{
+      fv.classList.add('hidden'); if(fv.srcObject) fv.srcObject=null;
+      fif.classList.add('hidden'); if(fif.getAttribute('src')) fif.removeAttribute('src');
+      const want=$('remoteImg').getAttribute('src')||'';
+      if(want){
+        fi.classList.remove('hidden');
+        if(fi.getAttribute('src')!==want) fi.src=want;
+      }else{
+        fi.classList.add('hidden'); fi.removeAttribute('src');
+      }
+    }
+  }
+}
+
+function openFocus(panelIdx){
+  if(panelIdx===3 && $('remoteCard').classList.contains('hidden')) return;
+  focusPanel=panelIdx;
+  syncFocusModal();
+}
+function closeFocus(){
+  focusPanel=0;
+  syncFocusModal();
 }
 
 function render(){
@@ -1670,89 +1813,90 @@ function render(){
   const curR=recsR.find(r=>r.id===selIdR)||(recsR.length?recsR[recsR.length-1]:null);
   const curP=recsP.find(r=>r.id===selIdP)||(recsP.length?recsP[recsP.length-1]:null);
 
-  // Header status pill
-  const pill=$('pill');
-  let ptxt='就绪', pcls='pill ok';
+  // Minimalist header status pill (zero /15 denominators, zero skip/sat/search internal jargon)
+  const pill=$('pill'), pillTxt=$('pillTxt');
   const curCapTot=(activeTab==='ranging'?rSt.cap_tot:pSt.cap_tot)||0;
   const curCapCur=(activeTab==='ranging'?rSt.cap_cur:pSt.cap_cur)||0;
-  const curCapSkip=(activeTab==='ranging'?rSt.cap_skipped:0)||0;
   const curCapState=(activeTab==='ranging'?(rSt.cap_state||''):'');
+  let ptxt='就绪', pcls='pill ok';
   if(ended){ptxt='已退出';pcls='pill';}
-  else if(ancRun){
-    const ancCur=aj.adaptive?(aj.n_valid||aj.shot_cur||0):(aj.shot_cur||1);
-    if(aj.adaptive && aj.shot_tot && ancCur>=aj.shot_tot){ ptxt=`锚定 ${ancCur}组`; }
-    else{ ptxt=aj.shot_tot?`锚定 ${ancCur}/${aj.shot_tot}`:'锚定中'; }
-    pcls='pill busy';
-  }
+  else if(ancRun){ptxt='锚定中';pcls='pill busy';}
   else if(busy){
-    if(curCapTot>3){
-      const skipSfx=curCapSkip>0?` · 跳过${curCapSkip}`:'';
-      if(curCapState==='waiting_clear'){ptxt=`等待清场 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill warn';}
-      else if(curCapState==='saturated'){ptxt=`过曝跳过 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill warn';}
-      else if(curCapState==='waiting_target'){ptxt=`寻靶中 ${curCapCur}/${curCapTot}`;pcls='pill busy';}
-      else{ptxt=`采集中 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill busy';}
-    }else{ptxt='采集中';pcls='pill busy';}
+    if(curCapState==='waiting_clear'){ptxt='等待画面稳定';pcls='pill warn';}
+    else{ptxt=activeTab==='ranging'?'测距中':'测量中';pcls='pill busy';}
   }
   else if(!cam.fresh){ptxt='连接中';pcls='pill warn';}
-  else if(activeTab==='ranging' && curR && curR.status_tag && curR.status_tag!=='正常'){ptxt=curR.status_tag;pcls='pill warn';}
-  else if(activeTab==='perception' && curP && (curP.status_tag==='过曝'||curP.status_tag==='未检出')){ptxt=curP.status_tag;pcls='pill warn';}
-  pill.textContent=ptxt; pill.className=pcls;
-
-  // Clean temperature pill (no internal estimator / model names)
-  const tp=$('tempPill');
-  if(Number.isFinite(cam.sensor_temp_c)){
-    tp.textContent=`${cam.sensor_temp_c.toFixed(1)} °C`;
-    tp.classList.remove('hidden');
-  }else{
-    tp.classList.add('hidden');
-  }
+  pillTxt.textContent=ptxt; pill.className=pcls;
 
   $('liveDot').className='vdot'+(cam.fresh?'':' idle');
+  $('liveFrame').classList.toggle('click-hint', activeTab==='perception' && engOpen);
+  $('liveLabel').textContent='光场实时画面';
+
+  // Engineering drawer visibility & internal telemetry
+  $('btnEng').classList.toggle('open', engOpen);
+  $('engDrawer').classList.toggle('hidden', !engOpen);
+  $('hintTip').classList.toggle('hidden', activeTab!=='perception');
+
+  const tp=$('tempPill');
+  if(Number.isFinite(cam.sensor_temp_c)){
+    tp.textContent=`传感器 ${cam.sensor_temp_c.toFixed(1)} °C`;
+    tp.classList.remove('hidden');
+  }else{ tp.classList.add('hidden'); }
+
+  $('depthFpsPill').textContent=(dSt.fps>0)?`深度预览 ${dSt.fps.toFixed(1)} FPS`:'深度预览 —';
+  $('btnGuideBox').textContent=st.show_guide_box?'瞄准框：开':'瞄准框：关';
   $('expSel').disabled=ended||busy||!cam.fresh;
   if(!cam.exp_pending && document.activeElement!==$('expSel')){
     const ev=String(Math.round(cam.exp_ms||30));
     if([...$('expSel').options].some(o=>o.value===ev)) $('expSel').value=ev;
   }
 
-  // Engineering drawer controls
-  $('engDrawer').classList.toggle('hidden', !engOpen);
   const ll=st?.lidar?.live_target||null;
   const llp=$('liveLidarPill');
   if(ll && ll.ok && Number.isFinite(ll.z_m) && (ll.age_s===null || ll.age_s<5.0)){
-    if(ll.ambiguous){
-      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (多目标)`;
-      llp.className='pill warn';
-    }else if(ll.occluded){
-      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (遮挡)`;
-      llp.className='pill warn';
-    }else{
-      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m`;
-      llp.className='pill ok';
-    }
+    if(ll.ambiguous){ llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (多目标)`; llp.className='pill warn'; }
+    else if(ll.occluded){ llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (遮挡)`; llp.className='pill warn'; }
+    else{ llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m`; llp.className='pill ok'; }
   }else{
-    llp.textContent='实时雷达 —';
-    llp.className='pill';
+    llp.textContent='实时雷达 —'; llp.className='pill';
   }
+
   $('btnWhite').disabled=ended||busy||!cam.fresh||!!rSt.has_white;
   $('btnWhite').textContent=rSt.has_white?'白场 ✓':'拍白场';
   $('btnWhite').title=rSt.has_white?'已加载配对白场（锁定防误触）':'镜头前放置白板后拍摄白场';
+
   const btnA=$('btnAnchor');
   const za=rSt.calib_zero_anchor||null;
+  const cp=$('calibPill');
+  const MODEL_LBL={pwlin_invz:'三段线性',linear_invz:'线性',quad_invz:'二次'};
+  if(rSt.has_calib){
+    const ml=MODEL_LBL[rSt.calib_model_type]||rSt.calib_model_type||'标定';
+    const zr=(Array.isArray(rSt.calib_z_range_m)&&rSt.calib_z_range_m.length===2&&Number.isFinite(rSt.calib_z_range_m[0])&&Number.isFinite(rSt.calib_z_range_m[1]))
+      ? ` ${Math.round(rSt.calib_z_range_m[0])}–${Math.round(rSt.calib_z_range_m[1])}m` : '';
+    const zaTag=(za && Number.isFinite(za.z_anchor_mean_m))
+      ? (rSt.calib_anchor_drift_warn?' · 锚定待复核':` · 锚定 ${za.z_anchor_mean_m.toFixed(1)}m`)
+      : ' · 未锚定';
+    cp.textContent=`${ml}${zr}${zaTag}`;
+    cp.className='pill '+(rSt.calib_anchor_drift_warn?'warn':(za?'ok':''));
+    cp.classList.remove('hidden');
+  }else{ cp.classList.add('hidden'); }
+
   if(aj.state==='running'){
     btnA.textContent='取消锚定'; btnA.className='danger'; btnA.disabled=ended||aj.phase==='reloading';
+    btnA.title=aj.phase==='reloading'?'已进入热载提交阶段，等待完成':'中止当前零点锚定';
   }else{
     btnA.textContent=za?'重新锚定':'零点锚定'; btnA.className='accent';
     btnA.disabled=ended||busy||!cam.fresh||!rSt.can_anchor||(rSt.records||[]).length>0||!rSt.has_white;
+    btnA.title='自适应微块锚定（每块 18 帧 ≈ 7.7 s，SE ≤ 0.65 mpx 自动收敛，上限 240 s）';
   }
   $('btnQuit').disabled=ended||busy;
 
-  // Anchor status banner (only visible while running or after completion/failure)
-  const abar=$('anchorBar');
-  const adots=$('anchorDots');
+  // Anchor status banner
+  const abar=$('anchorBar'), adots=$('anchorDots');
   if(aj.state==='running'){
     abar.className='anchor-bar run';
     const tot=Number(aj.shot_tot)||4, cs=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
-    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.90';
+    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.65';
     $('anchorTitle').textContent=aj.message||(aj.adaptive && cs>=tot?`零点锚定中 · 已攒 ${cs} 组（目标 SE ≤ ${tse} mpx）`:`零点锚定中 · 已攒 ${cs}/${tot} 组`);
     const nDots=Math.min(12, Math.max(tot, cs));
     let dHtml='';
@@ -1791,56 +1935,162 @@ function render(){
     modeInitP=true;
   }
 
-  // Tab 1 (Ranging) controls & metrics
-  $('btnShotR').disabled=ended||busy||!cam.fresh;
+  // Drawer engineering buttons state
   const showCancelR=!ended && !ancRun && (rSt.busy || (busyCli && activeTab==='ranging'));
   $('btnCancelR').classList.toggle('hidden', !showCancelR);
   $('btnCancelR').disabled=!showCancelR;
   $('modeSelR').disabled=ended||busy;
-  $('btnUndoR').disabled=ended||busy||(rSt.records||[]).length===0;
+  $('modeSelP').disabled=ended||busy;
+  $('usafSel').disabled=ended||busy;
+  const curLen=activeTab==='ranging'?(rSt.records||[]).length:recsP.length;
+  $('btnUndo').disabled=ended||busy||curLen===0;
   $('btnDepthLive').className=dSt.mode==='live'?'on':'';
   $('btnDepthCap').className=dSt.mode==='on_capture'?'on':'';
   $('btnBlend').style.background=dSt.blend_gray?'#1e293b':'#fff';
   $('btnBlend').style.color=dSt.blend_gray?'#fff':'#1f2937';
-  $('errR').textContent=errR||rSt.error||'';
+  $('btnBackLive').disabled=!(dSt.mode==='live' && rShowFrozen);
+  $('errDrawer').textContent=(activeTab==='ranging'?(errR||rSt.error):(errP||pSt.error))||'';
 
+  // Tab 1 (Ranging) hero button + pure progress bar (no /15 denominator, no sub-caption)
+  const rBusy=busy && (activeTab==='ranging');
+  $('btnShotR').disabled=ended||busy||!cam.fresh;
+  $('btnLblR').textContent=rBusy?'测距中…':'开始测距';
+  const progR=$('btnProgR');
+  if(rBusy){
+    if(rSt.cap_tot>0 && rSt.cap_cur>0){
+      progR.classList.remove('indet');
+      progR.style.width=`${Math.min(100, Math.max(8, Math.round((rSt.cap_cur/rSt.cap_tot)*100)))}%`;
+    }else{
+      progR.classList.add('indet');
+      progR.style.width='100%';
+    }
+  }else{
+    progR.classList.remove('indet');
+    progR.style.width='0%';
+  }
+
+  // Tab 1 KPI cards & Table 2-10 aligned summary + 4-column table
   $('vLf').textContent=curR?fmt2(curR.z_lf_m):'—';
   $('vRefR').textContent=curR?fmt2(curR.z_ref_m):'—';
   $('tagRefR').textContent=curR?.ref_source==='manual'?'手动参考':'激光雷达';
   const eEl=$('vErr');
   if(curR && Number.isFinite(curR.error_m)){
-    eEl.textContent=sfmt2(curR.error_m);
-    eEl.className='mval '+(Math.abs(curR.error_m)<=1.0?'good':'bad');
+    const ae=Math.abs(curR.error_m);
+    eEl.textContent=fmt2(ae);
+    eEl.className='mval '+(ae<1.0?'good':'neutral');
   }else{ eEl.textContent='—'; eEl.className='mval'; }
 
   const smR=rSt.summary||{};
-  if(smR.n>0){
+  if(smR.n>0 && Number.isFinite(smR.mae_m)){
     $('sumBarR').classList.remove('hidden');
-    $('sumTitleR').textContent=`累计有效测距 ${smR.n} 次`;
+    $('sumTitleR').textContent=`累计有效测距 ${smR.n} 站`;
+    const maeOk=smR.mae_m<1.0;
     $('sumMae').textContent=`${fmt2(smR.mae_m)} m`;
+    $('sumMae').className=maeOk?'good':'bad';
     $('sumMax').textContent=`${fmt2(smR.max_abs_m)} m`;
-    $('sumMax').className=(Number.isFinite(smR.max_abs_m)&&smR.max_abs_m<=1.0)?'good':'bad';
-    $('sumRmse').textContent=`${fmt2(smR.rmse_m)} m`;
-    $('sumRmse').className=(Number.isFinite(smR.rmse_m)&&smR.rmse_m<=1.0)?'good':'bad';
+    $('sumMax').className='neutral';
+    // Formal Indicator 1.4 pass criterion (Test Outline §3.4.4.2-5):
+    // 5 contiguous valid shots at the SAME ~100 m target position (z in [95,105] m, within +-0.50 m of run[0],
+    // same lateral x/y within +-0.30 m and circle cx/cy within +-12 px) under the SAME frozen calib_sha256 & exp_ms.
+    // Always evaluates run.slice(0, 5) (first 5 shots of the run, never cherry-picking slice(-5)).
+    const validXY=r=>{
+      const xy=r.lidar&&r.lidar.board_xy_m;
+      if(xy===undefined || xy===null) return {has:false, ok:true, v:null};
+      const ok=Array.isArray(xy) && xy.length>=2 && Number.isFinite(xy[0]) && Number.isFinite(xy[1]);
+      return {has:true, ok, v:ok?xy:null};
+    };
+    const validCirc=r=>{
+      const c=r.circle;
+      if(c===undefined || c===null) return {has:false, ok:true, v:null};
+      const ok=typeof c==='object' && Number.isFinite(c.cx) && Number.isFinite(c.cy);
+      return {has:true, ok, v:ok?c:null};
+    };
+    const samePosCfg=(a,b)=>{
+      if((a.calib_sha256||'')!==(b.calib_sha256||'')) return false;
+      if((a.exp_ms??null)!==(b.exp_ms??null)) return false;
+      if((a.ref_source||'')!==(b.ref_source||'')) return false;
+      if(Math.abs(a.z_ref_m-b.z_ref_m)>0.50) return false;
+      if(a.ref_source!=='manual'){
+        const xa=validXY(a), xb=validXY(b);
+        if(!xa.ok || !xb.ok || xa.has!==xb.has) return false;
+        if(xa.has && (Math.abs(xa.v[0]-xb.v[0])>0.30 || Math.abs(xa.v[1]-xb.v[1])>0.30)) return false;
+      }
+      const ca=validCirc(a), cb=validCirc(b);
+      if(!ca.ok || !cb.ok || ca.has!==cb.has) return false;
+      if(ca.has && (Math.abs(ca.v.cx-cb.v.cx)>12.0 || Math.abs(ca.v.cy-cb.v.cy)>12.0)) return false;
+      return true;
+    };
+    const runs100=[];
+    let curRun=[];
+    for(const r of (rSt.records||[])){
+      const lid=r.lidar||{};
+      const isManualRef=(r.ref_source==='manual');
+      const refOk=isManualRef || (r.lidar_ref_valid!==false && lid.ref_valid!==false && !lid.ambiguous);
+      const xyOk=isManualRef || validXY(r).ok;
+      const circOk=validCirc(r).ok;
+      const isValid100=Number.isFinite(r.error_m) && Number.isFinite(r.z_ref_m)
+        && r.z_ref_m>=95.0 && r.z_ref_m<=105.0
+        && r.lf_ok!==false
+        && refOk && !lid.occluded
+        && xyOk && circOk
+        && !r.occluded && !(Number(r.roi_sat_px)>0) && !(r.temporal && r.temporal.degraded_gate);
+      if(!isValid100){
+        if(curRun.length>=5) runs100.push(curRun);
+        curRun=[];
+        continue;
+      }
+      if(curRun.length===0 || samePosCfg(curRun[0], r)){
+        curRun.push(r);
+      }else{
+        if(curRun.length>=5) runs100.push(curRun);
+        curRun=[r];
+      }
+    }
+    if(curRun.length>=5) runs100.push(curRun);
+    const bestGroup=runs100.length?runs100[runs100.length-1].slice(0,5):null;
+    if(bestGroup){
+      const mae5=bestGroup.reduce((s,r)=>s+Math.abs(r.error_m),0)/bestGroup.length;
+      const pass5=mae5<1.0;
+      $('sumJudgeR').textContent=pass5?'达标（< 1.0 m）':'未达标';
+      $('sumJudgeR').className=pass5?'good':'bad';
+      $('sumJudgeR').title=`100m 同靶位同配置连续 5 次均值 ${mae5.toFixed(2)} m（${bestGroup.map(r=>r.id).join(', ')}）`;
+    }else{
+      $('sumJudgeR').textContent='继续采站';
+      $('sumJudgeR').className='teal';
+      $('sumJudgeR').title='需在约 100 m 同一靶位、同一标定配置下连续完成 5 次有效采集后正式判定';
+    }
   }else{ $('sumBarR').classList.add('hidden'); }
 
   const tbR=$('tbodyR'); tbR.innerHTML='';
   for(let i=recsR.length-1;i>=0;i--){
     const r=recsR[i], tr=document.createElement('tr');
     if(r.id===selIdR) tr.className='sel';
-    const ec=Number.isFinite(r.error_m)?(Math.abs(r.error_m)<=1.0?'good':'bad'):'';
-    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt2(r.z_lf_m)} m</td><td>${fmt2(r.z_ref_m)} m</td><td class="${ec}">${sfmt2(r.error_m)} m</td>`;
-    tr.onclick=()=>{selIdR=r.id; rShowFrozen=true; lastShotSrc=''; render();};
+    const hasErr=Number.isFinite(r.error_m);
+    const ae=hasErr?Math.abs(r.error_m):NaN;
+    const ec=hasErr?(ae<1.0?'good':'neutral'):'';
+    tr.innerHTML=`<td>#${r.id.replace('pos_','')}</td><td>${fmt2(r.z_ref_m)} m</td><td>${fmt2(r.z_lf_m)} m</td><td class="num ${ec}">${hasErr?fmt2(ae)+' m':'—'}</td>`;
+    tr.onclick=()=>{selIdR=r.id; rShowFrozen=true; lastShotSrc=''; render(); if(focusPanel===2) syncFocusModal();};
     tbR.appendChild(tr);
   }
   drawPlotR(recsR);
 
-  // Tab 2 (Perception) controls & metrics
+  // Tab 2 (Perception) hero button + KPI cards + Table 2-9 aligned summary + 5-column table
+  const pBusy=busy && (activeTab==='perception');
   $('btnShotP').disabled=ended||busy||!cam.fresh||cam.exp_pending;
-  $('modeSelP').disabled=ended||busy;
-  $('usafSel').disabled=ended||busy;
-  $('btnUndoP').disabled=ended||busy||recsP.length===0;
-  $('errP').textContent=errP||pSt.error||'';
+  $('btnLblP').textContent=pBusy?'测量中…':'开始测量';
+  const progP=$('btnProgP');
+  if(pBusy){
+    if(pSt.cap_tot>0 && pSt.cap_cur>0){
+      progP.classList.remove('indet');
+      progP.style.width=`${Math.min(100, Math.max(12, Math.round((pSt.cap_cur/pSt.cap_tot)*100)))}%`;
+    }else{
+      progP.classList.add('indet');
+      progP.style.width='100%';
+    }
+  }else{
+    progP.classList.remove('indet');
+    progP.style.width='0%';
+  }
 
   const smP=pSt.summary||{};
   $('vRefP').textContent=curP?fmt2(curP.z_ref_m):'—';
@@ -1849,9 +2099,8 @@ function render(){
   const mEl=$('vMtf');
   if(curP && Number.isFinite(curP.mtf)){
     mEl.textContent=fmt3(curP.mtf);
-    mEl.className='mval '+(curP.valid_for_range===false?'':(curP.mtf>0.2?'good':'bad'));
-    $('vMtfSub').textContent=(Number.isFinite(curP.mtf_h)&&Number.isFinite(curP.mtf_v))?`(H ${curP.mtf_h.toFixed(2)} / V ${curP.mtf_v.toFixed(2)})`:'';
-  }else{ mEl.textContent='—'; mEl.className='mval'; $('vMtfSub').textContent=''; }
+    mEl.className='mval '+(curP.valid_for_range===false?'muted':(curP.mtf>0.2?'good':'muted'));
+  }else{ mEl.textContent='—'; mEl.className='mval'; }
   const rgEl=$('vRange');
   if(smP.n>0){
     rgEl.textContent=smP.range_m.toFixed(1);
@@ -1871,15 +2120,19 @@ function render(){
   for(let i=recsP.length-1;i>=0;i--){
     const r=recsP[i], tr=document.createElement('tr');
     if(r.id===selIdP) tr.className='sel';
-    const mc=Number.isFinite(r.mtf)&&r.valid_for_range!==false?(r.mtf>0.2?'good':'bad'):'';
-    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt2(r.z_ref_m)} m</td><td>${r.usaf_id||'—'}</td><td class="${mc}">${fmt3(r.mtf)}</td><td class="${mc}">${r.status_tag||'—'}</td>`;
-    tr.onclick=()=>{selIdP=r.id; lastShotSrc=''; render();};
+    const isPass=Number.isFinite(r.mtf) && r.valid_for_range!==false && r.mtf>0.2;
+    const isOut=Number.isFinite(r.mtf) && r.valid_for_range!==false && r.mtf<=0.2;
+    const stCls=isPass?'good':'muted';
+    const stTxt=isPass?'达标':(isOut?'边界外':(r.status_tag||'—'));
+    tr.innerHTML=`<td>#${r.id.replace('pos_','')}</td><td>${fmt2(r.z_ref_m)} m</td><td>${r.usaf_id||'—'}</td><td class="${stCls}">${fmt3(r.mtf)}</td><td class="num ${stCls}">${stTxt}</td>`;
+    tr.onclick=()=>{selIdP=r.id; lastShotSrc=''; render(); if(focusPanel===2) syncFocusModal();};
     tbP.appendChild(tr);
   }
   drawPlotP(recsP, smP);
   drawHint();
   updateRightCanvas(curR, curP, dSt);
   updateRemoteCard(st.remote_cam);
+  if(focusPanel===2 || focusPanel===3) syncFocusModal();
 }
 
 async function poll(){
@@ -1892,7 +2145,12 @@ async function poll(){
 $('tabRanging').onclick=()=>setTab('ranging');
 $('tabPerception').onclick=()=>setTab('perception');
 $('btnEng').onclick=()=>{ engOpen=!engOpen; render(); };
-$('btnBackLive').onclick=()=>{ rShowFrozen=false; render(); };
+$('btnBackLive').onclick=()=>{ rShowFrozen=false; render(); if(focusPanel===2) syncFocusModal(); };
+$('btnGuideBox').onclick=async()=>{
+  const cur=!!(st?.show_guide_box);
+  await post('/api/preview_config', {show_guide_box: !cur});
+  await poll();
+};
 
 $('btnDepthLive').onclick=async()=>{ await post('/api/depth_config',{mode:'live'}); rShowFrozen=false; await poll(); };
 $('btnDepthCap').onclick=async()=>{ await post('/api/depth_config',{mode:'on_capture'}); rShowFrozen=true; await poll(); };
@@ -1906,15 +2164,8 @@ $('btnRemoteToggle').onclick=async()=>{
 };
 $('btnRemoteFit').onclick=()=>{
   remoteCover=!remoteCover;
-  $('remoteVideo').classList.toggle('cover', remoteCover);
-  $('btnRemoteFit').textContent=remoteCover?'完整':'铺满';
+  render();
 };
-$('remoteVideo').addEventListener('resize', ()=>{
-  const rv=$('remoteVideo');
-  if(rv.videoWidth && rv.videoHeight){
-    $('remoteLabel').textContent=`远端靶标机位 · ${rv.videoWidth}×${rv.videoHeight}`;
-  }
-});
 window.addEventListener('beforeunload', stopMtxReader);
 
 $('btnShotR').onclick=async()=>{
@@ -1937,14 +2188,20 @@ $('btnCancelR').onclick=async()=>{
   }catch(e){ errR=String(e); render(); }
   await poll();
 };
-$('btnUndoR').onclick=async()=>{
-  if($('btnUndoR').disabled) return;
+$('btnUndo').onclick=async()=>{
+  if($('btnUndo').disabled) return;
   busyCli=true; render();
   try{
-    const res=await post('/api/ranging/undo',{});
-    errR=res.ok?'':(res.error||'撤销失败');
-    if(res.ok){ selIdR=null; lastShotSrc=''; }
-  }catch(e){ errR=String(e); }
+    if(activeTab==='ranging'){
+      const res=await post('/api/ranging/undo',{});
+      errR=res.ok?'':(res.error||'撤销失败');
+      if(res.ok){ selIdR=null; lastShotSrc=''; }
+    }else{
+      const res=await post('/api/perception/undo',{});
+      errP=res.ok?'':(res.error||'撤销失败');
+      if(res.ok){ selIdP=null; lastShotSrc=''; }
+    }
+  }catch(e){ if(activeTab==='ranging') errR=String(e); else errP=String(e); }
   finally{ busyCli=false; render(); await poll(); }
 };
 
@@ -1961,25 +2218,23 @@ $('btnShotP').onclick=async()=>{
   }catch(e){ errP=String(e); }
   finally{ busyCli=false; render(); await poll(); }
 };
-$('btnUndoP').onclick=async()=>{
-  if($('btnUndoP').disabled) return;
-  busyCli=true; render();
-  try{
-    const res=await post('/api/perception/undo',{});
-    errP=res.ok?'':(res.error||'撤销失败');
-    if(res.ok){ selIdP=null; lastShotSrc=''; }
-  }catch(e){ errP=String(e); }
-  finally{ busyCli=false; render(); await poll(); }
-};
 
 $('liveFrame').onclick=async(e)=>{
-  if(activeTab!=='perception') return;
-  const rect=imageRect(); if(!rect) return;
-  const xn=(e.clientX-rect.left)/rect.width, yn=(e.clientY-rect.top)/rect.height;
-  if(xn<0||xn>1||yn<0||yn>1) return;
-  await post('/api/perception/set_hint',{x_norm:xn,y_norm:yn});
-  await poll();
+  if(activeTab==='perception' && engOpen){
+    const rect=imageRect(); if(!rect) return;
+    const xn=(e.clientX-rect.left)/rect.width, yn=(e.clientY-rect.top)/rect.height;
+    if(xn<0||xn>1||yn<0||yn>1) return;
+    await post('/api/perception/set_hint',{x_norm:xn,y_norm:yn});
+    await poll();
+    return;
+  }
+  openFocus(1);
 };
+$('rightFrame').onclick=()=>openFocus(2);
+$('remoteFrame').onclick=()=>openFocus(3);
+$('btnCloseFocus').onclick=closeFocus;
+$('focusModal').onclick=(e)=>{ if(e.target===$('focusModal')) closeFocus(); };
+
 $('liveFrame').oncontextmenu=async(e)=>{
   if(activeTab!=='perception') return;
   e.preventDefault();
@@ -2009,7 +2264,7 @@ $('btnAnchor').onclick=async()=>{
       res=await post('/api/ranging/anchor_cancel',{});
     }else{
       const mv=$('manualRef').value.trim();
-      const payload={adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.90, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true};
+      const payload={adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.65, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true};
       if(mv){
         const num=Number(mv);
         if(!Number.isFinite(num)){ errR='手输参考距离格式无效'; render(); return; }
@@ -2025,7 +2280,13 @@ $('btnAnchor').onclick=async()=>{
 $('btnQuit').onclick=async()=>{ ended=true; render(); try{await post('/api/shutdown',{});}catch(_){} };
 
 window.addEventListener('keydown', e=>{
-  if(e.code==='Space' && document.activeElement!==$('manualRef') && document.activeElement!==$('remoteUrl')){
+  if(e.code==='Escape' && focusPanel>0){ closeFocus(); return; }
+  const inField=document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if(inField) return;
+  if(e.key==='1'){ focusPanel===1?closeFocus():openFocus(1); return; }
+  if(e.key==='2'){ focusPanel===2?closeFocus():openFocus(2); return; }
+  if(e.key==='3'){ focusPanel===3?closeFocus():openFocus(3); return; }
+  if(e.code==='Space' && focusPanel===0){
     e.preventDefault();
     if(activeTab==='ranging') $('btnShotR').click();
     else $('btnShotP').click();
@@ -2115,6 +2376,19 @@ def create_http_server(
             app.depth.set_blend_gray(bool(body["blend_gray"]))
         send_json(h, {"ok": True, "depth": app.depth.status()})
 
+    def _post_preview_config(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
+        try:
+            show_box = b1v.parse_strict_bool(body, "show_guide_box", False)
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        if app.cam is not None:
+            app.cam.set_show_guide_box(show_box)
+        send_json(h, {"ok": True, "show_guide_box": bool(app.cam.get_show_guide_box()) if app.cam is not None else False})
+
     def _post_ranging_capture(h, body: dict[str, Any]) -> None:
         try:
             mref_val, mode = b1v.parse_capture_body(body, default_mode=app.ranging.default_mode)
@@ -2140,7 +2414,7 @@ def create_http_server(
                 default_adaptive=True,
                 default_n_shots=4,
                 default_interval_s=1.0,
-                default_max_se_mpx=0.90,
+                default_max_se_mpx=0.65,
             )
         except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
@@ -2241,6 +2515,7 @@ def create_http_server(
             "/api/active_tab": _post_active_tab,
             "/api/remote_cam": _post_remote_cam,
             "/api/depth_config": _post_depth_config,
+            "/api/preview_config": _post_preview_config,
             "/api/exposure": _post_exposure,
             "/api/capture_white": _post_capture_white,
             "/api/ranging/capture": _post_ranging_capture,

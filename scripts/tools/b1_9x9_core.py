@@ -16,7 +16,7 @@ import math
 import pathlib
 import queue
 import threading
-from typing import Any, Collection
+from typing import Any, Collection, Sequence
 
 import cv2
 import numpy as np
@@ -1395,6 +1395,7 @@ def measure_b1_lf_temporal(
     white_net_f32: np.ndarray,
     trim_frac: float = 0.20,
     min_ecc_cc: float = 0.90,
+    min_roi_cc: float = 0.985,
     search_box: tuple[int, int, int, int] | None = None,
     per_frame_ecc: bool = False,
     estimators: Collection[str] | None = None,
@@ -1450,6 +1451,7 @@ def measure_b1_lf_temporal(
     # saving 7 redundant full-frame template scans on clean bursts while preserving full occlusion rescue!
     need_rep_scan = (best_c is None) or (float(best_c.get("ncc_score", 0.0)) < 0.65)
     rep_scan_idxs: list[int] = list(range(len(rep_idxs))) if need_rep_scan else []
+    roi_cc_thr = max(float(min_ecc_cc), float(min_roi_cc))
     if not need_rep_scan and best_c is not None:
         cx_m, cy_m, r_m = float(best_c["cx"]), float(best_c["cy"]), float(best_c["r_in"])
         p_m = int(math.ceil(1.45 * r_m)) + 4
@@ -1478,7 +1480,7 @@ def measure_b1_lf_temporal(
                 if med_sp > 1e-3
                 else 0.0
             )
-            if cc_r < 0.97 or (med_sp > 1e-3 and sp_r > 1.02 * med_sp):
+            if cc_r < roi_cc_thr or (med_sp > 1e-3 and sp_r > 1.02 * med_sp):
                 rep_scan_idxs.append(idx_r)
     for idx_r in rep_scan_idxs:
         rep_fi = rep_idxs[idx_r]
@@ -1618,7 +1620,7 @@ def measure_b1_lf_temporal(
         fi_hi = max(non_rep, key=lambda i: ring_spans[i])
         if ring_spans[fi_hi] > 1.02 * max(ref_span, 1e-3):
             extra_cands.append(fi_hi)
-        alt_idxs = [fi for fi in non_rep if cc_init[fi] < 0.96]
+        alt_idxs = [fi for fi in non_rep if cc_init[fi] < roi_cc_thr]
         if alt_idxs:
             extra_cands.append(max(alt_idxs, key=lambda i: ring_spans[i]))
             alt_med = np.median(ctr_rois[alt_idxs], axis=0)
@@ -1657,7 +1659,7 @@ def measure_b1_lf_temporal(
         fn = float(np.linalg.norm(fc))
         cc_tmpl[fi] = float(np.dot(fc, ref_c) / (fn * ref_n)) if fn > 1e-6 else 0.0
 
-    stage_a_thr = max(0.85, min_ecc_cc - 0.05)
+    stage_a_thr = roi_cc_thr
     stage_a_mae_thr = max(65.0, 0.08 * max(ref_span, 1.0))
     cand_clean = (cc_tmpl >= stage_a_thr) & (mae_tmpl <= stage_a_mae_thr)
     n_stage_a = int(cand_clean.sum())
@@ -1700,7 +1702,7 @@ def measure_b1_lf_temporal(
     mae_med = float(np.median(mae_in))
     mae_mad = float(np.median(np.abs(mae_in - mae_med)))
     mae_thr = max(45.0, mae_med + max(25.0, 3.5 * 1.4826 * mae_mad))
-    strict_mask = (cc_arr >= min_ecc_cc) & (mae_arr <= mae_thr) & cand_clean
+    strict_mask = (cc_arr >= roi_cc_thr) & (mae_arr <= mae_thr) & cand_clean
     n_clean_strict = int(strict_mask.sum())
     template_ncc = float(circ.get("ncc_score", 0.0))
     low_template_ncc = template_ncc < 0.70
@@ -1879,6 +1881,7 @@ class StreamingB1BurstSession:
         *,
         trim_frac: float = 0.20,
         min_ecc_cc: float = 0.90,
+        min_roi_cc: float = 0.985,
         search_box: tuple[int, int, int, int] | None = None,
         estimators: Collection[str] | None = None,
         hint_circle: tuple[float, float, float] | None = None,
@@ -1889,6 +1892,7 @@ class StreamingB1BurstSession:
         self.white_net_f32 = white_net_f32
         self.trim_frac = float(trim_frac)
         self.min_ecc_cc = float(min_ecc_cc)
+        self.min_roi_cc = float(min_roi_cc)
         self.search_box = search_box
         self.estimators = set(estimators) if estimators is not None else None
         self.hint_circle = hint_circle
@@ -2068,6 +2072,7 @@ class StreamingB1BurstSession:
             self.white_net_f32,
             trim_frac=self.trim_frac,
             min_ecc_cc=self.min_ecc_cc,
+            min_roi_cc=self.min_roi_cc,
             search_box=self.search_box,
             estimators=self.estimators,
             hint_circle=self.hint_circle,
@@ -2092,7 +2097,7 @@ class StreamingCleanFrameGate:
         dark_f32: np.ndarray | float,
         white_net_f32: np.ndarray | None,
         *,
-        min_cc: float = 0.92,
+        min_cc: float = 0.985,
         min_bootstrap_ncc: float = 0.62,
         max_bootstrap_rms: float = 0.85,
         search_box: tuple[int, int, int, int] | None = None,
@@ -2256,7 +2261,7 @@ class StreamingCleanFrameGate:
         # (e.g. first bootstrap frame was slightly veiled by a passing pedestrian or target finished moving),
         # verify full circle quality and promote to the cleaner reference!
         upgrade_probe = (span > 1.07 * max(self._ref_span, 1e-3)) or (
-            cc < 0.88 and (self._consecutive_skips >= 2 and self._consecutive_skips % 2 == 0)
+            cc < self.min_cc and (self._consecutive_skips >= 2 and self._consecutive_skips % 2 == 0)
         )
         if upgrade_probe:
             ctr_im = self.lat.decode_center_view_full(raw_u16, self.dark_f32, self.white_net_f32)
@@ -2642,7 +2647,11 @@ def extract_b1_lidar_apd2(
                 & (np.abs(z - z_pred_all) <= 0.18)
             )
             upper_same_z_pts = int(m_upper_same_z.sum())
-            mirror_suspected = upper_same_z_pts >= 6
+            # Floor specular reflections sit in the lower/floor zone below the cart axis (y > 0 is downward).
+            # An eye-height board directly beneath an overhead doorway lintel (ym ~ +0.28 m, y_top_true ~ -0.15 m)
+            # is not a floor reflection and must not be flagged ambiguous.
+            in_floor_zone = (ym > 0.80) or (y_top_true > 0.50)
+            mirror_suspected = in_floor_zone and (upper_same_z_pts >= 6)
 
             # Per-frame consistency (never fabricate spread=0.0 from a single frame!)
             per_frame = []
@@ -2740,25 +2749,347 @@ def extract_b1_lidar_apd2(
 # =============================================================================
 # 5. Frozen Calibration Model & LODO Fitting
 # =============================================================================
+SUPPORTED_MODEL_TYPES: tuple[str, ...] = ("linear_invz", "quad_invz", "pwlin_invz")
+
+
+def _strict_finite_float(val: Any, name: str) -> float:
+    if isinstance(val, bool) or val is None:
+        raise ValueError(f"invalid_numeric({name}={val!r})")
+    try:
+        out = float(val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_numeric({name}={val!r})") from exc
+    if not math.isfinite(out):
+        raise ValueError(f"nonfinite_numeric({name}={val!r})")
+    return out
+
+
+def _opt_finite_float(model: dict[str, Any], key: str, default: float) -> float:
+    """Read an optional numeric calibration field, treating absent or JSON null as default and rejecting bad types."""
+    if key not in model or model[key] is None:
+        return float(default)
+    return _strict_finite_float(model[key], key)
+
+
+def normalize_model_type(model: dict[str, Any]) -> str:
+    """Validate and normalize calibration model_type; strictly reject unknown values."""
+    if not isinstance(model, dict):
+        raise ValueError("calibration model must be a dict")
+    raw = model.get("model_type")
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return "linear_invz"
+    if not isinstance(raw, str):
+        raise ValueError(f"invalid_model_type({raw!r})")
+    mt = raw.strip()
+    if mt not in SUPPORTED_MODEL_TYPES:
+        raise ValueError(f"unsupported_model_type({mt!r}; supported={SUPPORTED_MODEL_TYPES})")
+    return mt
+
+
+def validate_pwlin_invz_submodel(model: dict[str, Any]) -> tuple[list[float], list[float], float]:
+    """Validate a continuous strictly-monotone piecewise-linear D(1/Z) submodel."""
+    raw_knots = model.get("pw_knots_invz")
+    raw_slopes = model.get("pw_slopes_px_m")
+    if not isinstance(raw_knots, (list, tuple)) or len(raw_knots) < 1:
+        raise ValueError("pwlin_invz missing non-empty 'pw_knots_invz'")
+    if not isinstance(raw_slopes, (list, tuple)) or len(raw_slopes) != len(raw_knots) + 1:
+        raise ValueError(
+            f"pwlin_invz 'pw_slopes_px_m' must have len(pw_knots_invz)+1={len(raw_knots) + 1} entries"
+        )
+    knots = [_strict_finite_float(v, f"pw_knots_invz[{i}]") for i, v in enumerate(raw_knots)]
+    if any(k <= 1e-4 or k >= 2.0 for k in knots):
+        raise ValueError(f"pwlin_invz knot out of physical invz range (1e-4, 2.0): {knots}")
+    for i in range(len(knots) - 1):
+        if not (knots[i] < knots[i + 1] - 1e-9):
+            raise ValueError(f"pwlin_invz knots must be strictly increasing in 1/Z: {knots}")
+    slopes = [_strict_finite_float(v, f"pw_slopes_px_m[{i}]") for i, v in enumerate(raw_slopes)]
+    if any(s <= 1e-6 for s in slopes):
+        raise ValueError(f"pwlin_invz segment slopes must all be strictly positive (>1e-6): {slopes}")
+    c0 = _strict_finite_float(model.get("pw_c0_px"), "pw_c0_px")
+
+    if model.get("pw_knots_z_m") is not None:
+        raw_kz = model.get("pw_knots_z_m")
+        if not isinstance(raw_kz, (list, tuple)) or len(raw_kz) != len(knots):
+            raise ValueError("pwlin_invz 'pw_knots_z_m' length mismatch")
+        for i, (zk_raw, xk) in enumerate(zip(raw_kz, knots)):
+            zk = _strict_finite_float(zk_raw, f"pw_knots_z_m[{i}]")
+            if zk <= 0.5 or abs(1.0 / zk - xk) > 1e-4:
+                raise ValueError(f"pwlin_invz knot mismatch at idx {i}: z={zk}, invz={xk}")
+    if model.get("A_px_m") is not None:
+        a0 = _strict_finite_float(model.get("A_px_m"), "A_px_m")
+        if abs(a0 - slopes[0]) > 1e-2:
+            raise ValueError(f"pwlin_invz A_px_m ({a0}) diverges from pw_slopes_px_m[0] ({slopes[0]})")
+    if model.get("C_px") is not None:
+        cm = _strict_finite_float(model.get("C_px"), "C_px")
+        if abs(cm - c0) > 1e-4:
+            raise ValueError(f"pwlin_invz C_px ({cm}) diverges from pw_c0_px ({c0})")
+    return knots, slopes, c0
+
+
+def eval_pwlin_invz_d(model: dict[str, Any], z_m: float) -> float:
+    """Evaluate continuous piecewise-linear D_corr(1/Z) at depth z_m (meters)."""
+    zf = _strict_finite_float(z_m, "z_m")
+    if zf <= 0.5:
+        raise ValueError(f"Invalid z_m={z_m}")
+    knots, slopes, c0 = validate_pwlin_invz_submodel(model)
+    x = 1.0 / zf
+    if x <= knots[0]:
+        return float(slopes[0] * x + c0)
+    d_acc = slopes[0] * knots[0] + c0
+    for j in range(1, len(knots)):
+        if x <= knots[j]:
+            return float(d_acc + slopes[j] * (x - knots[j - 1]))
+        d_acc += slopes[j] * (knots[j] - knots[j - 1])
+    return float(d_acc + slopes[-1] * (x - knots[-1]))
+
+
+def invert_pwlin_invz_d(model: dict[str, Any], d_corr: float) -> float | None:
+    """Exact closed-form monotone inverse Z = 1 / D^{-1}(d_corr) for pwlin_invz."""
+    dc = _strict_finite_float(d_corr, "d_corr")
+    knots, slopes, c0 = validate_pwlin_invz_submodel(model)
+    d_k = slopes[0] * knots[0] + c0
+    if dc <= d_k:
+        x = (dc - c0) / slopes[0]
+    else:
+        x = None
+        for j in range(1, len(knots)):
+            d_next = d_k + slopes[j] * (knots[j] - knots[j - 1])
+            if dc <= d_next:
+                x = knots[j - 1] + (dc - d_k) / slopes[j]
+                break
+            d_k = d_next
+        if x is None:
+            x = knots[-1] + (dc - d_k) / slopes[-1]
+    if not math.isfinite(x) or x <= 1e-4:
+        return None
+    z = 1.0 / x
+    if not math.isfinite(z) or z <= 0.5 or z > 500.0:
+        return None
+    return float(z)
+
+
+def validate_single_submodel(model: dict[str, Any]) -> str:
+    """Strictly validate one single-estimator calibration submodel."""
+    mt = normalize_model_type(model)
+    _opt_finite_float(model, "k_u_per_px", 0.0)
+    _opt_finite_float(model, "k_u2_per_px2", 0.0)
+    _opt_finite_float(model, "u0_px", 517.5)
+    if mt == "pwlin_invz":
+        validate_pwlin_invz_submodel(model)
+    elif mt == "quad_invz":
+        p2 = _strict_finite_float(model.get("p2"), "p2")
+        p1 = _strict_finite_float(model.get("p1"), "p1")
+        _strict_finite_float(model.get("p0"), "p0")
+        if abs(p2) < 1e-12 and p1 <= 1e-6:
+            raise ValueError(f"degenerate_quad_invz(p2={p2:.3e},p1={p1:.3e})")
+    else:
+        a = _strict_finite_float(model.get("A_px_m"), "A_px_m")
+        _strict_finite_float(model.get("C_px"), "C_px")
+        if abs(a) <= 1e-6:
+            raise ValueError(f"degenerate_linear_invz(A_px_m={a:.3e})")
+    return mt
+
+
+def validate_calib_model(calib: dict[str, Any]) -> str:
+    """Strictly validate a top-level calibration JSON (single or blend) before loading or anchoring."""
+    if not isinstance(calib, dict):
+        raise ValueError("Calibration JSON must be a dict")
+    est_name = str(calib.get("estimator") or "").strip()
+    if not est_name:
+        raise ValueError("Calibration JSON missing 'estimator' field")
+    top_mt = normalize_model_type(calib)
+    is_blend = bool(est_name in ("blend_esf_jf49", "blend_fftbp_jf49") or calib.get("blend_components"))
+    if is_blend:
+        default_comps = ["D_fft_bp_45v", "D_jf49"] if est_name == "blend_fftbp_jf49" else ["D_jf49", "D_esf_fixed"]
+        comps = [str(c) for c in (calib.get("blend_components") or default_comps)]
+        if not comps:
+            raise ValueError("Blend calibration has empty 'blend_components'")
+        fits = calib.get("all_estimators_lodo")
+        if not isinstance(fits, dict):
+            raise ValueError("Blend calibration missing 'all_estimators_lodo'")
+        for cname in comps:
+            sub = fits.get(cname)
+            if not isinstance(sub, dict):
+                raise ValueError(f"Blend component {cname!r} missing from 'all_estimators_lodo'")
+            sub_mt = validate_single_submodel(sub)
+            if sub_mt != top_mt:
+                raise ValueError(f"blend_model_type_mismatch(top={top_mt!r},{cname}={sub_mt!r})")
+        if top_mt == "pwlin_invz" and calib.get("pw_knots_invz") is not None:
+            validate_pwlin_invz_submodel(calib)
+    else:
+        validate_single_submodel(calib)
+    return top_mt
+
+
+def _solve_pwlin_hinge(
+    inv_z: np.ndarray,
+    dv: np.ndarray,
+    sqrt_w: np.ndarray,
+    knots_invz: list[float],
+    fixed_far_slope: float | None = None,
+) -> tuple[list[float], float]:
+    """Solve continuous piecewise-linear D(1/Z) via weighted least squares on hinge basis."""
+    hinges = [np.maximum(0.0, inv_z - xk) for xk in knots_invz]
+    for j, hcol in enumerate(hinges):
+        if int(np.count_nonzero(hcol > 1e-12)) < 1:
+            raise ValueError(f"pwlin_invz_empty_segment_below_z({1.0 / knots_invz[j]:.2f}m)")
+    if fixed_far_slope is not None:
+        a0 = _strict_finite_float(fixed_far_slope, "fixed_far_slope")
+        if a0 <= 1e-6:
+            raise ValueError(f"fixed_far_slope must be > 1e-6, got {a0}")
+        x_mat = np.column_stack([np.ones_like(inv_z)] + hinges)
+        xw = x_mat * sqrt_w[:, None]
+        if int(np.linalg.matrix_rank(xw)) < x_mat.shape[1]:
+            raise ValueError("pwlin_invz_rank_deficient_fixed_far_slope")
+        y_rem = dv - a0 * inv_z
+        coef = np.linalg.lstsq(xw, y_rem * sqrt_w, rcond=None)[0]
+        c0 = float(coef[0])
+        b_list = [float(v) for v in coef[1:]]
+    else:
+        x_mat = np.column_stack([inv_z, np.ones_like(inv_z)] + hinges)
+        xw = x_mat * sqrt_w[:, None]
+        if int(np.linalg.matrix_rank(xw)) < x_mat.shape[1]:
+            raise ValueError("pwlin_invz_rank_deficient")
+        coef = np.linalg.lstsq(xw, dv * sqrt_w, rcond=None)[0]
+        a0 = float(coef[0])
+        c0 = float(coef[1])
+        b_list = [float(v) for v in coef[2:]]
+    slopes = [a0]
+    acc = a0
+    for bj in b_list:
+        acc += bj
+        slopes.append(acc)
+    if not (math.isfinite(c0) and all(math.isfinite(s) and s > 1e-6 for s in slopes)):
+        raise ValueError(f"pwlin_invz_nonpositive_slope(slopes={slopes},c0={c0})")
+    return slopes, c0
+
+
+def fit_pwlin_invz_submodel(
+    zs_m: np.ndarray,
+    ds: np.ndarray,
+    *,
+    us_px: np.ndarray | None = None,
+    k_u_fixed: float = 0.0,
+    k_u2_fixed: float = 0.0,
+    u0_px: float = 517.5,
+    knots_z_m: Sequence[float] = (80.0, 55.0),
+    weight_power: float = 2.0,
+    fixed_far_slope: float | None = None,
+    lodo_group_tol_m: float = 0.25,
+) -> dict[str, Any]:
+    """Fit continuous monotone piecewise-linear D_corr(1/Z) + grouped LODO diagnostics."""
+    zs = np.asarray(zs_m, dtype=np.float64)
+    dv = np.asarray(ds, dtype=np.float64)
+    if zs.size < 4 or zs.size != dv.size:
+        raise ValueError(f"fit_pwlin_invz_submodel requires >=4 paired samples, got {zs.size}/{dv.size}")
+    if not (np.all(np.isfinite(zs)) and np.all(zs > 0.5) and np.all(np.isfinite(dv))):
+        raise ValueError("fit_pwlin_invz_submodel received non-finite or invalid z/d inputs")
+    if us_px is not None and (abs(k_u_fixed) > 0.0 or abs(k_u2_fixed) > 0.0):
+        du = np.asarray(us_px, dtype=np.float64) - float(u0_px)
+        dv = dv - (float(k_u_fixed) * du + float(k_u2_fixed) * du * du)
+
+    kz_clean = sorted({_strict_finite_float(zk, "knot_z_m") for zk in knots_z_m}, reverse=True)
+    if len(kz_clean) < 1 or any(zk <= 0.5 for zk in kz_clean):
+        raise ValueError(f"Invalid knots_z_m={knots_z_m}")
+    knots_invz = [1.0 / zk for zk in kz_clean]
+    inv_z = 1.0 / zs
+    sqrt_w = np.power(zs, 0.5 * float(weight_power))
+
+    slopes, c0 = _solve_pwlin_hinge(inv_z, dv, sqrt_w, knots_invz, fixed_far_slope=fixed_far_slope)
+    n_per_seg: list[int] = [int(np.sum(inv_z <= knots_invz[0]))]
+    for j in range(1, len(knots_invz)):
+        n_per_seg.append(int(np.sum((inv_z > knots_invz[j - 1]) & (inv_z <= knots_invz[j]))))
+    n_per_seg.append(int(np.sum(inv_z > knots_invz[-1])))
+
+    sub: dict[str, Any] = {
+        "n": int(zs.size),
+        "weight_power": float(weight_power),
+        "model_type": "pwlin_invz",
+        "lodo_group_tol_m": float(lodo_group_tol_m),
+        "pw_knots_z_m": [round(zk, 4) for zk in kz_clean],
+        "pw_knots_invz": [round(xk, 10) for xk in knots_invz],
+        "pw_slopes_px_m": [round(s, 6) for s in slopes],
+        "pw_c0_px": round(c0, 8),
+        "A_px_m": round(slopes[0], 6),
+        "C_px": round(c0, 8),
+        "fixed_far_slope": bool(fixed_far_slope is not None),
+        "n_per_segment": n_per_seg,
+        "k_u_per_px": round(float(k_u_fixed), 8),
+        "k_u2_per_px2": round(float(k_u2_fixed), 11),
+        "u0_px": round(float(u0_px), 2),
+    }
+    pred_d = np.array([eval_pwlin_invz_d(sub, float(z_i)) for z_i in zs], dtype=np.float64)
+    r2 = 1.0 - float(np.sum((dv - pred_d) ** 2) / max(np.sum((dv - dv.mean()) ** 2), 1e-12))
+    sub["r2"] = round(r2, 6)
+
+    lodo_errs: list[float] = []
+    for i in range(int(zs.size)):
+        m = np.abs(zs - zs[i]) > float(lodo_group_tol_m)
+        if int(m.sum()) < len(knots_invz) + (1 if fixed_far_slope is not None else 2):
+            lodo_errs.append(float("nan"))
+            continue
+        try:
+            s_i, c0_i = _solve_pwlin_hinge(inv_z[m], dv[m], sqrt_w[m], knots_invz, fixed_far_slope=fixed_far_slope)
+            m_i = {
+                "model_type": "pwlin_invz",
+                "pw_knots_invz": knots_invz,
+                "pw_slopes_px_m": s_i,
+                "pw_c0_px": c0_i,
+            }
+            z_hat = invert_pwlin_invz_d(m_i, float(dv[i]))
+            lodo_errs.append(float(z_hat - zs[i]) if z_hat is not None else float("nan"))
+        except Exception:
+            lodo_errs.append(float("nan"))
+    la = np.asarray(lodo_errs, dtype=np.float64)
+    lodo_ok = bool(la.size > 0 and np.all(np.isfinite(la)))
+    sub["lodo_valid"] = lodo_ok
+    sub["lodo_rmse_m"] = round(float(np.sqrt(np.mean(la ** 2))), 4) if lodo_ok else None
+    sub["lodo_mae_m"] = round(float(np.mean(np.abs(la))), 4) if lodo_ok else None
+    sub["lodo_max_abs_m"] = round(float(np.max(np.abs(la))), 4) if lodo_ok else None
+    sub["lodo_errs_m"] = [round(float(e), 4) if math.isfinite(e) else None for e in la]
+    return sub
+
+
 def _predict_single_model(model: dict[str, Any], d_raw: Any, cx_px: float) -> tuple[float | None, float | None]:
-    if d_raw is None or not math.isfinite(float(d_raw)):
+    if d_raw is None or isinstance(d_raw, bool) or not math.isfinite(float(d_raw)):
         return None, None
-    ku = float(model.get("k_u_per_px", 0.0))
-    ku2 = float(model.get("k_u2_per_px2", 0.0))
-    u0 = float(model.get("u0_px", 517.5))
+    try:
+        ku = _opt_finite_float(model, "k_u_per_px", 0.0)
+        ku2 = _opt_finite_float(model, "k_u2_per_px2", 0.0)
+        u0 = _opt_finite_float(model, "u0_px", 517.5)
+    except ValueError:
+        return None, None
     du = float(cx_px) - u0
     d_corr = float(d_raw) - (ku * du + ku2 * du * du)
-    if model.get("model_type") == "quad_invz":
-        p2 = float(model["p2"])
-        p1 = float(model["p1"])
-        p0 = float(model["p0"])
+    try:
+        mt = normalize_model_type(model)
+    except ValueError:
+        return None, d_corr
+    if mt == "pwlin_invz":
+        try:
+            z = invert_pwlin_invz_d(model, d_corr)
+        except (KeyError, TypeError, ValueError):
+            return None, d_corr
+        if z is None:
+            return None, d_corr
+        return float(z), d_corr
+    if mt == "quad_invz":
+        try:
+            p2 = _strict_finite_float(model.get("p2"), "p2")
+            p1 = _strict_finite_float(model.get("p1"), "p1")
+            p0 = _strict_finite_float(model.get("p0"), "p0")
+        except ValueError:
+            return None, d_corr
         invz = p2 * d_corr * d_corr + p1 * d_corr + p0
         if not math.isfinite(invz) or invz <= 1e-4:
             return None, d_corr
         z = 1.0 / invz
     else:
-        A = float(model["A_px_m"])
-        C = float(model["C_px"])
+        try:
+            A = _strict_finite_float(model.get("A_px_m"), "A_px_m")
+            C = _strict_finite_float(model.get("C_px"), "C_px")
+        except ValueError:
+            return None, d_corr
         denom = d_corr - C
         if abs(denom) < 1e-6:
             return None, d_corr
@@ -2770,6 +3101,10 @@ def _predict_single_model(model: dict[str, Any], d_raw: Any, cx_px: float) -> tu
 
 def predict_depth_m(calib: dict[str, Any], disparities: dict[str, Any], cx_px: float) -> tuple[float | None, float | None]:
     """Apply strictly frozen calibration model (single estimator or equal-weight blend) -> (z_lf_m, d_corr)."""
+    try:
+        top_mt = normalize_model_type(calib)
+    except ValueError:
+        return None, None
     est_name = str(calib.get("estimator", "D_2d_ecc"))
     if est_name in ("blend_esf_jf49", "blend_fftbp_jf49") or calib.get("blend_components"):
         default_comps = ["D_fft_bp_45v", "D_jf49"] if est_name == "blend_fftbp_jf49" else ["D_jf49", "D_esf_fixed"]
@@ -2781,6 +3116,11 @@ def predict_depth_m(calib: dict[str, Any], disparities: dict[str, Any], cx_px: f
             sub_m = fits_map.get(cname)
             if not isinstance(sub_m, dict):
                 continue
+            try:
+                if normalize_model_type(sub_m) != top_mt:
+                    return None, None
+            except ValueError:
+                return None, None
             zv, dc = _predict_single_model(sub_m, disparities.get(cname), cx_px)
             if zv is not None:
                 zs.append(zv)
@@ -2826,6 +3166,7 @@ def fit_b1_calibration_lodo(
     la = np.array(lodo_errs, dtype=np.float64)
     return {
         "n": int(len(zs)),
+        "model_type": "linear_invz",
         "A_px_m": round(A, 4),
         "C_px": round(C, 6),
         "k_u_per_px": round(float(k_u_fixed), 8),

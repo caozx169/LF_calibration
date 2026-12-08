@@ -786,9 +786,9 @@ def test_calib_hot_reload_lock_atomic_and_lattice_cache_immutability(tmp_path: p
         np.save(wpath, np.full((nr * pitch, nc * pitch), 1500.0, dtype=np.float32))
         cal_path.write_text(json.dumps({
             "estimator": "D_fft_bp_45v",
-            "model_type": "linear",
-            "k": 1.0,
-            "b": 0.0,
+            "model_type": "linear_invz",
+            "A_px_m": 37.5,
+            "C_px": -0.75,
             "exp_ms": 30,
             "centers_path": str(cpath),
             "white_path": str(wpath),
@@ -1001,9 +1001,9 @@ def test_r2_csv_undo_shutdown_atomicity_and_missing_asset_rejection(tmp_path: pa
         np.save(wpath, np.full((180, 180), 1200.0, dtype=np.float32))
         bad_cal.write_text(json.dumps({
             "estimator": "D_fft_bp_45v",
-            "model_type": "linear",
-            "k": 1.0,
-            "b": 0.0,
+            "model_type": "linear_invz",
+            "A_px_m": 37.5,
+            "C_px": -0.75,
             "dark_path": str(tmp_path / "does_not_exist_dark.npy"),
             "white_path": str(wpath),
         }), encoding="utf-8")

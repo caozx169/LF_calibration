@@ -386,10 +386,12 @@ class Camera9x9Worker(CameraStreamWorker):
         reconnect: bool = False,
         preview_maps: tuple[np.ndarray, np.ndarray] | None = None,
         on_raw_frame: Callable[[np.ndarray], None] | None = None,
+        show_guide_box: bool = True,
     ):
         self._preview_lock = threading.Lock()
         self._preview_maps: tuple[np.ndarray, np.ndarray] | None = preview_maps
         self._on_raw_frame: Callable[[np.ndarray], None] | None = on_raw_frame
+        self._show_guide_box: bool = bool(show_guide_box)
         sn_clean = str(sn or "").strip()
         if backend_factory is None and mock:
             mock_sn = sn_clean or CAM_SN
@@ -433,10 +435,19 @@ class Camera9x9Worker(CameraStreamWorker):
         with self._preview_lock:
             self._on_raw_frame = cb
 
+    def set_show_guide_box(self, show: bool) -> None:
+        with self._preview_lock:
+            self._show_guide_box = bool(show)
+
+    def get_show_guide_box(self) -> bool:
+        with self._preview_lock:
+            return bool(self._show_guide_box)
+
     def _build_b1_preview(self, arr: np.ndarray, _worker: CameraStreamWorker) -> bytes:
         with self._preview_lock:
             pmaps = self._preview_maps
             raw_cb = self._on_raw_frame
+            show_box = self._show_guide_box
         if raw_cb is not None:
             try:
                 raw_cb(arr)
@@ -451,9 +462,11 @@ class Camera9x9Worker(CameraStreamWorker):
         bgr = cv2.cvtColor(cv2.resize(u8, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
 
         cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
-        cv2.line(bgr, (cx - 28, cy), (cx + 28, cy), (34, 197, 94), 1, cv2.LINE_AA)
-        cv2.line(bgr, (cx, cy - 28), (cx, cy + 28), (34, 197, 94), 1, cv2.LINE_AA)
-        cv2.rectangle(bgr, (cx - 64, cy - 64), (cx + 64, cy + 64), (34, 197, 94), 1)
+        arm = 28 if show_box else 16
+        cv2.line(bgr, (cx - arm, cy), (cx + arm, cy), (34, 197, 94), 1, cv2.LINE_AA)
+        cv2.line(bgr, (cx, cy - arm), (cx, cy + arm), (34, 197, 94), 1, cv2.LINE_AA)
+        if show_box:
+            cv2.rectangle(bgr, (cx - 64, cy - 64), (cx + 64, cy + 64), (34, 197, 94), 1)
         return _encode_jpg(bgr, quality=78)
 
     def set_exposure_ms(self, exp_ms: int) -> None:
@@ -1176,6 +1189,10 @@ class B1RangingApp:
             return None, "", "原始底座标定 JSON 结构无效"
         if isinstance(bp_cfg.get("zero_anchor"), dict):
             return None, "", "原始底座文件已含 zero_anchor，禁止链式叠加锚定"
+        try:
+            core.validate_calib_model(bp_cfg)
+        except ValueError as exc:
+            return None, "", f"原始底座标定模型无效: {exc}"
         if bp_sha != bsha_raw:
             return None, "", f"原始底座标定文件内容已变更(got={bp_sha[:12]},expected={bsha_raw[:12]})"
         return bp_res, bp_sha, ""
@@ -1294,7 +1311,7 @@ class B1RangingApp:
             if (not math.isfinite(eff_se)) or eff_se <= 0.05 or eff_se > 5.0:
                 return {"ok": False, "error": f"max_se_mpx 必须在 (0.05, 5.0] 之间（收到 {max_se_mpx}）", "http_status": 400}
         elif adaptive:
-            eff_se = 0.90
+            eff_se = 0.65
         eff_max_blocks = int(max_blocks) if max_blocks is not None else max(n_req + 8, 16)
         if eff_max_blocks < n_req or eff_max_blocks > 20:
             return {"ok": False, "error": f"max_blocks 必须在 [{n_req}, 20] 之间", "http_status": 400}
@@ -1900,7 +1917,7 @@ class B1RangingApp:
             wall_deadline: float | None = None
             if adaptive:
                 min_blocks = int(n_shots)
-                eff_se = float(max_se_mpx) if max_se_mpx is not None else 0.80
+                eff_se = float(max_se_mpx) if max_se_mpx is not None else 0.65
                 max_attempts = max(int(max_blocks) * 2, 24)
                 wall_deadline = time.monotonic() + float(max_wall_s)
                 did_reuse = False
@@ -2291,7 +2308,7 @@ class B1RangingApp:
                 if adaptive:
                     shots, reused_blocks = _prune_reused_shots(shots)
                     self._set_anchor_job_fields(reused_blocks=reused_blocks)
-                    eff_se_final = float(max_se_mpx) if max_se_mpx is not None else 0.80
+                    eff_se_final = float(max_se_mpx) if max_se_mpx is not None else 0.65
                     if hard_abort_reason.startswith("anchor_target_moved"):
                         calc = {
                             "ok": False,
@@ -2606,6 +2623,7 @@ class B1RangingApp:
                     "sha256": sha,
                 }
             cfg = json.loads(raw_bytes.decode("utf-8"))
+            core.validate_calib_model(cfg)
             with self.lock:
                 new_centers = self.centers_path
                 new_dark_dir: pathlib.Path | None = self.dark_dir
@@ -4004,7 +4022,22 @@ class B1RangingApp:
             has_calib = self.calib is not None
             has_white = self.white_net_f32 is not None
             calib_est = str(self.calib.get("estimator", "")) if self.calib else ""
-            calib_model = str(self.calib.get("model_type", "")) if self.calib else ""
+            if self.calib:
+                try:
+                    calib_model = core.normalize_model_type(self.calib)
+                except ValueError:
+                    calib_model = str(self.calib.get("model_type", ""))
+            else:
+                calib_model = ""
+            raw_zr = self.calib.get("z_range_m") if self.calib else None
+            calib_z_range: list[float] | None = None
+            if isinstance(raw_zr, (list, tuple)) and len(raw_zr) == 2:
+                try:
+                    z0_r, z1_r = float(raw_zr[0]), float(raw_zr[1])
+                    if math.isfinite(z0_r) and math.isfinite(z1_r) and z0_r > 0.0 and z1_r > 0.0:
+                        calib_z_range = [round(z0_r, 1), round(z1_r, 1)]
+                except (TypeError, ValueError):
+                    calib_z_range = None
             calib_sha = str(self.calib_sha256 or "")
             calib_path_str = str(self.calib_path) if self.calib_path is not None else ""
             calib_blend = list(self.calib.get("blend_components") or []) if self.calib else []
@@ -4071,6 +4104,16 @@ class B1RangingApp:
             for r in recs
             if r.get("error_m") is not None
             and math.isfinite(float(r["error_m"]))
+            and r.get("lf_ok") is not False
+            and (
+                str(r.get("ref_source") or "") == "manual"
+                or (
+                    r.get("lidar_ref_valid") is not False
+                    and (r.get("lidar") or {}).get("ref_valid") is not False
+                    and not bool((r.get("lidar") or {}).get("ambiguous"))
+                )
+            )
+            and not bool((r.get("lidar") or {}).get("occluded"))
             and not r.get("occluded")
             and int(r.get("roi_sat_px") or 0) == 0
             and not bool((r.get("temporal") or {}).get("degraded_gate"))
@@ -4106,6 +4149,7 @@ class B1RangingApp:
             "has_white": has_white,
             "calib_estimator": calib_est,
             "calib_model_type": calib_model,
+            "calib_z_range_m": calib_z_range,
             "calib_sha256": calib_sha,
             "calib_path": calib_path_str,
             "calib_blend_components": calib_blend,
@@ -4339,6 +4383,7 @@ const jobSigOf=aj=>`${(aj&&aj.state)||''}|${(aj&&aj.started_at)||''}|${(aj&&aj.f
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
 const sfmt=v=>Number.isFinite(v)?((v>=0?'+':'')+v.toFixed(2)):'—';
 const EST_LABEL={D_fft_bp_45v:'FFT-BP',blend_fftbp_jf49:'BP+JF49',D_jf49:'JF49',D_esf_fixed:'ESF',D_2d_ecc:'ECC',blend_esf_jf49:'JF49+ESF',D_esf_cent:'ESF-旧',D_lsf_peak:'LSF',D_disk_cent:'Disk'};
+const MODEL_LABEL={pwlin_invz:'三段线性',linear_invz:'线性',quad_invz:'二次'};
 function tickClock(){
   const d=new Date();
   const p=n=>String(n).padStart(2,'0');
@@ -4430,6 +4475,13 @@ function render(){
   const mp=$('metaPill');
   const mParts=[];
   if(st.calib_estimator) mParts.push(EST_LABEL[st.calib_estimator]||st.calib_estimator);
+  if(st.calib_model_type || (Array.isArray(st.calib_z_range_m) && st.calib_z_range_m.length===2)){
+    const ml=MODEL_LABEL[st.calib_model_type]||st.calib_model_type||'';
+    const zr=(Array.isArray(st.calib_z_range_m)&&st.calib_z_range_m.length===2&&Number.isFinite(st.calib_z_range_m[0])&&Number.isFinite(st.calib_z_range_m[1]))
+      ? `${Math.round(st.calib_z_range_m[0])}–${Math.round(st.calib_z_range_m[1])}m` : '';
+    const mStr=[ml,zr].filter(Boolean).join(' ');
+    if(mStr) mParts.push(mStr);
+  }
   if(za && Number.isFinite(za.z_anchor_mean_m)) mParts.push(st.calib_anchor_drift_warn?'锚定待复核':`已锚定 ${za.z_anchor_mean_m.toFixed(1)}m`);
   if(st.cam && Number.isFinite(st.cam.sensor_temp_c)) mParts.push(`${st.cam.sensor_temp_c.toFixed(1)} °C`);
   if(mParts.length){mp.textContent=mParts.join(' · '); mp.classList.remove('hidden');}
@@ -4473,7 +4525,7 @@ function render(){
     if(hasRecs) btnA.title='已有正式记录，请新建目录后再锚定';
     else if(noBase) btnA.title=st.base_calib_lineage_error||'未加载底座标定 JSON';
     else if(noWhite) btnA.title='请先拍白场';
-    else if($('modeSel').value==='smart_steady') btnA.title='自适应微块锚定（每块 18 帧 ≈ 7.7 s，SE ≤ 0.90 mpx 自动收敛，上限 240 s）';
+    else if($('modeSel').value==='smart_steady') btnA.title='自适应微块锚定（每块 18 帧 ≈ 7.7 s，SE ≤ 0.65 mpx 自动收敛，上限 240 s）';
     else btnA.title='连拍 5 组（间隔 15 s）做现场零点锚定并自动热载，不污染正式记录';
   }
 
@@ -4497,7 +4549,7 @@ function render(){
     abar.className='anchor-bar run';
     const tot=Number(aj.shot_tot)||(aj.adaptive?4:5);
     const curS=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
-    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.90';
+    const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.65';
     let phaseTxt=aj.message||'零点锚定进行中';
     if(aj.phase==='capturing' && st.cap_tot>1){
       const blkLbl=(aj.adaptive && curS>=tot)?`已攒 ${curS} 组（目标 SE ≤ ${tse}）`:`第 ${curS}/${tot} 组`;
@@ -4693,7 +4745,7 @@ $('btnAnchor').onclick=async()=>{
   const mv=$('manualRef').value.trim();
   const modeVal=$('modeSel').value;
   const payload=(modeVal==='smart_steady')
-    ? {adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.90, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true}
+    ? {adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.65, max_blocks:16, max_wall_s:240, interval_s:1.0, reuse_recent:true}
     : {mode:modeVal, n_shots:5, interval_s:15};
   if(mv){
     const num=Number(mv);
@@ -4991,7 +5043,7 @@ def create_http_server(
                 default_adaptive=False,
                 default_n_shots=5,
                 default_interval_s=15.0,
-                default_max_se_mpx=None,
+                default_max_se_mpx=0.65,
             )
         except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)

@@ -1877,3 +1877,664 @@ def test_r6_shared_deadline_blocks_late_station_commit_and_late_anchor_commit(tm
         assert app.status()["anchor_session_active"] is False
     finally:
         app.shutdown()
+
+
+# =============================================================================
+# 10. Continuous 3-Piece Monotone Linear (pwlin_invz), 0.985 Gate, Mirror Guard & UI Defaults
+# =============================================================================
+def test_pwlin_invz_roundtrip_far_equivalence_and_zero_anchor_shift():
+    """pwlin_invz is continuous, strictly monotone, matches linear_invz on Z >= 80 m before & after anchoring."""
+    knots_z = [80.0, 55.0]
+    knots_invz = [1.0 / z for z in knots_z]
+    sub_bp = {
+        "model_type": "pwlin_invz",
+        "pw_knots_z_m": knots_z,
+        "pw_knots_invz": knots_invz,
+        "pw_slopes_px_m": [37.30, 39.50, 32.80],
+        "pw_c0_px": -0.706,
+        "A_px_m": 37.30,
+        "C_px": -0.706,
+        "k_u_per_px": 0.0004,
+        "k_u2_per_px2": -2.5e-7,
+        "u0_px": 512.0,
+    }
+    sub_jf = {
+        "model_type": "pwlin_invz",
+        "pw_knots_z_m": knots_z,
+        "pw_knots_invz": knots_invz,
+        "pw_slopes_px_m": [38.30, 33.50, 27.10],
+        "pw_c0_px": -0.660,
+        "A_px_m": 38.30,
+        "C_px": -0.660,
+        "k_u_per_px": 0.00035,
+        "k_u2_per_px2": -2.0e-7,
+        "u0_px": 512.0,
+    }
+    base_pw = {
+        "estimator": "blend_fftbp_jf49",
+        "blend_components": ["D_fft_bp_45v", "D_jf49"],
+        "model_type": "pwlin_invz",
+        "pw_knots_z_m": knots_z,
+        "pw_knots_invz": knots_invz,
+        "pw_slopes_px_m": list(sub_bp["pw_slopes_px_m"]),
+        "pw_c0_px": sub_bp["pw_c0_px"],
+        "A_px_m": sub_bp["A_px_m"],
+        "C_px": sub_bp["C_px"],
+        "z_range_m": [34.2, 105.8],
+        "exp_ms": 30,
+        "all_estimators_lodo": {"D_fft_bp_45v": sub_bp, "D_jf49": sub_jf},
+    }
+    base_lin = {
+        "estimator": "blend_fftbp_jf49",
+        "blend_components": ["D_fft_bp_45v", "D_jf49"],
+        "model_type": "linear_invz",
+        "A_px_m": sub_bp["A_px_m"],
+        "C_px": sub_bp["C_px"],
+        "z_range_m": [80.0, 105.8],
+        "exp_ms": 30,
+        "all_estimators_lodo": {
+            "D_fft_bp_45v": {
+                "model_type": "linear_invz",
+                "A_px_m": sub_bp["A_px_m"],
+                "C_px": sub_bp["C_px"],
+                "k_u_per_px": sub_bp["k_u_per_px"],
+                "k_u2_per_px2": sub_bp["k_u2_per_px2"],
+                "u0_px": sub_bp["u0_px"],
+            },
+            "D_jf49": {
+                "model_type": "linear_invz",
+                "A_px_m": sub_jf["A_px_m"],
+                "C_px": sub_jf["C_px"],
+                "k_u_per_px": sub_jf["k_u_per_px"],
+                "k_u2_per_px2": sub_jf["k_u2_per_px2"],
+                "u0_px": sub_jf["u0_px"],
+            },
+        },
+    }
+
+    # 1. Exact round-trip across 25..130 m including knots & off-axis cx
+    cx_test = 528.0
+    for z_true in (25.0, 34.2, 54.99, 55.0, 55.01, 68.0, 79.99, 80.0, 80.01, 96.0, 105.8, 130.0):
+        du = cx_test - 512.0
+        disps = {
+            "D_fft_bp_45v": core.eval_pwlin_invz_d(sub_bp, z_true) + sub_bp["k_u_per_px"] * du + sub_bp["k_u2_per_px2"] * du * du,
+            "D_jf49": core.eval_pwlin_invz_d(sub_jf, z_true) + sub_jf["k_u_per_px"] * du + sub_jf["k_u2_per_px2"] * du * du,
+        }
+        z_pw, _ = core.predict_depth_m(base_pw, disps, cx_test)
+        assert z_pw is not None and abs(z_pw - z_true) < 1e-6, f"roundtrip failed at {z_true}: {z_pw}"
+        if z_true >= 80.0:
+            z_lin, _ = core.predict_depth_m(base_lin, disps, cx_test)
+            assert z_lin is not None and abs(z_pw - z_lin) < 1e-6, f"far mismatch at {z_true}: {z_pw} vs {z_lin}"
+
+    # 2. Zero-point anchoring at 96 m, 100 m, and 35 m preserves exact round-trip & far-field equivalence
+    for z_anc in (96.0, 100.0, 35.0):
+        shift_bp_mpx, shift_jf_mpx = 4.5, -3.2
+        shots = []
+        for i in range(4):
+            cx_i = 516.0
+            du = cx_i - 512.0
+            d_bp = core.eval_pwlin_invz_d(sub_bp, z_anc) + sub_bp["k_u_per_px"] * du + sub_bp["k_u2_per_px2"] * du * du + shift_bp_mpx * 1e-3
+            d_jf = core.eval_pwlin_invz_d(sub_jf, z_anc) + sub_jf["k_u_per_px"] * du + sub_jf["k_u2_per_px2"] * du * du + shift_jf_mpx * 1e-3
+            shots.append({
+                "id": f"anc_{i + 1:03d}",
+                "lf_ok": True,
+                "z_ref_m": z_anc,
+                "ref_source": "manual",
+                "occluded": False,
+                "roi_sat_px": 0,
+                "sensor_temp_c": 15.0,
+                "exp_ms": 30,
+                "circle": {"cx": cx_i, "cy": 370.0, "r_in": 22.0},
+                "disparities": {"D_fft_bp_45v": d_bp, "D_jf49": d_jf},
+                "temporal": {"n_frames": 18, "n_clean_strict": 18, "degraded_gate": False},
+            })
+        res_pw = anz.compute_anchored_calib(base_pw, shots, verify_asset_paths=False)
+        assert res_pw["ok"] is True, f"pwlin anchor failed at {z_anc}m: {res_pw}"
+        cal_pw_a = res_pw["calib"]
+        # Top-level mirrors primary component pw_c0_px & C_px identically
+        assert cal_pw_a["pw_c0_px"] == cal_pw_a["all_estimators_lodo"]["D_fft_bp_45v"]["pw_c0_px"]
+        assert cal_pw_a["C_px"] == cal_pw_a["pw_c0_px"]
+        assert abs(cal_pw_a["pw_c0_px"] - (sub_bp["pw_c0_px"] + shift_bp_mpx * 1e-3)) < 1e-6
+
+        if z_anc >= 80.0:
+            res_lin = anz.compute_anchored_calib(base_lin, shots, verify_asset_paths=False)
+            assert res_lin["ok"] is True
+            cal_lin_a = res_lin["calib"]
+            for z_chk in (80.0, 96.0, 100.0, 105.8, 115.0):
+                d_chk = {
+                    "D_fft_bp_45v": core.eval_pwlin_invz_d(cal_pw_a["all_estimators_lodo"]["D_fft_bp_45v"], z_chk),
+                    "D_jf49": core.eval_pwlin_invz_d(cal_pw_a["all_estimators_lodo"]["D_jf49"], z_chk),
+                }
+                zp, _ = core.predict_depth_m(cal_pw_a, d_chk, 512.0)
+                zl, _ = core.predict_depth_m(cal_lin_a, d_chk, 512.0)
+                assert zp is not None and zl is not None
+                assert abs(zp - z_chk) < 1e-4 and abs(zp - zl) < 1e-4
+
+
+def test_unknown_model_type_and_malformed_pwlin_strictly_rejected(tmp_path):
+    """Unknown model_type and invalid pwlin_invz are rejected by core, anchor, and viewer load_calib_file."""
+    # 1. Unknown model_type at top-level or inside blend component
+    bad_top = {
+        "estimator": "D_fft_bp_45v",
+        "model_type": "cubic_invz",
+        "A_px_m": 37.3,
+        "C_px": -0.70,
+    }
+    with pytest.raises(ValueError, match="unsupported_model_type"):
+        core.validate_calib_model(bad_top)
+    assert core.predict_depth_m(bad_top, {"D_fft_bp_45v": -0.33}, 512.0)[0] is None
+    r_anc = anz.compute_anchored_calib(bad_top, [], verify_asset_paths=False)
+    assert r_anc["ok"] is False and "unsupported_model_type" in r_anc["reason"]
+
+    # 2. Malformed pwlin_invz (non-positive segment slope, non-increasing knots, diverged C_px)
+    bad_slope = {
+        "estimator": "D_fft_bp_45v",
+        "model_type": "pwlin_invz",
+        "pw_knots_invz": [1.0 / 80.0, 1.0 / 55.0],
+        "pw_slopes_px_m": [37.0, -2.0, 30.0],
+        "pw_c0_px": -0.70,
+    }
+    with pytest.raises(ValueError, match="strictly positive"):
+        core.validate_calib_model(bad_slope)
+    assert core.predict_depth_m(bad_slope, {"D_fft_bp_45v": -0.33}, 512.0)[0] is None
+
+    bad_knots = {
+        "estimator": "D_fft_bp_45v",
+        "model_type": "pwlin_invz",
+        "pw_knots_invz": [1.0 / 55.0, 1.0 / 80.0],  # decreasing instead of increasing
+        "pw_slopes_px_m": [37.0, 35.0, 30.0],
+        "pw_c0_px": -0.70,
+    }
+    with pytest.raises(ValueError, match="strictly increasing"):
+        core.validate_calib_model(bad_knots)
+
+    # 3. Viewer load_calib_file rejects unknown model_type and bad pwlin_invz cleanly without mutating state
+    lat, fr, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=71)
+    cpath = tmp_path / "centers.npy"
+    wpath = tmp_path / "white.npy"
+    dpath = tmp_path / "master_dark_0030ms.npy"
+    np.save(cpath, lat.centers_native.astype(np.float32))
+    np.save(wpath, white)
+    np.save(dpath, dark)
+    good_pw = {
+        "estimator": "D_fft_bp_45v",
+        "model_type": "pwlin_invz",
+        "pw_knots_z_m": [80.0, 55.0],
+        "pw_knots_invz": [1.0 / 80.0, 1.0 / 55.0],
+        "pw_slopes_px_m": [37.3, 39.5, 32.8],
+        "pw_c0_px": -0.706,
+        "A_px_m": 37.3,
+        "C_px": -0.706,
+        "z_range_m": [34.2, 105.8],
+        "exp_ms": 30,
+        "centers_path": str(cpath),
+        "white_path": str(wpath),
+        "dark_path": str(dpath),
+    }
+    good_p = tmp_path / "good_pw.json"
+    bad_p = tmp_path / "bad_mt.json"
+    bad_pw_p = tmp_path / "bad_pw.json"
+    good_p.write_text(json.dumps(good_pw), encoding="utf-8")
+    bad_p.write_text(json.dumps({**bad_top, "centers_path": str(cpath), "white_path": str(wpath), "dark_path": str(dpath)}), encoding="utf-8")
+    bad_pw_p.write_text(json.dumps({**bad_slope, "centers_path": str(cpath), "white_path": str(wpath), "dark_path": str(dpath)}), encoding="utf-8")
+
+    app = b1v.B1RangingApp(
+        out_dir=tmp_path / "out",
+        exp_ms=30,
+        centers_path=cpath,
+        dark_dir=dpath,
+        white_path=wpath,
+        calib_path=good_p,
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr] * 10, frame_delay_s=0.005),
+    )
+    try:
+        st = app.status()
+        assert st["calib_model_type"] == "pwlin_invz"
+        assert st["calib_z_range_m"] == [34.2, 105.8]
+        prev_sha = st["calib_sha256"]
+
+        r_bad1 = app.load_calib_file(bad_p)
+        assert r_bad1["ok"] is False and "unsupported_model_type" in r_bad1["error"]
+        assert app.status()["calib_sha256"] == prev_sha
+
+        r_bad2 = app.load_calib_file(bad_pw_p)
+        assert r_bad2["ok"] is False and "strictly positive" in r_bad2["error"]
+        assert app.status()["calib_sha256"] == prev_sha
+    finally:
+        app.shutdown()
+
+
+def test_build_wide_calib_pooled_far_slope_immune_to_session_offset():
+    """build_b1_9x9_wide_calib fits exact shared far slope despite large cross-session zero-point shift."""
+    import build_b1_9x9_wide_calib as bld
+
+    sub_true_bp = {
+        "model_type": "pwlin_invz",
+        "pw_knots_invz": [1.0 / 80.0, 1.0 / 55.0],
+        "pw_slopes_px_m": [37.25, 39.60, 32.70],
+        "pw_c0_px": -0.705,
+    }
+    sub_true_jf = {
+        "model_type": "pwlin_invz",
+        "pw_knots_invz": [1.0 / 80.0, 1.0 / 55.0],
+        "pw_slopes_px_m": [38.20, 33.60, 27.20],
+        "pw_c0_px": -0.658,
+    }
+
+    def _mk_rec(sid: str, z: float, off_bp: float = 0.0, off_jf: float = 0.0) -> dict[str, Any]:
+        return {
+            "id": sid,
+            "lf_ok": True,
+            "z_ref_m": z,
+            "ref_source": "lidar_apd2",
+            "occluded": False,
+            "roi_sat_px": 0,
+            "circle": {"cx": 512.0, "cy": 370.0, "r_in": 20.0},
+            "disparities": {
+                "D_fft_bp_45v": core.eval_pwlin_invz_d(sub_true_bp, z) + off_bp,
+                "D_jf49": core.eval_pwlin_invz_d(sub_true_jf, z) + off_jf,
+            },
+            "temporal": {"n_frames": 36, "n_clean_strict": 36, "degraded_gate": False, "cc_trace": [0.999] * 36},
+            "lidar": {"ok": True, "ambiguous": False, "occluded": False, "plane_rms_mm": 6.0},
+        }
+
+    zs_wide = [105.0, 102.0, 99.0, 96.0, 92.0, 88.0, 80.0, 72.0, 62.0, 55.0, 48.0, 40.0, 34.0]
+    wide_recs = [_mk_rec(f"w_{i:02d}", z) for i, z in enumerate(zs_wide)]
+    # Session 2 has a huge +25 mpx zero-point offset; nuisance intercept must absorb it with zero slope bias!
+    far_recs = [_mk_rec(f"f_{i:02d}", z, off_bp=+0.025, off_jf=-0.018) for i, z in enumerate([106.0, 103.0, 100.0, 96.0, 90.0])]
+    tmpl = {
+        "estimator": "blend_fftbp_jf49",
+        "blend_components": ["D_fft_bp_45v", "D_jf49"],
+        "u0_px": 512.0,
+        "k_u_per_px": 0.0,
+        "k_u2_per_px2": 0.0,
+    }
+    cal_pw, rep_pw = bld.build_wide_or_pooled_calib(
+        wide_session_name="wide_s",
+        wide_records=wide_recs,
+        far_sessions=[("far_s", far_recs)],
+        template=tmpl,
+        model_type="pwlin_invz",
+        knots_z_m=(80.0, 55.0),
+        far_min_z_m=79.0,
+    )
+    assert cal_pw["model_type"] == "pwlin_invz"
+    assert abs(cal_pw["all_estimators_lodo"]["D_fft_bp_45v"]["pw_slopes_px_m"][0] - 37.25) < 1e-4
+    assert abs(cal_pw["all_estimators_lodo"]["D_fft_bp_45v"]["pw_slopes_px_m"][1] - 39.60) < 1e-4
+    assert abs(cal_pw["all_estimators_lodo"]["D_fft_bp_45v"]["pw_slopes_px_m"][2] - 32.70) < 1e-4
+    assert abs(cal_pw["all_estimators_lodo"]["D_jf49"]["pw_slopes_px_m"][0] - 38.20) < 1e-4
+    assert rep_pw["blend_lodo_summary"]["lodo_valid"] is True
+    assert rep_pw["blend_lodo_summary"]["lodo_max_abs_m"] < 1e-3
+
+    cal_lin, _ = bld.build_wide_or_pooled_calib(
+        wide_session_name="wide_s",
+        wide_records=wide_recs,
+        far_sessions=[("far_s", far_recs)],
+        template=tmpl,
+        model_type="linear_invz",
+        far_min_z_m=79.0,
+    )
+    assert cal_lin["model_type"] == "linear_invz"
+    assert abs(cal_lin["all_estimators_lodo"]["D_fft_bp_45v"]["A_px_m"] - 37.25) < 1e-4
+    assert abs(cal_lin["all_estimators_lodo"]["D_jf49"]["A_px_m"] - 38.20) < 1e-4
+
+
+def test_streaming_gate_0985_blocks_pedestrian_tail_and_passes_clean():
+    """Tightened default min_cc=0.985 rejects partial pedestrian-tail veil (cc ~ 0.94-0.96) while passing clean frames."""
+    lat, fr_clean1, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=101)
+    _, fr_clean2, _, _ = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=102)
+    # Create a localized partial-edge occlusion strip on one side of the circle giving cc ~ 0.94-0.96
+    fr_tail = fr_clean1.copy()
+    h_raw, w_raw = fr_tail.shape
+    # Dim a vertical band touching one edge of the target ROI to mimic a pedestrian shoulder/tail
+    fr_tail[:, int(w_raw * 0.48) : int(w_raw * 0.56)] = (
+        0.55 * fr_tail[:, int(w_raw * 0.48) : int(w_raw * 0.56)] + 0.45 * 80.0
+    ).astype(np.uint16)
+
+    gate = core.StreamingCleanFrameGate(lat, dark, white)
+    assert abs(gate.min_cc - 0.985) < 1e-6
+    assert gate.evaluate(fr_clean1) == ("accept", "collecting")
+    assert gate.evaluate(fr_clean2) == ("accept", "collecting")
+
+    # Verify exact correlation sits in the 0.92..0.985 pedestrian-tail band (old 0.92 would have accepted it!)
+    ry0, ry1, rx0, rx1 = gate._box_raw
+    net = fr_tail[ry0:ry1, rx0:rx1].astype(np.float32) - gate._dark_roi
+    import cv2 as _cv2
+    rm = _cv2.remap(net, gate._cx_loc_map, gate._cy_loc_map, _cv2.INTER_LINEAR, borderMode=_cv2.BORDER_REPLICATE)
+    ctr = rm / gate._gain_roi
+    fv = ctr[gate._mask_2d].astype(np.float64)
+    fc = fv - float(np.mean(fv))
+    cc_tail = float(np.dot(fc, gate._ref_c) / (float(np.linalg.norm(fc)) * gate._ref_n))
+    assert 0.90 < cc_tail < 0.985, f"Synthetic tail cc unexpected: {cc_tail:.4f}"
+
+    # Tightened 0.985 gate skips it cleanly
+    assert gate.evaluate(fr_tail) == ("skip", "waiting_clear")
+
+
+def test_lidar_mirror_guard_allows_eye_height_board_under_overhead_lintel_and_keeps_floor_mirror_flag():
+    """Floor-mirror guard accepts eye-height 27.8m board under overhead doorway lintel while still flagging floor mirror."""
+    # Case 1: Real 27.82 m board at eye height (y in [-0.12, +0.68], ym=+0.28) directly below overhead doorway lintel (y in [-1.7, -0.95])
+    board_28m = _make_cloud_patch((-0.40, 0.40), (-0.12, 0.68), 27.82, nx=14, ny=14, n_frames=3, seed=201)
+    overhead_lintel = _make_cloud_patch((-0.55, 0.55), (-1.70, -0.95), 27.84, nx=10, ny=6, n_frames=3, seed=202)
+    res_28 = core.extract_b1_lidar_apd2(_merge_clouds(board_28m, overhead_lintel))
+    assert res_28["ok"] is True, f"27.82 m board rejected: {res_28}"
+    assert abs(res_28["z_apd2_m"] - 27.82) < 0.03
+    assert res_28["ambiguous"] is False, f"Overhead lintel falsely triggered floor mirror: {res_28}"
+    assert res_28["mirror_suspected"] is False
+
+    # Case 2: Floor-zone specular mirror (y in [1.55, 2.35], ym=+1.95) below sparse real board (y in [0.20, 0.70]) -> STILL flagged!
+    sparse_board = _make_cloud_patch((1.10, 1.80), (0.20, 0.70), 96.00, nx=4, ny=3, n_frames=3, seed=203)
+    floor_mirror = _make_cloud_patch((1.05, 2.05), (1.55, 2.35), 96.02, nx=10, ny=10, n_frames=3, seed=204)
+    res_mir = core.extract_b1_lidar_apd2(_merge_clouds(sparse_board, floor_mirror))
+    assert res_mir["ok"] is True and res_mir["ambiguous"] is True
+    assert res_mir["ambiguous_reason"] == "possible_mirror_reflection"
+    assert res_mir["mirror_suspected"] is True
+
+
+def test_adaptive_anchor_default_max_se_065_in_demo_and_standalone_viewers(tmp_path):
+    """Both unified Demo Viewer and standalone B1 Viewer default adaptive anchor convergence to max_se_mpx=0.65."""
+    import urllib.request
+    import lf_9x9_demo_viewer as dmv
+
+    assert "max_se_mpx:0.65" in b1v.HTML_PAGE
+    assert "max_se_mpx:0.65" in dmv.HTML_PAGE
+    assert "calibPill" in dmv.HTML_PAGE
+    assert "三段线性" in dmv.HTML_PAGE and "三段线性" in b1v.HTML_PAGE
+    # Wall Demo V2 finalized copy & anti-clutter invariants
+    assert "focusIframe" in dmv.HTML_PAGE
+    assert "runs100[runs100.length-1].slice(0,5)" in dmv.HTML_PAGE
+    assert "focusPanel===2 || focusPanel===3" in dmv.HTML_PAGE
+    for must_have in ("感知范围", "开始测距", "开始测量", "全幅深度伪彩图", "现场靶标实景", "现场实景连接中", "focusModal", "绝对误差", "边界外", "btnGuideBox"):
+        assert must_have in dmv.HTML_PAGE, f"Missing finalized Wall Demo V2 token: {must_have}"
+    for must_not_have in ("MediaMTX reader.js", "打开推送页", "sumRmse", "vMtfSub"):
+        assert must_not_have not in dmv.HTML_PAGE, f"Unexpected internal/legacy token in Wall Demo V2: {must_not_have}"
+
+    # Verify standalone HTTP /api/anchor/start AND unified HTTP /api/ranging/anchor_start BOTH default adaptive max_se_mpx to 0.65
+    parsed_standalone = b1v.parse_anchor_start_body(
+        {"adaptive": True},
+        default_mode="steady5",
+        default_adaptive=False,
+        default_n_shots=5,
+        default_interval_s=15.0,
+        default_max_se_mpx=0.65,
+    )
+    assert abs(float(parsed_standalone["max_se_mpx"]) - 0.65) < 1e-9
+    parsed_non_adapt = b1v.parse_anchor_start_body(
+        {"adaptive": False},
+        default_mode="steady5",
+        default_adaptive=False,
+        default_n_shots=5,
+        default_interval_s=15.0,
+        default_max_se_mpx=0.65,
+    )
+    assert parsed_non_adapt["max_se_mpx"] is None
+
+    # Exercise live standalone HTTP route /api/anchor/start omitting max_se_mpx -> records target_se_mpx=0.65
+    lat, fr, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=310)
+    cpath, wpath, dpath = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    np.save(cpath, lat.centers_native.astype(np.float32))
+    np.save(wpath, white)
+    np.save(dpath, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(wpath), "centers_path": str(cpath), "dark_path": str(dpath)})
+    cal_p = tmp_path / "cal.json"
+    cal_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    app = b1v.B1RangingApp(
+        out_dir=tmp_path / "out_se",
+        exp_ms=30,
+        centers_path=cpath,
+        dark_dir=dpath,
+        white_path=wpath,
+        calib_path=cal_p,
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr] * 10, frame_delay_s=0.01),
+    )
+    seen_se: list[Any] = []
+    orig_start = app.start_anchor_job
+
+    def _capture_start(**kwargs):
+        seen_se.append(kwargs.get("max_se_mpx"))
+        return {"ok": True, "captured_max_se_mpx": kwargs.get("max_se_mpx")}
+
+    app.start_anchor_job = _capture_start  # type: ignore[assignment]
+    srv = b1v.create_http_server(app, "127.0.0.1", 0)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/anchor/start",
+            data=json.dumps({"adaptive": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        assert body["ok"] is True
+        assert seen_se == [0.65], f"Standalone /api/anchor/start did not default adaptive max_se_mpx to 0.65: {seen_se}"
+        # Also verify backend default inside start_anchor_job when max_se_mpx=None
+        t_wait = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t_wait) < 3.0:
+            time.sleep(0.01)
+        app.start_anchor_job = orig_start  # type: ignore[assignment]
+        app._run_anchor_job = lambda **kw: seen_se.append(kw.get("max_se_mpx"))  # type: ignore[assignment]
+        r_direct = app.start_anchor_job(adaptive=True, max_se_mpx=None, n_shots=4, interval_s=0.0, manual_ref_m=95.0)
+        assert r_direct["ok"] is True, f"start_anchor_job failed: {r_direct}"
+        assert abs(float(app.status()["anchor_job"]["target_se_mpx"]) - 0.65) < 1e-9
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        app.shutdown()
+
+
+def test_r1_high1_majority_pedestrian_tail_rejected_by_batch_and_streaming():
+    """6.2 sol R1/R2 High-1: when 15/18 frames have mild pedestrian tail (cc ~ 0.966 OR ~ 0.981), ONLY the 3 clean frames are kept."""
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(disparity_px=-0.345, veil_alpha=0.0, seed=401)
+    h_raw, w_raw = fr_clean.shape
+
+    clean_idxs = [1, 2, 16]  # includes both non-rep and near-end indices; 15/18 frames are veiled!
+    ests = {"D_fft_bp_45v", "D_jf49"}
+
+    for dim_keep in (0.55, 0.72):  # 0.55 -> cc ~ 0.966; 0.72 -> cc ~ 0.981 (inside former [0.980, 0.985) crack!)
+        frames: list[np.ndarray] = []
+        for i in range(18):
+            if i in clean_idxs:
+                _, fc, _, _ = _make_synth_lattice_and_frame(disparity_px=-0.345, veil_alpha=0.0, seed=500 + i)
+                frames.append(fc)
+            else:
+                _, f0, _, _ = _make_synth_lattice_and_frame(disparity_px=-0.345, veil_alpha=0.0, seed=410 + i)
+                ft = f0.copy()
+                ft[:, int(w_raw * 0.48) : int(w_raw * 0.56)] = (
+                    dim_keep * ft[:, int(w_raw * 0.48) : int(w_raw * 0.56)] + (1.0 - dim_keep) * 80.0
+                ).astype(np.uint16)
+                frames.append(ft)
+        ts = [i * 0.15 for i in range(len(frames))]
+
+        res_batch, _ = core.measure_b1_lf_temporal(frames, ts, lat, dark, white, estimators=ests)
+        assert res_batch["ok"] is True
+        assert res_batch["temporal"]["keep_indices"] == clean_idxs, (
+            f"Batch gate (dim_keep={dim_keep}) kept veiled majority: {res_batch['temporal']}"
+        )
+
+        prep = core.StreamingB1BurstSession(len(frames), lat, dark, white, estimators=ests)
+        for fi, fr in enumerate(frames):
+            prep.submit_frame(fi, fr, ts[fi])
+        res_stream, _ = prep.finalize(frames, ts)
+        assert res_stream["ok"] is True
+        assert res_stream["temporal"]["keep_indices"] == clean_idxs, (
+            f"Streaming gate (dim_keep={dim_keep}) kept veiled majority: {res_stream['temporal']}"
+        )
+
+
+def test_r1_high2_blend_model_type_mismatch_and_null_ku_handled(tmp_path):
+    """6.2 sol R1 High-2: mismatched top/sub model_type is rejected; JSON null k_u_per_px never raises TypeError."""
+    # 1. Blend advertising pwlin_invz at top level while submodels are linear_invz -> rejected everywhere
+    mismatch = {
+        "estimator": "blend_fftbp_jf49",
+        "blend_components": ["D_fft_bp_45v", "D_jf49"],
+        "model_type": "pwlin_invz",
+        "pw_knots_z_m": [80.0, 55.0],
+        "pw_knots_invz": [1.0 / 80.0, 1.0 / 55.0],
+        "pw_slopes_px_m": [37.3, 39.5, 32.8],
+        "pw_c0_px": -0.706,
+        "A_px_m": 37.3,
+        "C_px": -0.706,
+        "all_estimators_lodo": {
+            "D_fft_bp_45v": {"model_type": "linear_invz", "A_px_m": 37.3, "C_px": -0.706},
+            "D_jf49": {"model_type": "linear_invz", "A_px_m": 38.3, "C_px": -0.660},
+        },
+    }
+    with pytest.raises(ValueError, match="blend_model_type_mismatch"):
+        core.validate_calib_model(mismatch)
+    assert core.predict_depth_m(mismatch, {"D_fft_bp_45v": -0.33, "D_jf49": -0.28}, 512.0)[0] is None
+    assert anz.compute_anchored_calib(mismatch, [], verify_asset_paths=False)["ok"] is False
+
+    # 2. JSON null k_u_per_px / k_u2_per_px2 / u0_px must validate, predict, and anchor cleanly without TypeError
+    null_ku = {
+        "estimator": "D_fft_bp_45v",
+        "model_type": "linear_invz",
+        "A_px_m": 37.5,
+        "C_px": -0.70,
+        "k_u_per_px": None,
+        "k_u2_per_px2": None,
+        "u0_px": None,
+    }
+    assert core.validate_calib_model(null_ku) == "linear_invz"
+    z_hat, _ = core.predict_depth_m(null_ku, {"D_fft_bp_45v": 37.5 / 100.0 - 0.70}, 520.0)
+    assert z_hat is not None and abs(z_hat - 100.0) < 1e-6
+    shots = [
+        {
+            "id": f"pos_{i + 1:03d}",
+            "lf_ok": True,
+            "z_ref_m": 100.0,
+            "ref_source": "manual",
+            "occluded": False,
+            "roi_sat_px": 0,
+            "sensor_temp_c": 15.0,
+            "circle": {"cx": 520.0, "cy": 370.0, "r_in": 20.0},
+            "disparities": {"D_fft_bp_45v": 37.5 / 100.0 - 0.70 + 0.004},
+            "temporal": {"n_frames": 12, "n_clean_strict": 12, "degraded_gate": False},
+        }
+        for i in range(4)
+    ]
+    r_anc = anz.compute_anchored_calib(null_ku, shots, verify_asset_paths=False)
+    assert r_anc["ok"] is True
+
+
+def test_r1_med4_builder_filters_invalid_lidar_ref_and_oob_keep_indices():
+    """6.2 sol R1 Med-4: builder rejects lidar_ref_valid=False and out-of-bounds keep_indices."""
+    import build_b1_9x9_wide_calib as bld
+
+    base_rec = {
+        "id": "pos_001",
+        "lf_ok": True,
+        "z_ref_m": 100.0,
+        "ref_source": "lidar_apd2",
+        "lidar_ref_valid": True,
+        "occluded": False,
+        "roi_sat_px": 0,
+        "circle": {"cx": 512.0, "cy": 370.0, "r_in": 20.0},
+        "disparities": {"D_fft_bp_45v": -0.33, "D_jf49": -0.28},
+        "temporal": {"n_frames": 18, "n_clean_strict": 18, "degraded_gate": False, "cc_trace": [0.999] * 18, "keep_indices": list(range(18))},
+        "lidar": {"ok": True, "ambiguous": False, "occluded": False, "plane_rms_mm": 6.0},
+    }
+    bad_ref = {**base_rec, "id": "pos_002", "lidar_ref_valid": False}
+    bad_nested_ref = {
+        **base_rec,
+        "id": "pos_002b",
+        "lidar_ref_valid": True,
+        "lidar": {**base_rec["lidar"], "ref_valid": False},
+    }
+    bad_idx = {
+        **base_rec,
+        "id": "pos_003",
+        "temporal": {"n_frames": 18, "n_clean_strict": 18, "degraded_gate": False, "cc_trace": [0.93] * 18, "keep_indices": [999]},
+    }
+    bad_nan_cc = {
+        **base_rec,
+        "id": "pos_004",
+        "temporal": {"n_frames": 18, "n_clean_strict": 18, "degraded_gate": False, "cc_trace": [float("nan")] + [0.999] * 17, "keep_indices": list(range(18))},
+    }
+    kept, dropped = bld.filter_clean_records(
+        [base_rec, bad_ref, bad_nested_ref, bad_idx, bad_nan_cc], ["D_fft_bp_45v", "D_jf49"]
+    )
+    assert [r["id"] for r in kept] == ["pos_001"]
+    dmap = {d["id"]: d["reasons"] for d in dropped}
+    assert "lidar_ref_invalid" in dmap["pos_002"]
+    assert "lidar_ref_invalid" in dmap["pos_002b"]
+    assert "invalid_keep_indices" in dmap["pos_003"]
+    assert "invalid_cc_trace" in dmap["pos_004"]
+
+
+def test_wall_demo_v2_guide_box_defaults_off_and_toggles(tmp_path):
+    """UnifiedDemoApp defaults show_guide_box=False (clean center crosshair) and toggles via /api/preview_config."""
+    import urllib.request
+    import lf_9x9_demo_viewer as dmv
+
+    lat, fr, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=601)
+    cpath, wpath, dpath = tmp_path / "c.npy", tmp_path / "w.npy", tmp_path / "master_dark_0030ms.npy"
+    np.save(cpath, lat.centers_native.astype(np.float32))
+    np.save(wpath, white)
+    np.save(dpath, dark)
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"white_path": str(wpath), "centers_path": str(cpath), "dark_path": str(dpath)})
+    cal_p = tmp_path / "cal.json"
+    cal_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    app = dmv.UnifiedDemoApp(
+        out_dir=tmp_path / "demo_v2",
+        exp_ms=30,
+        centers_path=cpath,
+        dark_dir=dpath,
+        white_path=wpath,
+        calib_path=cal_p,
+        use_lidar=False,
+        disable_depth_gpu=True,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr] * 10, frame_delay_s=0.01),
+    )
+    srv = dmv.create_http_server(app, "127.0.0.1", 0)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        assert app.status()["show_guide_box"] is False
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/preview_config",
+            data=json.dumps({"show_guide_box": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        assert body["ok"] is True and body["show_guide_box"] is True
+        assert app.status()["show_guide_box"] is True
+
+        # Manual-ref capture with LiDAR disabled (ref_source='manual', lidar_ref_valid=False) MUST count in summary!
+        t_wait = time.monotonic()
+        while not app.cam.status()["fresh"] and (time.monotonic() - t_wait) < 3.0:
+            time.sleep(0.01)
+        req_cap = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/ranging/capture",
+            data=json.dumps({"mode": "fast", "manual_ref_m": 100.0}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req_cap, timeout=15) as resp_c:
+            cap_body = json.loads(resp_c.read().decode("utf-8"))
+        assert cap_body["ok"] is True
+        app.ranging.flush_disk_writes(timeout=5.0)
+        st_after = app.status()
+        rec_last = st_after["ranging"]["records"][-1]
+        assert rec_last["ref_source"] == "manual"
+        assert rec_last["lidar_ref_valid"] is None
+        assert rec_last["lidar"]["ref_valid"] is False
+        assert st_after["ranging"]["summary"]["n"] == 1, f"Manual-ref shot dropped from summary: {st_after['ranging']['summary']}"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        app.shutdown()

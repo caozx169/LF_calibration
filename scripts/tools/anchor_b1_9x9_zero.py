@@ -168,9 +168,9 @@ def _get_submodel(calib: dict[str, Any], est_name: str, is_blend: bool) -> dict[
 
 
 def _d_corr_for_model(model: dict[str, Any], d_raw: float, cx_px: float) -> float:
-    ku = float(model.get("k_u_per_px", 0.0))
-    ku2 = float(model.get("k_u2_per_px2", 0.0))
-    u0 = float(model.get("u0_px", 517.5))
+    ku = core._opt_finite_float(model, "k_u_per_px", 0.0)
+    ku2 = core._opt_finite_float(model, "k_u2_per_px2", 0.0)
+    u0 = core._opt_finite_float(model, "u0_px", 517.5)
     du = float(cx_px) - u0
     return float(d_raw) - (ku * du + ku2 * du * du)
 
@@ -179,7 +179,10 @@ def _expected_d_corr(model: dict[str, Any], z_ref_m: float, d_obs_corr: float) -
     """Invert a single calibration model at z_ref_m to obtain expected horizontal-corrected disparity."""
     if z_ref_m <= 0.5 or not math.isfinite(z_ref_m):
         raise ValueError(f"Invalid z_ref_m={z_ref_m}")
-    if model.get("model_type") == "quad_invz":
+    mt = core.normalize_model_type(model)
+    if mt == "pwlin_invz":
+        return core.eval_pwlin_invz_d(model, float(z_ref_m))
+    if mt == "quad_invz":
         p2 = float(model["p2"])
         p1 = float(model["p1"])
         p0 = float(model["p0"])
@@ -214,10 +217,68 @@ def _expected_d_corr(model: dict[str, Any], z_ref_m: float, d_obs_corr: float) -
     return A / float(z_ref_m) + C
 
 
-def _verify_quad_invz_monotonic(model: dict[str, Any], z_anchor_m: float) -> tuple[bool, str]:
-    """Verify shifted quad_invz stays strictly monotonic & single-branch across [0.80, 1.25] * z_anchor_m."""
-    if model.get("model_type") != "quad_invz":
+def _verify_model_monotonic(
+    model: dict[str, Any],
+    z_anchor_m: float,
+    *,
+    z_range_m: Sequence[float] | None = None,
+) -> tuple[bool, str]:
+    """Verify shifted single calibration model stays strictly valid, monotonic, and invertible across operating range."""
+    try:
+        mt = core.normalize_model_type(model)
+        u0 = core._opt_finite_float(model, "u0_px", 517.5)
+    except ValueError as exc:
+        return False, str(exc)
+    if mt == "pwlin_invz":
+        try:
+            knots, slopes, _c0 = core.validate_pwlin_invz_submodel(model)
+        except ValueError as exc:
+            return False, str(exc)
+        z_pts: list[float] = [float(z_anchor_m) * f for f in (0.80, 0.90, 1.00, 1.10, 1.25)]
+        for xk in knots:
+            zk = 1.0 / xk
+            z_pts.extend([zk * 0.95, zk, zk * 1.05])
+        if isinstance(z_range_m, (list, tuple)) and len(z_range_m) == 2:
+            try:
+                zlo, zhi = float(z_range_m[0]), float(z_range_m[1])
+                if math.isfinite(zlo) and math.isfinite(zhi) and 0.5 < zlo < zhi < 500.0:
+                    z_pts.extend([zlo, 0.5 * (zlo + zhi), zhi])
+            except (TypeError, ValueError):
+                pass
+        z_grid = sorted({round(min(max(z_v, 1.0), 450.0), 4) for z_v in z_pts if math.isfinite(z_v)})
+        if len(z_grid) < 2:
+            return False, "pwlin_invz_empty_check_grid"
+        d_vals: list[float] = []
+        for z_s in z_grid:
+            try:
+                d_s = core.eval_pwlin_invz_d(model, z_s)
+            except Exception as exc:
+                return False, f"pwlin_invz_eval_failed(z={z_s:.2f}m:{exc})"
+            z_pred, _ = core._predict_single_model(model, d_s, u0)
+            if z_pred is None or not math.isfinite(z_pred) or abs(z_pred - z_s) > 1e-3:
+                return False, f"pwlin_invz_roundtrip_mismatch(z={z_s:.2f}m,pred={z_pred})"
+            d_vals.append(d_s)
+        if not all(d_vals[i] > d_vals[i + 1] for i in range(len(d_vals) - 1)):
+            return False, "pwlin_invz_nonmonotonic_depth_curve"
+        if not all(s > 1e-6 for s in slopes):
+            return False, "pwlin_invz_nonpositive_slope"
         return True, ""
+
+    if mt == "linear_invz":
+        try:
+            core.validate_single_submodel(model)
+        except ValueError as exc:
+            return False, str(exc)
+        A = float(model["A_px_m"])
+        C = float(model["C_px"])
+        for f in (0.80, 1.00, 1.25):
+            z_s = min(max(float(z_anchor_m) * f, 1.0), 450.0)
+            d_s = A / z_s + C
+            z_pred, _ = core._predict_single_model(model, d_s, u0)
+            if z_pred is None or not math.isfinite(z_pred) or abs(z_pred - z_s) > 1e-3:
+                return False, f"linear_invz_roundtrip_mismatch(z={z_s:.2f}m,pred={z_pred})"
+        return True, ""
+
     p2 = float(model["p2"])
     p1 = float(model["p1"])
     p0 = float(model["p0"])
@@ -226,9 +287,8 @@ def _verify_quad_invz_monotonic(model: dict[str, Any], z_anchor_m: float) -> tup
     if abs(p2) < 1e-12:
         return (True, "") if p1 > 1e-6 else (False, f"quad_invz_nonpositive_slope(p1={p1:.3e})")
 
-    u0 = float(model.get("u0_px", 517.5))
     z_grid = [float(z_anchor_m) * f for f in (0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.25)]
-    d_vals: list[float] = []
+    d_vals = []
     for z_s in z_grid:
         disc = p1 * p1 - 4.0 * p2 * (p0 - 1.0 / z_s)
         if disc <= 1e-12:
@@ -256,6 +316,11 @@ def _verify_quad_invz_monotonic(model: dict[str, Any], z_anchor_m: float) -> tup
     return True, ""
 
 
+def _verify_quad_invz_monotonic(model: dict[str, Any], z_anchor_m: float) -> tuple[bool, str]:
+    """Backwards-compatible alias forwarding to _verify_model_monotonic."""
+    return _verify_model_monotonic(model, z_anchor_m)
+
+
 def _rename_stale_lodo_keys(d: dict[str, Any]) -> None:
     """Rename base-calib lodo_* diagnostic keys to base_lodo_* so stale metrics never pose as post-anchor stats."""
     for k in [key for key in list(d.keys()) if isinstance(key, str) and key.startswith("lodo_")]:
@@ -266,15 +331,23 @@ def _apply_disparity_shift_to_model(model: dict[str, Any], delta_d_px: float) ->
     """Return a copy of a single calibration model shifted by +delta_d_px in disparity zero-point."""
     out = copy.deepcopy(model)
     dd = float(delta_d_px)
-    if "C_px" in out and out["C_px"] is not None:
-        out["C_px"] = round(float(out["C_px"]) + dd, 8)
-    if out.get("model_type") == "quad_invz" or all(out.get(k) is not None for k in ("p2", "p1", "p0")):
-        p2 = float(out["p2"])
-        p1 = float(out["p1"])
-        p0 = float(out["p0"])
-        out["p2"] = round(p2, 10)
-        out["p1"] = round(p1 - 2.0 * p2 * dd, 10)
-        out["p0"] = round(p0 - p1 * dd + p2 * dd * dd, 10)
+    mt = core.normalize_model_type(out)
+    if mt == "pwlin_invz":
+        _knots, slopes, c0 = core.validate_pwlin_invz_submodel(out)
+        new_c0 = round(c0 + dd, 8)
+        out["pw_c0_px"] = new_c0
+        out["C_px"] = new_c0
+        out["A_px_m"] = round(slopes[0], 6)
+    else:
+        if "C_px" in out and out["C_px"] is not None:
+            out["C_px"] = round(float(out["C_px"]) + dd, 8)
+        if mt == "quad_invz" or all(out.get(k) is not None for k in ("p2", "p1", "p0")):
+            p2 = float(out["p2"])
+            p1 = float(out["p1"])
+            p0 = float(out["p0"])
+            out["p2"] = round(p2, 10)
+            out["p1"] = round(p1 - 2.0 * p2 * dd, 10)
+            out["p0"] = round(p0 - p1 * dd + p2 * dd * dd, 10)
     _rename_stale_lodo_keys(out)
     return out
 
@@ -309,6 +382,20 @@ def compute_anchored_calib(
         return {"ok": False, "reason": "invalid_base_calib", "calib": None, "report": {"fail_reason": "invalid_base_calib"}}
     if isinstance(base_calib.get("zero_anchor"), dict):
         reason = "base_calib_already_anchored"
+        return {
+            "ok": False,
+            "reason": reason,
+            "calib": None,
+            "report": {
+                "estimator": str(base_calib.get("estimator") or "").strip(),
+                "n_shots_total": len(shots),
+                "fail_reason": reason,
+            },
+        }
+    try:
+        core.validate_calib_model(base_calib)
+    except ValueError as exc:
+        reason = f"invalid_base_calib_model({exc})"
         return {
             "ok": False,
             "reason": reason,
@@ -434,7 +521,7 @@ def compute_anchored_calib(
         else:
             cx_px = float(cx_raw)
             for e in req_ests:
-                u0_ref = float(req_models[e].get("u0_px", 517.5))
+                u0_ref = core._opt_finite_float(req_models[e], "u0_px", 517.5)
                 if abs(cx_px - u0_ref) > float(max_cx_offset_px):
                     reasons.append(f"cx_off_center({e}:{cx_px:.1f}_vs_{u0_ref:.1f})")
                     break
@@ -752,7 +839,7 @@ def compute_anchored_calib(
                 )
                 if disp_ok and abs(mean_o) <= float(max_jump_mpx):
                     cand_sub = _apply_disparity_shift_to_model(sub_m, float(np.mean(vals_other)))
-                    ok_mono_o, _ = _verify_quad_invz_monotonic(cand_sub, z_anchor_mean)
+                    ok_mono_o, _ = _verify_model_monotonic(cand_sub, z_anchor_mean, z_range_m=new_calib.get("z_range_m"))
                     if ok_mono_o:
                         updated_all[other_e] = cand_sub
 
@@ -762,7 +849,7 @@ def compute_anchored_calib(
         for e in req_ests:
             dd_px = est_stats[e]["delta_d_mpx"] * 1e-3
             shifted_e = _apply_disparity_shift_to_model(old_all[e], dd_px)
-            ok_m, err_m = _verify_quad_invz_monotonic(shifted_e, z_anchor_mean)
+            ok_m, err_m = _verify_model_monotonic(shifted_e, z_anchor_mean, z_range_m=new_calib.get("z_range_m"))
             if not ok_m:
                 reason = f"shifted_model_invalid({e}:{err_m})"
                 report["fail_reason"] = reason
@@ -771,14 +858,14 @@ def compute_anchored_calib(
         _anchor_optional_submodels(old_all, updated_all)
         new_calib["all_estimators_lodo"] = updated_all
         primary = req_ests[0]
-        for k in ("C_px", "p2", "p1", "p0"):
+        for k in ("A_px_m", "C_px", "p2", "p1", "p0", "pw_knots_invz", "pw_knots_z_m", "pw_slopes_px_m", "pw_c0_px"):
             if k in updated_all[primary]:
                 new_calib[k] = updated_all[primary][k]
     else:
         e0 = req_ests[0]
         dd0 = est_stats[e0]["delta_d_mpx"] * 1e-3
         shifted = _apply_disparity_shift_to_model(new_calib, dd0)
-        ok_m, err_m = _verify_quad_invz_monotonic(shifted, z_anchor_mean)
+        ok_m, err_m = _verify_model_monotonic(shifted, z_anchor_mean, z_range_m=new_calib.get("z_range_m"))
         if not ok_m:
             reason = f"shifted_model_invalid({e0}:{err_m})"
             report["fail_reason"] = reason
