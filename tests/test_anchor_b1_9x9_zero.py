@@ -1830,9 +1830,865 @@ def test_r8_p1_missing_base_exp_ms_propagated_and_handoff_poll_respects_budget(t
         srv.server_close()
 
 
+def test_viewer_ui_anchor_button_e2e_cancel_fail_drift_warn_and_reanchor(tmp_path: pathlib.Path, monkeypatch):
+    """Verify Viewer UI anchor button (/api/anchor/start, /cancel, HTML, status, drift warn, re-anchor, failure)."""
+    import time as _time
+    import urllib.request as _urlreq
+
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path)
+    base_sha = anz._sha256_file(base_cal_p)
+
+    mode_ctl = {"noisy": False, "k": 0}
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        mode_ctl["k"] += 1
+        k = mode_ctl["k"]
+        if mode_ctl["noisy"]:
+            sh = [0.0, 6.0, -4.0, 9.0][(k - 1) % 4]
+            s = _make_shot(f"n{k}", 95.0, sh, sh, cx=513.0, base_calib=base_cal)
+        else:
+            s = _make_shot(f"f{k}", 95.0, 6.0 + 0.1 * (k % 3), 6.5 + 0.1 * (k % 3), cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+
+    def _wait_job_done(timeout_s: float = 10.0) -> dict:
+        dl = _time.monotonic() + timeout_s
+        while _time.monotonic() < dl:
+            st = anz._http_get_json(f"{vurl}/api/status")
+            if st["anchor_job"]["state"] != "running":
+                return st
+            _time.sleep(0.05)
+        raise AssertionError("anchor_job did not finish in time")
+
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+
+        # 1. Verify HTML exposes button & status bar elements and status reports can_anchor=True
+        html = _urlreq.urlopen(f"{vurl}/", timeout=5.0).read().decode("utf-8")
+        for needle in ('id="btnAnchor"', 'id="anchorBar"', 'id="anchorTitle"', '/api/anchor/start', '/api/anchor/cancel'):
+            assert needle in html
+        st0 = anz._http_get_json(f"{vurl}/api/status")
+        assert st0["can_anchor"] is True
+        assert st0["calib_zero_anchor"] is None
+        assert st0["anchor_job"]["state"] == "idle"
+
+        # 2. Cancel mid-countdown: start with 10s interval, cancel during wait -> <1.5s clean cancel, 0 records, base SHA intact
+        c_s, r_s = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 4, "mode": "fast", "interval_s": 10.0, "manual_ref_m": 95.0}
+        )
+        assert c_s == 200 and r_s["ok"] is True
+        # While running, formal capture, duplicate anchor start, and shutdown MUST all return 409!
+        c_dup, _ = anz._http_post_json(f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0})
+        c_cap, _ = anz._http_post_json(f"{vurl}/api/capture", {"mode": "fast", "manual_ref_m": 97.5})
+        c_sd, _ = anz._http_post_json(f"{vurl}/api/shutdown", {})
+        assert c_dup == 409 and c_cap == 409 and c_sd == 409
+
+        # Wait for waiting phase then cancel
+        dl_w = _time.monotonic() + 6.0
+        while _time.monotonic() < dl_w:
+            if anz._http_get_json(f"{vurl}/api/status")["anchor_job"]["phase"] == "waiting":
+                break
+            _time.sleep(0.04)
+        t_cancel = _time.monotonic()
+        c_can, r_can = anz._http_post_json(f"{vurl}/api/anchor/cancel", {})
+        assert c_can == 200 and r_can["ok"] is True
+        st_can = _wait_job_done(timeout_s=5.0)
+        assert _time.monotonic() - t_cancel < 3.0
+        assert st_can["anchor_job"]["state"] == "cancelled"
+        assert st_can["anchor_session_active"] is False
+        assert st_can["calib_sha256"] == base_sha
+        assert st_can["records"] == []
+
+        # 3. Noisy/disturbed anchor fails cleanly with Chinese hint and leaves base calib untouched
+        mode_ctl["noisy"] = True
+        c_n, r_n = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 4, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_n == 200 and r_n["ok"] is True
+        st_fail = _wait_job_done(timeout_s=8.0)
+        assert st_fail["anchor_job"]["state"] == "failed"
+        assert "离散超限" in st_fail["anchor_job"]["message"]
+        assert st_fail["anchor_session_active"] is False
+        assert st_fail["calib_sha256"] == base_sha
+        assert st_fail["records"] == []
+
+        # 4. Clean E2E UI anchor succeeds, hot-reloads anchored calib, keeps base_calib_path, 0 formal records
+        mode_ctl["noisy"] = False
+        c_ok, r_ok = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 4, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_ok == 200 and r_ok["ok"] is True
+        st_ok = _wait_job_done(timeout_s=8.0)
+        assert st_ok["anchor_job"]["state"] == "ok"
+        assert st_ok["anchor_session_active"] is False
+        assert st_ok["records"] == []
+        sha1 = st_ok["anchor_job"]["out_calib_sha256"]
+        assert sha1 and st_ok["calib_sha256"] == sha1
+        assert st_ok["calib_zero_anchor"]["z_anchor_mean_m"] == 95.0
+        assert st_ok["calib_anchor_drift_warn"] == ""
+        assert pathlib.Path(st_ok["base_calib_path"]).resolve() == base_cal_p.resolve()
+
+        # 5. Changing live exposure after anchor triggers calib_anchor_drift_warn; restoring & re-anchoring uses original base_cal_p!
+        c_e50, _ = anz._http_post_json(f"{vurl}/api/exposure", {"exp_ms": 50})
+        assert c_e50 == 200
+        for _ in range(50):
+            if not app.cam.status().get("exp_pending") and app.cam.status().get("exp_ms") == 50:
+                break
+            _time.sleep(0.02)
+        st_warn = anz._http_get_json(f"{vurl}/api/status")
+        assert "曝光" in st_warn["calib_anchor_drift_warn"]
+
+        c_e30, _ = anz._http_post_json(f"{vurl}/api/exposure", {"exp_ms": 30})
+        assert c_e30 == 200
+        for _ in range(50):
+            if not app.cam.status().get("exp_pending") and app.cam.status().get("exp_ms") == 30:
+                break
+            _time.sleep(0.02)
+
+        # Re-anchor a second time: base_calib_path inside new JSON MUST still be original base_cal_p!
+        c_re, r_re = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_re == 200 and r_re["ok"] is True
+        st_re = _wait_job_done(timeout_s=8.0)
+        assert st_re["anchor_job"]["state"] == "ok"
+        assert pathlib.Path(st_re["calib_zero_anchor"]["base_calib_path"]).resolve() == base_cal_p.resolve()
+        assert st_re["calib_anchor_drift_warn"] == ""
+
+        # Formal shot right after UI anchor starts cleanly at pos_001 with < 0.15 m error!
+        c_f, r_f = anz._http_post_json(f"{vurl}/api/capture", {"mode": "fast", "manual_ref_m": 95.0})
+        assert c_f == 200 and r_f["ok"] is True
+        assert r_f["record"]["id"] == "pos_001"
+        assert abs(r_f["record"]["error_m"]) < 0.15
+    finally:
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
 
 
+def test_ui_anchor_cancel_during_solving_commit_gate_and_shutdown(tmp_path: pathlib.Path, monkeypatch):
+    """Cancel during solving must abort before write/reload; cancel after commit starts must 409; shutdown waits/fails closed."""
+    import threading as _threading
+    import time as _time
+
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path / "env1")
+    base_sha = anz._sha256_file(base_cal_p)
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        s = _make_shot("s1", 95.0, 6.0, 6.5, cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+
+    orig_compute = anz.compute_anchored_calib
+    orig_load = app.load_calib_file
+    solve_entered = _threading.Event()
+    solve_release = _threading.Event()
+    reload_entered = _threading.Event()
+    reload_release = _threading.Event()
+    ctl = {"pause_solve": True, "pause_reload": False}
+
+    def _wrapped_compute(*args, **kwargs):
+        if ctl["pause_solve"]:
+            solve_entered.set()
+            assert solve_release.wait(timeout=8.0)
+        return orig_compute(*args, **kwargs)
+
+    def _wrapped_load(*args, **kwargs):
+        if ctl["pause_reload"]:
+            reload_entered.set()
+            assert reload_release.wait(timeout=8.0)
+        return orig_load(*args, **kwargs)
+
+    monkeypatch.setattr(anz, "compute_anchored_calib", _wrapped_compute)
+    monkeypatch.setattr(app, "load_calib_file", _wrapped_load)
+
+    def _wait_done(u: str, timeout_s: float = 8.0) -> dict:
+        dl = _time.monotonic() + timeout_s
+        while _time.monotonic() < dl:
+            st = anz._http_get_json(f"{u}/api/status")
+            if st["anchor_job"]["state"] != "running":
+                return st
+            _time.sleep(0.03)
+        raise AssertionError("anchor_job timeout")
+
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+
+        # A) Cancel during solving -> HTTP 200, MUST NOT write anchored JSON or hot-reload!
+        c_st, r_st = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_st == 200 and r_st["ok"] is True
+        assert solve_entered.wait(timeout=6.0)
+        c_can, r_can = anz._http_post_json(f"{vurl}/api/anchor/cancel", {})
+        assert c_can == 200 and r_can["ok"] is True
+        solve_release.set()
+
+        st_a = _wait_done(vurl)
+        assert st_a["anchor_job"]["state"] == "cancelled"
+        assert st_a["anchor_job"]["reload_committed"] is False
+        assert st_a["calib_sha256"] == base_sha
+        assert st_a["anchor_session_active"] is False
+        rep_a = json.loads(pathlib.Path(r_st["report_path"]).read_text(encoding="utf-8"))
+        assert rep_a["aborted_stage"] == "solving"
+        assert rep_a["reload_status"] == "aborted"
+        # No anchored calib JSON should have been created beside base_cal_p
+        assert list(base_cal_p.parent.glob("*_anchored_*.json")) == [pathlib.Path(r_st["report_path"])]
+
+        # B) Cancel once commit/reload starts -> HTTP 409, job completes cleanly with live SHA switched
+        ctl["pause_solve"] = False
+        ctl["pause_reload"] = True
+        c_st2, r_st2 = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_st2 == 200 and r_st2["ok"] is True
+        assert reload_entered.wait(timeout=6.0)
+        c_can2, r_can2 = anz._http_post_json(f"{vurl}/api/anchor/cancel", {})
+        assert c_can2 == 409 and r_can2["ok"] is False
+        reload_release.set()
+
+        st_b = _wait_done(vurl)
+        assert st_b["anchor_job"]["state"] == "ok"
+        assert st_b["anchor_job"]["reload_committed"] is True
+        assert st_b["calib_sha256"] == st_b["anchor_job"]["out_calib_sha256"]
+        assert st_b["calib_sha256"] != base_sha
+    finally:
+        solve_release.set()
+        reload_release.set()
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+    # C) Direct shutdown() while worker stuck in solving: returns (False, ...) and worker NEVER hot-reloads afterward!
+    app2, srv2, th2, vurl2, base_cal2, base_cal_p2, _, _ = _make_mock_viewer_env(tmp_path / "env2")
+    base_sha2 = anz._sha256_file(base_cal_p2)
+    sd_entered = _threading.Event()
+    sd_release = _threading.Event()
+
+    def _stuck_compute(*args, **kwargs):
+        sd_entered.set()
+        sd_release.wait(timeout=10.0)
+        return orig_compute(*args, **kwargs)
+
+    monkeypatch.setattr(anz, "compute_anchored_calib", _stuck_compute)
+    try:
+        assert app2.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_s, r_s = anz._http_post_json(
+            f"{vurl2}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_s == 200 and r_s["ok"] is True
+        assert sd_entered.wait(timeout=6.0)
+
+        ok_sd1, err_sd1 = app2.shutdown(job_join_timeout_s=0.25)
+        assert ok_sd1 is False
+        assert "still_running" in err_sd1
+
+        sd_release.set()
+        if app2._anchor_job_thread is not None:
+            app2._anchor_job_thread.join(timeout=5.0)
+        assert app2.calib_sha256 == base_sha2
+        ok_sd2, err_sd2 = app2.shutdown()
+        assert ok_sd2 is True and err_sd2 == ""
+    finally:
+        sd_release.set()
+        srv2.shutdown()
+        th2.join(timeout=2.0)
+        app2.shutdown()
+        srv2.server_close()
 
 
+def test_ui_anchor_public_end_cannot_hijack_ui_session(tmp_path: pathlib.Path, monkeypatch):
+    """Public POST /api/anchor/end with UI anchor_client_session_id must 409 and keep UI session locked."""
+    import threading as _threading
+    import time as _time
 
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path)
+    base_sha = anz._sha256_file(base_cal_p)
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        s = _make_shot("s1", 95.0, 6.0, 6.5, cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+    orig_compute = anz.compute_anchored_calib
+    entered = _threading.Event()
+    release = _threading.Event()
+
+    def _paused_compute(*args, **kwargs):
+        entered.set()
+        assert release.wait(timeout=8.0)
+        return orig_compute(*args, **kwargs)
+
+    monkeypatch.setattr(anz, "compute_anchored_calib", _paused_compute)
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_s, r_s = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_s == 200 and r_s["ok"] is True
+        assert entered.wait(timeout=6.0)
+
+        st_mid = anz._http_get_json(f"{vurl}/api/status")
+        ui_cid = st_mid["anchor_client_session_id"]
+        assert ui_cid.startswith("ui_")
+        assert st_mid["anchor_session_active"] is True
+
+        # Attempt public hijack via /api/anchor/end with UI's own client_session_id -> 409 & NOT tombstoned
+        c_end, r_end = anz._http_post_json(f"{vurl}/api/anchor/end", {"client_session_id": ui_cid})
+        assert c_end == 409 and r_end["ok"] is False
+        assert "ui_anchor_job_owns_session" in r_end["error"]
+
+        # Unrelated external CLI client B calling /end while UI holds lock MUST still tombstone B!
+        ext_b_cid = "ext_cli_b_tombstone_test"
+        c_end_b, r_end_b = anz._http_post_json(f"{vurl}/api/anchor/end", {"client_session_id": ext_b_cid})
+        assert c_end_b == 409 and r_end_b["error"] == "anchor_token_mismatch"
+
+        # Session must STILL be locked against formal captures
+        c_cap, _ = anz._http_post_json(f"{vurl}/api/capture", {"mode": "fast", "manual_ref_m": 97.5})
+        assert c_cap == 409
+
+        release.set()
+        dl = _time.monotonic() + 8.0
+        while _time.monotonic() < dl:
+            st_fin = anz._http_get_json(f"{vurl}/api/status")
+            if st_fin["anchor_job"]["state"] != "running":
+                break
+            _time.sleep(0.03)
+        assert st_fin["anchor_job"]["state"] == "ok"
+        assert st_fin["calib_sha256"] != base_sha
+        assert st_fin["records"] == []
+
+        # After UI finishes, tombstoned external client B's late /begin MUST still be rejected!
+        c_late_b, r_late_b = anz._http_post_json(
+            f"{vurl}/api/anchor/begin", {"client_session_id": ext_b_cid}
+        )
+        assert c_late_b == 409 and r_late_b["error"] == "anchor_client_session_id_already_ended"
+
+        # Also verify external A holding lock -> unrelated external C /end tombstones C!
+        c_a, r_a = anz._http_post_json(f"{vurl}/api/anchor/begin", {"client_session_id": "ext_a_cid"})
+        assert c_a == 200 and r_a["ok"] is True
+        c_c, r_c = anz._http_post_json(f"{vurl}/api/anchor/end", {"client_session_id": "ext_c_cid"})
+        assert c_c == 409 and r_c["error"] == "anchor_token_mismatch"
+        c_a_end, r_a_end = anz._http_post_json(f"{vurl}/api/anchor/end", {"anchor_token": r_a["anchor_token"]})
+        assert c_a_end == 200 and r_a_end["ok"] is True
+        c_c_late, r_c_late = anz._http_post_json(f"{vurl}/api/anchor/begin", {"client_session_id": "ext_c_cid"})
+        assert c_c_late == 409 and r_c_late["error"] == "anchor_client_session_id_already_ended"
+    finally:
+        release.set()
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+
+def test_ui_anchor_handoff_failure_reports_committed_truth(tmp_path: pathlib.Path, monkeypatch):
+    """Pre-release white drift or unexpected formal records at handoff must fail truthfully with reload_committed=True."""
+    import time as _time
+
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path / "white_drift")
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        s = _make_shot("s1", 95.0, 6.0, 6.5, cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+
+    orig_fin = app._finalize_ui_anchor_handoff
+    injected = {"done": False}
+
+    def _mutate_white_before_handoff(*args, **kwargs):
+        if not injected["done"]:
+            injected["done"] = True
+            with app.lock:
+                arr = np.full((180, 180), 1234.0, dtype=np.float32)
+                arr.setflags(write=False)
+                app.white_net_f32 = arr
+                app._white_sha_pair = (0, "")
+        return orig_fin(*args, **kwargs)
+
+    monkeypatch.setattr(app, "_finalize_ui_anchor_handoff", _mutate_white_before_handoff)
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_s, r_s = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_s == 200 and r_s["ok"] is True
+        dl = _time.monotonic() + 8.0
+        while _time.monotonic() < dl:
+            st = anz._http_get_json(f"{vurl}/api/status")
+            if st["anchor_job"]["state"] != "running":
+                break
+            _time.sleep(0.03)
+        assert injected["done"] is True
+        assert st["anchor_session_active"] is False
+        assert st["anchor_job"]["state"] == "failed"
+        assert st["anchor_job"]["reload_committed"] is True
+        assert st["anchor_job"]["error"] == "final_live_white_sha_mismatch"
+        assert st["anchor_job"]["out_calib_sha256"] == st["calib_sha256"]
+        assert st["anchor_job"]["final_live_calib_sha256"] == st["calib_sha256"]
+        rep = json.loads(pathlib.Path(r_s["report_path"]).read_text(encoding="utf-8"))
+        assert rep["reload_status"] == "committed_handoff_failed"
+        assert rep["handoff_status"] == "failed"
+        assert rep["final_live_calib_sha256"] == st["calib_sha256"]
+        assert rep["fail_reason"] == "final_live_white_sha_mismatch"
+    finally:
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+    # Subcase B: unexpected formal record present at handoff must fail with final_live_records_count_mismatch
+    app2, srv2, th2, vurl2, base_cal2, _, _, _ = _make_mock_viewer_env(tmp_path / "rec_drift")
+    orig_fin2 = app2._finalize_ui_anchor_handoff
+    inj2 = {"done": False}
+
+    def _inject_record_before_handoff(*args, **kwargs):
+        if not inj2["done"]:
+            inj2["done"] = True
+            with app2.lock:
+                app2.records.append({"id": "pos_001", "z_ref_m": 97.5})
+        return orig_fin2(*args, **kwargs)
+
+    monkeypatch.setattr(app2, "_finalize_ui_anchor_handoff", _inject_record_before_handoff)
+    try:
+        assert app2.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_s2, r_s2 = anz._http_post_json(
+            f"{vurl2}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_s2 == 200 and r_s2["ok"] is True
+        dl2 = _time.monotonic() + 8.0
+        while _time.monotonic() < dl2:
+            st2 = anz._http_get_json(f"{vurl2}/api/status")
+            if st2["anchor_job"]["state"] != "running":
+                break
+            _time.sleep(0.03)
+        assert inj2["done"] is True
+        assert st2["anchor_job"]["state"] == "failed"
+        assert st2["anchor_job"]["reload_committed"] is True
+        assert "final_live_records_count_mismatch" in st2["anchor_job"]["error"]
+        rep2 = json.loads(pathlib.Path(r_s2["report_path"]).read_text(encoding="utf-8"))
+        assert rep2["reload_status"] == "committed_handoff_failed"
+    finally:
+        srv2.shutdown()
+        th2.join(timeout=2.0)
+        app2.shutdown()
+        srv2.server_close()
+
+
+def test_ui_anchor_shutdown_blocks_mid_build_reload_commit(tmp_path: pathlib.Path, monkeypatch):
+    """If shutdown() starts while load_calib_file is mid-build, commit lock MUST reject reload and leave live SHA intact."""
+    import threading as _threading
+
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path)
+    base_sha = anz._sha256_file(base_cal_p)
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        s = _make_shot("s1", 95.0, 6.0, 6.5, cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+    orig_build = app._build_optical_assets
+    build_entered = _threading.Event()
+    build_release = _threading.Event()
+
+    def _paused_build(*args, **kwargs):
+        build_entered.set()
+        assert build_release.wait(timeout=8.0)
+        return orig_build(*args, **kwargs)
+
+    monkeypatch.setattr(app, "_build_optical_assets", _paused_build)
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_s, r_s = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_s == 200 and r_s["ok"] is True
+        assert build_entered.wait(timeout=6.0)
+
+        # Shutdown starts while load_calib_file is already past its entry check and paused inside _build_optical_assets!
+        ok_sd1, err_sd1 = app.shutdown(job_join_timeout_s=0.25)
+        assert ok_sd1 is False and "still_running" in err_sd1
+
+        build_release.set()
+        if app._anchor_job_thread is not None:
+            app._anchor_job_thread.join(timeout=6.0)
+        # Live SHA MUST NOT have changed after shutdown began!
+        assert app.calib_sha256 == base_sha
+        ok_sd2, err_sd2 = app.shutdown()
+        assert ok_sd2 is True and err_sd2 == ""
+    finally:
+        build_release.set()
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+
+def test_ui_anchor_base_lineage_tamper_and_start_race(tmp_path: pathlib.Path, monkeypatch):
+    """Broken/missing base lineage, on-disk base tamper, and pre-lock external reload race must all fail closed."""
+    # A) Start Viewer from an anchored JSON whose original base file is missing -> can_anchor=False & /start 409
+    app0, srv0, th0, vurl0, base_cal0, base_cal_p0, _, _ = _make_mock_viewer_env(tmp_path / "env_orphan")
+    try:
+        orphan_p = tmp_path / "env_orphan" / "orphan_anchored.json"
+        orphan_cal = dict(base_cal0)
+        orphan_cal["zero_anchor"] = {
+            "z_anchor_mean_m": 95.0,
+            "base_calib_path": str(tmp_path / "env_orphan" / "deleted_base.json"),
+            "base_calib_sha256": "0" * 64,
+        }
+        orphan_p.write_text(json.dumps(orphan_cal), encoding="utf-8")
+        rl = app0.load_calib_file(orphan_p)
+        assert rl["ok"] is True
+        st0 = anz._http_get_json(f"{vurl0}/api/status")
+        assert st0["can_anchor"] is False
+        assert "不存在" in st0["base_calib_lineage_error"]
+        assert app0.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        c_o, r_o = anz._http_post_json(
+            f"{vurl0}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_o == 409 and r_o["ok"] is False
+    finally:
+        srv0.shutdown()
+        th0.join(timeout=2.0)
+        app0.shutdown()
+        srv0.server_close()
+
+    # B) Same-path base file mutated on disk -> rejected with SHA mismatch; C) external reload race between preflight & begin
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path / "env_tamper")
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+        orig_text = base_cal_p.read_text(encoding="utf-8")
+        tampered = dict(base_cal)
+        tampered["C_px"] = float(base_cal["C_px"]) + 0.123
+        base_cal_p.write_text(json.dumps(tampered), encoding="utf-8")
+        c_t, r_t = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_t == 409 and r_t["ok"] is False
+        assert "已变更" in r_t["error"]
+
+        # Restore original base file and create a second distinct base calib B for race injection
+        base_cal_p.write_text(orig_text, encoding="utf-8")
+        base_b_p = tmp_path / "env_tamper" / "base_b.json"
+        cal_b = dict(base_cal)
+        cal_b["C_px"] = float(base_cal["C_px"]) - 0.05
+        base_b_p.write_text(json.dumps(cal_b), encoding="utf-8")
+        sha_b = anz._sha256_file(base_b_p)
+
+        orig_begin = app.begin_anchor_session
+        raced = {"done": False}
+
+        def _race_begin(*args, **kwargs):
+            if not raced["done"]:
+                raced["done"] = True
+                rl_b = app.load_calib_file(base_b_p)
+                assert rl_b["ok"] is True
+            return orig_begin(*args, **kwargs)
+
+        monkeypatch.setattr(app, "begin_anchor_session", _race_begin)
+        c_r, r_r = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert raced["done"] is True
+        assert c_r == 409 and r_r["ok"] is False
+        assert "已变更" in r_r["error"]
+        st_after = anz._http_get_json(f"{vurl}/api/status")
+        assert st_after["anchor_session_active"] is False
+        assert st_after["calib_sha256"] == sha_b
+    finally:
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+
+def test_ui_anchor_strict_http_params_and_dark_drift_warn(tmp_path: pathlib.Path, monkeypatch):
+    """Strict boolean/int/range validation returns HTTP 400; dark master drift triggers calib_anchor_drift_warn."""
+    import time as _time
+    import urllib.error as _urlerr
+    import urllib.request as _urlreq
+
+    dark_dir = tmp_path / "darks"
+    dark_dir.mkdir(parents=True, exist_ok=True)
+    dark_p = dark_dir / "master_dark_0030ms.npy"
+    np.save(dark_p, np.full((180, 180), 95.0, dtype=np.float32))
+
+    app, srv, th, vurl, base_cal, base_cal_p, _, _ = _make_mock_viewer_env(tmp_path)
+    # Bind real dark master into base calib & reload
+    base_cal["dark_path"] = str(dark_p)
+    base_cal_p.write_text(json.dumps(base_cal), encoding="utf-8")
+    assert app.load_calib_file(base_cal_p)["ok"] is True
+
+    def _fake_station(raw_stack, lat, dark, white, **kwargs):
+        s = _make_shot("s1", 95.0, 6.0, 6.5, cx=513.0, base_calib=base_cal)
+        return {
+            "ok": True, "reason": "", "circle": s["circle"], "disparities": s["disparities"], "roi_sat_px": 0, "roi_max_adu": 2000,
+        }, np.zeros((20, 20), dtype=np.float32)
+
+    monkeypatch.setattr(core, "measure_b1_lf_station", _fake_station)
+
+    def _raw_post(path: str, raw_json: str) -> int:
+        req = _urlreq.Request(
+            f"{vurl}{path}",
+            data=raw_json.encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with _urlreq.urlopen(req, timeout=5.0) as resp:
+                return int(resp.status)
+        except _urlerr.HTTPError as he:
+            return int(he.code)
+
+    try:
+        assert app.cam.wait_fresh_frames(n_discard=1, min_delay_s=0.02, timeout_s=4.0)
+
+        # Strict HTTP 400 validation checks (including allow_nonempty: "false" and n_shots: 1e309)
+        assert _raw_post("/api/anchor/start", '{"allow_nonempty": "false"}') == 400
+        assert _raw_post("/api/anchor/begin", '{"allow_nonempty": "false"}') == 400
+        assert _raw_post("/api/anchor/start", '{"n_shots": 1e309}') == 400
+        assert _raw_post("/api/anchor/start", '{"n_shots": 2}') == 400
+        assert _raw_post("/api/anchor/start", '{"n_shots": true}') == 400
+        assert _raw_post("/api/anchor/start", '{"interval_s": -1}') == 400
+        assert _raw_post("/api/anchor/start", '{"mode": "bogus"}') == 400
+        assert _raw_post("/api/anchor/start", '{"manual_ref_m": -5}') == 400
+
+        # Complete anchor with real dark master
+        c_ok, r_ok = anz._http_post_json(
+            f"{vurl}/api/anchor/start", {"n_shots": 3, "mode": "fast", "interval_s": 0.0, "manual_ref_m": 95.0}
+        )
+        assert c_ok == 200 and r_ok["ok"] is True
+        dl = _time.monotonic() + 8.0
+        while _time.monotonic() < dl:
+            st = anz._http_get_json(f"{vurl}/api/status")
+            if st["anchor_job"]["state"] != "running":
+                break
+            _time.sleep(0.03)
+        assert st["anchor_job"]["state"] == "ok"
+        assert st["calib_anchor_drift_warn"] == ""
+
+        # Mutate dark master on disk and update app.dark_f32 while keeping white & centers hashes identical!
+        new_dark = np.full((180, 180), 108.0, dtype=np.float32)
+        new_dark.setflags(write=False)
+        with app.lock:
+            app.dark_f32 = new_dark
+            app._dark_sha_pair = (0, "")
+        st_dd = anz._http_get_json(f"{vurl}/api/status")
+        assert "暗场" in st_dd["calib_anchor_drift_warn"]
+    finally:
+        srv.shutdown()
+        th.join(timeout=2.0)
+        app.shutdown()
+        srv.server_close()
+
+
+def test_ui_anchor_frontend_js_callbacks_via_node(tmp_path: pathlib.Path):
+    """Execute actual HTML_PAGE <script> callbacks in Node to verify manualRef clearing, double-click lock, error persistence, and handoff text."""
+    import re as _re
+    import shutil as _shutil
+    import subprocess as _sub
+
+    node_bin = _shutil.which("node")
+    if not node_bin:
+        pytest.skip("node not installed")
+
+    m = _re.search(r"<script>(.*)</script>", b1v.HTML_PAGE, _re.S)
+    assert m is not None
+    viewer_js = m.group(1)
+
+    harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const viewerJs = fs.readFileSync(process.argv[2], 'utf8');
+
+function mkEl(id) {
+  const classes = new Set();
+  return {
+    id, value: '', textContent: '', innerHTML: '', title: '', disabled: false, src: '',
+    style: {}, options: [{value:'steady5'},{value:'fast'},{value:'30'},{value:'50'}],
+    children: [],
+    classList: {
+      add: (...c) => c.forEach(x => classes.add(x)),
+      remove: (...c) => c.forEach(x => classes.delete(x)),
+      toggle: (x, on) => (on ? classes.add(x) : classes.delete(x)),
+      contains: x => classes.has(x),
+    },
+    get className() { return [...classes].join(' '); },
+    set className(v) { classes.clear(); String(v||'').split(/\s+/).filter(Boolean).forEach(x => classes.add(x)); },
+    appendChild(ch) { this.children.push(ch); },
+    click() { if (typeof this.onclick === 'function') return this.onclick(); },
+  };
+}
+const ids = ['pill','metaPill','clock','btnShot','modeSel','manualRef','btnAnchor','btnUndo','btnWhite','expSel','btnQuit','anchorBar','anchorTitle','anchorDetail','anchorDots','vLf','vRef','vErr','shot','summaryBar','sumTitle','sumMae','sumMax','sumRmse','tbody','plot'];
+const els = Object.fromEntries(ids.map(id => [id, mkEl(id)]));
+els.modeSel.value = 'steady5';
+els.expSel.value = '30';
+
+let mockStatus = {
+  busy: false, cap_cur: 0, cap_tot: 0, pending_writes: 0, pending_records: [], error: '',
+  cam: { fresh: true, exp_ms: 30, exp_pending: false, sensor_temp_c: 24.5 },
+  lidar: { connected: true, scanning: true, error: '' },
+  has_calib: true, has_white: true, calib_estimator: 'blend_fftbp_jf49', calib_sha256: 'sha_base_0000',
+  anchor_session_active: false, anchor_session_phase: '',
+  anchor_job: { state: 'idle', phase: '', started_at: '', finished_at: '', reload_committed: false },
+  calib_zero_anchor: null, calib_anchor_drift_warn: '', can_anchor: true, base_calib_lineage_error: '',
+  default_mode: 'steady5', eval_mode: false, summary: { n: 0, mae_m: null }, records: [],
+};
+
+const posts = [];
+let startGate = null;
+let dropStartResp = false;
+let failStatusCount = 0;
+let nextStartResp = { ok: true, state: 'running' };
+let nextCapResp = { ok: true, record: { id: 'pos_001' } };
+
+const winListeners = {};
+const sandbox = {
+  console, Number, String, Boolean, Math, Date, Array, Object, JSON, Set, Promise,
+  document: {
+    activeElement: null,
+    getElementById: id => els[id] || (els[id] = mkEl(id)),
+    querySelectorAll: () => [],
+    createElement: tag => mkEl(tag),
+  },
+  window: { addEventListener: (ev, fn) => { winListeners[ev] = fn; } },
+  setInterval: () => 0,
+  fetch: async (url, opts) => {
+    if (url === '/api/status') {
+      if (failStatusCount > 0) { failStatusCount--; throw new Error('status_network_drop'); }
+      return { ok: true, json: async () => JSON.parse(JSON.stringify(mockStatus)) };
+    }
+    const body = opts && opts.body ? JSON.parse(opts.body) : {};
+    posts.push({ url, body });
+    if (url === '/api/anchor/start') {
+      if (startGate) await startGate;
+      if (dropStartResp) { dropStartResp = false; throw new Error('start_resp_dropped'); }
+      return { ok: !!nextStartResp.ok, json: async () => nextStartResp };
+    }
+    if (url === '/api/capture') return { ok: true, json: async () => nextCapResp };
+    return { ok: true, json: async () => ({ ok: true }) };
+  },
+};
+vm.createContext(sandbox);
+vm.runInContext(viewerJs, sandbox);
+
+(async () => {
+  await sandbox.poll(true);
+  if (els.btnAnchor.disabled || els.btnShot.disabled) {
+    throw new Error('initial ready poll did not enable controls');
+  }
+
+  // 1) Manual 95m anchor + in-flight lockout: while /api/anchor/start is pending, btnShot & Space MUST NOT fire formal capture with 95m!
+  els.manualRef.value = '95';
+  let releaseStart;
+  startGate = new Promise(r => { releaseStart = r; });
+  const p1 = els.btnAnchor.onclick();
+  if (!els.btnShot.disabled || !els.manualRef.disabled || !els.btnAnchor.disabled) {
+    throw new Error('formal controls not locked during in-flight /api/anchor/start');
+  }
+  const p2 = els.btnAnchor.onclick(); // rapid second click while in-flight
+  const pShotMid = els.btnShot.onclick(); // click btnShot while start in-flight
+  if (winListeners.keydown) winListeners.keydown({ code: 'Space', preventDefault: () => {} });
+  if (posts.filter(p => p.url === '/api/capture').length !== 0) {
+    throw new Error('formal capture fired while /api/anchor/start was in-flight');
+  }
+  mockStatus.anchor_job = { state: 'running', phase: 'capturing', shot_cur: 1, shot_tot: 5, started_at: 't0', finished_at: '' };
+  mockStatus.anchor_session_active = true;
+  releaseStart();
+  await Promise.all([p1, p2, pShotMid]);
+  startGate = null;
+  const startPosts = posts.filter(p => p.url === '/api/anchor/start');
+  if (startPosts.length !== 1) throw new Error('double click sent ' + startPosts.length + ' requests');
+  if (startPosts[0].body.manual_ref_m !== 95) throw new Error('anchor did not send manual_ref_m=95');
+  if (els.manualRef.value !== '') throw new Error('manualRef was not cleared after anchor start: ' + els.manualRef.value);
+  if (!els.btnShot.disabled) throw new Error('btnShot unlocked while server reported anchor running');
+
+  // Anchor finishes cleanly; subsequent formal shot at 97.5m must NOT carry manual_ref_m=95
+  mockStatus.anchor_job = { state: 'ok', phase: 'done', started_at: 't0', finished_at: 't0e', reload_committed: true };
+  mockStatus.anchor_session_active = false;
+  await sandbox.poll(true);
+  await els.btnShot.onclick();
+  const capPosts = posts.filter(p => p.url === '/api/capture');
+  if (capPosts.length !== 1) throw new Error('expected 1 capture post, got ' + capPosts.length);
+  if ('manual_ref_m' in capPosts[0].body) throw new Error('manual_ref_m leaked into formal shot: ' + JSON.stringify(capPosts[0].body));
+
+  // 2) Startup error after a previous failed job must persist across poll(), then clear when external CLI hot-reloads!
+  mockStatus.anchor_job = { state: 'failed', phase: 'done', started_at: 't1', finished_at: 't2', reload_committed: false, error: 'old_fail', message: '旧失败' };
+  await sandbox.poll(true);
+  nextStartResp = { ok: false, error: '激光雷达未扫描且未填手输距离' };
+  await els.btnAnchor.onclick();
+  if (els.anchorTitle.textContent !== '无法启动零点锚定' || els.anchorDetail.textContent !== '激光雷达未扫描且未填手输距离') {
+    throw new Error('startup error vanished after old failed job: ' + els.anchorTitle.textContent + ' | ' + els.anchorDetail.textContent);
+  }
+  // External CLI hot-reload changes calib_sha256 & sets idle -> must clear stale startup error and show green anchored bar!
+  mockStatus.calib_sha256 = 'sha_ext_cli_9999';
+  mockStatus.anchor_job = { state: 'idle', phase: '', started_at: '', finished_at: '', reload_committed: false };
+  mockStatus.calib_zero_anchor = { z_anchor_mean_m: 95.02, n_shots_kept: 5, n_shots_total: 5, per_estimator: {} };
+  await sandbox.poll(true);
+  if (!els.anchorBar.classList.contains('ok') || !els.anchorTitle.textContent.includes('零点已锚定')) {
+    throw new Error('external CLI reload did not clear stale error: ' + els.anchorBar.className + ' | ' + els.anchorTitle.textContent);
+  }
+
+  // 3) Handoff failure after reload committed must NOT falsely claim original calib remains!
+  mockStatus.calib_sha256 = 'sha_committed_7777';
+  mockStatus.anchor_job = {
+    state: 'failed', phase: 'done', started_at: 't3', finished_at: 't4',
+    reload_committed: true, out_calib_sha256: 'sha_committed_7777',
+    error: 'final_live_white_sha_mismatch', message: '交接复核发现白场已变更',
+  };
+  await sandbox.poll(true);
+  if (els.anchorTitle.textContent.includes('仍保持原标定') || !els.anchorTitle.textContent.includes('新标定已生效')) {
+    throw new Error('handoff failure banner lied about live calib: ' + els.anchorTitle.textContent);
+  }
+
+  // 4) Dropped /api/anchor/start response + failed /api/status must keep controls locked and manualRef cleared until resync!
+  mockStatus.anchor_job = { state: 'idle', phase: '', started_at: '', finished_at: '', reload_committed: false };
+  mockStatus.anchor_session_active = false;
+  mockStatus.calib_zero_anchor = null;
+  await sandbox.poll(true);
+  els.manualRef.value = '95';
+  dropStartResp = true;
+  failStatusCount = 1;
+  await els.btnAnchor.onclick();
+  if (els.manualRef.value !== '') throw new Error('manualRef lingered after dropped start response: ' + els.manualRef.value);
+  if (!els.btnShot.disabled || !els.btnAnchor.disabled) throw new Error('controls unlocked before valid status resync');
+  const capBefore = posts.filter(p => p.url === '/api/capture').length;
+  await els.btnShot.onclick();
+  if (winListeners.keydown) winListeners.keydown({ code: 'Space', preventDefault: () => {} });
+  if (posts.filter(p => p.url === '/api/capture').length !== capBefore) {
+    throw new Error('formal capture fired while unsynced after dropped start response');
+  }
+  // Server cancels anchor from second client; status recovers -> controls unlock and next shot has NO manual_ref_m!
+  mockStatus.anchor_job = { state: 'cancelled', phase: 'done', started_at: 't5', finished_at: 't6', reload_committed: false };
+  await sandbox.poll();
+  if (els.btnShot.disabled) throw new Error('btnShot stayed locked after valid status resync');
+  await els.btnShot.onclick();
+  const lastCap = posts.filter(p => p.url === '/api/capture').slice(-1)[0];
+  if (!lastCap || ('manual_ref_m' in lastCap.body)) {
+    throw new Error('manual_ref_m leaked after dropped start response recovery: ' + JSON.stringify(lastCap));
+  }
+  console.log('NODE_UI_JS_OK');
+})().catch(err => { console.error(err); process.exit(1); });
+"""
+    js_p = tmp_path / "viewer.js"
+    har_p = tmp_path / "harness.js"
+    js_p.write_text(viewer_js, encoding="utf-8")
+    har_p.write_text(harness, encoding="utf-8")
+    proc = _sub.run([node_bin, str(har_p), str(js_p)], capture_output=True, text=True, timeout=15)
+    assert proc.returncode == 0, f"Node UI harness failed:\nSTDOUT:{proc.stdout}\nSTDERR:{proc.stderr}"
+    assert "NODE_UI_JS_OK" in proc.stdout
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import copy
 import csv
 import datetime
 import hashlib
@@ -502,6 +503,9 @@ class B1RangingApp:
         self.calib_path: pathlib.Path | None = (
             pathlib.Path(calib_path) if calib_path else (auto_calib if auto_calib.is_file() else None)
         )
+        self._base_calib_path: pathlib.Path | None = None
+        self._base_calib_sha256: str = ""
+        self._base_calib_lineage_error: str = ""
         self.calib: dict[str, Any] | None = None
         self.calib_sha256: str = ""
 
@@ -529,6 +533,36 @@ class B1RangingApp:
         self._max_station_num: int = 0
         self._anchor_session: dict[str, Any] | None = None
         self._ended_anchor_cids: collections.deque[str] = collections.deque(maxlen=256)
+        self._anchor_job_lock = threading.Lock()
+        self._anchor_job_thread: threading.Thread | None = None
+        self._anchor_cancel_event = threading.Event()
+        self._anchor_commit_started: bool = False
+        self._shutting_down: bool = False
+        self._anchor_job_state: dict[str, Any] = {
+            "state": "idle",
+            "phase": "",
+            "shot_cur": 0,
+            "shot_tot": 0,
+            "wait_rem_s": 0,
+            "n_valid": 0,
+            "n_kept": 0,
+            "z_anchor_m": None,
+            "delta_mpx": {},
+            "std_mpx": {},
+            "ptp_mpx": {},
+            "self_verify_mean_err_m": None,
+            "self_verify_max_abs_err_m": None,
+            "reload_committed": False,
+            "out_calib_path": "",
+            "out_calib_sha256": "",
+            "final_live_calib_sha256": "",
+            "report_path": "",
+            "anchor_run_dir": "",
+            "error": "",
+            "message": "",
+            "started_at": "",
+            "finished_at": "",
+        }
         self._reload_state: dict[str, Any] = {
             "in_progress": False,
             "target_sha256": "",
@@ -615,6 +649,7 @@ class B1RangingApp:
         ttl_s: float = 300.0,
         allow_nonempty: bool = False,
         client_session_id: str | None = None,
+        _owner: str = "external",
     ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中，无法开启锚定会话"}
@@ -626,7 +661,10 @@ class B1RangingApp:
                     return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
             ttl_val = max(30.0, min(1800.0, float(ttl_s)))
             cid = str(client_session_id).strip() if client_session_id is not None and str(client_session_id).strip() else ""
+            owner_str = "ui_job" if str(_owner) == "ui_job" else "external"
             with self.lock:
+                if getattr(self, "_shutting_down", False):
+                    return {"ok": False, "error": "viewer_shutting_down"}
                 ended_cids = getattr(self, "_ended_anchor_cids", None)
                 if cid and ended_cids is not None and cid in ended_cids:
                     return {"ok": False, "error": "anchor_client_session_id_already_ended"}
@@ -635,7 +673,7 @@ class B1RangingApp:
                     self._anchor_session = None
                     sess = None
                 if sess is not None:
-                    if cid and str(sess.get("client_session_id", "")) == cid:
+                    if cid and str(sess.get("client_session_id", "")) == cid and str(sess.get("owner", "external")) == owner_str:
                         sess["expires_at"] = max(float(sess.get("expires_at", 0.0)), time.monotonic() + ttl_val)
                         return {
                             "ok": True,
@@ -661,6 +699,7 @@ class B1RangingApp:
                     "token": tok,
                     "session_id": sess_id,
                     "client_session_id": cid_use,
+                    "owner": owner_str,
                     "phase": "capturing",
                     "ttl_s": ttl_val,
                     "expires_at": time.monotonic() + ttl_val,
@@ -682,7 +721,13 @@ class B1RangingApp:
         finally:
             self.cap_lock.release()
 
-    def seal_anchor_session(self, anchor_token: str, *, timeout_s: float = 25.0) -> dict[str, Any]:
+    def seal_anchor_session(
+        self,
+        anchor_token: str,
+        *,
+        timeout_s: float = 25.0,
+        allow_ui_owner: bool = False,
+    ) -> dict[str, Any]:
         if not self.cap_lock.acquire(timeout=float(timeout_s)):
             return {"ok": False, "error": "anchor_seal_lock_timeout"}
         try:
@@ -696,6 +741,8 @@ class B1RangingApp:
                 sess = getattr(self, "_anchor_session", None)
                 if sess is None or str(sess.get("token", "")) != tok:
                     return {"ok": False, "error": "anchor_session_inactive_or_expired"}
+                if str(sess.get("owner", "external")) == "ui_job" and not allow_ui_owner:
+                    return {"ok": False, "error": "ui_anchor_job_owns_session_use_cancel"}
                 sess["phase"] = "cleanup_and_reload"
                 sess["expires_at"] = max(
                     float(sess.get("expires_at", 0.0)),
@@ -712,6 +759,7 @@ class B1RangingApp:
         *,
         client_session_id: str | None = None,
         timeout_s: float = 25.0,
+        allow_ui_owner: bool = False,
     ) -> dict[str, Any]:
         tok = str(anchor_token or "").strip()
         cid = str(client_session_id or "").strip()
@@ -724,17 +772,25 @@ class B1RangingApp:
             if dw is not None:
                 dw.wait_idle(timeout=float(timeout_s))
             with self.lock:
+                sess = getattr(self, "_anchor_session", None)
                 ended_cids = getattr(self, "_ended_anchor_cids", None)
                 if ended_cids is None:
                     ended_cids = collections.deque(maxlen=256)
                     self._ended_anchor_cids = ended_cids
-                if cid and cid not in ended_cids:
-                    ended_cids.append(cid)
-                sess = getattr(self, "_anchor_session", None)
                 if sess is None:
+                    if cid and cid not in ended_cids:
+                        ended_cids.append(cid)
                     return {"ok": True, "already_ended": True}
                 tok_ok = bool(tok) and str(sess.get("token", "")) == tok
                 cid_ok = bool(cid) and str(sess.get("client_session_id", "")) == cid
+                if str(sess.get("owner", "external")) == "ui_job" and not allow_ui_owner:
+                    if tok_ok or cid_ok:
+                        return {"ok": False, "error": "ui_anchor_job_owns_session_use_cancel"}
+                    if cid and cid not in ended_cids:
+                        ended_cids.append(cid)
+                    return {"ok": False, "error": "anchor_token_mismatch"}
+                if cid and cid not in ended_cids:
+                    ended_cids.append(cid)
                 if not (tok_ok or cid_ok):
                     return {"ok": False, "error": "anchor_token_mismatch"}
                 sess_cid = str(sess.get("client_session_id", "")).strip()
@@ -744,6 +800,811 @@ class B1RangingApp:
             return {"ok": True}
         finally:
             self.cap_lock.release()
+
+    @staticmethod
+    def _resolve_base_calib_lineage(
+        p: pathlib.Path,
+        cfg: dict[str, Any],
+        file_sha: str,
+    ) -> tuple[pathlib.Path | None, str, str]:
+        """Resolve traceable non-anchored base calibration path and verify its on-disk SHA256."""
+        za_meta = cfg.get("zero_anchor")
+        if not isinstance(za_meta, dict):
+            return p.resolve(), str(file_sha), ""
+        bp_raw = str(za_meta.get("base_calib_path") or "").strip()
+        bsha_raw = str(za_meta.get("base_calib_sha256") or "").strip()
+        if not bp_raw:
+            return None, "", "已锚定标定缺少 base_calib_path，无法追溯原始底座"
+        if not bsha_raw:
+            return None, "", "已锚定标定缺少 base_calib_sha256，无法核验原始底座完整性"
+        bp = pathlib.Path(bp_raw)
+        if not bp.is_file():
+            return None, "", f"原始底座标定文件不存在: {bp}"
+        try:
+            bp_res = bp.resolve()
+            bp_bytes = bp_res.read_bytes()
+            bp_sha = hashlib.sha256(bp_bytes).hexdigest()
+            bp_cfg = json.loads(bp_bytes.decode("utf-8"))
+        except Exception as exc:
+            return None, "", f"读取原始底座标定失败: {exc}"
+        if not isinstance(bp_cfg, dict):
+            return None, "", "原始底座标定 JSON 结构无效"
+        if isinstance(bp_cfg.get("zero_anchor"), dict):
+            return None, "", "原始底座文件已含 zero_anchor，禁止链式叠加锚定"
+        if bp_sha != bsha_raw:
+            return None, "", f"原始底座标定文件内容已变更(got={bp_sha[:12]},expected={bsha_raw[:12]})"
+        return bp_res, bp_sha, ""
+
+    @staticmethod
+    def _format_anchor_error_cn(reason: str) -> str:
+        r = str(reason or "").strip()
+        if not r:
+            return "锚定失败"
+        if "anchor_target_moved" in r:
+            return f"锚定期间目标移动，请固定靶标后重试（{r}）"
+        if "sensor_temp_drifting" in r:
+            return f"传感器温度仍在漂移，请等待预热稳定后重试（{r}）"
+        if "jump=" in r:
+            return f"零点跳变超限，请检查 TEC 温度与镜头变焦/对焦（{r}）"
+        if "std=" in r or "ptp=" in r:
+            return f"离散超限，疑似有人走动或强湍流，清场后重试（{r}）"
+        if "insufficient_clean_shots" in r or "insufficient_inliers_after_mad" in r:
+            return f"有效稳定组数不足（遮挡/过曝/扰动），清场后重试（{r}）"
+        if "camera_exp_ms_mismatch" in r or "exp_ms_mismatch" in r:
+            return f"相机曝光与标定不一致（{r}）"
+        if "lidar_not_scanning" in r:
+            return "激光雷达未扫描且未填手输距离"
+        if "viewer_missing_real_white_field" in r or "uniform_fallback_white" in r:
+            return "缺少实拍白场，请先拍白场或加载含白场的标定"
+        if "final_live_white" in r:
+            return f"交接复核发现白场已变更，请核对白场后重新锚定（{r}）"
+        if "final_live_dark" in r:
+            return f"交接复核发现暗场已变更，请核对暗场后重新锚定（{r}）"
+        if "final_live_centers" in r:
+            return f"交接复核发现格点已变更，请核对格点后重新锚定（{r}）"
+        if "final_live_calib_sha_mismatch" in r:
+            return f"交接复核发现在线标定 SHA 已变更，请核对标定（{r}）"
+        if "final_live_records_count_mismatch" in r or "final_live_pending_records_present" in r:
+            return f"交接复核发现正式记录数变化，请核对数据目录（{r}）"
+        if "anchor_session_not_released" in r or "viewer_busy_at_handoff" in r or "anchor_session_inactive_at_handoff" in r:
+            return f"交接状态未就绪，请检查采集状态（{r}）"
+        return r
+
+    def is_anchor_job_running(self) -> bool:
+        job_lock = getattr(self, "_anchor_job_lock", None)
+        if job_lock is None:
+            return False
+        with job_lock:
+            th = getattr(self, "_anchor_job_thread", None)
+            return bool(th is not None and th.is_alive())
+
+    def _set_anchor_job_fields(self, **kwargs: Any) -> None:
+        with self.lock:
+            st = getattr(self, "_anchor_job_state", None)
+            if isinstance(st, dict):
+                st.update(kwargs)
+
+    def _allocate_anchor_output_paths(self, base_p: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+        import anchor_b1_9x9_zero as anz
+
+        ts_tag = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        cand_dir = base_p.parent
+        if anz._is_within_dir(cand_dir, self.out_dir):
+            cand_dir = self.out_dir.parent / f"{self.out_dir.name}_anchor_calibs"
+        out_p = (cand_dir / f"{base_p.stem}_anchored_{ts_tag}.json").resolve()
+        rep_p = out_p.with_name(f"{out_p.stem}_report.json").resolve()
+        if out_p.exists() or rep_p.exists():
+            sfx = uuid.uuid4().hex[:6]
+            out_p = (cand_dir / f"{base_p.stem}_anchored_{ts_tag}_{sfx}.json").resolve()
+            rep_p = out_p.with_name(f"{out_p.stem}_report.json").resolve()
+        return out_p, rep_p
+
+    def start_anchor_job(
+        self,
+        *,
+        n_shots: int = 5,
+        mode: str | None = None,
+        interval_s: float = 15.0,
+        manual_ref_m: float | None = None,
+        allow_nonempty: bool = False,
+    ) -> dict[str, Any]:
+        """Start an isolated background zero-point anchor job using anchor_b1_9x9_zero's audited logic."""
+        import anchor_b1_9x9_zero as anz
+
+        if isinstance(allow_nonempty, bool) is False:
+            return {"ok": False, "error": "allow_nonempty 必须为布尔值", "http_status": 400}
+        if isinstance(n_shots, bool) or not isinstance(n_shots, int):
+            return {"ok": False, "error": "n_shots 必须为整数", "http_status": 400}
+        n_req = int(n_shots)
+        if n_req < 3 or n_req > 10:
+            return {"ok": False, "error": f"n_shots 必须在 3..10 之间（收到 {n_req}）", "http_status": 400}
+        if isinstance(interval_s, bool):
+            return {"ok": False, "error": "interval_s 必须为数值", "http_status": 400}
+        try:
+            iv_s = float(interval_s)
+        except (TypeError, ValueError, OverflowError):
+            return {"ok": False, "error": f"无效 interval_s: {interval_s}", "http_status": 400}
+        if (not math.isfinite(iv_s)) or iv_s < 0.0 or iv_s > 60.0:
+            return {"ok": False, "error": f"interval_s 必须在 0..60 秒之间（收到 {interval_s}）", "http_status": 400}
+        mode_k = str(mode or self.default_mode or "steady5")
+        if mode_k not in ("steady5", "steady10", "steady15", "fast"):
+            return {"ok": False, "error": f"不支持的采集模式: {mode_k}", "http_status": 400}
+        mref_val: float | None = None
+        if manual_ref_m is not None:
+            if isinstance(manual_ref_m, bool):
+                return {"ok": False, "error": "manual_ref_m 必须为数值", "http_status": 400}
+            try:
+                mref_val = float(manual_ref_m)
+            except (TypeError, ValueError, OverflowError):
+                return {"ok": False, "error": f"无效手输距离: {manual_ref_m}", "http_status": 400}
+            if (not math.isfinite(mref_val)) or mref_val <= 0.5 or mref_val > 500.0:
+                return {"ok": False, "error": f"无效手输距离: {manual_ref_m}", "http_status": 400}
+
+        if self.capture_only:
+            return {"ok": False, "error": "capture_only 模式下不可执行零点锚定", "http_status": 409}
+
+        with self._anchor_job_lock:
+            if getattr(self, "_shutting_down", False):
+                return {"ok": False, "error": "服务正在退出，无法启动锚定", "http_status": 409}
+            if self._anchor_job_thread is not None and self._anchor_job_thread.is_alive():
+                return {"ok": False, "error": "锚定任务已在运行中", "http_status": 409}
+
+            with self.lock:
+                base_p = self._base_calib_path
+                expected_base_sha = str(getattr(self, "_base_calib_sha256", "") or "")
+                lineage_err = str(getattr(self, "_base_calib_lineage_error", "") or "")
+                pre_live_sha = str(self.calib_sha256 or "")
+            if lineage_err:
+                return {"ok": False, "error": lineage_err, "http_status": 409}
+            if base_p is None or not expected_base_sha or not base_p.is_file():
+                return {"ok": False, "error": "未加载可追溯的原始底座标定 JSON，无法锚定", "http_status": 409}
+
+            try:
+                base_bytes = base_p.read_bytes()
+                base_sha = hashlib.sha256(base_bytes).hexdigest()
+                if base_sha != expected_base_sha:
+                    return {
+                        "ok": False,
+                        "error": f"底座标定文件内容已变更(got={base_sha[:12]},expected={expected_base_sha[:12]})，请先重新加载底座标定",
+                        "http_status": 409,
+                    }
+                base_calib = json.loads(base_bytes.decode("utf-8"))
+                if not isinstance(base_calib, dict) or isinstance(base_calib.get("zero_anchor"), dict):
+                    return {"ok": False, "error": "底座标定文件无效或已含 zero_anchor，禁止链式叠加锚定", "http_status": 409}
+                est_name = str(base_calib.get("estimator") or "").strip()
+                is_blend = bool(est_name in ("blend_esf_jf49", "blend_fftbp_jf49") or base_calib.get("blend_components"))
+                req_ests = anz._required_component_estimators(base_calib)
+            except Exception as exc:
+                return {"ok": False, "error": f"读取底座标定失败: {exc}", "http_status": 409}
+
+            # Fast pre-flight BEFORE locking session
+            st0 = self.status()
+            cam0 = st0.get("cam") or {}
+            if not bool(cam0.get("fresh")):
+                return {"ok": False, "error": "相机未就绪", "http_status": 409}
+            if mref_val is None and not bool((st0.get("lidar") or {}).get("scanning")):
+                return {"ok": False, "error": "激光雷达未扫描且未填手输距离", "http_status": 409}
+            if (st0.get("records") or []) and not allow_nonempty:
+                return {"ok": False, "error": "已有正式记录，请新建目录或清空后再锚定", "http_status": 409}
+            if not st0.get("has_white") or str(st0.get("white_src") or "") in ("", "uniform_fallback"):
+                return {"ok": False, "error": "缺少实拍白场，请先拍白场", "http_status": 409}
+            base_exp = base_calib.get("exp_ms")
+            live_exp = cam0.get("exp_ms")
+            if base_exp is not None and live_exp is not None:
+                if int(round(float(live_exp))) != int(round(float(base_exp))):
+                    return {
+                        "ok": False,
+                        "error": f"相机曝光({int(round(float(live_exp)))} ms)与底座标定({int(round(float(base_exp)))} ms)不一致",
+                        "http_status": 409,
+                    }
+            if st0.get("has_calib"):
+                live_sha = str(st0.get("calib_sha256") or "")
+                live_est = str(st0.get("calib_estimator") or "")
+                live_blend = [str(c) for c in (st0.get("calib_blend_components") or [])]
+                live_za = st0.get("calib_zero_anchor")
+                compatible = (live_sha == base_sha) or (
+                    isinstance(live_za, dict)
+                    and str(live_za.get("base_calib_sha256") or "") == base_sha
+                    and live_est == est_name
+                    and ((not is_blend) or (live_blend == req_ests))
+                )
+                if not compatible:
+                    return {"ok": False, "error": f"当前标定({live_est})与底座标定({est_name})谱系不一致", "http_status": 409}
+
+            # Open isolated server anchor session SYNCHRONOUSLY before returning HTTP 200 (zero race window!)
+            client_session_id = f"ui_{uuid.uuid4().hex}"
+            session_ttl_s = max(120.0, float(n_req) * (iv_s + 50.0) + 90.0)
+            bg = self.begin_anchor_session(
+                ttl_s=session_ttl_s,
+                allow_nonempty=bool(allow_nonempty),
+                client_session_id=client_session_id,
+                _owner="ui_job",
+            )
+            if not bg.get("ok") or not bg.get("anchor_token"):
+                return {"ok": False, "error": str(bg.get("error") or "无法开启锚定会话"), "http_status": 409}
+
+            anchor_token = str(bg["anchor_token"])
+            anchor_run_dir = str(bg.get("anchor_run_dir") or "")
+
+            try:
+                # Re-verify base lineage, on-disk SHA, and live calib identity AFTER holding session lock!
+                with self.lock:
+                    if getattr(self, "_shutting_down", False):
+                        raise RuntimeError("viewer_shutting_down")
+                    base_p_lk = self._base_calib_path
+                    expected_base_sha_lk = str(getattr(self, "_base_calib_sha256", "") or "")
+                    lineage_err_lk = str(getattr(self, "_base_calib_lineage_error", "") or "")
+                    live_sha_lk = str(self.calib_sha256 or "")
+                if lineage_err_lk:
+                    raise RuntimeError(lineage_err_lk)
+                if (
+                    base_p_lk is None
+                    or base_p_lk != base_p
+                    or expected_base_sha_lk != expected_base_sha
+                    or live_sha_lk != pre_live_sha
+                ):
+                    raise RuntimeError("锚定启动期间在线标定或底座已变更，请重试")
+                if not base_p_lk.is_file():
+                    raise RuntimeError(f"原始底座标定文件不存在: {base_p_lk}")
+                base_bytes_lk = base_p_lk.read_bytes()
+                base_sha_lk = hashlib.sha256(base_bytes_lk).hexdigest()
+                if base_sha_lk != expected_base_sha_lk:
+                    raise RuntimeError(f"底座标定文件内容已变更(got={base_sha_lk[:12]},expected={expected_base_sha_lk[:12]})")
+                base_calib_lk = json.loads(base_bytes_lk.decode("utf-8"))
+                if not isinstance(base_calib_lk, dict) or isinstance(base_calib_lk.get("zero_anchor"), dict):
+                    raise RuntimeError("底座标定文件无效或已含 zero_anchor，禁止链式叠加锚定")
+                est_name_lk = str(base_calib_lk.get("estimator") or "").strip()
+                is_blend_lk = bool(
+                    est_name_lk in ("blend_esf_jf49", "blend_fftbp_jf49") or base_calib_lk.get("blend_components")
+                )
+                req_ests_lk = anz._required_component_estimators(base_calib_lk)
+                base_exp_lk = base_calib_lk.get("exp_ms")
+
+                out_p, rep_p = self._allocate_anchor_output_paths(base_p_lk)
+                st_locked = self.status()
+                p_files, p_dirs = anz._collect_live_protected_paths(st_locked)
+                anz._validate_distinct_paths(
+                    base_p=base_p_lk, out_p=out_p, rep_p=rep_p, input_paths=p_files, protected_dirs=p_dirs
+                )
+                # Re-check locked exposure, white, lidar, and calib compatibility after holding session lock
+                cam_lk = st_locked.get("cam") or {}
+                if not bool(cam_lk.get("fresh")):
+                    raise RuntimeError("相机未就绪")
+                if mref_val is None and not bool((st_locked.get("lidar") or {}).get("scanning")):
+                    raise RuntimeError("激光雷达未扫描且未填手输距离")
+                if not st_locked.get("has_white") or str(st_locked.get("white_src") or "") in ("", "uniform_fallback"):
+                    raise RuntimeError("缺少实拍白场")
+                if base_exp_lk is not None and cam_lk.get("exp_ms") is not None:
+                    if int(round(float(cam_lk["exp_ms"]))) != int(round(float(base_exp_lk))):
+                        raise RuntimeError("相机曝光与底座标定不一致")
+                if st_locked.get("has_calib"):
+                    lk_sha = str(st_locked.get("calib_sha256") or "")
+                    lk_est = str(st_locked.get("calib_estimator") or "")
+                    lk_blend = [str(c) for c in (st_locked.get("calib_blend_components") or [])]
+                    lk_za = st_locked.get("calib_zero_anchor")
+                    lk_compat = (lk_sha == base_sha_lk) or (
+                        isinstance(lk_za, dict)
+                        and str(lk_za.get("base_calib_sha256") or "") == base_sha_lk
+                        and lk_est == est_name_lk
+                        and ((not is_blend_lk) or (lk_blend == req_ests_lk))
+                    )
+                    if not lk_compat:
+                        raise RuntimeError(f"当前标定({lk_est})与底座标定({est_name_lk})谱系不一致")
+
+                initial_rc = len(st_locked.get("records") or [])
+                live_assets = {
+                    "white_src": str(st_locked.get("white_src") or "").strip(),
+                    "white_sha256": str(st_locked.get("white_sha256") or "").strip(),
+                    "centers_path": str(st_locked.get("centers_path") or "").strip(),
+                    "centers_sha256": str(st_locked.get("centers_sha256") or "").strip(),
+                    "dark_src": str(st_locked.get("dark_src") or "").strip(),
+                    "dark_sha256": str(st_locked.get("dark_sha256") or "").strip(),
+                }
+
+                self._anchor_cancel_event.clear()
+                self._anchor_commit_started = False
+                started_at = datetime.datetime.now().isoformat(timespec="seconds")
+                self._set_anchor_job_fields(
+                    state="running",
+                    phase="capturing",
+                    shot_cur=0,
+                    shot_tot=n_req,
+                    wait_rem_s=0,
+                    n_valid=0,
+                    n_kept=0,
+                    z_anchor_m=None,
+                    delta_mpx={},
+                    std_mpx={},
+                    ptp_mpx={},
+                    self_verify_mean_err_m=None,
+                    self_verify_max_abs_err_m=None,
+                    reload_committed=False,
+                    out_calib_path="",
+                    out_calib_sha256="",
+                    final_live_calib_sha256="",
+                    report_path=str(rep_p),
+                    anchor_run_dir=anchor_run_dir,
+                    error="",
+                    message=f"准备第 1/{n_req} 组采集",
+                    started_at=started_at,
+                    finished_at="",
+                )
+                th = threading.Thread(
+                    target=self._run_anchor_job_worker,
+                    kwargs={
+                        "anchor_token": anchor_token,
+                        "client_session_id": client_session_id,
+                        "base_p": base_p_lk,
+                        "base_calib": base_calib_lk,
+                        "base_sha": base_sha_lk,
+                        "out_p": out_p,
+                        "rep_p": rep_p,
+                        "anchor_run_dir": anchor_run_dir,
+                        "initial_rc": initial_rc,
+                        "live_assets": live_assets,
+                        "n_shots": n_req,
+                        "mode": mode_k,
+                        "interval_s": iv_s,
+                        "manual_ref_m": mref_val,
+                    },
+                    daemon=True,
+                    name="b1-anchor-job",
+                )
+                self._anchor_job_thread = th
+                th.start()
+                return {
+                    "ok": True,
+                    "state": "running",
+                    "shot_tot": n_req,
+                    "anchor_run_dir": anchor_run_dir,
+                    "report_path": str(rep_p),
+                }
+            except Exception as exc:
+                self.end_anchor_session(anchor_token, client_session_id=client_session_id, allow_ui_owner=True)
+                self._set_anchor_job_fields(
+                    state="failed",
+                    phase="done",
+                    reload_committed=False,
+                    out_calib_path="",
+                    out_calib_sha256="",
+                    final_live_calib_sha256="",
+                    error=str(exc),
+                    message=self._format_anchor_error_cn(str(exc)),
+                    finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+                )
+                return {"ok": False, "error": str(exc), "http_status": 409}
+
+    def cancel_anchor_job(self) -> dict[str, Any]:
+        """Request immediate cancellation of a running in-Viewer anchor job (rejected once commit started)."""
+        with self._anchor_job_lock:
+            th = self._anchor_job_thread
+            if th is None or not th.is_alive():
+                return {"ok": False, "error": "当前无进行中的锚定任务"}
+            if self._anchor_commit_started:
+                return {"ok": False, "error": "已进入标定写入与热载提交阶段，无法取消"}
+            self._anchor_cancel_event.set()
+            self._set_anchor_job_fields(message="正在取消锚定")
+            with self.lock:
+                is_busy = bool(self.busy)
+            if is_busy and self.cam is not None:
+                self.cam.cancel_active_capture(reason="anchor_cancelled")
+            return {"ok": True}
+
+    def _finalize_ui_anchor_handoff(
+        self,
+        *,
+        anchor_token: str,
+        client_session_id: str,
+        out_p: pathlib.Path,
+        out_sha: str,
+        out_cal: dict[str, Any],
+        rep_p: pathlib.Path,
+        report: dict[str, Any],
+        initial_rc: int,
+        n_shots: int,
+        timeout_s: float = 25.0,
+    ) -> bool:
+        """Atomically verify handoff invariants (including formal/pending records), write report, release session, and publish UI job state under cap_lock."""
+        import anchor_b1_9x9_zero as anz
+
+        if not self.cap_lock.acquire(timeout=float(timeout_s)):
+            live_sha_now = str(self.calib_sha256 or "")
+            handoff_err = "anchor_session_not_released"
+            report["session_released"] = False
+            report["reload_status"] = "committed_handoff_failed"
+            report["handoff_status"] = "failed"
+            report["final_live_calib_sha256"] = live_sha_now
+            report["fail_reason"] = handoff_err
+            anz._atomic_write_json(rep_p, report)
+            self._set_anchor_job_fields(
+                state="failed",
+                phase="done",
+                wait_rem_s=0,
+                reload_committed=True,
+                out_calib_path=str(out_p),
+                out_calib_sha256=out_sha,
+                final_live_calib_sha256=live_sha_now,
+                error=handoff_err,
+                message=self._format_anchor_error_cn(handoff_err),
+                finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+            )
+            return False
+
+        try:
+            dw = getattr(self, "_disk_writer", None)
+            if dw is not None:
+                dw.wait_idle(timeout=float(timeout_s))
+
+            def _eval_handoff_locked(cam_fin: dict[str, Any]) -> tuple[str, str]:
+                sess = getattr(self, "_anchor_session", None)
+                rs_fin = getattr(self, "_reload_state", {})
+                live_sha = str(self.calib_sha256 or "")
+                has_w = self.white_net_f32 is not None
+                w_sha = self._cached_array_sha(self.white_net_f32, "_white_sha_pair") if has_w else ""
+                c_sha = self._cached_array_sha(self.lat.centers_native if self.lat is not None else None, "_centers_sha_pair")
+                d_sha = self._cached_array_sha(self.dark_f32, "_dark_sha_pair")
+                d_src = str(self.dark_src or "")
+
+                err_h = ""
+                if sess is None or str(sess.get("token", "")) != str(anchor_token):
+                    err_h = "anchor_session_inactive_at_handoff"
+                elif len(self.records) != int(initial_rc):
+                    err_h = f"final_live_records_count_mismatch(got={len(self.records)},expected={int(initial_rc)})"
+                elif len(self._pending_records) > 0:
+                    err_h = f"final_live_pending_records_present(n={len(self._pending_records)})"
+                elif bool(rs_fin.get("in_progress")) or bool(self.busy) or bool(cam_fin.get("exp_pending")):
+                    err_h = "viewer_busy_at_handoff"
+                elif live_sha != out_sha:
+                    err_h = "final_live_calib_sha_mismatch"
+                elif out_cal.get("white_mode") == "uniform_fallback" and has_w:
+                    err_h = "final_live_white_mismatch"
+                elif out_cal.get("white_sha256") and (not has_w or w_sha != str(out_cal["white_sha256"])):
+                    err_h = "final_live_white_sha_mismatch"
+                elif out_cal.get("centers_sha256") and c_sha != str(out_cal["centers_sha256"]):
+                    err_h = "final_live_centers_sha_mismatch"
+                elif out_cal.get("dark_mode") == "scalar_94.5_fallback" and d_src != "scalar_94.5_fallback":
+                    err_h = "final_live_dark_mode_mismatch"
+                elif out_cal.get("dark_sha256") and d_sha != str(out_cal["dark_sha256"]):
+                    err_h = "final_live_dark_sha_mismatch"
+                elif out_cal.get("exp_ms") is not None and (
+                    cam_fin.get("exp_ms") is None
+                    or not math.isfinite(float(cam_fin["exp_ms"]))
+                    or int(round(float(cam_fin["exp_ms"]))) != int(round(float(out_cal["exp_ms"])))
+                ):
+                    err_h = "final_live_exp_ms_mismatch"
+                return err_h, live_sha
+
+            def _apply_report(err_h: str, live_sha: str) -> None:
+                report["session_released"] = True
+                report["final_live_calib_sha256"] = live_sha
+                if err_h:
+                    report["reload_status"] = "committed_handoff_failed"
+                    report["handoff_status"] = "failed"
+                    report["fail_reason"] = err_h
+                else:
+                    report["reload_status"] = "ok"
+                    report["handoff_status"] = "ok"
+                    report.pop("fail_reason", None)
+                anz._atomic_write_json(rep_p, report)
+
+            cam_fin1 = self.cam.status() if self.cam is not None else {}
+            with self.lock:
+                handoff_err1, live_sha1 = _eval_handoff_locked(cam_fin1)
+            _apply_report(handoff_err1, live_sha1)
+
+            cam_fin2 = self.cam.status() if self.cam is not None else {}
+            per_est = (report.get("gates") or {}).get("per_estimator") or {}
+            delta_map = {k: v.get("delta_d_mpx") for k, v in per_est.items()}
+            std_map = {k: v.get("std_mpx") for k, v in per_est.items()}
+            ptp_map = {k: v.get("ptp_mpx") for k, v in per_est.items()}
+            z_anc = report.get("z_anchor_mean_m")
+            n_kept = len(report.get("kept_ids") or [])
+            fin_ts = datetime.datetime.now().isoformat(timespec="seconds")
+
+            with self.lock:
+                handoff_err2, live_sha2 = _eval_handoff_locked(cam_fin2)
+                ended_cids = getattr(self, "_ended_anchor_cids", None)
+                if ended_cids is None:
+                    ended_cids = collections.deque(maxlen=256)
+                    self._ended_anchor_cids = ended_cids
+                if client_session_id and client_session_id not in ended_cids:
+                    ended_cids.append(client_session_id)
+                sess = getattr(self, "_anchor_session", None)
+                if sess is not None and str(sess.get("token", "")) == str(anchor_token):
+                    sess_cid = str(sess.get("client_session_id", "")).strip()
+                    if sess_cid and sess_cid not in ended_cids:
+                        ended_cids.append(sess_cid)
+                    self._anchor_session = None
+                aj_st = getattr(self, "_anchor_job_state", None)
+                if isinstance(aj_st, dict):
+                    if handoff_err2:
+                        aj_st.update(
+                            state="failed",
+                            phase="done",
+                            wait_rem_s=0,
+                            reload_committed=True,
+                            out_calib_path=str(out_p),
+                            out_calib_sha256=out_sha,
+                            final_live_calib_sha256=live_sha2,
+                            error=handoff_err2,
+                            message=self._format_anchor_error_cn(handoff_err2),
+                            finished_at=fin_ts,
+                        )
+                    else:
+                        aj_st.update(
+                            state="ok",
+                            phase="done",
+                            wait_rem_s=0,
+                            reload_committed=True,
+                            n_valid=int(report.get("n_stage1_valid") or 0),
+                            n_kept=n_kept,
+                            z_anchor_m=z_anc,
+                            delta_mpx=delta_map,
+                            std_mpx=std_map,
+                            ptp_mpx=ptp_map,
+                            self_verify_mean_err_m=report.get("self_verify_mean_err_m"),
+                            self_verify_max_abs_err_m=report.get("self_verify_max_abs_err_m"),
+                            out_calib_path=str(out_p),
+                            out_calib_sha256=out_sha,
+                            final_live_calib_sha256=out_sha,
+                            error="",
+                            message=f"零点已锚定 · {float(z_anc):.2f} m · 有效 {n_kept}/{n_shots}",
+                            finished_at=fin_ts,
+                        )
+
+            if handoff_err2 != handoff_err1 or live_sha2 != live_sha1:
+                _apply_report(handoff_err2, live_sha2)
+            return True
+        finally:
+            self.cap_lock.release()
+
+    def _run_anchor_job_worker(
+        self,
+        *,
+        anchor_token: str,
+        client_session_id: str,
+        base_p: pathlib.Path,
+        base_calib: dict[str, Any],
+        base_sha: str,
+        out_p: pathlib.Path,
+        rep_p: pathlib.Path,
+        anchor_run_dir: str,
+        initial_rc: int,
+        live_assets: dict[str, str],
+        n_shots: int,
+        mode: str,
+        interval_s: float,
+        manual_ref_m: float | None,
+    ) -> None:
+        import anchor_b1_9x9_zero as anz
+
+        shots: list[dict[str, Any]] = []
+        capture_errors: list[str] = []
+        session_ended = False
+        reload_did_commit = False
+        out_sha = ""
+
+        def _finish_cancelled(aborted_stage: str) -> None:
+            nonlocal session_ended
+            end_res = self.end_anchor_session(
+                anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+            )
+            session_ended = bool(end_res.get("ok"))
+            try:
+                anz._atomic_write_json(rep_p, {
+                    "aborted_by": "viewer_shutdown" if getattr(self, "_shutting_down", False) else "user_cancelled",
+                    "aborted_stage": aborted_stage,
+                    "n_shots_captured": len(shots),
+                    "capture_errors": capture_errors,
+                    "anchor_run_dir": anchor_run_dir,
+                    "session_released": session_ended,
+                    "reload_status": "aborted",
+                })
+            except Exception:
+                pass
+            self._set_anchor_job_fields(
+                state="cancelled",
+                phase="done",
+                wait_rem_s=0,
+                reload_committed=False,
+                out_calib_path="",
+                out_calib_sha256="",
+                final_live_calib_sha256="",
+                message="锚定已取消（仍保持原标定）",
+                finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+            )
+
+        try:
+            for i in range(int(n_shots)):
+                if i > 0 and float(interval_s) > 0.0:
+                    deadline = time.monotonic() + float(interval_s)
+                    while True:
+                        rem = deadline - time.monotonic()
+                        if rem <= 0.0:
+                            break
+                        self._set_anchor_job_fields(
+                            phase="waiting",
+                            wait_rem_s=int(math.ceil(rem)),
+                            message=f"第 {i}/{n_shots} 组完成，{int(math.ceil(rem))} s 后采下一组",
+                        )
+                        if self._anchor_cancel_event.wait(timeout=min(0.25, rem)):
+                            break
+                if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                    break
+                self._set_anchor_job_fields(
+                    phase="capturing",
+                    shot_cur=i + 1,
+                    wait_rem_s=0,
+                    message=f"第 {i + 1}/{n_shots} 组采集中",
+                )
+                shot_uuid = uuid.uuid4().hex
+                res = self.capture_and_measure(
+                    manual_ref_m=manual_ref_m,
+                    mode=mode,
+                    capture_uuid=shot_uuid,
+                    anchor_token=anchor_token,
+                )
+                if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                    break
+                if res.get("ok") and isinstance(res.get("record"), dict):
+                    shots.append(res["record"])
+                else:
+                    capture_errors.append(f"shot_{i + 1}:{res.get('error', '')}")
+
+            seal_res = self.seal_anchor_session(anchor_token, timeout_s=25.0, allow_ui_owner=True)
+            if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                _finish_cancelled("capturing")
+                return
+
+            if not seal_res.get("ok"):
+                raise RuntimeError(f"anchor_seal_failed:{seal_res.get('error', '')}")
+
+            self._set_anchor_job_fields(phase="solving", wait_rem_s=0, message="正在验稳并计算零点偏移")
+            calc = anz.compute_anchored_calib(
+                base_calib,
+                shots,
+                base_calib_path=str(base_p),
+                base_calib_sha256=base_sha,
+                manual_ref_m=manual_ref_m,
+                live_assets=live_assets,
+            )
+            calc["report"]["capture_errors"] = capture_errors
+            calc["report"]["anchor_run_dir"] = anchor_run_dir
+            calc["report"]["source"] = "viewer_ui"
+
+            # Atomic cancel/commit boundary: cancel before this lock aborts cleanly; cancel after gets HTTP 409!
+            with self._anchor_job_lock:
+                if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                    abort_now = True
+                elif not calc["ok"] or calc["calib"] is None:
+                    abort_now = False
+                else:
+                    abort_now = False
+                    self._anchor_commit_started = True
+
+            if abort_now:
+                _finish_cancelled("solving")
+                return
+
+            if not calc["ok"] or calc["calib"] is None:
+                end_res = self.end_anchor_session(
+                    anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+                )
+                session_ended = bool(end_res.get("ok"))
+                calc["report"]["session_released"] = session_ended
+                calc["report"]["reload_status"] = "skipped_gate_failed"
+                anz._atomic_write_json(rep_p, calc["report"])
+                reason = str(calc.get("reason") or "anchor_gate_failed")
+                self._set_anchor_job_fields(
+                    state="failed",
+                    phase="done",
+                    reload_committed=False,
+                    out_calib_path="",
+                    out_calib_sha256="",
+                    final_live_calib_sha256="",
+                    n_valid=int(calc["report"].get("n_stage1_valid") or 0),
+                    n_kept=len(calc["report"].get("kept_ids") or []),
+                    error=reason,
+                    message=self._format_anchor_error_cn(reason),
+                    finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+                )
+                return
+
+            self._set_anchor_job_fields(phase="reloading", message="正在写入并热载冻结标定")
+            anz._atomic_write_json(out_p, calc["calib"])
+            out_sha = anz._sha256_file(out_p)
+            calc["report"]["out_calib_path"] = str(out_p)
+            calc["report"]["out_calib_sha256"] = out_sha
+            calc["report"]["reload_status"] = "pending"
+            anz._atomic_write_json(rep_p, calc["report"])
+
+            rl = self.load_calib_file(
+                out_p,
+                expected_sha256=out_sha,
+                anchor_token=anchor_token,
+                expected_records_count=initial_rc,
+            )
+            if rl.get("ok") and str(rl.get("sha256") or "") == out_sha:
+                reload_did_commit = True
+                calc["report"]["reload_status"] = "committed_pending_handoff"
+                calc["report"]["reloaded_calib_sha256"] = out_sha
+
+            if not reload_did_commit:
+                end_res = self.end_anchor_session(
+                    anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+                )
+                session_ended = bool(end_res.get("ok"))
+                calc["report"]["session_released"] = session_ended
+                reason = f"reload_anchored_calib_failed:{rl.get('error', '')}"
+                calc["report"]["reload_status"] = "failed"
+                calc["report"]["fail_reason"] = reason
+                anz._atomic_write_json(rep_p, calc["report"])
+                self._set_anchor_job_fields(
+                    state="failed",
+                    phase="done",
+                    reload_committed=False,
+                    out_calib_path=str(out_p),
+                    out_calib_sha256=out_sha,
+                    final_live_calib_sha256=str(self.status().get("calib_sha256") or ""),
+                    error=reason,
+                    message=self._format_anchor_error_cn(reason),
+                    finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+                )
+                return
+
+            session_ended = self._finalize_ui_anchor_handoff(
+                anchor_token=anchor_token,
+                client_session_id=client_session_id,
+                out_p=out_p,
+                out_sha=out_sha,
+                out_cal=calc["calib"],
+                rep_p=rep_p,
+                report=calc["report"],
+                initial_rc=initial_rc,
+                n_shots=n_shots,
+                timeout_s=25.0,
+            )
+            return
+        except Exception as exc:
+            traceback.print_exc()
+            if not session_ended:
+                end_res = self.end_anchor_session(
+                    anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+                )
+                session_ended = bool(end_res.get("ok"))
+            live_sha_exc = str(self.calib_sha256 or "")
+            try:
+                anz._atomic_write_json(rep_p, {
+                    "fail_reason": f"worker_exception:{type(exc).__name__}:{exc}",
+                    "capture_errors": capture_errors,
+                    "anchor_run_dir": anchor_run_dir,
+                    "session_released": session_ended,
+                    "reload_status": "committed_exception" if reload_did_commit else "failed",
+                    "out_calib_path": str(out_p) if reload_did_commit else "",
+                    "out_calib_sha256": out_sha if reload_did_commit else "",
+                    "final_live_calib_sha256": live_sha_exc,
+                })
+            except Exception:
+                pass
+            self._set_anchor_job_fields(
+                state="failed",
+                phase="done",
+                wait_rem_s=0,
+                reload_committed=reload_did_commit,
+                out_calib_path=str(out_p) if reload_did_commit else "",
+                out_calib_sha256=out_sha if reload_did_commit else "",
+                final_live_calib_sha256=live_sha_exc,
+                error=f"{type(exc).__name__}:{exc}",
+                message=self._format_anchor_error_cn(str(exc)),
+                finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
+            )
+        finally:
+            with self._anchor_job_lock:
+                self._anchor_commit_started = False
+            if not session_ended:
+                self.end_anchor_session(
+                    anchor_token, client_session_id=client_session_id, timeout_s=25.0, allow_ui_owner=True
+                )
 
     def _get_dark_cached(self, exp_ms: int) -> tuple[np.ndarray | float, str]:
         k = int(exp_ms)
@@ -826,6 +1687,8 @@ class B1RangingApp:
                 if not ok_fl:
                     return {"ok": False, "error": f"后台落盘未完成: {err_fl}"}
                 with self.lock:
+                    if getattr(self, "_shutting_down", False):
+                        return {"ok": False, "error": "viewer_shutting_down"}
                     g_err = self._check_anchor_guard_locked(anchor_token)
                     if g_err is not None:
                         return {"ok": False, "error": g_err}
@@ -894,10 +1757,19 @@ class B1RangingApp:
                 raise ValueError(f"centers_sha256_mismatch(got={new_c_sha[:12]},expected={str(cfg['centers_sha256'])[:12]})")
             if cfg.get("dark_sha256") and not str(cfg["dark_sha256"]).startswith("scalar:") and new_d_sha != str(cfg["dark_sha256"]):
                 raise ValueError(f"dark_sha256_mismatch(got={new_d_sha[:12]},expected={str(cfg['dark_sha256'])[:12]})")
-            # Apply preview maps BEFORE single atomic commit point so any exception leaves live calib untouched!
+            # Resolve traceable original non-anchored base calib path & SHA256 (never chain anchor-on-anchor)
+            next_base_p, next_base_sha, next_base_err = self._resolve_base_calib_lineage(p, cfg, sha)
+
+            # Apply preview maps and enforce shutdown barrier inside the single atomic commit lock!
+            if not _init and getattr(self, "_shutting_down", False):
+                err_msg = "viewer_shutting_down"
+                return {"ok": False, "error": err_msg}
             if self.cam is not None:
                 self.cam.set_preview_maps(new_lat.cx, new_lat.cy)
             with self.lock:
+                if not _init and getattr(self, "_shutting_down", False):
+                    err_msg = "viewer_shutting_down"
+                    return {"ok": False, "error": err_msg}
                 self.centers_path = new_centers
                 self.dark_dir = new_dark_dir
                 self.white_path = new_white
@@ -911,6 +1783,9 @@ class B1RangingApp:
                 self._centers_sha_pair = (id(new_lat.centers_native), new_c_sha) if new_lat is not None else (0, "")
                 self._dark_sha_pair = (id(new_dark), new_d_sha) if isinstance(new_dark, np.ndarray) else (0, new_d_sha)
                 self.calib_path = p
+                self._base_calib_path = next_base_p
+                self._base_calib_sha256 = next_base_sha
+                self._base_calib_lineage_error = next_base_err
                 self.calib = cfg
                 self.calib_sha256 = sha
                 self._last_circle = None
@@ -922,6 +1797,14 @@ class B1RangingApp:
                         rs["last_sha256"] = sha
                         rs["last_error"] = ""
                     reload_committed = True
+                aj_st = getattr(self, "_anchor_job_state", None)
+                if isinstance(aj_st, dict) and aj_st.get("state") != "running":
+                    aj_st["state"] = "idle"
+                    aj_st["reload_committed"] = False
+                    aj_st["out_calib_sha256"] = ""
+                    aj_st["final_live_calib_sha256"] = ""
+                    aj_st["error"] = ""
+                    aj_st["message"] = ""
             return {"ok": True, "calib": cfg, "sha256": sha}
         except Exception as exc:
             err_msg = str(exc)
@@ -1976,6 +2859,47 @@ class B1RangingApp:
             anchor_phase = str(sess.get("phase", "")) if sess is not None else ""
             anchor_cid = str(sess.get("client_session_id", "")) if sess is not None else ""
             ended_cids_snap = list(getattr(self, "_ended_anchor_cids", ()))
+            anchor_job_snap = copy.deepcopy(getattr(self, "_anchor_job_state", {"state": "idle"}))
+            calib_za = (
+                copy.deepcopy(self.calib.get("zero_anchor"))
+                if (self.calib and isinstance(self.calib.get("zero_anchor"), dict))
+                else None
+            )
+            base_cal_p = getattr(self, "_base_calib_path", None)
+            base_cal_sha = str(getattr(self, "_base_calib_sha256", "") or "")
+            base_lineage_err = str(getattr(self, "_base_calib_lineage_error", "") or "")
+            base_cal_str = str(base_cal_p) if base_cal_p is not None else ""
+            can_anchor = bool(
+                base_cal_p is not None
+                and base_cal_sha
+                and not base_lineage_err
+                and pathlib.Path(base_cal_p).is_file()
+                and not self.capture_only
+            )
+            calib_w_mode = str(self.calib.get("white_mode") or "") if self.calib else ""
+            calib_w_sha = str(self.calib.get("white_sha256") or "") if self.calib else ""
+            calib_c_sha = str(self.calib.get("centers_sha256") or "") if self.calib else ""
+            calib_d_mode = str(self.calib.get("dark_mode") or "") if self.calib else ""
+            calib_d_sha = str(self.calib.get("dark_sha256") or "") if self.calib else ""
+            calib_d_path = str(self.calib.get("dark_path") or "") if self.calib else ""
+
+        anchor_drift_warn = ""
+        if calib_za is not None:
+            if calib_w_mode == "uniform_fallback" and has_white:
+                anchor_drift_warn = "白场已变更（启用了实拍白场），建议重新锚定"
+            elif calib_w_sha and calib_w_sha != "uniform_fallback" and (not has_white or white_sha_str != calib_w_sha):
+                anchor_drift_warn = "白场已变更，建议重新锚定"
+            elif calib_c_sha and (not centers_sha_str or centers_sha_str != calib_c_sha):
+                anchor_drift_warn = "格点已变更，建议重新锚定"
+            elif calib_d_mode == "scalar_94.5_fallback" and dark_src_str != "scalar_94.5_fallback":
+                anchor_drift_warn = "暗场已变更（启用了实拍暗场），建议重新锚定"
+            elif calib_d_sha and (not dark_sha_str or dark_sha_str != calib_d_sha):
+                anchor_drift_warn = "暗场已变更，建议重新锚定"
+            elif calib_d_path and not calib_d_sha and dark_src_str == "scalar_94.5_fallback":
+                anchor_drift_warn = "暗场已退化为常数回退，建议重新锚定"
+            elif calib_exp_ms is not None and cam_st.get("exp_ms") is not None and not cam_st.get("exp_pending"):
+                if not math.isfinite(float(cam_st["exp_ms"])) or int(round(float(cam_st["exp_ms"]))) != int(round(float(calib_exp_ms))):
+                    anchor_drift_warn = f"曝光已改为 {int(round(float(cam_st['exp_ms'])))} ms，与锚定({int(round(float(calib_exp_ms)))} ms)不一致"
 
         errs = [
             float(r["error_m"])
@@ -2031,6 +2955,13 @@ class B1RangingApp:
             "anchor_session_phase": anchor_phase,
             "anchor_client_session_id": anchor_cid,
             "ended_anchor_cids": ended_cids_snap,
+            "anchor_job": anchor_job_snap,
+            "calib_zero_anchor": calib_za,
+            "calib_anchor_drift_warn": anchor_drift_warn,
+            "base_calib_path": base_cal_str,
+            "base_calib_sha256": base_cal_sha,
+            "base_calib_lineage_error": base_lineage_err,
+            "can_anchor": can_anchor,
             "default_mode": self.default_mode,
             "eval_mode": self.eval_mode,
             "capture_only": bool(self.capture_only),
@@ -2038,9 +2969,13 @@ class B1RangingApp:
             "records": recs,
         }
 
-    def shutdown(self) -> tuple[bool, str]:
+    def shutdown(self, *, job_join_timeout_s: float = 10.0) -> tuple[bool, str]:
         sd_lock = getattr(self, "_shutdown_lock", None)
         if sd_lock is None:
+            self._shutting_down = True
+            cancel_ev = getattr(self, "_anchor_cancel_event", None)
+            if cancel_ev is not None:
+                cancel_ev.set()
             if getattr(self, "cam", None) is not None:
                 self.cam.shutdown()
             if getattr(self, "lidar", None) is not None:
@@ -2050,6 +2985,28 @@ class B1RangingApp:
         with sd_lock:
             if self._shutdown_result is not None:
                 return self._shutdown_result
+            job_lock = getattr(self, "_anchor_job_lock", None)
+            if job_lock is not None:
+                with job_lock:
+                    self._shutting_down = True
+                    cancel_ev = getattr(self, "_anchor_cancel_event", None)
+                    if cancel_ev is not None:
+                        cancel_ev.set()
+                    job_th = getattr(self, "_anchor_job_thread", None)
+            else:
+                self._shutting_down = True
+                cancel_ev = getattr(self, "_anchor_cancel_event", None)
+                if cancel_ev is not None:
+                    cancel_ev.set()
+                job_th = getattr(self, "_anchor_job_thread", None)
+            with self.lock:
+                self._shutting_down = True
+            if job_th is not None and job_th.is_alive():
+                if self.cam is not None:
+                    self.cam.cancel_active_capture(reason="viewer_shutdown")
+                job_th.join(timeout=max(0.1, float(job_join_timeout_s)))
+                if job_th.is_alive():
+                    return (False, "anchor_job_still_running_at_shutdown")
             if self.cam is not None:
                 self.cam.shutdown()
             if self.lidar is not None:
@@ -2096,7 +3053,20 @@ button:hover,.btn:hover{background:#eff6ff}
 button:disabled{opacity:.42;cursor:not-allowed}
 .primary{background:#2563eb;border-color:#2563eb;color:#fff;font-size:20px;padding:11px 36px}
 .primary:hover{background:#1d4ed8}
+.accent{color:#0f766e;border-color:#5eead4;background:#f0fdfa}
+.accent:hover{background:#ccfbf1}
 .danger{color:#b91c1c;border-color:#fecaca}
+.anchor-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:12px;padding:9px 18px;margin:0 0 10px 0;font-size:16px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#1f2937}
+.anchor-bar.run{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+.anchor-bar.ok{background:#f0fdf4;border-color:#86efac;color:#166534}
+.anchor-bar.bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.anchor-bar.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.anchor-l{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.anchor-r{display:flex;align-items:center;gap:10px;font-family:Consolas,"Cascadia Mono",monospace;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:inline-flex;gap:6px;align-items:center}
+.dot{width:11px;height:11px;border-radius:50%;background:#bfdbfe;border:1px solid #60a5fa}
+.dot.done{background:#2563eb;border-color:#1d4ed8}
+.dot.cur{background:#60a5fa;border-color:#1d4ed8;box-shadow:0 0 0 2px #dbeafe}
 select,input{font:inherit;font-size:17px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;background:#fff;color:#111827;outline:none}
 input{width:165px}
 input:focus,select:focus{border-color:#2563eb}
@@ -2155,7 +3125,18 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
     <option value="fast">0.5s 快拍</option>
   </select>
   <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="自动雷达">
+  <button id="btnAnchor" class="accent" disabled>零点锚定</button>
   <button id="btnUndo">撤销</button>
+</section>
+
+<section id="anchorBar" class="anchor-bar hidden">
+  <div class="anchor-l">
+    <span id="anchorTitle">零点未锚定</span>
+  </div>
+  <div class="anchor-r">
+    <span id="anchorDots" class="dots hidden"></span>
+    <span id="anchorDetail"></span>
+  </div>
 </section>
 
 <section class="metrics">
@@ -2185,7 +3166,8 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let st=null, selId=null, lastShown='', ended=false, busyCli=false, pollLock=false, modeInit=false;
+let st=null, selId=null, lastShown='', ended=false, busyCli=false, pollLock=false, pollPromise=null, modeInit=false, ancCliErr='', ancErrJobSig='', ancErrCalibSha='', ancReqBusy=false, ancNeedSync=false, lastAnchoredSha='';
+const jobSigOf=aj=>`${(aj&&aj.state)||''}|${(aj&&aj.started_at)||''}|${(aj&&aj.finished_at)||''}`;
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
 const sfmt=v=>Number.isFinite(v)?((v>=0?'+':'')+v.toFixed(2)):'—';
 const EST_LABEL={D_fft_bp_45v:'FFT-BP',blend_fftbp_jf49:'BP+JF49',D_jf49:'JF49',D_esf_fixed:'ESF',D_2d_ecc:'ECC',blend_esf_jf49:'JF49+ESF',D_esf_cent:'ESF-旧',D_lsf_peak:'LSF',D_disk_cent:'Disk'};
@@ -2245,13 +3227,21 @@ function render(){
   const recs=st.records||[];
   const precs=st.pending_records||[];
   const viewRecs=recs.concat(precs);
+  const aj=st.anchor_job||{state:'idle'};
+  const uiAncRun=aj.state==='running';
+  const extAncRun=!!st.anchor_session_active && !uiAncRun;
+  const ancLocked=uiAncRun||extAncRun||ancReqBusy||ancNeedSync;
+  const za=st.calib_zero_anchor||null;
   if(!selId && viewRecs.length) selId=viewRecs[viewRecs.length-1].id;
   const cur=viewRecs.find(r=>r.id===selId) || (viewRecs.length?viewRecs[viewRecs.length-1]:null);
 
-  // Pill state (single word)
+  // Pill state (single word / compact counter)
   const pill=$('pill');
   let ptxt='就绪', pcls='pill ok';
   if(ended){ptxt='已退出';pcls='pill';}
+  else if(uiAncRun){ptxt=(aj.shot_tot?`锚定 ${aj.shot_cur||1}/${aj.shot_tot}`:'锚定中');pcls='pill busy';}
+  else if(extAncRun){ptxt='外部锚定中';pcls='pill busy';}
+  else if(ancNeedSync){ptxt='同步中';pcls='pill warn';}
   else if(busy){ptxt=(st.cap_tot>3?`采集中 ${st.cap_cur}/${st.cap_tot}`:'采集中');pcls='pill busy';}
   else if(st.error){ptxt='异常';pcls='pill bad';}
   else if(st.pending_writes>0){ptxt='写盘中';pcls='pill busy';}
@@ -2265,6 +3255,7 @@ function render(){
   const mp=$('metaPill');
   const mParts=[];
   if(st.calib_estimator) mParts.push(EST_LABEL[st.calib_estimator]||st.calib_estimator);
+  if(za && Number.isFinite(za.z_anchor_mean_m)) mParts.push(st.calib_anchor_drift_warn?'锚定待复核':`已锚定 ${za.z_anchor_mean_m.toFixed(1)}m`);
   if(st.cam && Number.isFinite(st.cam.sensor_temp_c)) mParts.push(`${st.cam.sensor_temp_c.toFixed(1)} °C`);
   if(mParts.length){mp.textContent=mParts.join(' · '); mp.classList.remove('hidden');}
   else{mp.classList.add('hidden');}
@@ -2274,14 +3265,128 @@ function render(){
     modeInit=true;
   }
 
-  $('btnShot').disabled=ended||busy||!st.cam.fresh;
-  $('modeSel').disabled=ended||busy;
-  $('btnWhite').disabled=ended||busy||!st.cam.fresh;
+  $('btnShot').disabled=ended||busy||ancLocked||!st.cam.fresh;
+  $('modeSel').disabled=ended||busy||ancLocked;
+  $('manualRef').disabled=ended||busy||ancLocked;
+  $('btnWhite').disabled=ended||busy||ancLocked||!st.cam.fresh;
   $('btnWhite').textContent=st.has_white?'白场 ✓':'拍白场';
   $('btnWhite').style.borderColor=st.has_white?'#16a34a':'#cbd5e1';
   $('btnWhite').style.color=st.has_white?'#15803d':'#1f2937';
-  $('btnUndo').disabled=ended||busy||recs.length===0;
-  $('expSel').disabled=ended||busy||!st.cam.fresh;
+  $('btnUndo').disabled=ended||busy||ancLocked||recs.length===0;
+  $('expSel').disabled=ended||busy||ancLocked||!st.cam.fresh;
+  $('btnQuit').disabled=ended||busy||ancLocked;
+
+  const btnA=$('btnAnchor');
+  if(uiAncRun){
+    btnA.textContent='取消锚定';
+    btnA.className='danger';
+    btnA.disabled=ended||ancReqBusy||ancNeedSync||aj.phase==='reloading';
+    btnA.title=aj.phase==='reloading'?'已进入热载提交阶段，等待完成':'中止当前零点锚定，不影响正式记录与原标定';
+  }else if(extAncRun){
+    btnA.textContent='外部锚定中';
+    btnA.className='accent';
+    btnA.disabled=true;
+    btnA.title='外部锚定脚本运行中';
+  }else{
+    btnA.textContent=za?'重新锚定':'零点锚定';
+    btnA.className='accent';
+    const noBase=!st.can_anchor;
+    const hasRecs=recs.length>0;
+    const noWhite=!st.has_white;
+    btnA.disabled=ended||busy||ancReqBusy||ancNeedSync||!st.cam.fresh||noBase||hasRecs||noWhite;
+    if(hasRecs) btnA.title='已有正式记录，请新建目录后再锚定';
+    else if(noBase) btnA.title=st.base_calib_lineage_error||'未加载底座标定 JSON';
+    else if(noWhite) btnA.title='请先拍白场';
+    else btnA.title='连拍 5 组（间隔 15s）做现场零点锚定并自动热载，不污染正式记录';
+  }
+
+  const curJobSig=jobSigOf(aj);
+  const curCalSha=st.calib_sha256||'';
+  if(za && curCalSha && curCalSha!==lastAnchoredSha){
+    if(lastAnchoredSha!=='' || aj.state==='ok'){
+      if(document.activeElement!==$('manualRef')) $('manualRef').value='';
+    }
+    lastAnchoredSha=curCalSha;
+  }
+
+  const abar=$('anchorBar'), atitle=$('anchorTitle'), adet=$('anchorDetail'), adots=$('anchorDots');
+  adots.innerHTML='';
+  adots.classList.add('hidden');
+  abar.title='';
+  if(uiAncRun||extAncRun||(ancCliErr && (curJobSig!==ancErrJobSig || curCalSha!==ancErrCalibSha))){
+    ancCliErr='';
+  }
+  if(uiAncRun){
+    abar.className='anchor-bar run';
+    const tot=Number(aj.shot_tot)||5, curS=Number(aj.shot_cur)||0;
+    let phaseTxt=aj.message||'零点锚定进行中';
+    if(aj.phase==='capturing' && st.cap_tot>1) phaseTxt=`零点锚定中 · 第 ${curS}/${tot} 组（${st.cap_cur}/${st.cap_tot} 帧）`;
+    else if(aj.phase==='waiting') phaseTxt=`零点锚定中 · ${aj.message||''}`;
+    else if(aj.phase==='solving') phaseTxt='零点锚定中 · 验稳与拟合零点';
+    else if(aj.phase==='reloading') phaseTxt='零点锚定中 · 写入并热载冻结标定';
+    atitle.textContent=phaseTxt;
+    adots.classList.remove('hidden');
+    for(let k=1;k<=tot;k++){
+      const sp=document.createElement('span');
+      const done=(aj.phase==='waiting'||aj.phase==='solving'||aj.phase==='reloading')?(k<=curS):(k<curS);
+      sp.className='dot'+(done?' done':(k===curS && aj.phase==='capturing'?' cur':''));
+      adots.appendChild(sp);
+    }
+    adet.textContent=`${curS}/${tot} 组`;
+  }else if(extAncRun){
+    abar.className='anchor-bar run';
+    atitle.textContent='外部零点锚定进行中（正式采集已锁定）';
+    adet.textContent=st.anchor_session_phase||'capturing';
+  }else if(ancCliErr){
+    abar.className='anchor-bar bad';
+    atitle.textContent='无法启动零点锚定';
+    adet.textContent=ancCliErr;
+    abar.title=ancCliErr;
+  }else if(aj.state==='failed'){
+    abar.className='anchor-bar bad';
+    if(aj.reload_committed){
+      if(curCalSha && aj.out_calib_sha256 && curCalSha===aj.out_calib_sha256){
+        atitle.textContent='新标定已生效，但交接复核异常（请核对白场/暗场/曝光）';
+      }else{
+        atitle.textContent='锚定交接复核失败（在线标定已变更，请核对后再采集）';
+      }
+    }else{
+      atitle.textContent='本次锚定未通过（仍保持原标定）';
+    }
+    adet.textContent=aj.message||aj.error||'门槛未通过';
+    abar.title=aj.error||'';
+  }else if(aj.state==='cancelled'){
+    abar.className='anchor-bar warn';
+    atitle.textContent='零点锚定已取消（仍保持原标定，正式记录未受影响）';
+    adet.textContent='';
+  }else if(za && Number.isFinite(za.z_anchor_mean_m)){
+    const pe=za.per_estimator||{};
+    const dParts=[], stds=[];
+    for(const [k,v] of Object.entries(pe)){
+      if(v && Number.isFinite(v.delta_d_mpx)){
+        const shortK=k==='D_fft_bp_45v'?'BP':(k==='D_jf49'?'JF49':k);
+        dParts.push(`${shortK}${v.delta_d_mpx>=0?'+':''}${v.delta_d_mpx.toFixed(1)}`);
+      }
+      if(v && Number.isFinite(v.std_mpx)) stds.push(v.std_mpx);
+    }
+    const maxStd=stds.length?Math.max(...stds):null;
+    const sha8=(st.calib_sha256||'').slice(0,8);
+    if(st.calib_anchor_drift_warn){
+      abar.className='anchor-bar warn';
+      atitle.textContent=`零点已锚定 ${za.z_anchor_mean_m.toFixed(2)} m · ${st.calib_anchor_drift_warn}`;
+    }else{
+      abar.className='anchor-bar ok';
+      atitle.textContent=`零点已锚定 · ${za.z_anchor_mean_m.toFixed(2)} m`;
+    }
+    const info=[];
+    if(dParts.length) info.push(`Δ ${dParts.join('/')} mpx`);
+    if(maxStd!==null) info.push(`std ${maxStd.toFixed(2)} mpx`);
+    if(Number.isFinite(za.n_shots_kept)&&Number.isFinite(za.n_shots_total)) info.push(`有效 ${za.n_shots_kept}/${za.n_shots_total}`);
+    if(sha8) info.push(`SHA ${sha8}`);
+    adet.textContent=info.join(' · ');
+  }else{
+    abar.className='anchor-bar hidden';
+  }
   if(!st.cam.exp_pending && document.activeElement!==$('expSel')){
     const v=String(st.cam.exp_ms);
     if([...$('expSel').options].some(o=>o.value===v)) $('expSel').value=v;
@@ -2331,17 +3436,33 @@ function render(){
   drawPlot(recs);
 }
 
-async function poll(){
-  if(pollLock||ended)return;
+async function poll(force){
+  if(ended)return false;
+  if(pollLock){
+    if(!force)return false;
+    if(pollPromise) try{await pollPromise;}catch(_){}
+    if(ended)return false;
+  }
   pollLock=true;
-  try{
-    const r=await fetch('/api/status');
-    if(r.ok){st=await r.json();render();}
-  }catch(_){}finally{pollLock=false;}
+  let ok=false;
+  pollPromise=(async()=>{
+    try{
+      const r=await fetch('/api/status');
+      if(r.ok){
+        st=await r.json();
+        ok=true;
+        if(!ancReqBusy) ancNeedSync=false;
+        render();
+      }
+    }catch(_){}finally{pollLock=false; pollPromise=null;}
+  })();
+  await pollPromise;
+  return ok;
 }
 
 $('btnShot').onclick=async()=>{
-  if($('btnShot').disabled)return;
+  if($('btnShot').disabled||ancReqBusy||ancNeedSync)return;
+  ancCliErr='';
   busyCli=true; render();
   try{
     const mv=$('manualRef').value.trim();
@@ -2353,9 +3474,68 @@ $('btnShot').onclick=async()=>{
 };
 $('btnWhite').onclick=async()=>{
   if($('btnWhite').disabled)return;
+  ancCliErr='';
   busyCli=true; render();
   try{await post('/api/capture_white',{});}
   finally{busyCli=false; await poll();}
+};
+$('btnAnchor').onclick=async()=>{
+  if($('btnAnchor').disabled||ancReqBusy||ancNeedSync)return;
+  const aj=(st&&st.anchor_job)||{state:'idle'};
+  if(aj.state==='running'){
+    ancReqBusy=true; ancNeedSync=true; render();
+    try{
+      const res=await post('/api/anchor/cancel',{});
+      if(res && !res.ok && res.error){
+        ancCliErr=res.error;
+        ancErrJobSig=jobSigOf(aj);
+        ancErrCalibSha=(st&&st.calib_sha256)||'';
+      }
+    }catch(_){
+      ancCliErr='取消请求通信异常，正在同步服务端状态';
+      ancErrJobSig=jobSigOf(aj);
+      ancErrCalibSha=(st&&st.calib_sha256)||'';
+    }finally{
+      const synced=await poll(true);
+      ancReqBusy=false;
+      if(synced) ancNeedSync=false;
+      render();
+    }
+    return;
+  }
+  const mv=$('manualRef').value.trim();
+  const payload={mode:$('modeSel').value, n_shots:5, interval_s:15};
+  if(mv){
+    const num=Number(mv);
+    if(!Number.isFinite(num)){
+      ancCliErr='手输距离格式无效';
+      ancErrJobSig=jobSigOf(aj);
+      ancErrCalibSha=(st&&st.calib_sha256)||'';
+      render();
+      return;
+    }
+    payload.manual_ref_m=num;
+    $('manualRef').value='';
+  }
+  ancCliErr='';
+  ancReqBusy=true; ancNeedSync=true; render();
+  try{
+    const res=await post('/api/anchor/start',payload);
+    if(res && !res.ok && res.error){
+      ancCliErr=res.error;
+      ancErrJobSig=jobSigOf(aj);
+      ancErrCalibSha=(st&&st.calib_sha256)||'';
+    }
+  }catch(_){
+    ancCliErr='请求失败，正在同步服务端状态';
+    ancErrJobSig=jobSigOf(aj);
+    ancErrCalibSha=(st&&st.calib_sha256)||'';
+  }finally{
+    const synced=await poll(true);
+    ancReqBusy=false;
+    if(synced) ancNeedSync=false;
+    render();
+  }
 };
 $('btnUndo').onclick=async()=>{
   if($('btnUndo').disabled)return;
@@ -2375,7 +3555,7 @@ $('btnQuit').onclick=async()=>{
   }catch(_){await poll();}
 };
 window.addEventListener('keydown',e=>{
-  if(e.code==='Space' && document.activeElement!==$('manualRef')){
+  if(e.code==='Space' && document.activeElement!==$('manualRef') && !$('btnShot').disabled && !ancReqBusy && !ancNeedSync){
     e.preventDefault(); $('btnShot').click();
   }
 });
@@ -2530,47 +3710,136 @@ def create_http_server(
         )
         send_json(h, res, code=200 if res.get("ok") else 409)
 
+    def _strict_bool(body: dict[str, Any], key: str, default: bool = False) -> bool:
+        if key not in body or body[key] is None:
+            return default
+        val = body[key]
+        if not isinstance(val, bool):
+            raise ValueError(f"{key} must be a JSON boolean")
+        return val
+
+    def _strict_int(body: dict[str, Any], key: str, default: int) -> int:
+        if key not in body or body[key] is None:
+            return default
+        val = body[key]
+        if isinstance(val, bool) or not isinstance(val, int):
+            raise ValueError(f"{key} must be an integer")
+        return val
+
+    def _strict_float(body: dict[str, Any], key: str, default: float | None = None) -> float | None:
+        if key not in body or body[key] is None:
+            return default
+        val = body[key]
+        if isinstance(val, bool) or not isinstance(val, (int, float)):
+            raise ValueError(f"{key} must be a finite number")
+        f = float(val)
+        if not math.isfinite(f):
+            raise ValueError(f"{key} must be finite")
+        return f
+
     def _post_anchor_begin(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
         try:
-            ttl_s = float(body.get("ttl_s", 300.0))
-            allow_ne = bool(body.get("allow_nonempty", False))
+            ttl_s = _strict_float(body, "ttl_s", 300.0)
+            assert ttl_s is not None
+            allow_ne = _strict_bool(body, "allow_nonempty", False)
             cid = _opt_nonempty_str(body, "client_session_id")
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
         res = app.begin_anchor_session(ttl_s=ttl_s, allow_nonempty=allow_ne, client_session_id=cid)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_anchor_seal(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
         try:
             tok = _opt_nonempty_str(body, "anchor_token")
             if not tok:
                 raise ValueError("anchor_token required")
-            to_s = float(body.get("timeout_s", 25.0))
-        except (TypeError, ValueError) as exc:
+            to_s = _strict_float(body, "timeout_s", 25.0)
+            assert to_s is not None
+        except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
         res = app.seal_anchor_session(tok, timeout_s=to_s)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_anchor_end(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
         try:
             tok = _opt_nonempty_str(body, "anchor_token")
             cid = _opt_nonempty_str(body, "client_session_id")
             if not tok and not cid:
                 raise ValueError("anchor_token or client_session_id required")
-            to_s = float(body.get("timeout_s", 25.0))
-        except (TypeError, ValueError) as exc:
+            to_s = _strict_float(body, "timeout_s", 25.0)
+            assert to_s is not None
+        except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
         res = app.end_anchor_session(tok, client_session_id=cid, timeout_s=to_s)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
+    def _post_anchor_start(h, body: dict[str, Any]) -> None:
+        if not isinstance(body, dict):
+            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
+            return
+        try:
+            n_shots = _strict_int(body, "n_shots", 5)
+            interval_s = _strict_float(body, "interval_s", 15.0)
+            assert interval_s is not None
+            raw_mode = body.get("mode", app.default_mode or "steady5")
+            if not isinstance(raw_mode, str) or not raw_mode.strip():
+                raise ValueError("mode must be a non-empty string")
+            mode = raw_mode.strip()
+            mref_val = _strict_float(body, "manual_ref_m", None)
+            allow_ne = _strict_bool(body, "allow_nonempty", False)
+            if n_shots < 3 or n_shots > 10:
+                raise ValueError(f"n_shots must be in 3..10 (got {n_shots})")
+            if interval_s < 0.0 or interval_s > 60.0:
+                raise ValueError(f"interval_s must be in 0..60 (got {interval_s})")
+            if mode not in ("steady5", "steady10", "steady15", "fast"):
+                raise ValueError(f"unsupported mode: {mode}")
+            if mref_val is not None and (mref_val <= 0.5 or mref_val > 500.0):
+                raise ValueError(f"manual_ref_m must be in (0.5, 500.0] (got {mref_val})")
+        except (TypeError, ValueError, OverflowError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.start_anchor_job(
+            n_shots=n_shots,
+            mode=mode,
+            interval_s=interval_s,
+            manual_ref_m=mref_val,
+            allow_nonempty=allow_ne,
+        )
+        code = 200 if res.get("ok") else int(res.get("http_status", 409))
+        send_json(h, res, code=code)
+
+    def _post_anchor_cancel(h, _body: dict[str, Any]) -> None:
+        res = app.cancel_anchor_job()
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
     def _post_shutdown(h, _body: dict[str, Any]) -> None:
+        if app.is_anchor_job_running():
+            send_json(h, {"ok": False, "error": "锚定进行中，请先取消锚定后再退出"}, code=409)
+            return
         if not app.cap_lock.acquire(blocking=False):
             send_json(h, {"ok": False, "error": "采集中，禁止退出"}, code=409)
             return
         try:
+            if app.is_anchor_job_running():
+                send_json(h, {"ok": False, "error": "锚定进行中，请先取消锚定后再退出"}, code=409)
+                return
+            with app.lock:
+                g_err = app._check_anchor_guard_locked(None)
+            if g_err is not None:
+                send_json(h, {"ok": False, "error": g_err}, code=409)
+                return
             ok_fl, err_fl = app.flush_disk_writes(timeout=20.0)
             if not ok_fl:
                 send_json(h, {"ok": False, "error": err_fl}, code=500)
@@ -2607,6 +3876,8 @@ def create_http_server(
         "/api/anchor/begin": _post_anchor_begin,
         "/api/anchor/seal": _post_anchor_seal,
         "/api/anchor/end": _post_anchor_end,
+        "/api/anchor/start": _post_anchor_start,
+        "/api/anchor/cancel": _post_anchor_cancel,
         "/api/shutdown": _post_shutdown,
     }
     return create_viewer_server(
@@ -2667,8 +3938,11 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        app.shutdown()
+        ok_sd, err_sd = app.shutdown()
         srv.server_close()
+        if not ok_sd:
+            print(f"B1_9X9_VIEWER_SHUTDOWN_ERROR: {err_sd}", file=sys.stderr, flush=True)
+            sys.exit(1)
 
 
 if __name__ == "__main__":
