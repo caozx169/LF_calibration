@@ -6,6 +6,7 @@ import dataclasses
 import math
 import os
 import pathlib
+import queue
 import sys
 import threading
 import time
@@ -1305,6 +1306,10 @@ class BurstRequest:
     cancel_reason: str = ""
     done_event: threading.Event = dataclasses.field(default_factory=threading.Event)
     on_frame: Callable[[int, np.ndarray, float], None] | None = None
+    stream_queue: queue.Queue[Any] | None = None
+    kept_count: int = 0
+    skipped_count: int = 0
+    stream_state: str = ""
 
 
 class CameraStreamWorker:
@@ -1526,6 +1531,16 @@ class CameraStreamWorker:
                 req.cancelled = True
                 req.cancel_reason = reason
                 self._active_req = None
+                if req.stream_queue is not None:
+                    while True:
+                        try:
+                            req.stream_queue.put_nowait(None)
+                            break
+                        except queue.Full:
+                            try:
+                                req.stream_queue.get_nowait()
+                            except queue.Empty:
+                                break
                 req.done_event.set()
 
     def _ingest_frame(
@@ -1567,8 +1582,42 @@ class CameraStreamWorker:
                     if not req.cancel_reason:
                         req.cancel_reason = "deadline_exceeded"
                     self._active_req = None
+                    if req.stream_queue is not None:
+                        while True:
+                            try:
+                                req.stream_queue.put_nowait(None)
+                                break
+                            except queue.Full:
+                                try:
+                                    req.stream_queue.get_nowait()
+                                except queue.Empty:
+                                    break
                     req.done_event.set()
                     burst_active = False
+                elif req.stream_queue is not None:
+                    if req.min_interval_s <= 0.0 or (now_mono - req.last_accept_mono) >= req.min_interval_s:
+                        req.last_accept_mono = now_mono
+                        accepted_copy = arr.copy() if copy_on_accept else arr
+                        item = (
+                            accepted_copy,
+                            ts,
+                            frame.host_monotonic_ns,
+                            frame.frame_id,
+                            frame.device_ticks,
+                            raw_seq,
+                            float(applied_exp_ms),
+                        )
+                        try:
+                            req.stream_queue.put_nowait(item)
+                        except queue.Full:
+                            try:
+                                req.stream_queue.get_nowait()
+                            except queue.Empty:
+                                pass
+                            try:
+                                req.stream_queue.put_nowait(item)
+                            except queue.Full:
+                                pass
                 elif req.min_interval_s <= 0.0 or (now_mono - req.last_accept_mono) >= req.min_interval_s:
                     req.last_accept_mono = now_mono
                     accepted_copy = arr.copy() if copy_on_accept else arr
@@ -1580,6 +1629,7 @@ class CameraStreamWorker:
                     req.device_ticks.append(frame.device_ticks)
                     req.seqs.append(raw_seq)
                     req.exp_ms_list.append(float(applied_exp_ms))
+                    req.kept_count = len(req.frames)
                     cb = req.on_frame
                     if gap and len(req.frames) > 1:
                         req.frame_gap_detected = True
@@ -1923,6 +1973,210 @@ class CameraStreamWorker:
             "seqs": seqs,
             "exp_ms_per_frame": exp_list,
             "frame_gap_detected": gap,
+            "error": "",
+        }
+
+    def grab_filtered_burst(
+        self,
+        target_n: int,
+        accept_fn: Callable[[np.ndarray, float], tuple[str, str]],
+        timeout: float = 45.0,
+        *,
+        min_interval_s: float = 0.18,
+        cancel_event: threading.Event | None = None,
+    ) -> dict[str, Any]:
+        """Stream live raw frames and evaluate each via accept_fn(frame, ts) -> (action, state).
+
+        action:
+          - 'accept': keep frame toward target_n
+          - 'reset_accept': discard prior kept frames (e.g. cleaner template discovered) and keep this one
+          - 'skip': discard frame without aborting; continue streaming until target_n or timeout/cancel
+        Never blocks the camera acquisition thread; uses a bounded 2-slot newest-only queue.
+        """
+        n_req = max(1, int(target_n))
+        interval = max(0.0, float(min_interval_s))
+        total_timeout = max(2.0, float(timeout))
+        deadline = time.monotonic() + total_timeout
+        sq: queue.Queue[Any] = queue.Queue(maxsize=2)
+
+        with self.cap_req_lock:
+            if self._active_req is not None and not self._active_req.cancelled:
+                return {
+                    "ok": False,
+                    "req_id": -1,
+                    "requested": n_req,
+                    "kept": 0,
+                    "skipped": 0,
+                    "evaluated": 0,
+                    "frames": [],
+                    "ts_list": [],
+                    "exp_ms_per_frame": [],
+                    "cancelled": False,
+                    "error": "Another burst capture is already active",
+                }
+            self._req_counter += 1
+            req = BurstRequest(
+                req_id=self._req_counter,
+                target_n=n_req,
+                deadline_mono=deadline,
+                min_interval_s=interval,
+                stream_queue=sq,
+                stream_state="acquiring",
+            )
+            self._active_req = req
+
+        kept_frames: list[np.ndarray] = []
+        kept_ts: list[float] = []
+        kept_mono: list[int] = []
+        kept_fids: list[int | None] = []
+        kept_ticks: list[int | None] = []
+        kept_seqs: list[int] = []
+        kept_exps: list[float] = []
+        skipped_cnt = 0
+        evaluated_cnt = 0
+        reason_counts: dict[str, int] = {}
+        local_cancel_reason = ""
+
+        try:
+            while len(kept_frames) < n_req:
+                if cancel_event is not None and cancel_event.is_set():
+                    local_cancel_reason = "user_cancelled"
+                    break
+                rem = deadline - time.monotonic()
+                if rem <= 0.0:
+                    local_cancel_reason = "timeout"
+                    break
+                try:
+                    item = sq.get(timeout=min(0.15, rem))
+                except queue.Empty:
+                    with self.cap_req_lock:
+                        if req.cancelled:
+                            local_cancel_reason = req.cancel_reason or "cancelled"
+                            break
+                    continue
+                if item is None:
+                    with self.cap_req_lock:
+                        local_cancel_reason = req.cancel_reason or "cancelled"
+                    break
+
+                fr_arr, ts_w, mono_ns, fid, dtick, rseq, exp_v = item
+                evaluated_cnt += 1
+                try:
+                    action, state_lbl = accept_fn(fr_arr, ts_w)
+                except Exception as exc:
+                    action, state_lbl = "skip", f"eval_err:{exc}"
+
+                # Re-check cancellation and deadline AFTER accept_fn finishes (prevents final-frame race!)
+                if cancel_event is not None and cancel_event.is_set():
+                    local_cancel_reason = "user_cancelled"
+                    break
+                with self.cap_req_lock:
+                    if req.cancelled:
+                        local_cancel_reason = req.cancel_reason or "cancelled"
+                        break
+                if time.monotonic() > deadline:
+                    local_cancel_reason = "timeout"
+                    break
+
+                if action == "reset_accept":
+                    skipped_cnt += len(kept_frames)
+                    kept_frames = [fr_arr]
+                    kept_ts = [ts_w]
+                    kept_mono = [mono_ns]
+                    kept_fids = [fid]
+                    kept_ticks = [dtick]
+                    kept_seqs = [rseq]
+                    kept_exps = [exp_v]
+                    reason_counts["bootstrap_upgraded"] = reason_counts.get("bootstrap_upgraded", 0) + 1
+                elif action == "accept":
+                    kept_frames.append(fr_arr)
+                    kept_ts.append(ts_w)
+                    kept_mono.append(mono_ns)
+                    kept_fids.append(fid)
+                    kept_ticks.append(dtick)
+                    kept_seqs.append(rseq)
+                    kept_exps.append(exp_v)
+                else:
+                    skipped_cnt += 1
+                    key_r = str(state_lbl or "skipped")
+                    reason_counts[key_r] = reason_counts.get(key_r, 0) + 1
+
+                with self.cap_req_lock:
+                    req.kept_count = len(kept_frames)
+                    req.skipped_count = skipped_cnt
+                    req.stream_state = str(state_lbl or ("collecting" if action != "skip" else "waiting_clear"))
+        finally:
+            if not local_cancel_reason:
+                if cancel_event is not None and cancel_event.is_set():
+                    local_cancel_reason = "user_cancelled"
+                elif time.monotonic() > deadline:
+                    local_cancel_reason = "timeout"
+            with self.cap_req_lock:
+                if self._active_req is req:
+                    if local_cancel_reason or len(kept_frames) < n_req:
+                        req.cancelled = True
+                        req.cancel_reason = req.cancel_reason or local_cancel_reason or "timeout"
+                    self._active_req = None
+                req.done_event.set()
+                cancelled_final = bool(req.cancelled) or bool(local_cancel_reason)
+                cancel_reason_final = local_cancel_reason or req.cancel_reason
+
+        if cancelled_final or len(kept_frames) != n_req:
+            if cancel_reason_final in ("user_cancelled", "anchor_cancelled"):
+                err = "已取消采集"
+            elif cancel_reason_final in ("timeout", "deadline_exceeded"):
+                err = f"等待清晰画面超时（已收 {len(kept_frames)}/{n_req} 帧，跳过 {skipped_cnt} 帧）"
+            else:
+                err = f"流式采集未完成 ({len(kept_frames)}/{n_req}): {cancel_reason_final}"
+            return {
+                "ok": False,
+                "req_id": req.req_id,
+                "requested": n_req,
+                "kept": len(kept_frames),
+                "skipped": skipped_cnt,
+                "evaluated": evaluated_cnt,
+                "reason_counts": reason_counts,
+                "frames": kept_frames,
+                "ts_list": kept_ts,
+                "exp_ms_per_frame": kept_exps,
+                "cancelled": cancel_reason_final in ("user_cancelled", "anchor_cancelled"),
+                "cancel_reason": cancel_reason_final,
+                "error": err,
+            }
+        if len(set(kept_exps)) > 1:
+            return {
+                "ok": False,
+                "req_id": req.req_id,
+                "requested": n_req,
+                "kept": len(kept_frames),
+                "skipped": skipped_cnt,
+                "evaluated": evaluated_cnt,
+                "reason_counts": reason_counts,
+                "frames": kept_frames,
+                "ts_list": kept_ts,
+                "exp_ms_per_frame": kept_exps,
+                "cancelled": False,
+                "cancel_reason": "exposure_changed",
+                "error": f"Exposure changed mid-burst: {kept_exps}",
+            }
+        return {
+            "ok": True,
+            "req_id": req.req_id,
+            "requested": n_req,
+            "kept": len(kept_frames),
+            "skipped": skipped_cnt,
+            "evaluated": evaluated_cnt,
+            "reason_counts": reason_counts,
+            "frames": kept_frames,
+            "ts_list": kept_ts,
+            "mono_ns_list": kept_mono,
+            "frame_ids": kept_fids,
+            "device_ticks": kept_ticks,
+            "seqs": kept_seqs,
+            "exp_ms_per_frame": kept_exps,
+            "frame_gap_detected": False,
+            "cancelled": False,
+            "cancel_reason": "",
             "error": "",
         }
 

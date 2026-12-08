@@ -2045,46 +2045,289 @@ class StreamingB1BurstSession:
         )
 
 
+class StreamingCleanFrameGate:
+    """Real-time, strictly LF-only per-frame cleanliness gate for 'collect-until-clean' bursts.
+
+    Evaluates each incoming raw Mono12 frame (~3-6 ms once locked) and returns (action, state):
+      - 'accept'       : unsaturated, circle-locked, template-consistent clean frame
+      - 'reset_accept' : markedly cleaner frame discovered (e.g. passerby cleared after veiled first frame)
+      - 'skip'         : occluded / blurred / saturated / target-not-found frame (paused without aborting)
+    Never reads LiDAR values or hints (strict LF/LiDAR independence).
+    """
+
+    def __init__(
+        self,
+        lat: Lattice9x9,
+        dark_f32: np.ndarray | float,
+        white_net_f32: np.ndarray | None,
+        *,
+        min_cc: float = 0.92,
+        min_bootstrap_ncc: float = 0.62,
+        max_bootstrap_rms: float = 0.85,
+        search_box: tuple[int, int, int, int] | None = None,
+        hint_circle: tuple[float, float, float] | None = None,
+    ) -> None:
+        self.lat = lat
+        self.dark_f32 = dark_f32
+        self.white_net_f32 = white_net_f32
+        self.min_cc = float(min_cc)
+        self.min_bootstrap_ncc = float(min_bootstrap_ncc)
+        self.max_bootstrap_rms = float(max_bootstrap_rms)
+        self.search_box = search_box
+        self.hint_circle = hint_circle
+
+        self._locked = False
+        self._circ: dict[str, Any] | None = None
+        self._box_ml: tuple[int, int, int, int] | None = None
+        self._box_raw: tuple[int, int, int, int] | None = None
+        self._cx_loc_map: np.ndarray | None = None
+        self._cy_loc_map: np.ndarray | None = None
+        self._dark_roi: np.ndarray | float = 0.0
+        self._gain_roi: np.ndarray | None = None
+        self._in_b1_raw: np.ndarray | None = None
+        self._mask_2d: np.ndarray | None = None
+        self._in_b_loc: np.ndarray | None = None
+        self._in_d_loc: np.ndarray | None = None
+        self._ref_vec: np.ndarray | None = None
+        self._ref_c: np.ndarray | None = None
+        self._ref_n: float = 1.0
+        self._ref_span: float = 1.0
+        self._ref_ncc: float = 0.0
+        self._consecutive_skips: int = 0
+
+    @property
+    def locked_circle(self) -> dict[str, Any] | None:
+        return dict(self._circ) if self._circ is not None else None
+
+    def _lock_from_circle(self, raw_u16: np.ndarray, circ: dict[str, Any]) -> tuple[bool, str]:
+        cx, cy, rin = float(circ["cx"]), float(circ["cy"]), float(circ["r_in"])
+        pad = int(math.ceil(1.65 * rin)) + 14
+        y0, y1 = max(0, int(round(cy)) - pad), min(self.lat.nr, int(round(cy)) + pad + 1)
+        x0, x1 = max(0, int(round(cx)) - pad), min(self.lat.nc, int(round(cx)) + pad + 1)
+        if (y1 - y0) < 12 or (x1 - x0) < 12:
+            return False, "waiting_target"
+
+        cx_c = self.lat.cx[y0:y1, x0:x1]
+        cy_c = self.lat.cy[y0:y1, x0:x1]
+        rx0 = max(0, int(math.floor(float(cx_c.min()))) - 8)
+        rx1 = min(raw_u16.shape[1], int(math.ceil(float(cx_c.max()))) + 9)
+        ry0 = max(0, int(math.floor(float(cy_c.min()))) - 8)
+        ry1 = min(raw_u16.shape[0], int(math.ceil(float(cy_c.max()))) + 9)
+
+        cy_raw = float(self.lat.cy[min(self.lat.nr - 1, max(0, int(round(cy)))), min(self.lat.nc - 1, max(0, int(round(cx))))])
+        cx_raw = float(self.lat.cx[min(self.lat.nr - 1, max(0, int(round(cy)))), min(self.lat.nc - 1, max(0, int(round(cx))))])
+        r_eval_raw = 1.38 * rin * 0.5 * (self.lat.pitch_x + self.lat.pitch_y)
+        yy_r, xx_r = np.ogrid[ry0:ry1, rx0:rx1]
+        in_b1_raw = ((xx_r - cx_raw) ** 2 + (yy_r - cy_raw) ** 2) <= (r_eval_raw ** 2)
+
+        raw_sub = raw_u16[ry0:ry1, rx0:rx1]
+        if np.any(in_b1_raw) and int(np.count_nonzero(raw_sub[in_b1_raw] >= 4090)) > 0:
+            return False, "saturated"
+
+        cx_loc_map = (cx_c - float(rx0)).astype(np.float32)
+        cy_loc_map = (cy_c - float(ry0)).astype(np.float32)
+        dark_roi = (
+            self.dark_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+            if isinstance(self.dark_f32, np.ndarray)
+            else float(self.dark_f32)
+        )
+        if self.white_net_f32 is not None:
+            w_sub_roi = self.white_net_f32[ry0:ry1, rx0:rx1].astype(np.float32, copy=False)
+            w_roi = cv2.remap(w_sub_roi, cx_loc_map, cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            w_pos = w_roi[w_roi > 0]
+            w_sc = float(np.percentile(w_pos, 99.5)) if w_pos.size > 0 else 1.0
+            gain_roi: np.ndarray | None = np.maximum(w_roi / max(w_sc, 1.0), 0.15)
+        else:
+            gain_roi = None
+
+        net_roi = raw_sub.astype(np.float32) - dark_roi
+        rm = cv2.remap(net_roi, cx_loc_map, cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        ctr_roi = (rm / gain_roi) if gain_roi is not None else rm
+
+        h, w = y1 - y0, x1 - x0
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
+        rr_loc = np.hypot(xx - (cx - x0), yy - (cy - y0))
+        mask_2d = rr_loc <= 1.38 * rin
+        in_b_loc = (rr_loc >= 0.58 * rin) & (rr_loc <= 0.86 * rin)
+        in_d_loc = (rr_loc >= 1.14 * rin) & (rr_loc <= 1.42 * rin)
+        if int(mask_2d.sum()) < 25:
+            return False, "waiting_target"
+        if int(in_b_loc.sum()) >= 10 and int(in_d_loc.sum()) >= 10:
+            span = float(np.percentile(ctr_roi[in_b_loc], 75) - np.percentile(ctr_roi[in_d_loc], 25))
+        else:
+            span = float(np.percentile(ctr_roi[mask_2d], 92) - np.percentile(ctr_roi[mask_2d], 10))
+        if span <= 1e-3:
+            return False, "waiting_clear"
+
+        rv = ctr_roi[mask_2d].astype(np.float64)
+        rc = rv - float(np.mean(rv))
+        rn = max(float(np.linalg.norm(rc)), 1e-6)
+
+        self._locked = True
+        self._circ = dict(circ)
+        self._box_ml = (y0, y1, x0, x1)
+        self._box_raw = (ry0, ry1, rx0, rx1)
+        self._cx_loc_map = cx_loc_map
+        self._cy_loc_map = cy_loc_map
+        self._dark_roi = dark_roi
+        self._gain_roi = gain_roi
+        self._in_b1_raw = in_b1_raw
+        self._mask_2d = mask_2d
+        self._in_b_loc = in_b_loc
+        self._in_d_loc = in_d_loc
+        self._ref_vec = rv
+        self._ref_c = rc
+        self._ref_n = rn
+        self._ref_span = span
+        self._ref_ncc = float(circ.get("ncc_score", 0.0))
+        self._consecutive_skips = 0
+        return True, "collecting"
+
+    def evaluate(self, frame_u16: np.ndarray, _ts: float = 0.0) -> tuple[str, str]:
+        """Evaluate one incoming raw Mono12 frame -> ('accept' | 'reset_accept' | 'skip', state_label)."""
+        raw_u16 = np.asarray(frame_u16, dtype=np.uint16)
+        if not self._locked:
+            ctr_im = self.lat.decode_center_view_full(raw_u16, self.dark_f32, self.white_net_f32)
+            circ = detect_board1_circle(ctr_im, search_box=self.search_box, hint_circle=self.hint_circle)
+            if (
+                not circ.get("ok")
+                or float(circ.get("ncc_score", 0.0)) < self.min_bootstrap_ncc
+                or float(circ.get("contour_rms_px", 9.9)) > self.max_bootstrap_rms
+            ):
+                return "skip", "waiting_target"
+            ok_lk, st_lk = self._lock_from_circle(raw_u16, circ)
+            return ("accept", st_lk) if ok_lk else ("skip", st_lk)
+
+        ry0, ry1, rx0, rx1 = self._box_raw  # type: ignore[misc]
+        raw_sub = raw_u16[ry0:ry1, rx0:rx1]
+        if self._in_b1_raw is not None and np.any(self._in_b1_raw):
+            if int(np.count_nonzero(raw_sub[self._in_b1_raw] >= 4090)) > 0:
+                self._consecutive_skips += 1
+                return "skip", "saturated"
+
+        net_roi = raw_sub.astype(np.float32) - self._dark_roi
+        rm = cv2.remap(net_roi, self._cx_loc_map, self._cy_loc_map, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        ctr_roi = (rm / self._gain_roi) if self._gain_roi is not None else rm
+
+        mask_2d = self._mask_2d
+        assert mask_2d is not None and self._ref_vec is not None and self._ref_c is not None
+        fv = ctr_roi[mask_2d].astype(np.float64)
+        mae = float(np.mean(np.abs(fv - self._ref_vec)))
+        fc = fv - float(np.mean(fv))
+        fn = float(np.linalg.norm(fc))
+        cc = float(np.dot(fc, self._ref_c) / (fn * self._ref_n)) if fn > 1e-6 else 0.0
+        if self._in_b_loc is not None and self._in_d_loc is not None and int(self._in_b_loc.sum()) >= 10 and int(self._in_d_loc.sum()) >= 10:
+            span = float(np.percentile(ctr_roi[self._in_b_loc], 75) - np.percentile(ctr_roi[self._in_d_loc], 25))
+        else:
+            span = float(np.percentile(fv, 92) - np.percentile(fv, 10))
+
+        # Self-healing bootstrap upgrade: if a noticeably higher-contrast or shifted-clean frame appears
+        # (e.g. first bootstrap frame was slightly veiled by a passing pedestrian or target finished moving),
+        # verify full circle quality and promote to the cleaner reference!
+        upgrade_probe = (span > 1.07 * max(self._ref_span, 1e-3)) or (
+            cc < 0.88 and (self._consecutive_skips >= 2 and self._consecutive_skips % 2 == 0)
+        )
+        if upgrade_probe:
+            ctr_im = self.lat.decode_center_view_full(raw_u16, self.dark_f32, self.white_net_f32)
+            cand = detect_board1_circle(ctr_im, search_box=self.search_box)
+            if (
+                cand.get("ok")
+                and float(cand.get("ncc_score", 0.0)) >= self.min_bootstrap_ncc
+                and float(cand.get("contour_rms_px", 9.9)) <= self.max_bootstrap_rms
+            ):
+                cand_ncc = float(cand.get("ncc_score", 0.0))
+                cand_contrast = float(cand.get("bright_lvl", 0.0)) - float(cand.get("dark_lvl", 0.0))
+                old_contrast = float((self._circ or {}).get("bright_lvl", 0.0)) - float((self._circ or {}).get("dark_lvl", 0.0))
+                if (cand_ncc > self._ref_ncc + 0.025) or (cand_ncc >= self._ref_ncc - 0.015 and cand_contrast > 1.06 * max(old_contrast, 1e-3)):
+                    ok_up, st_up = self._lock_from_circle(raw_u16, cand)
+                    if ok_up:
+                        return "reset_accept", st_up
+
+        mae_thr = max(60.0, 0.08 * max(self._ref_span, 1.0))
+        if cc >= self.min_cc and mae <= mae_thr and span >= 0.86 * self._ref_span:
+            self._consecutive_skips = 0
+            return "accept", "collecting"
+
+        self._consecutive_skips += 1
+        return "skip", "waiting_clear"
+
+
 # =============================================================================
 # 4. Pure-APD2 3D Board 1 LiDAR Ground-Truth & Foreground Occlusion Check
 # =============================================================================
-def _extract_b1_lidar_apd2_single(
+def extract_b1_lidar_apd2(
     pts: dict[str, np.ndarray],
     z_min: float = 10.0,
     z_max: float = 122.0,
     board_w: float = 0.80,
     ax_lim: tuple[float, float] = (-0.060, 0.075),
-    y_lim: tuple[float, float] = (-0.55, 1.25),
+    y_lim: tuple[float, float] = (-0.55, 2.40),
     max_plane_rms_mm: float = 22.0,
+    pitch_deg: float = 0.0,
 ) -> dict[str, Any]:
-    """Pure APD2 3D front-facing vertical plane extractor for Board 1 (works 12-120 m, matte or retro).
+    """Pure APD2 3D front-facing vertical plane extractor for Board 1 (12-120 m, matte or retro).
 
-    Uses horizontal angular corridor-tunnel bounds (x/z) + physical board height band y in [-0.55, 1.25] m
-    (strictly above glossy floor specular reflections at y > 1.4 m and below doorway transoms at y < -0.65 m).
-    Rejects narrow doorway pillars (requiring a solid 3x3 0.75 m patch and coplanar extent >= 0.72 x 0.70 m)
-    and rejects continuous floor-to-ceiling walls/closed doors/backwalls via the empty-air headroom check
-    directly above Board 1's top edge (y in [-0.68, -0.40] m). Works even when B1 stands inside a doorway.
+    Verified vertical window y_lim=(-0.55, 2.40) m (at pitch_deg=0, tolerates board centers in
+    roughly [-0.15, +2.0] m — covering ~-0.5 to +1.0 deg cart pitch at 100 m and +-1.5 deg within ~20 m;
+    pass measured pitch_deg to compensate larger rig tilt). Includes five physical guards:
+      1. Uncapped 1D z-histogram peak scan across ALL depth peaks so near-field floor bins never
+         crowd out distant 100-117 m boards, and competing board-sized planes at different depths
+         are explicitly flagged as ambiguous rather than silently picking the nearest plane.
+      2. Top-to-bottom 3x3 solid-patch evaluation (smallest y first within each depth slice) plus an
+         upper-coplanar mirror check that flags glossy floor specular reflections beneath a sparse board.
+      3. Upward-only coplanar column scan (unclipped above y_lim[0]) to locate the true top edge y_top_true
+         and verify empty-air headroom directly above it.
+      4. Connected coplanar horizontal width cap (<= 1.72 m) across +-2.2 m at board height, rejecting wide
+         front-facing doorway walls and the ~2.3 m corridor backwall even when FOV-clipped at the top.
+      5. Multi-frame support reporting: frame_spread_mm is None (not 0.0) when fewer than 2 frames have
+         sufficient in-board points, preventing 1-frame bursts from passing clean stability checks.
     """
     x = np.asarray(pts["x_mm"], dtype=np.float64) * 1e-3
-    y = np.asarray(pts["y_mm"], dtype=np.float64) * 1e-3
+    y_raw = np.asarray(pts["y_mm"], dtype=np.float64) * 1e-3
     z = np.asarray(pts["z_mm"], dtype=np.float64) * 1e-3
     apd = np.asarray(pts["apd_id"], dtype=np.int32)
     fidx = np.asarray(pts["frame_idx"], dtype=np.int32) if "frame_idx" in pts else np.zeros_like(apd)
 
+    pitch_tan = math.tan(math.radians(float(pitch_deg))) if abs(float(pitch_deg)) > 1e-6 else 0.0
+    y = y_raw - z * pitch_tan if pitch_tan != 0.0 else y_raw
+
     valid = np.isfinite(x) & np.isfinite(y) & np.isfinite(z) & (z >= z_min) & (z <= z_max)
+    fts = pts.get("frame_timestamps")
+    n_total_frames = max(
+        int(len(fts)) if fts is not None else 0,
+        len(set(int(v) for v in fidx[valid])) if int(valid.sum()) > 0 else 0,
+    )
     m_apd2 = valid & (apd == 2)
     if int(m_apd2.sum()) < 30:
-        return {"ok": False, "reason": "too_few_apd2_pts", "occluded": False}
+        return {
+            "ok": False,
+            "reason": "too_few_apd2_pts",
+            "occluded": False,
+            "ambiguous": False,
+            "ambiguous_reason": "",
+            "n_candidates": 0,
+            "n_valid_frames": 0,
+            "n_total_frames": n_total_frames,
+        }
 
     xb, yb, zb = x[m_apd2], y[m_apd2], z[m_apd2]
     ax_b = xb / zb
     m_tun = (ax_b >= ax_lim[0]) & (ax_b <= ax_lim[1]) & (yb >= y_lim[0]) & (yb <= y_lim[1])
     if int(m_tun.sum()) < 25:
-        return {"ok": False, "reason": "empty_tunnel", "occluded": False}
+        return {
+            "ok": False,
+            "reason": "empty_tunnel",
+            "occluded": False,
+            "ambiguous": False,
+            "ambiguous_reason": "",
+            "n_candidates": 0,
+            "n_valid_frames": 0,
+            "n_total_frames": n_total_frames,
+        }
 
     xh, yh, zh = xb[m_tun], yb[m_tun], zb[m_tun]
 
-    # Find distinct depth peaks directly from 1D z-histogram of physical-zone APD2 points (12-120 m)
+    # Collect ALL distinct depth peaks (uncapped) so near-field floor bins never crowd out 100-117 m boards
     z_lo_h = max(z_min, float(zh.min()) - 0.4)
     z_hi_h = min(z_max, float(zh.max()) + 0.4)
     bins = np.arange(z_lo_h, z_hi_h + 0.35, 0.35)
@@ -2095,19 +2338,20 @@ def _extract_b1_lidar_apd2_single(
         order = np.argsort(-hist)
         z_peaks = []
         for bi in order:
-            if hist[bi] < 16:
+            if hist[bi] < 14:
                 break
             zp = float(0.5 * (edges[bi] + edges[bi + 1]))
-            if all(abs(zp - prev) >= 0.70 for prev in z_peaks):
+            if all(abs(zp - prev) >= 0.65 for prev in z_peaks):
                 z_peaks.append(zp)
-            if len(z_peaks) >= 18:
-                break
-        z_peaks.sort()  # inspect closest-to-farthest, skipping corridor doorways & pillars
+        z_peaks.sort()
 
     last_reject = "no_valid_board_plane"
+    clean_cands: list[dict[str, Any]] = []
+    mirror_cands: list[dict[str, Any]] = []
+
     for z_pk in z_peaks:
         m_ts = np.abs(zh - z_pk) <= 0.25
-        if int(m_ts.sum()) < 16:
+        if int(m_ts.sum()) < 14:
             continue
         xs_s, ys_s, zs_s = xh[m_ts], yh[m_ts], zh[m_ts]
 
@@ -2126,14 +2370,21 @@ def _extract_b1_lidar_apd2_single(
         sum3 = cv2.filter2D(cnt_g.astype(np.float32), -1, ker, borderType=cv2.BORDER_CONSTANT)
 
         far_relax = z_pk > 88.0
-        cand_flat = np.argsort(-sum3.ravel())
+        min_sum3 = 14 if far_relax else 20
+        # Inspect qualifying 3x3 patches top-to-bottom (smallest ry_b first, tie-break by density)
+        # so the real board is always evaluated BEFORE its glossy floor mirror reflection below it.
+        qual: list[tuple[int, float, int]] = []
+        for ry_b in range(1, ny_g - 1):
+            for rx_b in range(1, nx_g - 1):
+                s3 = float(sum3[ry_b, rx_b])
+                if s3 >= min_sum3:
+                    qual.append((ry_b, -s3, rx_b))
+        qual.sort()
+
         tested: list[tuple[float, float]] = []
-        for fi_c in cand_flat[:40]:
-            ry_b, rx_b = divmod(int(fi_c), nx_g)
-            if sum3[ry_b, rx_b] < (14 if far_relax else 20):
-                break
-            if ry_b < 1 or ry_b >= ny_g - 1 or rx_b < 1 or rx_b >= nx_g - 1:
-                continue
+        slice_clean: dict[str, Any] | None = None
+        slice_mirror: dict[str, Any] | None = None
+        for ry_b, _neg_s3, rx_b in qual[:60]:
             patch = cnt_g[ry_b - 1 : ry_b + 2, rx_b - 1 : rx_b + 2]
             p_max = int(patch.max())
             if p_max < (2 if far_relax else 3):
@@ -2155,7 +2406,7 @@ def _extract_b1_lidar_apd2_single(
 
             cx_c = x0_g + (rx_b + 0.5) * cell
             cy_c = y0_g + (ry_b + 0.5) * cell
-            if any(abs(cx_c - tx) < 0.60 and abs(cy_c - ty) < 0.60 for tx, ty in tested):
+            if any(abs(cx_c - tx) < 0.55 and abs(cy_c - ty) < 0.55 for tx, ty in tested):
                 continue
             tested.append((cx_c, cy_c))
 
@@ -2178,6 +2429,7 @@ def _extract_b1_lidar_apd2_single(
             hw = 0.38 * board_w
             m_board = m_apd2 & (np.abs(z - z_seed) <= 0.12) & (np.abs(x - x0) <= hw) & (np.abs(y - y0) <= hw)
             px, py, pz = x[m_board], y[m_board], z[m_board]
+            py_raw = y_raw[m_board]
             pf = fidx[m_board]
 
             if pz.size < (12 if far_relax else 18):
@@ -2185,6 +2437,7 @@ def _extract_b1_lidar_apd2_single(
                 continue
 
             xm, ym = float(np.mean(px)), float(np.mean(py))
+            ym_raw = float(np.mean(py_raw))
             des = np.column_stack([np.ones_like(px), px - xm, py - ym])
             coef = np.linalg.lstsq(des, pz, rcond=None)[0]
             # Must be front-facing vertical board (not side wall or floor): |dz/dx| <= 0.35, |dz/dy| <= 0.35
@@ -2207,13 +2460,14 @@ def _extract_b1_lidar_apd2_single(
                 continue
 
             # Verify coplanar board extent within physical height band is >= 0.72 m wide and >= 0.70 m tall
+            z_pred_all = z_plane + coef[1] * (x - xm) + coef[2] * (y - ym)
             m_ext = (
                 m_apd2
                 & (np.abs(x - xm) <= 0.68)
                 & (np.abs(y - ym) <= 0.68)
                 & (y >= y_lim[0])
                 & (y <= y_lim[1])
-                & (np.abs(z - (z_plane + coef[1] * (x - xm) + coef[2] * (y - ym))) <= 0.045)
+                & (np.abs(z - z_pred_all) <= 0.045)
             )
             if int(m_ext.sum()) < (14 if far_relax else 20):
                 continue
@@ -2223,22 +2477,80 @@ def _extract_b1_lidar_apd2_single(
                 last_reject = f"small_ext(z={z_plane:.2f}m,w={x_ext:.2f},h={y_ext:.2f})"
                 continue
 
-            # Free-standing top-edge check: empty air directly above Board 1 vs solid wall / closed door / backwall
-            m_col = m_apd2 & (np.abs(x - xm) <= 0.25) & (np.abs(z - z_plane) <= 0.12)
-            m_head = m_col & (y >= -0.68) & (y <= -0.40)
-            m_core_strip = m_col & (y >= ym - 0.14) & (y <= ym + 0.14)
+            # Upward-only column walk (unclipped above y_lim[0]) to find true top edge y_top_true and verify empty air above
+            m_col = m_apd2 & (np.abs(x - xm) <= 0.30) & (np.abs(z - z_pred_all) <= 0.10)
+            y_col = y[m_col]
+            if y_col.size < 8:
+                continue
+            step_y = 0.16
+            y_bot_scan = ym + 0.16
+            y_top_scan = min(-1.10, float(y_col.min()) - step_y)
+            y_edges = np.arange(y_top_scan, y_bot_scan + step_y, step_y)
+            ch, ce = np.histogram(y_col, bins=y_edges)
+            c_idx = int(np.clip(np.searchsorted(ce, ym, side="right") - 1, 0, len(ch) - 1))
+            pk_band = ch[max(0, c_idx - 2) : min(len(ch), c_idx + 2)]
+            pk_c = int(pk_band.max()) if pk_band.size else 1
+            top_idx = c_idx
+            while top_idx > 0 and ch[top_idx - 1] >= max(2, int(0.14 * pk_c)):
+                top_idx -= 1
+            y_top_true = float(ce[top_idx])
+            m_head = m_col & (y >= y_top_true - 0.45) & (y <= y_top_true - 0.12)
+            m_core_strip = m_col & (y >= ym - 0.16) & (y <= ym + 0.16)
             head_ratio = float(m_head.sum()) / max(float(m_core_strip.sum()), 1.0)
-            if head_ratio > 0.28:
-                last_reject = f"wall_or_door(z={z_plane:.2f}m,x={xm:+.2f},head={head_ratio:.2f})"
+            if head_ratio > 0.28 or y_top_true < -0.58:
+                last_reject = f"wall_or_door(z={z_plane:.2f}m,x={xm:+.2f},ytop={y_top_true:+.2f},head={head_ratio:.2f})"
                 continue
 
-            # Per-frame consistency
+            # Connected coplanar horizontal width check (rejects 2.2-2.5 m doorway walls and 117 m corridor backwall)
+            m_lat = (
+                m_apd2
+                & (np.abs(x - xm) <= 2.20)
+                & (y >= y_top_true + 0.08)
+                & (y <= min(y_top_true + 1.05, y_lim[1]))
+                & (np.abs(z - z_pred_all) <= 0.075)
+            )
+            x_lat = x[m_lat]
+            if x_lat.size >= 12:
+                xe = np.arange(xm - 2.20, xm + 2.21, 0.20)
+                xh_l, _ = np.histogram(x_lat, bins=xe)
+                ci_x = int(np.clip(np.searchsorted(xe, xm, side="right") - 1, 0, len(xh_l) - 1))
+                pk_x = int(xh_l[max(0, ci_x - 2) : min(len(xh_l), ci_x + 3)].max())
+                thr_x = max(1, int(0.10 * pk_x))
+                li = ci_x
+                while li > 0 and xh_l[li - 1] >= thr_x:
+                    li -= 1
+                ri = ci_x
+                while ri + 1 < len(xh_l) and xh_l[ri + 1] >= thr_x:
+                    ri += 1
+                m_conn = (x_lat >= xe[li]) & (x_lat <= xe[ri + 1])
+                x_wall_w = float(np.percentile(x_lat[m_conn], 98) - np.percentile(x_lat[m_conn], 2)) if int(m_conn.sum()) >= 10 else x_ext
+            else:
+                x_wall_w = x_ext
+            if x_wall_w > 1.72:
+                last_reject = f"wide_wall(z={z_plane:.2f}m,w={x_wall_w:.2f}m)"
+                continue
+
+            # Upper-coplanar mirror-reflection check: a glossy floor specular reflection sits below a real
+            # (possibly sparse) board at the same depth with a clear gap between them (>0.45 m above y_top_true).
+            m_upper_same_z = (
+                m_apd2
+                & (np.abs(x - xm) <= 0.65)
+                & (y >= y_top_true - 2.10)
+                & (y <= y_top_true - 0.45)
+                & (np.abs(z - z_pred_all) <= 0.18)
+            )
+            upper_same_z_pts = int(m_upper_same_z.sum())
+            mirror_suspected = upper_same_z_pts >= 6
+
+            # Per-frame consistency (never fabricate spread=0.0 from a single frame!)
             per_frame = []
             for fi in sorted(set(int(v) for v in pf[inl])):
                 mf = pf[inl] == fi
                 if int(mf.sum()) >= 5:
                     per_frame.append(round(float(np.median(pz[inl][mf])), 4))
-            frame_spread_mm = round((max(per_frame) - min(per_frame)) * 1000.0, 1) if len(per_frame) >= 2 else 0.0
+            frame_spread_mm: float | None = (
+                round((max(per_frame) - min(per_frame)) * 1000.0, 1) if len(per_frame) >= 2 else None
+            )
 
             # Foreground passerby occlusion check strictly inside narrow line-of-sight cone toward board center
             z_frac = z / max(z_plane, 1.0)
@@ -2250,66 +2562,77 @@ def _extract_b1_lidar_apd2_single(
                 & (np.abs(y - ym * z_frac) <= 0.30)
             )
             fg_pts = int(m_fg.sum())
-            occluded = (fg_pts >= 150) or (frame_spread_mm > 50.0)
+            occluded = (fg_pts >= 150) or (frame_spread_mm is not None and frame_spread_mm > 50.0)
 
-            return {
+            cand = {
                 "ok": True,
                 "reason": "",
                 "z_apd2_m": round(z_plane, 4),
                 "plane_rms_mm": round(plane_rms_mm, 2),
                 "n_pts_apd2": int(inl.sum()),
-                "board_xy_m": [round(xm, 3), round(ym, 3)],
+                "board_xy_m": [round(xm, 3), round(ym_raw, 3)],
                 "ext_wh_m": [round(x_ext, 2), round(y_ext, 2)],
+                "wall_w_m": round(x_wall_w, 2),
+                "y_top_m": round(y_top_true, 3),
                 "head_ratio": round(head_ratio, 3),
                 "per_frame_z_m": per_frame,
+                "n_valid_frames": len(per_frame),
+                "n_total_frames": n_total_frames,
                 "frame_spread_mm": frame_spread_mm,
                 "fg_pts": fg_pts,
                 "occluded": bool(occluded),
+                "upper_same_z_pts": upper_same_z_pts,
+                "mirror_suspected": bool(mirror_suspected),
             }
+            if not mirror_suspected:
+                slice_clean = cand
+                break
+            elif slice_mirror is None:
+                slice_mirror = cand
 
-    return {"ok": False, "reason": last_reject, "occluded": False}
+        if slice_clean is not None:
+            if all(abs(slice_clean["z_apd2_m"] - c["z_apd2_m"]) >= 0.65 for c in clean_cands):
+                clean_cands.append(slice_clean)
+        elif slice_mirror is not None:
+            if all(abs(slice_mirror["z_apd2_m"] - c["z_apd2_m"]) >= 0.65 for c in mirror_cands):
+                mirror_cands.append(slice_mirror)
 
+    if len(clean_cands) == 1:
+        out = dict(clean_cands[0])
+        out["ambiguous"] = False
+        out["ambiguous_reason"] = ""
+        out["n_candidates"] = 1
+        out["candidate_z_m"] = [out["z_apd2_m"]]
+        return out
 
-def extract_b1_lidar_apd2(
-    pts: dict[str, np.ndarray],
-    z_min: float = 10.0,
-    z_max: float = 122.0,
-    board_w: float = 0.80,
-    ax_lim: tuple[float, float] = (-0.060, 0.075),
-    y_lim: tuple[float, float] = (-0.55, 1.25),
-    max_plane_rms_mm: float = 22.0,
-) -> dict[str, Any]:
-    """Pure APD2 3D front-facing vertical plane extractor for Board 1 (works 12-120 m, matte or retro).
+    if len(clean_cands) >= 2:
+        out = dict(clean_cands[0])
+        cz = [c["z_apd2_m"] for c in clean_cands]
+        out["ambiguous"] = True
+        out["ambiguous_reason"] = f"multiple_board_candidates({','.join(f'{v:.2f}m' for v in cz)})"
+        out["n_candidates"] = len(clean_cands)
+        out["candidate_z_m"] = cz
+        return out
 
-    Runs the primary height band y in [-0.55, 1.25] m first (strictly above far-field floor specular
-    reflections). If no valid board is found or only the corridor backwall (z > 115.5 m) matched,
-    retries once with y in [-0.55, 1.45] m (capped at z <= 115.5 m) to catch low-mounted boards
-    whose bottom edge sits between y = 1.25 and 1.43 m.
-    """
-    res = _extract_b1_lidar_apd2_single(
-        pts,
-        z_min=z_min,
-        z_max=z_max,
-        board_w=board_w,
-        ax_lim=ax_lim,
-        y_lim=y_lim,
-        max_plane_rms_mm=max_plane_rms_mm,
-    )
-    if y_lim == (-0.55, 1.25) and (not res.get("ok") or float(res.get("z_apd2_m") or 0.0) > 115.5):
-        z_fb_max = min(float(z_max), 115.5)
-        if z_fb_max > float(z_min):
-            res_fb = _extract_b1_lidar_apd2_single(
-                pts,
-                z_min=z_min,
-                z_max=z_fb_max,
-                board_w=board_w,
-                ax_lim=ax_lim,
-                y_lim=(-0.55, 1.45),
-                max_plane_rms_mm=max_plane_rms_mm,
-            )
-            if res_fb.get("ok"):
-                return res_fb
-    return res
+    if mirror_cands:
+        out = dict(mirror_cands[0])
+        cz = [c["z_apd2_m"] for c in mirror_cands]
+        out["ambiguous"] = True
+        out["ambiguous_reason"] = "possible_mirror_reflection"
+        out["n_candidates"] = len(mirror_cands)
+        out["candidate_z_m"] = cz
+        return out
+
+    return {
+        "ok": False,
+        "reason": last_reject,
+        "occluded": False,
+        "ambiguous": False,
+        "ambiguous_reason": "",
+        "n_candidates": 0,
+        "n_valid_frames": 0,
+        "n_total_frames": n_total_frames,
+    }
 
 
 # =============================================================================

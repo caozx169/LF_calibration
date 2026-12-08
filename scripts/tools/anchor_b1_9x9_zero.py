@@ -292,6 +292,7 @@ def compute_anchored_calib(
     max_z_spread_m: float = 0.15,
     max_std_mpx: float = 1.5,
     max_ptp_mpx: float = 3.0,
+    max_se_mpx: float | None = None,
     max_jump_mpx: float = 20.0,
     max_temp_span_c: float = 0.5,
     mad_floor_mpx: float = 2.0,
@@ -304,6 +305,20 @@ def compute_anchored_calib(
     live_assets: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Validate anchor shots, reject disturbed outliers, and produce a zero-point-anchored calib dict."""
+    if not isinstance(base_calib, dict):
+        return {"ok": False, "reason": "invalid_base_calib", "calib": None, "report": {"fail_reason": "invalid_base_calib"}}
+    if isinstance(base_calib.get("zero_anchor"), dict):
+        reason = "base_calib_already_anchored"
+        return {
+            "ok": False,
+            "reason": reason,
+            "calib": None,
+            "report": {
+                "estimator": str(base_calib.get("estimator") or "").strip(),
+                "n_shots_total": len(shots),
+                "fail_reason": reason,
+            },
+        }
     est_name = str(base_calib.get("estimator") or "").strip()
     is_blend = bool(est_name in ("blend_esf_jf49", "blend_fftbp_jf49") or base_calib.get("blend_components"))
     req_ests = _required_component_estimators(base_calib)
@@ -311,14 +326,20 @@ def compute_anchored_calib(
 
     if int(min_valid_shots) < 2:
         raise ValueError(f"min_valid_shots must be >= 2 for dispersion gating, got {min_valid_shots}")
+    if max_se_mpx is not None:
+        mse_v = float(max_se_mpx)
+        if not math.isfinite(mse_v) or mse_v <= 0.0:
+            raise ValueError(f"max_se_mpx must be positive finite when set, got {max_se_mpx}")
     if manual_ref_m is not None:
         mval = float(manual_ref_m)
         if not math.isfinite(mval) or mval <= 0.5 or mval > 500.0:
             return {"ok": False, "reason": f"invalid_manual_ref_m({manual_ref_m})", "calib": None, "report": {}}
 
-    # Reject duplicate station IDs upfront so repeated records cannot inflate valid shot counts
+    # Reject duplicate station IDs and duplicate capture_uuids upfront so repeated records cannot inflate valid counts
     seen_ids: set[str] = set()
     dup_ids: list[str] = []
+    seen_uuids: set[str] = set()
+    dup_uuids: list[str] = []
     norm_sids: list[str] = []
     for idx, rec in enumerate(shots):
         raw_id = rec.get("id")
@@ -327,6 +348,12 @@ def compute_anchored_calib(
             dup_ids.append(sid)
         seen_ids.add(sid)
         norm_sids.append(sid)
+        raw_u = rec.get("capture_uuid")
+        u_str = str(raw_u).strip() if raw_u is not None and str(raw_u).strip() else ""
+        if u_str:
+            if u_str in seen_uuids:
+                dup_uuids.append(u_str)
+            seen_uuids.add(u_str)
     if dup_ids:
         uniq_dups = sorted(set(dup_ids))
         reason = f"duplicate_station_ids({','.join(uniq_dups)})"
@@ -339,6 +366,21 @@ def compute_anchored_calib(
                 "required_estimators": req_ests,
                 "n_shots_total": len(shots),
                 "duplicate_ids": uniq_dups,
+                "fail_reason": reason,
+            },
+        }
+    if dup_uuids:
+        uniq_udups = sorted(set(dup_uuids))
+        reason = f"duplicate_capture_uuids({','.join(uniq_udups)})"
+        return {
+            "ok": False,
+            "reason": reason,
+            "calib": None,
+            "report": {
+                "estimator": est_name,
+                "required_estimators": req_ests,
+                "n_shots_total": len(shots),
+                "duplicate_capture_uuids": uniq_udups,
                 "fail_reason": reason,
             },
         }
@@ -637,24 +679,37 @@ def compute_anchored_calib(
     # Per-estimator dispersion (disturbance / pedestrian wake gate) & max jump gate
     est_stats: dict[str, dict[str, Any]] = {}
     gate_failures: list[str] = []
+    use_se_gate = max_se_mpx is not None
     for e in req_ests:
         arr = np.array([float(c["deltas_mpx"][e]) for c in inliers], dtype=np.float64)
         mean_mpx = float(np.mean(arr))
         std_mpx = float(np.std(arr, ddof=1)) if len(arr) >= 2 else 0.0
+        se_mpx = float(std_mpx / math.sqrt(len(arr))) if len(arr) >= 2 else 0.0
         ptp_mpx = float(arr.max() - arr.min())
         est_stats[e] = {
             "delta_d_mpx": round(mean_mpx, 4),
             "std_mpx": round(std_mpx, 4),
+            "se_mpx": round(se_mpx, 4),
             "ptp_mpx": round(ptp_mpx, 4),
             "per_shot_mpx": [round(float(v), 4) for v in arr],
         }
-        if std_mpx > float(max_std_mpx):
-            gate_failures.append(f"{e}:std={std_mpx:.2f}mpx>{float(max_std_mpx):.2f}")
-        if ptp_mpx > float(max_ptp_mpx):
-            gate_failures.append(f"{e}:ptp={ptp_mpx:.2f}mpx>{float(max_ptp_mpx):.2f}")
+        if use_se_gate:
+            if se_mpx > float(max_se_mpx):  # type: ignore[arg-type]
+                gate_failures.append(f"{e}:se={se_mpx:.2f}mpx>{float(max_se_mpx):.2f}")
+            if std_mpx > float(max_std_mpx):
+                gate_failures.append(f"{e}:std={std_mpx:.2f}mpx>{float(max_std_mpx):.2f}")
+            if max_ptp_mpx is not None and ptp_mpx > float(max_ptp_mpx):
+                gate_failures.append(f"{e}:ptp={ptp_mpx:.2f}mpx>{float(max_ptp_mpx):.2f}")
+        else:
+            if std_mpx > float(max_std_mpx):
+                gate_failures.append(f"{e}:std={std_mpx:.2f}mpx>{float(max_std_mpx):.2f}")
+            if ptp_mpx > float(max_ptp_mpx):
+                gate_failures.append(f"{e}:ptp={ptp_mpx:.2f}mpx>{float(max_ptp_mpx):.2f}")
         if abs(mean_mpx) > float(max_jump_mpx):
             gate_failures.append(f"{e}:jump={mean_mpx:+.2f}mpx>|{float(max_jump_mpx):.1f}|")
 
+    report["gates"]["convergence_mode"] = "se" if use_se_gate else "std_ptp"
+    report["gates"]["max_se_mpx"] = round(float(max_se_mpx), 4) if use_se_gate else None
     report["gates"]["per_estimator"] = est_stats
     if gate_failures:
         reason = "anchor_gate_failed:" + ";".join(gate_failures)
@@ -687,13 +742,15 @@ def compute_anchored_calib(
             if len(vals_other) == len(inliers):
                 arr_o = np.asarray(vals_other, dtype=np.float64) * 1000.0
                 std_o = float(np.std(arr_o, ddof=1)) if len(arr_o) >= 2 else 0.0
+                se_o = float(std_o / math.sqrt(len(arr_o))) if len(arr_o) >= 2 else 0.0
                 ptp_o = float(arr_o.max() - arr_o.min())
                 mean_o = float(np.mean(arr_o))
-                if (
-                    std_o <= float(max_std_mpx)
-                    and ptp_o <= float(max_ptp_mpx)
-                    and abs(mean_o) <= float(max_jump_mpx)
-                ):
+                disp_ok = (
+                    (se_o <= float(max_se_mpx) and std_o <= float(max_std_mpx) and (max_ptp_mpx is None or ptp_o <= float(max_ptp_mpx)))
+                    if use_se_gate
+                    else (std_o <= float(max_std_mpx) and ptp_o <= float(max_ptp_mpx))
+                )
+                if disp_ok and abs(mean_o) <= float(max_jump_mpx):
                     cand_sub = _apply_disparity_shift_to_model(sub_m, float(np.mean(vals_other)))
                     ok_mono_o, _ = _verify_quad_invz_monotonic(cand_sub, z_anchor_mean)
                     if ok_mono_o:
@@ -885,6 +942,8 @@ def compute_anchored_calib(
         "n_shots_kept": len(inliers),
         "kept_ids": report["kept_ids"],
         "mad_dropped_ids": mad_dropped,
+        "convergence_mode": report["gates"]["convergence_mode"],
+        "max_se_mpx": report["gates"]["max_se_mpx"],
         "per_estimator": est_stats,
         "self_verify_mean_err_m": round(mean_ver_err, 5),
         "self_verify_max_abs_err_m": round(max_abs_ver_err, 4),
@@ -1252,6 +1311,7 @@ def run_live_anchor(
     max_z_spread_m: float = 0.15,
     max_std_mpx: float = 1.5,
     max_ptp_mpx: float = 3.0,
+    max_se_mpx: float | None = None,
     max_jump_mpx: float = 20.0,
     max_temp_span_c: float = 0.5,
     cleanup_timeout_s: float = 25.0,

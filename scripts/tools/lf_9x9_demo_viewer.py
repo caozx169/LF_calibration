@@ -33,7 +33,7 @@ from urllib.parse import urlparse
 # On Windows, PyTorch's c10.dll must be loaded on the main thread BEFORE OpenCV,
 # Daheng GalaxySDK (GxIAPI.dll), and Neuvition LiDAR DLLs consume static TLS slots
 # (otherwise lazy `import torch` inside a worker thread fails with WinError 1114).
-if "--mock" not in sys.argv and "--no-depth-gpu" not in sys.argv:
+if __name__ == "__main__" and "--mock" not in sys.argv and "--no-depth-gpu" not in sys.argv:
     try:
         os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
         import torch as _preload_torch  # noqa: F401
@@ -780,6 +780,8 @@ class LiveLidarProbe:
                         "z_m": float(res["z_apd2_m"]) if res.get("ok") and res.get("z_apd2_m") is not None else None,
                         "n_pts": int(res.get("n_pts_apd2") or 0),
                         "occluded": bool(res.get("occluded")),
+                        "ambiguous": bool(res.get("ambiguous")),
+                        "ambiguous_reason": str(res.get("ambiguous_reason") or ""),
                         "frames": len(ring),
                         "reason": str(res.get("reason") or ""),
                         "updated_unix": time.time(),
@@ -822,7 +824,7 @@ class UnifiedDemoApp:
         spec_path: pathlib.Path | None = None,
         tmpl_path: pathlib.Path | None = None,
         model_dir: pathlib.Path | None = None,
-        ranging_mode: str = "steady15",
+        ranging_mode: str = "smart_steady",
         usaf_mode: str = "fast",
         depth_mode: str = "live",
         depth_fps: float = 2.5,
@@ -1277,8 +1279,10 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 <div id="paneRanging">
   <section class="bar">
     <button id="btnShotR" class="primary-r" type="button" disabled>拍照测距</button>
+    <button id="btnCancelR" class="danger hidden" type="button">取消</button>
     <select id="modeSelR">
-      <option value="steady15" selected>15s 稳态</option>
+      <option value="smart_steady" selected>智能稳态</option>
+      <option value="steady15">15s 稳态</option>
       <option value="steady10">10s 稳态</option>
       <option value="steady5">5s 稳态</option>
       <option value="fast">0.5s 快拍</option>
@@ -1664,9 +1668,23 @@ function render(){
   let ptxt='就绪', pcls='pill ok';
   const curCapTot=(activeTab==='ranging'?rSt.cap_tot:pSt.cap_tot)||0;
   const curCapCur=(activeTab==='ranging'?rSt.cap_cur:pSt.cap_cur)||0;
+  const curCapSkip=(activeTab==='ranging'?rSt.cap_skipped:0)||0;
+  const curCapState=(activeTab==='ranging'?(rSt.cap_state||''):'');
   if(ended){ptxt='已退出';pcls='pill';}
-  else if(ancRun){ptxt=aj.shot_tot?`锚定 ${aj.shot_cur||1}/${aj.shot_tot}`:'锚定中';pcls='pill busy';}
-  else if(busy){ptxt=curCapTot>3?`采集中 ${curCapCur}/${curCapTot}`:'采集中';pcls='pill busy';}
+  else if(ancRun){
+    const ancCur=aj.adaptive?(aj.n_valid||aj.shot_cur||0):(aj.shot_cur||1);
+    ptxt=aj.shot_tot?`锚定 ${ancCur}/${aj.shot_tot}`:'锚定中';
+    pcls='pill busy';
+  }
+  else if(busy){
+    if(curCapTot>3){
+      const skipSfx=curCapSkip>0?` · 跳过${curCapSkip}`:'';
+      if(curCapState==='waiting_clear'){ptxt=`等待清场 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill warn';}
+      else if(curCapState==='saturated'){ptxt=`过曝跳过 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill warn';}
+      else if(curCapState==='waiting_target'){ptxt=`寻靶中 ${curCapCur}/${curCapTot}`;pcls='pill busy';}
+      else{ptxt=`采集中 ${curCapCur}/${curCapTot}${skipSfx}`;pcls='pill busy';}
+    }else{ptxt='采集中';pcls='pill busy';}
+  }
   else if(!cam.fresh){ptxt='连接中';pcls='pill warn';}
   else if(activeTab==='ranging' && curR && curR.status_tag && curR.status_tag!=='正常'){ptxt=curR.status_tag;pcls='pill warn';}
   else if(activeTab==='perception' && curP && (curP.status_tag==='过曝'||curP.status_tag==='未检出')){ptxt=curP.status_tag;pcls='pill warn';}
@@ -1693,14 +1711,23 @@ function render(){
   const ll=st?.lidar?.live_target||null;
   const llp=$('liveLidarPill');
   if(ll && ll.ok && Number.isFinite(ll.z_m) && (ll.age_s===null || ll.age_s<5.0)){
-    llp.textContent=ll.occluded?`实时雷达 ${ll.z_m.toFixed(2)} m (遮挡)`:`实时雷达 ${ll.z_m.toFixed(2)} m`;
-    llp.className=ll.occluded?'pill warn':'pill ok';
+    if(ll.ambiguous){
+      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (多目标)`;
+      llp.className='pill warn';
+    }else if(ll.occluded){
+      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m (遮挡)`;
+      llp.className='pill warn';
+    }else{
+      llp.textContent=`实时雷达 ${ll.z_m.toFixed(2)} m`;
+      llp.className='pill ok';
+    }
   }else{
     llp.textContent='实时雷达 —';
     llp.className='pill';
   }
-  $('btnWhite').disabled=ended||busy||!cam.fresh;
+  $('btnWhite').disabled=ended||busy||!cam.fresh||!!rSt.has_white;
   $('btnWhite').textContent=rSt.has_white?'白场 ✓':'拍白场';
+  $('btnWhite').title=rSt.has_white?'已加载配对白场（锁定防误触）':'镜头前放置白板后拍摄白场';
   const btnA=$('btnAnchor');
   const za=rSt.calib_zero_anchor||null;
   if(aj.state==='running'){
@@ -1713,21 +1740,34 @@ function render(){
 
   // Anchor status banner (only visible while running or after completion/failure)
   const abar=$('anchorBar');
+  const adots=$('anchorDots');
   if(aj.state==='running'){
     abar.className='anchor-bar run';
-    const tot=Number(aj.shot_tot)||5, cs=Number(aj.shot_cur)||0;
-    $('anchorTitle').textContent=aj.message||`零点锚定中 · 第 ${cs}/${tot} 组`;
-    $('anchorDetail').textContent=`${cs}/${tot} 组`;
+    const tot=Number(aj.shot_tot)||4, cs=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
+    $('anchorTitle').textContent=aj.message||`零点锚定中 · 已攒 ${cs}/${tot} 组`;
+    let dHtml='';
+    for(let k=0;k<tot;k++){
+      const cls=k<cs?'dot done':(k===cs?'dot cur':'dot');
+      dHtml+=`<span class="${cls}"></span>`;
+    }
+    adots.innerHTML=dHtml; adots.classList.remove('hidden');
+    const seVals=Object.values(aj.se_mpx||{}).filter(v=>Number.isFinite(v));
+    const seStr=seVals.length?`SE ${Math.max(...seVals).toFixed(2)} mpx`:`${cs}/${tot} 组`;
+    const sk=Number(aj.skipped_blocks)||0;
+    $('anchorDetail').textContent=sk>0?`${seStr} · 跳过 ${sk}`:seStr;
   }else if(aj.state==='failed'){
     abar.className='anchor-bar bad';
-    $('anchorTitle').textContent='零点锚定未完成';
+    adots.classList.add('hidden');
+    $('anchorTitle').textContent=aj.message||'零点锚定未完成';
     $('anchorDetail').textContent=aj.error||'';
   }else if(aj.state==='ok' && engOpen){
     abar.className='anchor-bar ok';
+    adots.classList.add('hidden');
     $('anchorTitle').textContent=za&&Number.isFinite(za.z_anchor_mean_m)?`零点已锚定（${za.z_anchor_mean_m.toFixed(2)} m）`:'零点已锚定';
     $('anchorDetail').textContent=aj.finished_at||'';
   }else{
     abar.className='anchor-bar hidden';
+    adots.classList.add('hidden');
   }
 
   // Mode dropdown defaults
@@ -1742,6 +1782,9 @@ function render(){
 
   // Tab 1 (Ranging) controls & metrics
   $('btnShotR').disabled=ended||busy||!cam.fresh;
+  const showCancelR=!ended && !ancRun && (rSt.busy || (busyCli && activeTab==='ranging'));
+  $('btnCancelR').classList.toggle('hidden', !showCancelR);
+  $('btnCancelR').disabled=!showCancelR;
   $('modeSelR').disabled=ended||busy;
   $('btnUndoR').disabled=ended||busy||(rSt.records||[]).length===0;
   $('btnDepthLive').className=dSt.mode==='live'?'on':'';
@@ -1868,13 +1911,20 @@ $('btnShotR').onclick=async()=>{
   errR=''; busyCli=true; render();
   try{
     const mv=$('manualRef').value.trim();
-    const payload={mode:'steady5', n_shots:3, interval_s:1.0};
+    const payload={mode:$('modeSelR').value||'smart_steady'};
     if(mv) payload.manual_ref_m=Number(mv);
     const res=await post('/api/ranging/capture', payload);
     if(res.ok && res.record){ selIdR=res.record.id; rShowFrozen=true; lastShotSrc=''; $('manualRef').value=''; }
-    else errR=res.error||'测距失败';
+    else if(!res.cancelled){ errR=res.error||'测距失败'; }
   }catch(e){ errR=String(e); }
   finally{ busyCli=false; render(); await poll(); }
+};
+$('btnCancelR').onclick=async()=>{
+  try{
+    const res=await post('/api/ranging/cancel_capture', {});
+    if(res && !res.ok && res.error){ errR=res.error; render(); }
+  }catch(e){ errR=String(e); render(); }
+  await poll();
 };
 $('btnUndoR').onclick=async()=>{
   if($('btnUndoR').disabled) return;
@@ -1935,19 +1985,30 @@ $('expSel').onchange=async()=>{
 };
 $('btnWhite').onclick=async()=>{
   if($('btnWhite').disabled) return;
+  if(!window.confirm('确认镜头前已放置均匀白板，开始拍摄白场？')) return;
   busyCli=true; render();
   try{ await post('/api/capture_white',{}); }finally{ busyCli=false; await poll(); }
 };
 $('btnAnchor').onclick=async()=>{
   if($('btnAnchor').disabled) return;
   const aj=st?.ranging?.anchor_job||{};
-  if(aj.state==='running'){ await post('/api/ranging/anchor_cancel',{}); }
-  else{
-    const mv=$('manualRef').value.trim();
-    const payload={mode:'steady5', n_shots:3, interval_s:1.0};
-    if(mv) payload.manual_ref_m=Number(mv);
-    await post('/api/ranging/anchor_start', payload);
-  }
+  try{
+    let res;
+    if(aj.state==='running'){
+      res=await post('/api/ranging/anchor_cancel',{});
+    }else{
+      const mv=$('manualRef').value.trim();
+      const payload={adaptive:true, mode:'smart_steady', n_shots:4, max_se_mpx:0.80, interval_s:1.0, reuse_recent:true};
+      if(mv){
+        const num=Number(mv);
+        if(!Number.isFinite(num)){ errR='手输参考距离格式无效'; render(); return; }
+        payload.manual_ref_m=num;
+      }
+      res=await post('/api/ranging/anchor_start', payload);
+    }
+    if(res && !res.ok && res.error){ errR=res.error; render(); }
+    else{ errR=''; }
+  }catch(e){ errR=String(e); render(); }
   await poll();
 };
 $('btnQuit').onclick=async()=>{ ended=true; render(); try{await post('/api/shutdown',{});}catch(_){} };
@@ -2044,29 +2105,37 @@ def create_http_server(
         send_json(h, {"ok": True, "depth": app.depth.status()})
 
     def _post_ranging_capture(h, body: dict[str, Any]) -> None:
-        mref = body.get("manual_ref_m")
-        mref_val = float(mref) if mref is not None else None
-        mode = str(body.get("mode", app.ranging.default_mode))
+        try:
+            mref_val, mode = b1v.parse_capture_body(body, default_mode=app.ranging.default_mode)
+        except (TypeError, ValueError, OverflowError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
         res = app.ranging.capture_and_measure(manual_ref_m=mref_val, mode=mode)
         send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_ranging_cancel_capture(h, _body: dict[str, Any]) -> None:
+        res = app.ranging.cancel_active_capture_shot()
+        send_json(h, res, code=200 if res.get("ok") else int(res.get("http_status", 409)))
 
     def _post_ranging_undo(h, _body: dict[str, Any]) -> None:
         res = app.ranging.undo_last()
         send_json(h, res, code=200 if res.get("ok") else 409)
 
     def _post_ranging_anchor_start(h, body: dict[str, Any]) -> None:
-        mref = body.get("manual_ref_m")
-        mref_val = float(mref) if mref is not None else None
-        mode = str(body.get("mode", "steady5"))
-        n_shots = int(body.get("n_shots", 3))
-        interval_s = float(body.get("interval_s", 1.0))
-        res = app.ranging.start_anchor_job(
-            n_shots=n_shots,
-            mode=mode,
-            interval_s=interval_s,
-            manual_ref_m=mref_val,
-        )
-        send_json(h, res, code=200 if res.get("ok") else 409)
+        try:
+            params = b1v.parse_anchor_start_body(
+                body,
+                default_mode="smart_steady",
+                default_adaptive=True,
+                default_n_shots=4,
+                default_interval_s=1.0,
+                default_max_se_mpx=0.80,
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400)
+            return
+        res = app.ranging.start_anchor_job(**params)
+        send_json(h, res, code=200 if res.get("ok") else int(res.get("http_status", 409)))
 
     def _post_ranging_anchor_cancel(h, _body: dict[str, Any]) -> None:
         res = app.ranging.cancel_anchor_job()
@@ -2074,15 +2143,22 @@ def create_http_server(
 
     def _post_perception_capture(h, body: dict[str, Any]) -> None:
         try:
-            mref = body.get("manual_ref_m")
-            mref_val = float(mref) if mref is not None else None
-            mode = str(body.get("mode", app.perception.default_mode))
-            uov = str(body.get("usaf_override", "auto"))
-            if mref_val is not None and (not math.isfinite(mref_val) or not 10.0 <= mref_val <= 200.0):
+            if not isinstance(body, dict):
+                raise ValueError("request body must be a JSON object")
+            mref_val = b1v.parse_strict_float(body, "manual_ref_m", None)
+            raw_mode = body.get("mode", app.perception.default_mode)
+            if not isinstance(raw_mode, str) or not raw_mode.strip():
+                raise ValueError("无效的采集模式")
+            mode = raw_mode.strip()
+            raw_uov = body.get("usaf_override", "auto")
+            if not isinstance(raw_uov, str):
+                raise ValueError("usaf_override must be a string")
+            uov = raw_uov
+            if mref_val is not None and not 10.0 <= mref_val <= 200.0:
                 raise ValueError("参考距离须在 10–200 m 内")
             if mode not in {"fast", "steady3", "steady5", "steady10"}:
                 raise ValueError("无效的采集模式")
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400); return
         res = app.perception.capture_and_measure(manual_ref_m=mref_val, mode=mode, usaf_override=uov)
         send_json(h, res, code=200 if res.get("ok") else 409)
@@ -2147,6 +2223,7 @@ def create_http_server(
             "/api/exposure": _post_exposure,
             "/api/capture_white": _post_capture_white,
             "/api/ranging/capture": _post_ranging_capture,
+            "/api/ranging/cancel_capture": _post_ranging_cancel_capture,
             "/api/ranging/undo": _post_ranging_undo,
             "/api/ranging/anchor_start": _post_ranging_anchor_start,
             "/api/ranging/anchor_cancel": _post_ranging_anchor_cancel,
@@ -2260,7 +2337,7 @@ def main() -> None:
     ap.add_argument("--spec", type=str, default="")
     ap.add_argument("--tmpl", type=str, default="")
     ap.add_argument("--model-dir", type=str, default="")
-    ap.add_argument("--ranging-mode", type=str, default="steady15", choices=("fast", "steady5", "steady10", "steady15"))
+    ap.add_argument("--ranging-mode", type=str, default="smart_steady", choices=("smart_steady", "fast", "steady5", "steady10", "steady15"))
     ap.add_argument("--usaf-mode", type=str, default="fast", choices=("fast", "steady3", "steady5", "steady10"))
     ap.add_argument("--depth-mode", type=str, default="live", choices=("live", "on_capture"))
     ap.add_argument("--depth-fps", type=float, default=2.5)

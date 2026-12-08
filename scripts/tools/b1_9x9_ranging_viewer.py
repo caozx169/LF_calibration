@@ -112,6 +112,200 @@ def _array_sha256(arr: np.ndarray | float | None) -> str:
     return h.hexdigest()
 
 
+MAX_LIDAR_LF_TIME_GAP_S = 3.0
+SUPPORTED_RANGING_MODES = ("smart_steady", "steady5", "steady10", "steady15", "fast")
+
+
+def parse_strict_bool(body: dict[str, Any], key: str, default: bool = False) -> bool:
+    if key not in body or body[key] is None:
+        return default
+    val = body[key]
+    if not isinstance(val, bool):
+        raise ValueError(f"{key} must be a JSON boolean")
+    return val
+
+
+def parse_strict_int(body: dict[str, Any], key: str, default: int) -> int:
+    if key not in body or body[key] is None:
+        return default
+    val = body[key]
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(f"{key} must be an integer")
+    return val
+
+
+def parse_strict_float(body: dict[str, Any], key: str, default: float | None = None) -> float | None:
+    if key not in body or body[key] is None:
+        return default
+    val = body[key]
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(f"{key} must be a finite number")
+    try:
+        f = float(val)
+    except OverflowError as exc:
+        raise ValueError(f"{key} out of float range") from exc
+    if not math.isfinite(f):
+        raise ValueError(f"{key} must be finite")
+    return f
+
+
+def parse_anchor_start_body(
+    body: Any,
+    *,
+    default_mode: str = "smart_steady",
+    default_adaptive: bool = False,
+    default_n_shots: int = 5,
+    default_interval_s: float = 15.0,
+    default_max_se_mpx: float | None = None,
+) -> dict[str, Any]:
+    """Strict shared validator for both standalone and unified anchor_start HTTP endpoints."""
+    if not isinstance(body, dict):
+        raise ValueError("request body must be a JSON object")
+    adaptive = parse_strict_bool(body, "adaptive", default_adaptive)
+    eff_default_n = (4 if adaptive else default_n_shots) if default_adaptive != adaptive else default_n_shots
+    n_shots = parse_strict_int(body, "n_shots", eff_default_n)
+    interval_s = parse_strict_float(body, "interval_s", default_interval_s)
+    assert interval_s is not None
+    raw_mode = body.get("mode", "smart_steady" if (adaptive and "mode" not in body) else default_mode)
+    if not isinstance(raw_mode, str) or not raw_mode.strip():
+        raise ValueError("mode must be a non-empty string")
+    mode = raw_mode.strip()
+    mref_val = parse_strict_float(body, "manual_ref_m", None)
+    allow_ne = parse_strict_bool(body, "allow_nonempty", False)
+    reuse_recent = parse_strict_bool(body, "reuse_recent", True)
+    max_se = parse_strict_float(body, "max_se_mpx", default_max_se_mpx if adaptive else None)
+    max_blocks = (
+        parse_strict_int(body, "max_blocks", max(n_shots + 4, 12))
+        if "max_blocks" in body and body["max_blocks"] is not None
+        else None
+    )
+    max_wall_s = parse_strict_float(body, "max_wall_s", 180.0)
+    assert max_wall_s is not None
+    if n_shots < 3 or n_shots > 10:
+        raise ValueError(f"n_shots must be in 3..10 (got {n_shots})")
+    if interval_s < 0.0 or interval_s > 60.0:
+        raise ValueError(f"interval_s must be in 0..60 (got {interval_s})")
+    if mode not in SUPPORTED_RANGING_MODES:
+        raise ValueError(f"unsupported mode: {mode}")
+    if mref_val is not None and (mref_val <= 0.5 or mref_val > 500.0):
+        raise ValueError(f"manual_ref_m must be in (0.5, 500.0] (got {mref_val})")
+    if max_se is not None and (max_se <= 0.05 or max_se > 5.0):
+        raise ValueError(f"max_se_mpx must be in (0.05, 5.0] (got {max_se})")
+    if max_blocks is not None and (max_blocks < n_shots or max_blocks > 20):
+        raise ValueError(f"max_blocks must be in [{n_shots}, 20] (got {max_blocks})")
+    if max_wall_s < 15.0 or max_wall_s > 600.0:
+        raise ValueError(f"max_wall_s must be in [15, 600] (got {max_wall_s})")
+    return {
+        "n_shots": n_shots,
+        "mode": mode,
+        "interval_s": interval_s,
+        "manual_ref_m": mref_val,
+        "allow_nonempty": allow_ne,
+        "adaptive": adaptive,
+        "max_se_mpx": max_se,
+        "max_blocks": max_blocks,
+        "max_wall_s": max_wall_s,
+        "reuse_recent": reuse_recent,
+    }
+
+
+def parse_capture_body(body: Any, *, default_mode: str = "smart_steady") -> tuple[float | None, str]:
+    if not isinstance(body, dict):
+        raise ValueError("request body must be a JSON object")
+    mref_val = parse_strict_float(body, "manual_ref_m", None)
+    if mref_val is not None and (mref_val <= 0.5 or mref_val > 500.0):
+        raise ValueError(f"manual_ref_m must be in (0.5, 500.0] (got {mref_val})")
+    raw_mode = body.get("mode", default_mode)
+    if not isinstance(raw_mode, str) or not raw_mode.strip():
+        raise ValueError("mode must be a non-empty string")
+    mode = raw_mode.strip()
+    if mode not in SUPPORTED_RANGING_MODES:
+        raise ValueError(f"unsupported mode: {mode}")
+    return mref_val, mode
+
+
+def _finite_unix_list(ts_seq: Any) -> list[float]:
+    if ts_seq is None:
+        return []
+    return [float(v) for v in ts_seq if v is not None and math.isfinite(float(v)) and float(v) > 0.0]
+
+
+def _lidar_to_lf_gap_s(
+    lid_ts: list[float] | None,
+    lf_ts: list[float] | None,
+) -> float | None:
+    """Worst-case nearest-frame time gap (s) from each LiDAR frame to actual kept LF frames.
+
+    Unlike a [min, max] convex-hull overlap check, this rejects a LiDAR burst that falls inside an
+    empty mid-burst pedestrian gap between LF frames (e.g. LF at 100/120 s, LiDAR at 110 s -> 9.8 s gap).
+    """
+    if not lid_ts or not lf_ts:
+        return None
+    worst = 0.0
+    for tl in lid_ts:
+        d_min = min(abs(tl - tf) for tf in lf_ts)
+        if d_min > worst:
+            worst = d_min
+    return worst
+
+
+def _effective_lf_timestamps(ts_frames: Any, lf_res: dict[str, Any] | None) -> list[float]:
+    """Return Unix timestamps of the exact LF frames that participated in the final estimate."""
+    raw_list = list(ts_frames) if ts_frames is not None else []
+    if not raw_list:
+        return []
+    temp = lf_res.get("temporal") if isinstance(lf_res, dict) and isinstance(lf_res.get("temporal"), dict) else {}
+    keep_idx = temp.get("keep_indices")
+    if isinstance(keep_idx, list) and keep_idx:
+        out: list[float] = []
+        for idx in keep_idx:
+            ii = int(idx)
+            if 0 <= ii < len(raw_list):
+                v = raw_list[ii]
+                if v is not None and math.isfinite(float(v)) and float(v) > 0.0:
+                    out.append(float(v))
+        if out:
+            return out
+    return _finite_unix_list(raw_list)
+
+
+def _evaluate_lidar_cleanliness(
+    met: dict[str, Any],
+    *,
+    expected_frames: int,
+    strict_smart: bool,
+) -> tuple[bool, str]:
+    """Validate pure-APD2 LiDAR board metrics before allowing them to serve as formal z_ref_m."""
+    if not isinstance(met, dict) or not met.get("ok"):
+        return False, str((met or {}).get("reason") or "lidar_missing")
+    if bool(met.get("ambiguous")):
+        return False, f"lidar_ambiguous:{met.get('ambiguous_reason') or 'multiple_candidates'}"
+    if bool(met.get("occluded")):
+        return False, "lidar_occluded"
+    n_valid = int(met.get("n_valid_frames") if met.get("n_valid_frames") is not None else len(met.get("per_frame_z_m") or []))
+    n_total = int(met.get("n_total_frames") or expected_frames or 0)
+    if strict_smart:
+        min_req = min(3, max(2, n_total if n_total >= 2 else max(2, int(expected_frames))))
+        if n_valid < min_req:
+            return False, f"lidar_insufficient_frames({n_valid}<{min_req})"
+        spread = met.get("frame_spread_mm")
+        if spread is None or not math.isfinite(float(spread)) or float(spread) > 25.0:
+            return False, f"lidar_spread_high({spread})"
+        rms = met.get("plane_rms_mm")
+        if rms is None or not math.isfinite(float(rms)) or float(rms) > 20.0:
+            return False, f"lidar_rms_high({rms})"
+    else:
+        if n_total >= 2 and n_valid < 2:
+            return False, f"lidar_insufficient_frames({n_valid}<2)"
+        spread = met.get("frame_spread_mm")
+        if n_total >= 2 and (spread is None or not math.isfinite(float(spread)) or float(spread) > 50.0):
+            return False, f"lidar_spread_high({spread})"
+        rms = met.get("plane_rms_mm")
+        if rms is None or not math.isfinite(float(rms)) or float(rms) > 25.0:
+            return False, f"lidar_rms_high({rms})"
+    return True, ""
+
+
 def _find_best_dark_master(dark_dir: pathlib.Path | None, exp_ms: int) -> tuple[np.ndarray | float, str]:
     """Load exact-exposure 9x9 real master dark if available, else nearest exposure, else scalar 94.5."""
     if dark_dir is None:
@@ -231,8 +425,23 @@ class Camera9x9Worker(CameraStreamWorker):
         with self.cap_req_lock:
             req = self._active_req
             if req is not None and not req.cancelled:
-                return len(req.frames), int(req.target_n)
+                cur = int(req.kept_count) if req.stream_queue is not None else len(req.frames)
+                return cur, int(req.target_n)
         return 0, 0
+
+    def capture_stream_info(self) -> dict[str, Any]:
+        with self.cap_req_lock:
+            req = self._active_req
+            if req is not None and not req.cancelled:
+                cur = int(req.kept_count) if req.stream_queue is not None else len(req.frames)
+                return {
+                    "cur": cur,
+                    "tot": int(req.target_n),
+                    "skipped": int(req.skipped_count),
+                    "state": str(req.stream_state or ("collecting" if req.stream_queue is None else "acquiring")),
+                    "streaming": req.stream_queue is not None,
+                }
+        return {"cur": 0, "tot": 0, "skipped": 0, "state": "", "streaming": False}
 
     def grab_raw_burst(
         self,
@@ -252,6 +461,45 @@ class Camera9x9Worker(CameraStreamWorker):
             "frames": res["frames"],
             "t_frames_unix": res["ts_list"],
             "exp_ms": exp_val,
+            "error": "",
+        }
+
+    def grab_filtered_burst(
+        self,
+        target_n: int,
+        accept_fn: Callable[[np.ndarray, float], tuple[str, str]],
+        timeout: float = 45.0,
+        *,
+        min_interval_s: float = 0.18,
+        cancel_event: threading.Event | None = None,
+    ) -> dict:
+        res = super().grab_filtered_burst(
+            target_n=target_n,
+            accept_fn=accept_fn,
+            timeout=timeout,
+            min_interval_s=min_interval_s,
+            cancel_event=cancel_event,
+        )
+        if not res["ok"]:
+            return {
+                "ok": False,
+                "error": res["error"],
+                "frames": res["frames"],
+                "skipped": int(res.get("skipped", 0)),
+                "evaluated": int(res.get("evaluated", 0)),
+                "reason_counts": dict(res.get("reason_counts") or {}),
+                "cancelled": bool(res.get("cancelled", False)),
+            }
+        exp_val = int(round(res["exp_ms_per_frame"][0])) if res.get("exp_ms_per_frame") else int(round(self.exp_ms))
+        return {
+            "ok": True,
+            "frames": res["frames"],
+            "t_frames_unix": res["ts_list"],
+            "exp_ms": exp_val,
+            "skipped": int(res.get("skipped", 0)),
+            "evaluated": int(res.get("evaluated", 0)),
+            "reason_counts": dict(res.get("reason_counts") or {}),
+            "cancelled": False,
             "error": "",
         }
 
@@ -555,6 +803,12 @@ class B1RangingApp:
         self._anchor_job_lock = threading.Lock()
         self._anchor_job_thread: threading.Thread | None = None
         self._anchor_cancel_event = threading.Event()
+        self._active_cap_lock = threading.Lock()
+        self._active_cap_id: str | None = None
+        self._active_cap_cancel: threading.Event | None = None
+        self._active_cap_committing: bool = False
+        self._active_cap_is_anchor: bool = False
+        self._recent_anchor_blocks: collections.deque[dict[str, Any]] = collections.deque(maxlen=32)
         self._anchor_commit_started: bool = False
         self._shutting_down: bool = False
         self._anchor_job_state: dict[str, Any] = {
@@ -565,9 +819,14 @@ class B1RangingApp:
             "wait_rem_s": 0,
             "n_valid": 0,
             "n_kept": 0,
+            "skipped_blocks": 0,
+            "reused_blocks": 0,
+            "adaptive": False,
+            "target_se_mpx": None,
             "z_anchor_m": None,
             "delta_mpx": {},
             "std_mpx": {},
+            "se_mpx": {},
             "ptp_mpx": {},
             "self_verify_mean_err_m": None,
             "self_verify_max_abs_err_m": None,
@@ -873,7 +1132,7 @@ class B1RangingApp:
             return f"传感器温度仍在漂移，请等待预热稳定后重试（{r}）"
         if "jump=" in r:
             return f"零点跳变超限，请检查 TEC 温度与镜头变焦/对焦（{r}）"
-        if "std=" in r or "ptp=" in r:
+        if "std=" in r or "ptp=" in r or "se=" in r:
             return f"离散超限，疑似有人走动或强湍流，清场后重试（{r}）"
         if "insufficient_clean_shots" in r or "insufficient_inliers_after_mad" in r:
             return f"有效稳定组数不足（遮挡/过曝/扰动），清场后重试（{r}）"
@@ -934,12 +1193,21 @@ class B1RangingApp:
         interval_s: float = 15.0,
         manual_ref_m: float | None = None,
         allow_nonempty: bool = False,
+        adaptive: bool = False,
+        max_se_mpx: float | None = None,
+        max_blocks: int | None = None,
+        max_wall_s: float = 180.0,
+        reuse_recent: bool = True,
     ) -> dict[str, Any]:
         """Start an isolated background zero-point anchor job using anchor_b1_9x9_zero's audited logic."""
         import anchor_b1_9x9_zero as anz
 
         if isinstance(allow_nonempty, bool) is False:
             return {"ok": False, "error": "allow_nonempty 必须为布尔值", "http_status": 400}
+        if isinstance(adaptive, bool) is False:
+            return {"ok": False, "error": "adaptive 必须为布尔值", "http_status": 400}
+        if isinstance(reuse_recent, bool) is False:
+            return {"ok": False, "error": "reuse_recent 必须为布尔值", "http_status": 400}
         if isinstance(n_shots, bool) or not isinstance(n_shots, int):
             return {"ok": False, "error": "n_shots 必须为整数", "http_status": 400}
         n_req = int(n_shots)
@@ -954,8 +1222,26 @@ class B1RangingApp:
         if (not math.isfinite(iv_s)) or iv_s < 0.0 or iv_s > 60.0:
             return {"ok": False, "error": f"interval_s 必须在 0..60 秒之间（收到 {interval_s}）", "http_status": 400}
         mode_k = str(mode or self.default_mode or "steady5")
-        if mode_k not in ("steady5", "steady10", "steady15", "fast"):
+        if mode_k not in ("smart_steady", "steady5", "steady10", "steady15", "fast"):
             return {"ok": False, "error": f"不支持的采集模式: {mode_k}", "http_status": 400}
+        eff_se: float | None = None
+        if max_se_mpx is not None:
+            if isinstance(max_se_mpx, bool):
+                return {"ok": False, "error": "max_se_mpx 必须为数值", "http_status": 400}
+            try:
+                eff_se = float(max_se_mpx)
+            except (TypeError, ValueError, OverflowError):
+                return {"ok": False, "error": f"无效 max_se_mpx: {max_se_mpx}", "http_status": 400}
+            if (not math.isfinite(eff_se)) or eff_se <= 0.05 or eff_se > 5.0:
+                return {"ok": False, "error": f"max_se_mpx 必须在 (0.05, 5.0] 之间（收到 {max_se_mpx}）", "http_status": 400}
+        elif adaptive:
+            eff_se = 0.80
+        eff_max_blocks = int(max_blocks) if max_blocks is not None else max(n_req + 4, 12)
+        if eff_max_blocks < n_req or eff_max_blocks > 20:
+            return {"ok": False, "error": f"max_blocks 必须在 [{n_req}, 20] 之间", "http_status": 400}
+        if isinstance(max_wall_s, bool) or not math.isfinite(float(max_wall_s)) or float(max_wall_s) < 15.0 or float(max_wall_s) > 600.0:
+            return {"ok": False, "error": f"max_wall_s 必须在 15..600 秒之间", "http_status": 400}
+        wall_lim_s = float(max_wall_s)
         mref_val: float | None = None
         if manual_ref_m is not None:
             if isinstance(manual_ref_m, bool):
@@ -1040,7 +1326,7 @@ class B1RangingApp:
 
             # Open isolated server anchor session SYNCHRONOUSLY before returning HTTP 200 (zero race window!)
             client_session_id = f"ui_{uuid.uuid4().hex}"
-            session_ttl_s = max(120.0, float(n_req) * (iv_s + 50.0) + 90.0)
+            session_ttl_s = max(120.0, (wall_lim_s + 90.0) if adaptive else (float(n_req) * (iv_s + 50.0) + 90.0))
             bg = self.begin_anchor_session(
                 ttl_s=session_ttl_s,
                 allow_nonempty=bool(allow_nonempty),
@@ -1139,9 +1425,14 @@ class B1RangingApp:
                     wait_rem_s=0,
                     n_valid=0,
                     n_kept=0,
+                    skipped_blocks=0,
+                    reused_blocks=0,
+                    adaptive=bool(adaptive),
+                    target_se_mpx=eff_se,
                     z_anchor_m=None,
                     delta_mpx={},
                     std_mpx={},
+                    se_mpx={},
                     ptp_mpx={},
                     self_verify_mean_err_m=None,
                     self_verify_max_abs_err_m=None,
@@ -1152,7 +1443,7 @@ class B1RangingApp:
                     report_path=str(rep_p),
                     anchor_run_dir=anchor_run_dir,
                     error="",
-                    message=f"准备第 1/{n_req} 组采集",
+                    message=(f"自适应流式锚定准备中（目标 ≥{n_req} 组 · SE ≤ {eff_se:.2f} mpx）" if adaptive and eff_se else f"准备第 1/{n_req} 组采集"),
                     started_at=started_at,
                     finished_at="",
                 )
@@ -1173,6 +1464,11 @@ class B1RangingApp:
                         "mode": mode_k,
                         "interval_s": iv_s,
                         "manual_ref_m": mref_val,
+                        "adaptive": bool(adaptive),
+                        "max_se_mpx": eff_se,
+                        "max_blocks": eff_max_blocks,
+                        "max_wall_s": wall_lim_s,
+                        "reuse_recent": bool(reuse_recent),
                     },
                     daemon=True,
                     name="b1-anchor-job",
@@ -1200,6 +1496,31 @@ class B1RangingApp:
                     finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
                 )
                 return {"ok": False, "error": str(exc), "http_status": 409}
+
+    def cancel_active_capture_shot(self) -> dict[str, Any]:
+        """Request immediate cancellation of an active non-anchor single-shot capture (409 if already committing).
+
+        Calls self.cam.cancel_active_capture INSIDE self._active_cap_lock so the current capture cannot
+        release ownership (cap_lock / _active_cap_id) and start a subsequent capture B before A's camera
+        cancellation finishes — preventing cross-capture cancellation races.
+        """
+        if self.is_anchor_job_running():
+            return {"ok": False, "error": "锚定任务进行中，请使用取消锚定", "http_status": 409}
+        with self._active_cap_lock:
+            cap_id = self._active_cap_id
+            cap_ev = self._active_cap_cancel
+            committing = self._active_cap_committing
+            is_anc = self._active_cap_is_anchor
+            if cap_id is None or cap_ev is None:
+                return {"ok": False, "error": "当前无进行中的采集", "http_status": 409}
+            if is_anc:
+                return {"ok": False, "error": "锚定采集进行中，请使用取消锚定", "http_status": 409}
+            if committing:
+                return {"ok": False, "error": "已进入结果提交阶段，无法取消", "http_status": 409}
+            cap_ev.set()
+            if self.cam is not None:
+                self.cam.cancel_active_capture(reason="user_cancelled")
+            return {"ok": True, "capture_id": cap_id}
 
     def cancel_anchor_job(self) -> dict[str, Any]:
         """Request immediate cancellation of a running in-Viewer anchor job (rejected once commit started)."""
@@ -1323,6 +1644,7 @@ class B1RangingApp:
             per_est = (report.get("gates") or {}).get("per_estimator") or {}
             delta_map = {k: v.get("delta_d_mpx") for k, v in per_est.items()}
             std_map = {k: v.get("std_mpx") for k, v in per_est.items()}
+            se_map = {k: v.get("se_mpx") for k, v in per_est.items()}
             ptp_map = {k: v.get("ptp_mpx") for k, v in per_est.items()}
             z_anc = report.get("z_anchor_mean_m")
             n_kept = len(report.get("kept_ids") or [])
@@ -1368,6 +1690,7 @@ class B1RangingApp:
                             z_anchor_m=z_anc,
                             delta_mpx=delta_map,
                             std_mpx=std_map,
+                            se_mpx=se_map,
                             ptp_mpx=ptp_map,
                             self_verify_mean_err_m=report.get("self_verify_mean_err_m"),
                             self_verify_max_abs_err_m=report.get("self_verify_max_abs_err_m"),
@@ -1402,11 +1725,18 @@ class B1RangingApp:
         mode: str,
         interval_s: float,
         manual_ref_m: float | None,
+        adaptive: bool = False,
+        max_se_mpx: float | None = None,
+        max_blocks: int = 12,
+        max_wall_s: float = 180.0,
+        reuse_recent: bool = True,
     ) -> None:
         import anchor_b1_9x9_zero as anz
 
         shots: list[dict[str, Any]] = []
         capture_errors: list[str] = []
+        skipped_blocks = 0
+        reused_blocks = 0
         session_ended = False
         reload_did_commit = False
         out_sha = ""
@@ -1422,6 +1752,8 @@ class B1RangingApp:
                     "aborted_by": "viewer_shutdown" if getattr(self, "_shutting_down", False) else "user_cancelled",
                     "aborted_stage": aborted_stage,
                     "n_shots_captured": len(shots),
+                    "skipped_blocks": skipped_blocks,
+                    "reused_blocks": reused_blocks,
                     "capture_errors": capture_errors,
                     "anchor_run_dir": anchor_run_dir,
                     "session_released": session_ended,
@@ -1441,42 +1773,414 @@ class B1RangingApp:
                 finished_at=datetime.datetime.now().isoformat(timespec="seconds"),
             )
 
+        def _is_single_block_clean(rec: dict[str, Any]) -> tuple[bool, str]:
+            if rec.get("lf_ok") is False or rec.get("ok") is False:
+                return False, "lf_not_ok"
+            lid = rec.get("lidar") if isinstance(rec.get("lidar"), dict) else {}
+            if bool(rec.get("occluded")) or bool(lid.get("occluded")):
+                return False, "occluded"
+            if int(rec.get("roi_sat_px") or 0) > 0:
+                return False, "saturated"
+            tmp_d = rec.get("temporal") if isinstance(rec.get("temporal"), dict) else {}
+            if bool(tmp_d.get("degraded_gate")):
+                return False, "degraded_gate"
+            nf_b = int(tmp_d.get("n_frames") or rec.get("n_lf_frames") or 0)
+            nc_b = tmp_d.get("n_clean_strict")
+            if nf_b >= 4 and (nc_b is None or float(nc_b) / float(nf_b) < 0.80 - 1e-9):
+                return False, "low_clean_frac"
+            circ_b = rec.get("circle") if isinstance(rec.get("circle"), dict) else {}
+            if circ_b.get("cx") is None or not math.isfinite(float(circ_b["cx"])):
+                return False, "missing_cx"
+            if manual_ref_m is None:
+                zr_b = rec.get("z_ref_m")
+                if zr_b is None or not math.isfinite(float(zr_b)) or float(zr_b) <= 0.5:
+                    return False, "missing_lidar_z"
+                if str(rec.get("ref_source") or "") != "lidar_apd2" or not bool(lid.get("ok", False)):
+                    return False, "lidar_not_ok"
+                if rec.get("lidar_ref_valid") is False:
+                    return False, str(rec.get("lidar_ref_reason") or "lidar_ref_invalid")
+                rms_b = lid.get("plane_rms_mm")
+                if rms_b is None or float(rms_b) > 25.0:
+                    return False, "high_lidar_rms"
+            ws_b = str(rec.get("white_src") or "").strip()
+            if ws_b == "uniform_fallback":
+                return False, "uniform_fallback_white"
+            base_exp = int(round(float(base_calib["exp_ms"]))) if base_calib.get("exp_ms") is not None else None
+            exp_b = rec.get("exp_ms")
+            if base_exp is not None and exp_b is not None and int(round(float(exp_b))) != base_exp:
+                return False, "exp_ms_mismatch"
+            return True, ""
+
+        req_ests_anchor = anz._required_component_estimators(base_calib)
+        is_blend_anchor = bool(
+            str(base_calib.get("estimator") or "").strip() in ("blend_esf_jf49", "blend_fftbp_jf49")
+            or base_calib.get("blend_components")
+        )
+        req_models_anchor = {e: anz._get_submodel(base_calib, e, is_blend_anchor) for e in req_ests_anchor}
+
+        def _block_deltas_mpx(rec: dict[str, Any], z_val: float) -> dict[str, float] | None:
+            disps = rec.get("disparities") if isinstance(rec.get("disparities"), dict) else {}
+            circ = rec.get("circle") if isinstance(rec.get("circle"), dict) else {}
+            if circ.get("cx") is None or not math.isfinite(float(circ["cx"])):
+                return None
+            cx_v = float(circ["cx"])
+            out_d: dict[str, float] = {}
+            for e in req_ests_anchor:
+                dv = disps.get(e)
+                if dv is None or not math.isfinite(float(dv)):
+                    return None
+                try:
+                    d_corr_e = anz._d_corr_for_model(req_models_anchor[e], float(dv), cx_v)
+                    d_pred_e = anz._expected_d_corr(req_models_anchor[e], float(z_val), d_corr_e)
+                except Exception:
+                    return None
+                out_d[e] = (float(d_corr_e) - float(d_pred_e)) * 1000.0
+            return out_d
+
         try:
-            for i in range(int(n_shots)):
-                if i > 0 and float(interval_s) > 0.0:
-                    deadline = time.monotonic() + float(interval_s)
-                    while True:
-                        rem = deadline - time.monotonic()
-                        if rem <= 0.0:
-                            break
+            if adaptive:
+                min_blocks = int(n_shots)
+                eff_se = float(max_se_mpx) if max_se_mpx is not None else 0.80
+                max_attempts = max(int(max_blocks) * 2, 24)
+                wall_deadline = time.monotonic() + float(max_wall_s)
+                did_reuse = False
+                consecutive_moved = 0
+                hard_abort_reason = ""
+                cur_se_map: dict[str, Any] = {}
+
+                def _prune_reused_shots(shots_in: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+                    """Re-verify total z/temp span (<=0.05 m / <=0.30 C) and delta agreement for all reused blocks."""
+                    reused_cur = [s for s in shots_in if s.get("reused_from_session")]
+                    if not reused_cur:
+                        return shots_in, 0
+                    live_cur = [s for s in shots_in if not s.get("reused_from_session")]
+                    if manual_ref_m is not None or not live_cur:
+                        return live_cur, 0
+                    live_zs_c = [float(s["z_ref_m"]) for s in live_cur]
+                    live_ts_c = [
+                        float(s["sensor_temp_c"])
+                        for s in live_cur
+                        if s.get("sensor_temp_c") is not None and math.isfinite(float(s["sensor_temp_c"]))
+                    ]
+                    if (
+                        len(live_ts_c) != len(live_cur)
+                        or (max(live_zs_c) - min(live_zs_c)) > 0.05 + 1e-9
+                        or (max(live_ts_c) - min(live_ts_c)) > 0.30 + 1e-9
+                    ):
+                        return live_cur, 0
+                    live_d_c = [_block_deltas_mpx(s, float(s["z_ref_m"])) for s in live_cur]
+                    if any(d is None for d in live_d_c):
+                        return live_cur, 0
+                    live_d_mean_c = {e: float(np.mean([d[e] for d in live_d_c if d is not None])) for e in req_ests_anchor}
+                    kept_reused: list[dict[str, Any]] = []
+                    comb_zs_c = list(live_zs_c)
+                    comb_ts_c = list(live_ts_c)
+                    for rs in reversed(reused_cur):
+                        z_r = float(rs["z_ref_m"])
+                        t_r_raw = rs.get("sensor_temp_c")
+                        if (not math.isfinite(z_r)) or t_r_raw is None or (not math.isfinite(float(t_r_raw))):
+                            continue
+                        t_r = float(t_r_raw)
+                        if (max(comb_zs_c + [z_r]) - min(comb_zs_c + [z_r])) > 0.05 + 1e-9:
+                            continue
+                        if (max(comb_ts_c + [t_r]) - min(comb_ts_c + [t_r])) > 0.30 + 1e-9:
+                            continue
+                        d_r = _block_deltas_mpx(rs, z_r)
+                        if d_r is None or any(abs(d_r[e] - live_d_mean_c[e]) > 1.8 for e in req_ests_anchor):
+                            continue
+                        kept_reused.append(rs)
+                        comb_zs_c.append(z_r)
+                        comb_ts_c.append(t_r)
+                    kept_reused.reverse()
+                    return kept_reused + live_cur, len(kept_reused)
+
+                for attempt in range(max_attempts):
+                    if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+                    rem_wall = wall_deadline - time.monotonic()
+                    if rem_wall <= 1.5:
+                        capture_errors.append("adaptive_wall_timeout")
+                        break
+                    if attempt > 0 and float(interval_s) > 0.0:
+                        wait_s = min(float(interval_s), max(0.0, rem_wall - 1.5))
+                        if wait_s > 0.0:
+                            w_end = time.monotonic() + wait_s
+                            while True:
+                                rem_w = w_end - time.monotonic()
+                                if rem_w <= 0.0:
+                                    break
+                                self._set_anchor_job_fields(
+                                    phase="waiting",
+                                    wait_rem_s=int(math.ceil(rem_w)),
+                                    shot_cur=len(shots),
+                                    shot_tot=min_blocks,
+                                    n_valid=len(shots),
+                                    skipped_blocks=skipped_blocks,
+                                    reused_blocks=reused_blocks,
+                                    se_mpx=cur_se_map,
+                                )
+                                if self._anchor_cancel_event.wait(timeout=min(0.25, rem_w)):
+                                    break
+                    if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+
+                    se_txt = ""
+                    if cur_se_map:
+                        vals_se = [float(v) for v in cur_se_map.values() if v is not None and math.isfinite(float(v))]
+                        if vals_se:
+                            se_txt = f" · SE {max(vals_se):.2f} mpx"
+                    skip_txt = f" · 已跳过 {skipped_blocks}" if skipped_blocks > 0 else ""
+                    self._set_anchor_job_fields(
+                        phase="capturing",
+                        shot_cur=len(shots),
+                        shot_tot=min_blocks,
+                        n_valid=len(shots),
+                        skipped_blocks=skipped_blocks,
+                        reused_blocks=reused_blocks,
+                        se_mpx=cur_se_map,
+                        wait_rem_s=0,
+                        message=f"已攒 {len(shots)}/{min_blocks} 组{se_txt}{skip_txt} · 正在采集",
+                    )
+
+                    shot_uuid = uuid.uuid4().hex
+                    rem_cap = max(8.0, min(35.0, wall_deadline - time.monotonic()))
+                    res = self.capture_and_measure(
+                        manual_ref_m=manual_ref_m,
+                        mode=mode,
+                        capture_uuid=shot_uuid,
+                        anchor_token=anchor_token,
+                        target_clean_override=10 if mode == "smart_steady" else None,
+                        max_wait_s_override=rem_cap if mode == "smart_steady" else None,
+                    )
+                    if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+                    if not res.get("ok") or not isinstance(res.get("record"), dict):
+                        skipped_blocks += 1
+                        capture_errors.append(f"attempt_{attempt + 1}:{res.get('error', '')}")
                         self._set_anchor_job_fields(
-                            phase="waiting",
-                            wait_rem_s=int(math.ceil(rem)),
-                            message=f"第 {i}/{n_shots} 组完成，{int(math.ceil(rem))} s 后采下一组",
+                            skipped_blocks=skipped_blocks,
+                            message=f"已攒 {len(shots)}/{min_blocks} 组 · 等待清场重试（跳过 {skipped_blocks}）",
                         )
-                        if self._anchor_cancel_event.wait(timeout=min(0.25, rem)):
+                        continue
+
+                    rec_b = res["record"]
+                    ok_blk, blk_why = _is_single_block_clean(rec_b)
+                    if not ok_blk:
+                        skipped_blocks += 1
+                        capture_errors.append(f"attempt_{attempt + 1}:skip_{blk_why}")
+                        self._set_anchor_job_fields(
+                            skipped_blocks=skipped_blocks,
+                            message=f"已攒 {len(shots)}/{min_blocks} 组 · 跳过干扰组({blk_why})，继续重试",
+                        )
+                        continue
+
+                    # Distance consistency check against already-accepted clean blocks
+                    z_this = float(manual_ref_m) if manual_ref_m is not None else float(rec_b["z_ref_m"])
+                    if shots:
+                        z_prev = [float(manual_ref_m) if manual_ref_m is not None else float(s["z_ref_m"]) for s in shots]
+                        z_med_p = float(np.median(z_prev))
+                        if abs(z_this - z_med_p) > 0.14:
+                            consecutive_moved += 1
+                            skipped_blocks += 1
+                            capture_errors.append(f"attempt_{attempt + 1}:z_jump({z_this:.3f}_vs_{z_med_p:.3f})")
+                            if consecutive_moved >= 2:
+                                hard_abort_reason = f"anchor_target_moved(z={z_this:.3f}m_vs_{z_med_p:.3f}m)"
+                                break
+                            continue
+                    consecutive_moved = 0
+                    blk_deltas = _block_deltas_mpx(rec_b, z_this)
+                    if blk_deltas is None:
+                        skipped_blocks += 1
+                        capture_errors.append(f"attempt_{attempt + 1}:missing_disparities")
+                        continue
+                    shots.append(rec_b)
+
+                    # Store verified clean block in bounded session ring buffer ONLY when backed by independent
+                    # clean LiDAR depth AND finite sensor temperature (never cache manual-only or un-thermometered blocks)
+                    now_m = time.monotonic()
+                    t_this_raw = rec_b.get("sensor_temp_c")
+                    t_this = float(t_this_raw) if (t_this_raw is not None and math.isfinite(float(t_this_raw))) else None
+                    has_independent_lidar = (
+                        manual_ref_m is None
+                        and str(rec_b.get("ref_source") or "") == "lidar_apd2"
+                        and rec_b.get("lidar_ref_valid") is not False
+                    )
+                    if has_independent_lidar and t_this is not None:
+                        with self.lock:
+                            self._recent_anchor_blocks.append({
+                                "mono": now_m,
+                                "base_sha": base_sha,
+                                "white_sha256": str(rec_b.get("white_sha256") or ""),
+                                "dark_sha256": str(rec_b.get("dark_sha256") or ""),
+                                "centers_sha256": str(rec_b.get("centers_sha256") or ""),
+                                "exp_ms": rec_b.get("exp_ms"),
+                                "z_ref_m": z_this,
+                                "sensor_temp_c": t_this,
+                                "deltas_mpx": dict(blk_deltas),
+                                "record": copy.deepcopy(rec_b),
+                            })
+
+                    # Same-position session reuse:
+                    #   - Requires >= 2 fresh live blocks first so live stability & delta agreement are verified
+                    #   - Strictly disabled without independent clean LiDAR (+-5 cm) AND finite sensor temperature (+-0.30 C)
+                    #   - Rejects cached blocks whose mean delta diverges > 1.8 mpx from current live blocks
+                    n_live_now = len(shots) - reused_blocks
+                    if reuse_recent and (not did_reuse) and n_live_now >= 2 and has_independent_lidar and t_this is not None:
+                        did_reuse = True
+                        max_reuse = max(0, min_blocks - 2)
+                        if max_reuse > 0:
+                            live_only = [s for s in shots if not s.get("reused_from_session")]
+                            live_zs = [float(s["z_ref_m"]) for s in live_only]
+                            live_temps = [
+                                float(s["sensor_temp_c"])
+                                for s in live_only
+                                if s.get("sensor_temp_c") is not None and math.isfinite(float(s["sensor_temp_c"]))
+                            ]
+                            if (
+                                len(live_temps) == len(live_only)
+                                and (max(live_zs) - min(live_zs)) <= 0.05 + 1e-9
+                                and (max(live_temps) - min(live_temps)) <= 0.30 + 1e-9
+                            ):
+                                live_d_list = [_block_deltas_mpx(s, float(s["z_ref_m"])) for s in live_only]
+                                live_d_valid = [d for d in live_d_list if d is not None]
+                                if len(live_d_valid) == len(live_only):
+                                    live_d_mean = {
+                                        e: float(np.mean([d[e] for d in live_d_valid])) for e in req_ests_anchor
+                                    }
+                                    used_uuids = {str(s.get("capture_uuid") or "") for s in shots if s.get("capture_uuid")}
+                                    with self.lock:
+                                        pool = list(self._recent_anchor_blocks)
+                                    reused_list: list[dict[str, Any]] = []
+                                    comb_zs = list(live_zs)
+                                    comb_ts = list(live_temps)
+                                    for ent in reversed(pool):
+                                        if len(reused_list) >= max_reuse:
+                                            break
+                                        u_c = str((ent.get("record") or {}).get("capture_uuid") or "")
+                                        if u_c and u_c in used_uuids:
+                                            continue
+                                        if (now_m - float(ent.get("mono", 0.0))) > 1200.0:
+                                            continue
+                                        if ent.get("base_sha") != base_sha:
+                                            continue
+                                        if (
+                                            ent.get("white_sha256") != str(rec_b.get("white_sha256") or "")
+                                            or ent.get("dark_sha256") != str(rec_b.get("dark_sha256") or "")
+                                            or ent.get("centers_sha256") != str(rec_b.get("centers_sha256") or "")
+                                            or ent.get("exp_ms") != rec_b.get("exp_ms")
+                                        ):
+                                            continue
+                                        z_ent = float(ent.get("z_ref_m", -999.0))
+                                        if not math.isfinite(z_ent):
+                                            continue
+                                        if (max(comb_zs + [z_ent]) - min(comb_zs + [z_ent])) > 0.05 + 1e-9:
+                                            continue
+                                        t_ent_raw = ent.get("sensor_temp_c")
+                                        if t_ent_raw is None or not math.isfinite(float(t_ent_raw)):
+                                            continue
+                                        t_ent = float(t_ent_raw)
+                                        if (max(comb_ts + [t_ent]) - min(comb_ts + [t_ent])) > 0.30 + 1e-9:
+                                            continue
+                                        ent_d = ent.get("deltas_mpx") if isinstance(ent.get("deltas_mpx"), dict) else None
+                                        if ent_d is None or any(
+                                            (e not in ent_d) or abs(float(ent_d[e]) - live_d_mean[e]) > 1.8
+                                            for e in req_ests_anchor
+                                        ):
+                                            continue
+                                        r_copy = copy.deepcopy(ent["record"])
+                                        if u_c:
+                                            used_uuids.add(u_c)
+                                        r_copy["id"] = f"reuse_{len(reused_list) + 1:03d}"
+                                        r_copy["reused_from_session"] = True
+                                        reused_list.append(r_copy)
+                                        comb_zs.append(z_ent)
+                                        comb_ts.append(t_ent)
+                                    if reused_list:
+                                        shots = list(reversed(reused_list)) + shots
+                                        reused_blocks = len(reused_list)
+
+                    # Re-check combined z/temp/delta spans on EVERY newly appended live block (evict stale reused blocks if live drifted)
+                    shots, reused_blocks = _prune_reused_shots(shots)
+                    n_live_blocks = len(shots) - reused_blocks
+                    if len(shots) >= min_blocks and n_live_blocks >= 2:
+                        probe = anz.compute_anchored_calib(
+                            base_calib,
+                            shots,
+                            base_calib_path=str(base_p),
+                            base_calib_sha256=base_sha,
+                            manual_ref_m=manual_ref_m,
+                            min_valid_shots=min_blocks,
+                            max_se_mpx=eff_se,
+                            max_std_mpx=3.5,
+                            max_ptp_mpx=12.0,
+                            live_assets=live_assets,
+                        )
+                        pe_p = (probe.get("report", {}).get("gates") or {}).get("per_estimator") or {}
+                        cur_se_map = {k: v.get("se_mpx") for k, v in pe_p.items()}
+                        self._set_anchor_job_fields(
+                            shot_cur=len(shots),
+                            shot_tot=min_blocks,
+                            n_valid=int(probe.get("report", {}).get("n_stage1_valid") or len(shots)),
+                            se_mpx=cur_se_map,
+                            reused_blocks=reused_blocks,
+                            skipped_blocks=skipped_blocks,
+                        )
+                        if probe.get("ok"):
                             break
-                if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
-                    break
-                self._set_anchor_job_fields(
-                    phase="capturing",
-                    shot_cur=i + 1,
-                    wait_rem_s=0,
-                    message=f"第 {i + 1}/{n_shots} 组采集中",
-                )
-                shot_uuid = uuid.uuid4().hex
-                res = self.capture_and_measure(
-                    manual_ref_m=manual_ref_m,
-                    mode=mode,
-                    capture_uuid=shot_uuid,
-                    anchor_token=anchor_token,
-                )
-                if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
-                    break
-                if res.get("ok") and isinstance(res.get("record"), dict):
-                    shots.append(res["record"])
-                else:
-                    capture_errors.append(f"shot_{i + 1}:{res.get('error', '')}")
+                        pr_reason = str(probe.get("reason") or "")
+                        # Stop immediately on hard hardware/setup violations instead of retrying fruitlessly
+                        if any(
+                            tok in pr_reason
+                            for tok in (
+                                "jump=",
+                                "anchor_target_moved",
+                                "sensor_temp_drifting",
+                                "exp_ms_mismatch",
+                                "mixed_",
+                                "uniform_fallback_white",
+                                "shifted_model_invalid",
+                            )
+                        ):
+                            hard_abort_reason = pr_reason
+                            break
+                    if len(shots) >= int(max_blocks):
+                        break
+            else:
+                for i in range(int(n_shots)):
+                    if i > 0 and float(interval_s) > 0.0:
+                        deadline = time.monotonic() + float(interval_s)
+                        while True:
+                            rem = deadline - time.monotonic()
+                            if rem <= 0.0:
+                                break
+                            self._set_anchor_job_fields(
+                                phase="waiting",
+                                wait_rem_s=int(math.ceil(rem)),
+                                message=f"第 {i}/{n_shots} 组完成，{int(math.ceil(rem))} s 后采下一组",
+                            )
+                            if self._anchor_cancel_event.wait(timeout=min(0.25, rem)):
+                                break
+                    if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+                    self._set_anchor_job_fields(
+                        phase="capturing",
+                        shot_cur=i + 1,
+                        wait_rem_s=0,
+                        message=f"第 {i + 1}/{n_shots} 组采集中",
+                    )
+                    shot_uuid = uuid.uuid4().hex
+                    res = self.capture_and_measure(
+                        manual_ref_m=manual_ref_m,
+                        mode=mode,
+                        capture_uuid=shot_uuid,
+                        anchor_token=anchor_token,
+                    )
+                    if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
+                        break
+                    if res.get("ok") and isinstance(res.get("record"), dict):
+                        shots.append(res["record"])
+                    else:
+                        capture_errors.append(f"shot_{i + 1}:{res.get('error', '')}")
 
             seal_res = self.seal_anchor_session(anchor_token, timeout_s=25.0, allow_ui_owner=True)
             if self._anchor_cancel_event.is_set() or getattr(self, "_shutting_down", False):
@@ -1487,15 +2191,51 @@ class B1RangingApp:
                 raise RuntimeError(f"anchor_seal_failed:{seal_res.get('error', '')}")
 
             self._set_anchor_job_fields(phase="solving", wait_rem_s=0, message="正在验稳并计算零点偏移")
-            calc = anz.compute_anchored_calib(
-                base_calib,
-                shots,
-                base_calib_path=str(base_p),
-                base_calib_sha256=base_sha,
-                manual_ref_m=manual_ref_m,
-                live_assets=live_assets,
-            )
+            if adaptive:
+                shots, reused_blocks = _prune_reused_shots(shots)
+                self._set_anchor_job_fields(reused_blocks=reused_blocks)
+                eff_se_final = float(max_se_mpx) if max_se_mpx is not None else 0.80
+                if hard_abort_reason.startswith("anchor_target_moved"):
+                    calc = {
+                        "ok": False,
+                        "reason": hard_abort_reason,
+                        "calib": None,
+                        "report": {
+                            "n_shots_total": len(shots),
+                            "n_stage1_valid": len(shots),
+                            "kept_ids": [],
+                            "fail_reason": hard_abort_reason,
+                        },
+                    }
+                else:
+                    calc = anz.compute_anchored_calib(
+                        base_calib,
+                        shots,
+                        base_calib_path=str(base_p),
+                        base_calib_sha256=base_sha,
+                        manual_ref_m=manual_ref_m,
+                        min_valid_shots=int(n_shots),
+                        max_se_mpx=eff_se_final,
+                        max_std_mpx=3.5,
+                        max_ptp_mpx=12.0,
+                        live_assets=live_assets,
+                    )
+                    if (not calc.get("ok")) and hard_abort_reason:
+                        calc["reason"] = hard_abort_reason
+                        calc["report"]["fail_reason"] = hard_abort_reason
+            else:
+                calc = anz.compute_anchored_calib(
+                    base_calib,
+                    shots,
+                    base_calib_path=str(base_p),
+                    base_calib_sha256=base_sha,
+                    manual_ref_m=manual_ref_m,
+                    live_assets=live_assets,
+                )
             calc["report"]["capture_errors"] = capture_errors
+            calc["report"]["skipped_blocks"] = skipped_blocks
+            calc["report"]["reused_blocks"] = reused_blocks
+            calc["report"]["adaptive"] = bool(adaptive)
             calc["report"]["anchor_run_dir"] = anchor_run_dir
             calc["report"]["source"] = "viewer_ui"
 
@@ -2110,8 +2850,8 @@ class B1RangingApp:
                 y0, y1 = max(0, int(round(cy)) - pad), min(h, int(round(cy)) + pad)
                 x0, x1 = max(0, int(round(cx)) - pad), min(w, int(round(cx)) + pad)
                 crop = bgr[y0:y1, x0:x1]
-                if crop.size > 0:
-                    isz = 220
+                isz = min(220, max(0, min(h, w) - 24))
+                if crop.size > 0 and isz >= 48 and h > isz + 12 and w > isz + 12:
                     zoomed = cv2.resize(crop, (isz, isz), interpolation=cv2.INTER_LINEAR)
                     cv2.rectangle(zoomed, (0, 0), (isz - 1, isz - 1), (34, 197, 94), 2)
                     bgr[h - isz - 12 : h - 12, w - isz - 12 : w - 12] = zoomed
@@ -2233,18 +2973,28 @@ class B1RangingApp:
         mode: str = "steady5",
         capture_uuid: str | None = None,
         anchor_token: str | None = None,
+        target_clean_override: int | None = None,
+        max_wait_s_override: float | None = None,
     ) -> dict[str, Any]:
         if not self.cap_lock.acquire(blocking=False):
             return {"ok": False, "error": "采集中"}
         stream_sess: core.StreamingB1BurstSession | None = None
         t_lf: threading.Thread | None = None
+        t_lid: threading.Thread | None = None
+        lidar_stop_ev = threading.Event()
         cap_uuid = (
             str(capture_uuid).strip()
             if capture_uuid is not None and str(capture_uuid).strip()
             else uuid.uuid4().hex
         )
+        cap_cancel_ev = self._anchor_cancel_event if anchor_token is not None else threading.Event()
         try:
             self._disk_writer.clear_ui_error_if_idle()
+            with self._active_cap_lock:
+                self._active_cap_id = cap_uuid
+                self._active_cap_cancel = cap_cancel_ev
+                self._active_cap_committing = False
+                self._active_cap_is_anchor = anchor_token is not None
             with self.lock:
                 g_err = self._check_anchor_guard_locked(anchor_token, require_phase="capturing")
                 if g_err is not None:
@@ -2272,7 +3022,12 @@ class B1RangingApp:
 
             # Temporal anti-turbulence capture modes (in capture_only mode, run full native fps burst!)
             mode_k = str(mode or "steady5")
-            if mode_k == "steady15":
+            is_smart = (mode_k == "smart_steady") and (not self.capture_only)
+            if is_smart:
+                n_lf = max(4, min(30, int(target_clean_override))) if target_clean_override is not None else 14
+                min_iv = 0.20
+                lf_to = max(8.0, float(max_wait_s_override)) if max_wait_s_override is not None else 45.0
+            elif mode_k == "steady15":
                 n_lf, min_iv, lf_to = 30, (0.0 if self.capture_only else 0.40), 30.0
             elif mode_k == "steady10":
                 n_lf, min_iv, lf_to = 20, (0.0 if self.capture_only else 0.40), 22.0
@@ -2285,7 +3040,7 @@ class B1RangingApp:
             active_ests = None if (self.all_estimators or calib is None) else core.required_estimators_for_calib(calib)
             expected_exp_ms = int(round(self.cam.exp_ms))
             dark_pre, _ = self._get_dark_cached(expected_exp_ms)
-            if (not self.capture_only) and (n_lf >= 4) and (white_net is not None):
+            if (not is_smart) and (not self.capture_only) and (n_lf >= 4) and (white_net is not None):
                 stream_sess = core.StreamingB1BurstSession(
                     n_frames=n_lf,
                     lat=lat,
@@ -2295,74 +3050,228 @@ class B1RangingApp:
                     hint_circle=hint_circle,
                 )
 
-            # 1. Parallel synchronized LF (with streaming ROI overlap) + isolated LiDAR capture/solve
+            # 1. Parallel synchronized LF (streaming clean-frame gate or fixed burst) + independent clean-LiDAR collector
             lf_box: dict[str, Any] = {}
+            lf_done_ev = threading.Event()
+            t_cap_start = time.monotonic()
+
             def _grab_lf():
-                lf_box["res"] = self.cam.grab_raw_burst(  # type: ignore[union-attr]
-                    n_frames=n_lf,
-                    timeout=lf_to,
-                    min_interval_s=min_iv,
-                    on_frame=stream_sess.submit_frame if stream_sess is not None else None,
-                )
+                try:
+                    if is_smart:
+                        gate = core.StreamingCleanFrameGate(
+                            lat=lat,
+                            dark_f32=dark_pre,
+                            white_net_f32=white_net,
+                            hint_circle=hint_circle,
+                        )
+                        res_lf = self.cam.grab_filtered_burst(  # type: ignore[union-attr]
+                            target_n=n_lf,
+                            accept_fn=gate.evaluate,
+                            timeout=lf_to,
+                            min_interval_s=min_iv,
+                            cancel_event=cap_cancel_ev,
+                        )
+                    else:
+                        res_lf = self.cam.grab_raw_burst(  # type: ignore[union-attr]
+                            n_frames=n_lf,
+                            timeout=lf_to,
+                            min_interval_s=min_iv,
+                            on_frame=stream_sess.submit_frame if stream_sess is not None else None,
+                        )
+                    lf_box["res"] = res_lf
+                    if res_lf.get("ok"):
+                        lf_box["t_frames_unix"] = _finite_unix_list(res_lf.get("t_frames_unix"))
+                finally:
+                    lf_done_ev.set()
 
             t_lf = threading.Thread(target=_grab_lf, daemon=True)
             t_lf.start()
 
-            # Strictly isolate LiDAR status/collect/unpack failures so they NEVER abort LF capture or leak t_lf
-            pts_dict: dict[str, np.ndarray] | None = None
-            lidar_metrics: dict[str, Any] = {"ok": False, "reason": "lidar_off", "occluded": False}
-            if self.lidar is not None:
+            # Strictly isolated parallel LiDAR collector:
+            #   - Never reads LF frames, circle, or depth; LF never reads LiDAR frames or depth.
+            #   - In smart_steady mode, continuously refreshes clean LiDAR samples while LF waits for clear frames,
+            #     then selects (or briefly captures) a clean multi-frame LiDAR sample overlapping/adjacent to LF's
+            #     kept timestamp window (<= MAX_LIDAR_LF_TIME_GAP_S).
+            lid_box: dict[str, Any] = {
+                "pts_dict": None,
+                "metrics": {"ok": False, "reason": "lidar_off", "occluded": False},
+                "clean_samples": [],
+                "attempts": 0,
+            }
+
+            def _unpack_lidar_frames(lid_res: dict[str, Any]) -> dict[str, np.ndarray] | None:
+                chunks = []
+                fidxs = []
+                for fi, buf in enumerate(lid_res["frames"]):
+                    arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
+                    v = arr_p["z"] > 0
+                    sub_p = arr_p[v]
+                    chunks.append(sub_p)
+                    fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
+                if not chunks:
+                    return None
+                all_p = np.concatenate(chunks)
+                all_fi = np.concatenate(fidxs)
+                return {
+                    "x_mm": all_p["x"].astype(np.int32),
+                    "y_mm": all_p["y"].astype(np.int32),
+                    "z_mm": all_p["z"].astype(np.int32),
+                    "row": all_p["row"].astype(np.uint16),
+                    "col": all_p["col"].astype(np.uint16),
+                    "intensity": all_p["intensity"].astype(np.uint8),
+                    "apd_id": all_p["apd_id"].astype(np.uint8),
+                    "frame_idx": all_fi,
+                    "frame_timestamps": np.array(lid_res["t_frames_unix"], dtype=np.float64),
+                    "frame_seqs": np.array(lid_res["frame_seqs"], dtype=np.int64),
+                    "frame_ids": np.array(lid_res["frame_ids"], dtype=np.int64),
+                }
+
+            def _wait_lid_interruptible(dur_s: float, *, wake_on_lf_done: bool) -> bool:
+                """Return True if stopped/cancelled, False if elapsed or LF finished."""
+                end_m = time.monotonic() + max(0.0, dur_s)
+                while True:
+                    if cap_cancel_ev.is_set() or lidar_stop_ev.is_set():
+                        return True
+                    if wake_on_lf_done and lf_done_ev.is_set():
+                        return False
+                    rem = end_m - time.monotonic()
+                    if rem <= 0.0:
+                        return False
+                    if cap_cancel_ev.wait(timeout=min(0.10, rem)):
+                        return True
+
+            def _has_time_matched_clean(samples: list[tuple[Any, Any, Any]], lf_ts_cur: list[float] | None) -> bool:
+                if not samples or not lf_ts_cur:
+                    return False
+                for lts, _pts, _met in samples:
+                    g = _lidar_to_lf_gap_s(lts, lf_ts_cur)
+                    if g is not None and g <= MAX_LIDAR_LF_TIME_GAP_S:
+                        return True
+                return False
+
+            def _collect_lidar():
+                if self.lidar is None:
+                    return
                 try:
-                    lidar_active = bool(self.lidar.status().get("scanning"))
-                    if lidar_active:
-                        lid_res = self.lidar.collect_frames(n_frames=self.lidar_frames, timeout=12.0)  # type: ignore[union-attr]
+                    if not bool(self.lidar.status().get("scanning")):
+                        return
+                    best_pts: dict[str, np.ndarray] | None = None
+                    best_met: dict[str, Any] = {"ok": False, "reason": "lidar_no_frames", "occluded": False}
+                    best_rank = -1
+                    clean_samples: list[tuple[list[float], dict[str, np.ndarray] | None, dict[str, Any]]] = []
+                    hard_deadline = t_cap_start + (lf_to + 6.0 if is_smart else 12.0)
+                    grace_deadline: float | None = None
+                    max_tries = 60 if is_smart else 1
+
+                    for attempt_i in range(max_tries):
+                        if cap_cancel_ev.is_set() or lidar_stop_ev.is_set():
+                            break
+                        now_m = time.monotonic()
+                        if lf_done_ev.is_set():
+                            lf_ts_cur = lf_box.get("t_frames_unix")
+                            if is_smart and _has_time_matched_clean(clean_samples, lf_ts_cur):
+                                break
+                            if grace_deadline is None:
+                                grace_deadline = min(hard_deadline, now_m + (6.0 if is_smart else 2.0))
+                            if now_m >= grace_deadline:
+                                break
+                        eff_dl = min(hard_deadline, grace_deadline) if grace_deadline is not None else hard_deadline
+                        rem_s = eff_dl - now_m
+                        if rem_s <= 0.35:
+                            break
+                        lid_box["attempts"] = attempt_i + 1
+                        lid_res = self.lidar.collect_frames(
+                            n_frames=self.lidar_frames,
+                            timeout=min(4.5 if is_smart else 12.0, max(1.0, rem_s)),
+                        )
+                        if cap_cancel_ev.is_set() or lidar_stop_ev.is_set():
+                            break
                         if not lid_res.get("ok"):
-                            lidar_metrics = {
+                            cur_pts = None
+                            cur_met = {
                                 "ok": False,
                                 "reason": f"lidar_collect_failed:{lid_res.get('error', '')}",
                                 "occluded": False,
                             }
                         elif lid_res.get("frames"):
-                            chunks = []
-                            fidxs = []
-                            for fi, buf in enumerate(lid_res["frames"]):
-                                arr_p = np.frombuffer(buf, dtype=llv.NEUV_DTYPE)
-                                v = arr_p["z"] > 0
-                                sub_p = arr_p[v]
-                                chunks.append(sub_p)
-                                fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
-                            if chunks:
-                                all_p = np.concatenate(chunks)
-                                all_fi = np.concatenate(fidxs)
-                                pts_dict = {
-                                    "x_mm": all_p["x"].astype(np.int32),
-                                    "y_mm": all_p["y"].astype(np.int32),
-                                    "z_mm": all_p["z"].astype(np.int32),
-                                    "row": all_p["row"].astype(np.uint16),
-                                    "col": all_p["col"].astype(np.uint16),
-                                    "intensity": all_p["intensity"].astype(np.uint8),
-                                    "apd_id": all_p["apd_id"].astype(np.uint8),
-                                    "frame_idx": all_fi,
-                                    "frame_timestamps": np.array(lid_res["t_frames_unix"], dtype=np.float64),
-                                    "frame_seqs": np.array(lid_res["frame_seqs"], dtype=np.int64),
-                                    "frame_ids": np.array(lid_res["frame_ids"], dtype=np.int64),
-                                }
-                                lidar_metrics = core.extract_b1_lidar_apd2(pts_dict)
+                            cur_pts = _unpack_lidar_frames(lid_res)
+                            if cur_pts is not None:
+                                cur_met = core.extract_b1_lidar_apd2(cur_pts)
+                            else:
+                                cur_met = {"ok": False, "reason": "lidar_empty", "occluded": False}
+                        else:
+                            cur_pts = None
+                            cur_met = {"ok": False, "reason": "lidar_no_frames", "occluded": False}
+
+                        is_clean_lid, _why_clean = _evaluate_lidar_cleanliness(
+                            cur_met,
+                            expected_frames=self.lidar_frames,
+                            strict_smart=is_smart,
+                        )
+                        cur_lts = _finite_unix_list(cur_pts.get("frame_timestamps")) if cur_pts is not None else []
+                        if is_clean_lid:
+                            clean_samples.append((cur_lts, cur_pts, cur_met))
+                            if len(clean_samples) > 8:
+                                clean_samples.pop(0)
+
+                        rank = 3 if is_clean_lid else (2 if (cur_met.get("ok") and not cur_met.get("occluded") and not cur_met.get("ambiguous")) else (1 if cur_met.get("ok") else 0))
+                        if rank >= best_rank:
+                            best_rank = rank
+                            best_pts = cur_pts
+                            best_met = cur_met
+
+                        if not is_smart:
+                            break
+                        if lf_done_ev.is_set():
+                            lf_ts_cur = lf_box.get("t_frames_unix")
+                            if _has_time_matched_clean(clean_samples, lf_ts_cur):
+                                break
+                            if _wait_lid_interruptible(0.25, wake_on_lf_done=False):
+                                break
+                        else:
+                            # Keep refreshing clean LiDAR samples while LF is still collecting so the two windows overlap
+                            wait_s = 1.0 if clean_samples else 0.30
+                            if _wait_lid_interruptible(wait_s, wake_on_lf_done=True):
+                                break
+
+                    lid_box["clean_samples"] = clean_samples
+                    lid_box["pts_dict"] = best_pts
+                    lid_box["metrics"] = best_met
                 except Exception as lid_exc:
-                    pts_dict = None
-                    lidar_metrics = {"ok": False, "reason": f"lidar_err:{lid_exc}", "occluded": False}
+                    lid_box["pts_dict"] = None
+                    lid_box["metrics"] = {"ok": False, "reason": f"lidar_err:{lid_exc}", "occluded": False}
+
+            t_lid = threading.Thread(target=_collect_lidar, daemon=True)
+            t_lid.start()
 
             t_lf.join(timeout=lf_to + 4.0)
             if t_lf.is_alive():
                 self.cam.cancel_active_capture(reason="lf_join_timeout")
                 t_lf.join(timeout=3.0)
-            t_post_start = time.perf_counter()
             lf_burst = lf_box.get("res") or {"ok": False, "error": "LF timeout", "frames": []}
-            if not lf_burst["ok"]:
-                return {"ok": False, "error": lf_burst["error"]}
+            if cap_cancel_ev.is_set() or (not lf_burst["ok"]):
+                lidar_stop_ev.set()
+                t_lid.join(timeout=8.0)
+                return {
+                    "ok": False,
+                    "error": "已取消采集" if cap_cancel_ev.is_set() else lf_burst["error"],
+                    "cancelled": bool(cap_cancel_ev.is_set() or lf_burst.get("cancelled", False)),
+                }
+
+            t_lid.join(timeout=9.0 if is_smart else 13.0)
+            lidar_stop_ev.set()
+            if t_lid.is_alive():
+                t_lid.join(timeout=3.0)
+            if cap_cancel_ev.is_set():
+                return {"ok": False, "error": "已取消采集", "cancelled": True}
 
             raw_frames = lf_burst["frames"]
             ts_frames = lf_burst.get("t_frames_unix") or []
+            clean_samples_all = list(lid_box.get("clean_samples") or [])
+            pts_dict = lid_box["pts_dict"]
+            lidar_metrics = dict(lid_box["metrics"]) if isinstance(lid_box["metrics"], dict) else {"ok": False, "reason": "lidar_off", "occluded": False}
+
+            t_post_start = time.perf_counter()
             exp_ms = int(lf_burst["exp_ms"])
 
             # Match exact-exposure 9x9 real dark master (RAM-cached & read-only)
@@ -2413,6 +3322,11 @@ class B1RangingApp:
                 )
             dt_lf_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 
+            if is_smart and isinstance(lf_res.get("temporal"), dict):
+                lf_res["temporal"]["stream_skipped"] = int(lf_burst.get("skipped", 0))
+                lf_res["temporal"]["stream_evaluated"] = int(lf_burst.get("evaluated", len(raw_frames)))
+                lf_res["temporal"]["stream_reason_counts"] = dict(lf_burst.get("reason_counts") or {})
+                lf_res["temporal"]["lidar_attempts"] = int(lid_box.get("attempts", 0))
             if lf_res.get("ok") and isinstance(lf_res.get("circle"), dict) and lf_res["circle"].get("cx") is not None:
                 c_ok = lf_res["circle"]
                 with self.lock:
@@ -2431,10 +3345,51 @@ class B1RangingApp:
                     z_lf_m = round(z_lf_m, 3)
 
             # Reference depth: manual override if typed, else auto pure-APD2 LiDAR
+            # Associated against the exact LF frames that survived final-stage selection (rejects empty mid-burst gaps!)
+            lf_used_ts = _effective_lf_timestamps(ts_frames, lf_res)
+            if clean_samples_all:
+                if lf_used_ts:
+                    lf_med_t = float(np.median(lf_used_ts))
+                    def _sample_key(ent):
+                        lts = ent[0]
+                        g = _lidar_to_lf_gap_s(lts, lf_used_ts)
+                        mid_d = abs(float(np.median(lts)) - lf_med_t) if lts else 1e9
+                        return (g if g is not None else 1e9, mid_d)
+                    _best_lts, best_sp_pts, best_sp_met = min(clean_samples_all, key=_sample_key)
+                    pts_dict = best_sp_pts
+                    lidar_metrics = dict(best_sp_met)
+                else:
+                    pts_dict = clean_samples_all[-1][1]
+                    lidar_metrics = dict(clean_samples_all[-1][2])
+
+            lid_used_ts = _finite_unix_list(pts_dict.get("frame_timestamps")) if pts_dict is not None else []
+            lidar_lf_gap_s = _lidar_to_lf_gap_s(lid_used_ts, lf_used_ts)
+            lid_clean_ok, lid_clean_why = _evaluate_lidar_cleanliness(
+                lidar_metrics,
+                expected_frames=self.lidar_frames,
+                strict_smart=is_smart,
+            )
+            lid_time_ok = (lidar_lf_gap_s is not None) and (lidar_lf_gap_s <= MAX_LIDAR_LF_TIME_GAP_S)
+            lidar_ref_valid = bool(lid_clean_ok and lid_time_ok)
+            if lidar_ref_valid:
+                lidar_ref_reason = ""
+            elif lid_clean_ok and not lid_time_ok:
+                lidar_ref_reason = (
+                    f"lidar_time_desync(gap={lidar_lf_gap_s:.2f}s>{MAX_LIDAR_LF_TIME_GAP_S:.1f}s)"
+                    if lidar_lf_gap_s is not None
+                    else "lidar_time_missing"
+                )
+            else:
+                lidar_ref_reason = lid_clean_why
+
+            lidar_metrics["ref_valid"] = lidar_ref_valid
+            lidar_metrics["ref_invalid_reason"] = lidar_ref_reason
+            lidar_metrics["lidar_lf_gap_s"] = round(lidar_lf_gap_s, 3) if lidar_lf_gap_s is not None else None
+
             if manual_ref_m is not None and math.isfinite(float(manual_ref_m)) and float(manual_ref_m) > 0:
                 z_ref_m = round(float(manual_ref_m), 3)
                 ref_source = "manual"
-            elif lidar_metrics.get("ok"):
+            elif lidar_ref_valid:
                 z_ref_m = round(float(lidar_metrics["z_apd2_m"]), 3)
                 ref_source = "lidar_apd2"
             else:
@@ -2443,10 +3398,14 @@ class B1RangingApp:
 
             error_m = round(z_lf_m - z_ref_m, 3) if (z_lf_m is not None and z_ref_m is not None) else None
 
-            # Minimal status tag
+            # Minimal status tag (preserves valid LF prediction while flagging invalid/desynced LiDAR ref!)
             roi_sat = int(lf_res.get("roi_sat_px", 0))
             occluded = bool(lidar_metrics.get("occluded", False))
             lf_degraded = bool((lf_res.get("temporal") or {}).get("degraded_gate", False))
+            try:
+                lidar_active = bool(self.lidar is not None and self.lidar.status().get("scanning"))
+            except Exception:
+                lidar_active = False
             if not lf_res.get("ok"):
                 status_tag = "未检出"
             elif roi_sat > 0:
@@ -2455,8 +3414,22 @@ class B1RangingApp:
                 status_tag = "遮挡"
             elif lf_degraded:
                 status_tag = "降级"
+            elif ref_source == "none" and manual_ref_m is None and lidar_active:
+                if lidar_ref_reason.startswith("lidar_time_desync"):
+                    status_tag = "雷达失配"
+                elif lidar_ref_reason.startswith("lidar_ambiguous"):
+                    status_tag = "雷达歧义"
+                else:
+                    status_tag = "无参考"
             else:
                 status_tag = "正常"
+
+            # Atomic cancel / commit boundary: once committing starts, late cancel returns 409;
+            # if cancelled before commit starts, abort cleanly without allocating a station ID or enqueueing!
+            with self._active_cap_lock:
+                if cap_cancel_ev.is_set():
+                    return {"ok": False, "error": "已取消采集", "cancelled": True}
+                self._active_cap_committing = True
 
             # 5. Prepare compact archival payload:
             #    - Anchor-session captures archive strictly under _anchor_runs/<session_id>/anchor_NNN/ and NEVER touch
@@ -2535,6 +3508,9 @@ class B1RangingApp:
                 "z_ref_m": z_ref_m,
                 "error_m": error_m,
                 "ref_source": ref_source,
+                "lidar_ref_valid": lidar_ref_valid if ref_source != "manual" else None,
+                "lidar_ref_reason": lidar_ref_reason if ref_source != "manual" else "",
+                "lidar_lf_gap_s": round(lidar_lf_gap_s, 3) if lidar_lf_gap_s is not None else None,
                 "status_tag": status_tag,
                 "roi_sat_px": roi_sat,
                 "occluded": occluded,
@@ -2612,12 +3588,20 @@ class B1RangingApp:
                 self.last_error = str(e)
             return {"ok": False, "error": str(e)}
         finally:
+            lidar_stop_ev.set()
             if t_lf is not None and t_lf.is_alive():
                 if self.cam is not None:
                     self.cam.cancel_active_capture(reason="capture_abort")
                 t_lf.join(timeout=5.0)
+            if t_lid is not None and t_lid.is_alive():
+                t_lid.join(timeout=8.0)
             if stream_sess is not None:
                 stream_sess.close()
+            with self._active_cap_lock:
+                self._active_cap_id = None
+                self._active_cap_cancel = None
+                self._active_cap_committing = False
+                self._active_cap_is_anchor = False
             with self.lock:
                 self.busy = False
             self.cap_lock.release()
@@ -2787,6 +3771,7 @@ class B1RangingApp:
                 burst["frames"], burst.get("t_frames_unix"), lat, dark_f32, white_net, per_frame_ecc=True
             )
             z_ref = None
+            lres_out: dict[str, Any] | None = None
             if lidar_active and lid_res.get("ok") and lid_res.get("frames"):
                 try:
                     chunks, fidxs = [], []
@@ -2797,14 +3782,25 @@ class B1RangingApp:
                         fidxs.append(np.full(len(sub_p), fi, dtype=np.int16))
                     if chunks:
                         all_p = np.concatenate(chunks)
-                        lres = core.extract_b1_lidar_apd2({
+                        pts_tb: dict[str, Any] = {
                             "x_mm": all_p["x"].astype(np.int32),
                             "y_mm": all_p["y"].astype(np.int32),
                             "z_mm": all_p["z"].astype(np.int32),
                             "apd_id": all_p["apd_id"].astype(np.uint8),
                             "frame_idx": np.concatenate(fidxs),
-                        })
-                        if lres.get("ok"):
+                        }
+                        if lid_res.get("t_frames_unix"):
+                            pts_tb["frame_timestamps"] = np.array(lid_res["t_frames_unix"], dtype=np.float64)
+                        lres = core.extract_b1_lidar_apd2(pts_tb)
+                        ok_l, why_l = _evaluate_lidar_cleanliness(
+                            lres,
+                            expected_frames=len(lid_res["frames"]),
+                            strict_smart=False,
+                        )
+                        lres["ref_valid"] = ok_l
+                        lres["ref_invalid_reason"] = why_l
+                        lres_out = lres
+                        if ok_l:
                             z_ref = lres["z_apd2_m"]
                 except Exception:
                     z_ref = None
@@ -2830,6 +3826,7 @@ class B1RangingApp:
                 "ok": True,
                 "z_ref_m": z_ref,
                 "z_lf_m": round(z_lf, 3) if z_lf is not None else None,
+                "lidar": lres_out,
                 "circle": lf_res.get("circle"),
                 "temporal": lf_res.get("temporal"),
                 "z_trace_m": z_trace,
@@ -2842,7 +3839,10 @@ class B1RangingApp:
     def status(self) -> dict[str, Any]:
         if self.cam is not None:
             cam_st = self.cam.status()
-            prog_cur, prog_tot = self.cam.capture_progress()
+            stream_info = self.cam.capture_stream_info()
+            prog_cur, prog_tot = int(stream_info["cur"]), int(stream_info["tot"])
+            prog_skipped = int(stream_info["skipped"])
+            prog_state = str(stream_info["state"])
         else:
             cam_st = {
                 "connected": False,
@@ -2853,7 +3853,7 @@ class B1RangingApp:
                 "sensor_temp_c": None,
                 "error": "",
             }
-            prog_cur, prog_tot = 0, 0
+            prog_cur, prog_tot, prog_skipped, prog_state = 0, 0, 0, ""
         lid_err = ""
         if self.lidar is not None:
             try:
@@ -2958,6 +3958,8 @@ class B1RangingApp:
             "busy": busy,
             "cap_cur": prog_cur,
             "cap_tot": prog_tot,
+            "cap_skipped": prog_skipped,
+            "cap_state": prog_state,
             "pending_writes": self._disk_writer.pending_count,
             "pending_records": pending_recs,
             "error": err or self._disk_writer.last_error or cam_st.get("error", ""),
@@ -3151,7 +4153,8 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
 <section class="bar">
   <button id="btnShot" class="primary" disabled>拍照测距</button>
   <select id="modeSel">
-    <option value="steady5" selected>5s 稳态</option>
+    <option value="smart_steady" selected>智能清场</option>
+    <option value="steady5">5s 稳态</option>
     <option value="steady10">10s 稳态</option>
     <option value="steady15">15s 稳态</option>
     <option value="fast">0.5s 快拍</option>
@@ -3650,12 +4653,10 @@ def create_http_server(
 
     def _post_capture(h, body: dict[str, Any]) -> None:
         try:
-            mref = body.get("manual_ref_m")
-            mref_val = float(mref) if mref is not None else None
-            mode = str(body.get("mode", "steady5"))
+            mref_val, mode = parse_capture_body(body, default_mode=app.default_mode or "steady5")
             cap_uuid = _opt_nonempty_str(body, "capture_uuid")
             anchor_tok = _opt_nonempty_str(body, "anchor_token")
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
         res = app.capture_and_measure(
@@ -3817,38 +4818,24 @@ def create_http_server(
         res = app.end_anchor_session(tok, client_session_id=cid, timeout_s=to_s)
         send_json(h, res, code=200 if res.get("ok") else 409)
 
+    def _post_capture_cancel(h, _body: dict[str, Any]) -> None:
+        res = app.cancel_active_capture_shot()
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
     def _post_anchor_start(h, body: dict[str, Any]) -> None:
-        if not isinstance(body, dict):
-            send_json(h, {"ok": False, "error": "request body must be a JSON object"}, code=400)
-            return
         try:
-            n_shots = _strict_int(body, "n_shots", 5)
-            interval_s = _strict_float(body, "interval_s", 15.0)
-            assert interval_s is not None
-            raw_mode = body.get("mode", app.default_mode or "steady5")
-            if not isinstance(raw_mode, str) or not raw_mode.strip():
-                raise ValueError("mode must be a non-empty string")
-            mode = raw_mode.strip()
-            mref_val = _strict_float(body, "manual_ref_m", None)
-            allow_ne = _strict_bool(body, "allow_nonempty", False)
-            if n_shots < 3 or n_shots > 10:
-                raise ValueError(f"n_shots must be in 3..10 (got {n_shots})")
-            if interval_s < 0.0 or interval_s > 60.0:
-                raise ValueError(f"interval_s must be in 0..60 (got {interval_s})")
-            if mode not in ("steady5", "steady10", "steady15", "fast"):
-                raise ValueError(f"unsupported mode: {mode}")
-            if mref_val is not None and (mref_val <= 0.5 or mref_val > 500.0):
-                raise ValueError(f"manual_ref_m must be in (0.5, 500.0] (got {mref_val})")
+            params = parse_anchor_start_body(
+                body,
+                default_mode=app.default_mode or "steady5",
+                default_adaptive=False,
+                default_n_shots=5,
+                default_interval_s=15.0,
+                default_max_se_mpx=None,
+            )
         except (TypeError, ValueError, OverflowError) as exc:
             send_json(h, {"ok": False, "error": str(exc)}, code=400)
             return
-        res = app.start_anchor_job(
-            n_shots=n_shots,
-            mode=mode,
-            interval_s=interval_s,
-            manual_ref_m=mref_val,
-            allow_nonempty=allow_ne,
-        )
+        res = app.start_anchor_job(**params)
         code = 200 if res.get("ok") else int(res.get("http_status", 409))
         send_json(h, res, code=code)
 
@@ -3900,6 +4887,7 @@ def create_http_server(
     }
     post_routes = {
         "/api/capture": _post_capture,
+        "/api/capture_cancel": _post_capture_cancel,
         "/api/turb_bench": _post_turb_bench,
         "/api/capture_white": _post_capture_white,
         "/api/undo": _post_undo,
@@ -3938,7 +4926,7 @@ def main() -> None:
     ap.add_argument("--eval-mode", action="store_true", help="Hide setup controls (exposure & white-field) for clean recording")
     ap.add_argument("--capture-only", action="store_true", help="Ultra-fast capture-only mode: skip disparity estimation, save lossless RAW+ROI+LiDAR immediately")
     ap.add_argument("--all-estimators", action="store_true", help="Compute all 7 disparity estimators even when a frozen calib JSON is loaded")
-    ap.add_argument("--default-mode", type=str, default="steady5", choices=("steady5", "steady10", "steady15", "fast"), help="Initial capture mode selected in UI")
+    ap.add_argument("--default-mode", type=str, default="smart_steady", choices=("smart_steady", "steady5", "steady10", "steady15", "fast"), help="Initial capture mode selected in UI")
     ap.add_argument("--no-lidar", action="store_true")
     ap.add_argument("--mock", action="store_true", help="Run offline with synthetic camera/LiDAR/rig")
     args = ap.parse_args()
