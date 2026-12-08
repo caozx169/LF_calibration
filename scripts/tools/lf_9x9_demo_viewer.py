@@ -556,6 +556,119 @@ class LiveDepthEngine:
             self._thread.join(timeout=3.0)
 
 
+class RemoteCamRelay:
+    """Single-connection MJPEG pull relay with auto-reconnect and multi-browser fan-out.
+
+    Avoids DroidCam/IP-Webcam single-client lockouts on F5 refresh or multi-window viewing.
+    """
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.cond = threading.Condition(self.lock)
+        self.stop_event = threading.Event()
+        self._wake_ev = threading.Event()
+        self._url: str = ""
+        self._enabled: bool = False
+        self._gen: int = 0
+        self.connected: bool = False
+        self.last_error: str = ""
+        self.frame_seq: int = 0
+        self.latest_jpg: bytes = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting remote cam...")
+        self._thread = threading.Thread(target=self._run_loop, daemon=True, name="remote-cam-relay")
+        self._thread.start()
+
+    def configure(self, url: str, enabled: bool) -> None:
+        with self.lock:
+            changed = (self._url != url) or (self._enabled != enabled)
+            self._url = url
+            self._enabled = enabled
+            if changed:
+                self._gen += 1
+                self.connected = False
+                self.last_error = ""
+                if enabled and url:
+                    self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Connecting remote cam...")
+                    self.frame_seq += 1
+                    self.cond.notify_all()
+        self._wake_ev.set()
+
+    def _run_loop(self) -> None:
+        import urllib.request
+
+        while not self.stop_event.is_set():
+            with self.lock:
+                url = self._url
+                enabled = self._enabled
+                gen = self._gen
+            is_mjpeg = bool(
+                enabled
+                and url
+                and url.lower().startswith(("http://", "https://"))
+                and not ("vdo.ninja" in url.lower())
+            )
+            if not is_mjpeg:
+                self._wake_ev.wait(timeout=0.5)
+                self._wake_ev.clear()
+                continue
+
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    buf = bytearray()
+                    with self.lock:
+                        self.connected = True
+                        self.last_error = ""
+                    while not self.stop_event.is_set():
+                        with self.lock:
+                            if self._gen != gen or not self._enabled:
+                                break
+                        chunk = resp.read(4096)
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        # Extract all complete JPEG frames (FFD8 .. FFD9) from buffer
+                        while True:
+                            soi = buf.find(b"\xff\xd8")
+                            if soi < 0:
+                                if len(buf) > 65536:
+                                    del buf[:-2]
+                                break
+                            eoi = buf.find(b"\xff\xd9", soi + 2)
+                            if eoi < 0:
+                                if soi > 0:
+                                    del buf[:soi]
+                                if len(buf) > 4_000_000:
+                                    buf.clear()
+                                break
+                            jpg = bytes(buf[soi : eoi + 2])
+                            del buf[: eoi + 2]
+                            with self.lock:
+                                self.latest_jpg = jpg
+                                self.frame_seq += 1
+                                self.cond.notify_all()
+            except Exception as exc:
+                with self.lock:
+                    self.connected = False
+                    self.last_error = str(exc)
+                self.stop_event.wait(timeout=1.5)
+
+    def status(self) -> dict[str, Any]:
+        with self.lock:
+            return {
+                "connected": bool(self.connected),
+                "seq": int(self.frame_seq),
+                "error": self.last_error,
+            }
+
+    def shutdown(self) -> None:
+        self.stop_event.set()
+        self._wake_ev.set()
+        with self.cond:
+            self.cond.notify_all()
+        if self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+
+
 class UnifiedDemoApp:
     """Fuses Indicator 1.4 Ranging + Live GPU Depth Preview + Indicator 1.3 USAF MTF Perception on 1 shared rig."""
 
@@ -661,6 +774,11 @@ class UnifiedDemoApp:
         if self.cam is not None:
             self.cam.set_on_raw_frame(self.depth.submit_raw_frame)
 
+        # 4. Single-connection MJPEG fan-out relay for optional remote target camera (e.g. DroidCam over Tailscale)
+        self.remote_relay = RemoteCamRelay()
+        if self.remote_cam_enabled and self.remote_cam_url:
+            self.remote_relay.configure(self.remote_cam_url, True)
+
     def _is_depth_paused(self) -> bool:
         with self._ui_lock:
             on_perception = self.active_tab != "ranging"
@@ -682,7 +800,10 @@ class UnifiedDemoApp:
                 self.remote_cam_enabled = bool(enabled) and bool(self.remote_cam_url)
             elif url is not None:
                 self.remote_cam_enabled = bool(self.remote_cam_url)
-            return {"url": self.remote_cam_url, "enabled": self.remote_cam_enabled}
+            cur_url = self.remote_cam_url
+            cur_en = self.remote_cam_enabled
+        self.remote_relay.configure(cur_url, cur_en)
+        return {"url": cur_url, "enabled": cur_en}
 
     def _sync_shared_optics(self) -> None:
         if self.ranging.lat is not None:
@@ -784,7 +905,11 @@ class UnifiedDemoApp:
         d_st = self.depth.status()
         with self._ui_lock:
             act_tab = self.active_tab
-            rem_cfg = {"url": self.remote_cam_url, "enabled": self.remote_cam_enabled}
+            rem_cfg = {
+                "url": self.remote_cam_url,
+                "enabled": self.remote_cam_enabled,
+                **self.remote_relay.status(),
+            }
         return {
             "demo_clean": self.demo_clean,
             "active_tab": act_tab,
@@ -800,6 +925,7 @@ class UnifiedDemoApp:
     def shutdown(self) -> tuple[bool, str]:
         if self.cam is not None:
             self.cam.set_on_raw_frame(None)
+        self.remote_relay.shutdown()
         self.depth.shutdown()
         self.perception.shutdown()
         return self.ranging.shutdown()
@@ -1272,7 +1398,7 @@ function updateRemoteCard(rem){
     if(lastRemoteSrc!==url){ rIf.src=url; lastRemoteSrc=url; }
   }else{
     rIf.classList.add('hidden'); rImg.classList.remove('hidden');
-    const proxy=`/stream/remote.mjpg?u=${encodeURIComponent(url)}`;
+    const proxy='/stream/remote.mjpg';
     if(lastRemoteSrc!==proxy){ rImg.src=proxy; lastRemoteSrc=proxy; }
   }
 }
@@ -1588,29 +1714,10 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
             jpg = app.depth.latest_jpg
         send_jpg(h, jpg)
 
-    def _get_remote_mjpg(h) -> None:
-        import urllib.request
-        with app._ui_lock:
-            target = app.remote_cam_url.strip()
-            enabled = app.remote_cam_enabled
-        if not enabled or not target or not target.lower().startswith(("http://", "https://")):
-            h.send_error(404); return
-        try:
-            req = urllib.request.Request(target, headers={"User-Agent": "LF9x9Demo/1.0"})
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                ctype = resp.headers.get("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-                h.send_response(200)
-                h.send_header("Content-Type", ctype)
-                h.send_header("Cache-Control", "no-store")
-                h.end_headers()
-                while not app.cam.stop_event.is_set():
-                    chunk = resp.read(16384)
-                    if not chunk:
-                        break
-                    h.wfile.write(chunk)
-                    h.wfile.flush()
-        except Exception:
-            pass
+    def _get_remote_jpg(h) -> None:
+        with app.remote_relay.lock:
+            jpg = app.remote_relay.latest_jpg
+        send_jpg(h, jpg)
 
     def _post_active_tab(h, body: dict[str, Any]) -> None:
         tab = app.set_active_tab(str(body.get("tab", "ranging")))
@@ -1736,13 +1843,20 @@ def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int =
             "/api/status": lambda h: send_json(h, app.status()),
             "/snap/live.jpg": _get_live_jpg,
             "/snap/depth.jpg": _get_depth_jpg,
+            "/snap/remote.jpg": _get_remote_jpg,
             "/stream/live.mjpg": lambda h: stream_mjpg(
                 h, app.cam.cond, lambda: app.cam.frame_seq, lambda: app.cam.latest_jpg, app.cam.stop_event
             ),
             "/stream/depth.mjpg": lambda h: stream_mjpg(
                 h, app.depth.cond, lambda: app.depth.frame_seq, lambda: app.depth.latest_jpg, app.depth.stop_event
             ),
-            "/stream/remote.mjpg": _get_remote_mjpg,
+            "/stream/remote.mjpg": lambda h: stream_mjpg(
+                h,
+                app.remote_relay.cond,
+                lambda: app.remote_relay.frame_seq,
+                lambda: app.remote_relay.latest_jpg,
+                app.remote_relay.stop_event,
+            ),
             "/ranging/measurements.csv": _get_ranging_csv,
             "/perception/table10_measurements.csv": _get_perception_csv,
             "/ranging/depth_shot/": _get_ranging_depth_shot,
