@@ -1,0 +1,1706 @@
+"""Unified 9x9 Light-Field Far-Field Demo Viewer (Indicator 1.4 Ranging + Live Depth Map + Indicator 1.3 Perception Range).
+
+Features:
+  - Single shared MARS-6500 9x9 (SN: CFR24070002) + Titan M1-R LiDAR session with zero-reconnect 1-click tab switching:
+      Tab 1 (深度测距): Live 9x9 center view + live/on-capture full-frame GPU pseudo-color depth map (V5_noDAv2_armG2)
+                        + Indicator 1.4 precision target ranging, zero-anchoring, trend plot, and archival.
+      Tab 2 (感知距离): Indicator 1.3 USAF-1951 digital refocusing MTF & perception range curve (>= 10 m) on the
+                        exact same live camera/LiDAR stream without disconnecting or altering TEC setpoint.
+  - Crash-isolated GPU depth preview worker (~4.8 FPS capable on P16Gen2 RTX 5000 Ada, default capped at 2.5 FPS):
+      - Automatically pauses during burst capture so 10GigE acquisition and ranging are never delayed.
+      - Fixed physical colorbar range prevents background color flicker when pedestrians walk across the corridor.
+      - 1-click toggle between live depth streaming ("实时深度") and capture-only refresh ("仅采集出图").
+  - Clean expert-facing UI: hides internal estimator/model names by default and tucks engineering tools (white field,
+    zero-anchor, manual reference, CSV) into a 1-click collapsible panel.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime
+import json
+import math
+import os
+import pathlib
+import sys
+import threading
+import time
+import traceback
+from typing import Any, Callable
+from urllib.parse import urlparse
+
+import cv2
+import numpy as np
+
+_HERE = pathlib.Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+if not (_HERE / "lf_common").is_dir():
+    _REPO = _HERE.parent.parent
+    if (_REPO / "lf_common").is_dir() and str(_REPO) not in sys.path:
+        sys.path.insert(0, str(_REPO))
+
+import b1_9x9_core as b1core  # noqa: E402
+import b1_9x9_ranging_viewer as b1v  # noqa: E402
+import lf_lidar_viewer as llv  # noqa: E402
+import usaf_9x9_core as ucore  # noqa: E402
+import usaf_9x9_mtf_viewer as usafv  # noqa: E402
+from lf_common.camera import CameraBackend  # noqa: E402
+from lf_common.viewer import (  # noqa: E402
+    ThreadingHTTPServer,
+    create_viewer_server,
+    encode_jpg,
+    send_bytes,
+    send_html,
+    send_jpg,
+    send_json,
+    stream_mjpg,
+)
+
+DEFAULT_MODEL_DIRS = [
+    _HERE / "models" / "lfdisp_v5_nodav2_armg2",
+    pathlib.Path(r"C:\Users\Thinkpad\lidar_tools\models\lfdisp_v5_nodav2_armg2"),
+    pathlib.Path(r"D:\tmp_lfdisp_eval\v6_test"),
+]
+OFFS_9V_S1 = [
+    (-2, 0), (-1, 0),
+    (0, -2), (0, -1), (0, 0), (0, 1), (0, 2),
+    (1, 0), (2, 0),
+]
+PREVIEW_W, PREVIEW_H = 800, 600
+
+
+def _resolve_model_dir(explicit: str | pathlib.Path | None) -> pathlib.Path | None:
+    cands = []
+    if explicit:
+        cands.append(pathlib.Path(explicit))
+    cands.extend(DEFAULT_MODEL_DIRS)
+    for d in cands:
+        if (d / "hparams.yaml").is_file() and (d / "checkpoints" / "last.ckpt").is_file() and (d / "src").is_dir():
+            return d
+    return None
+
+
+def _draw_colorbar(bgr: np.ndarray, *, label_near: str = "近", label_far: str = "远") -> np.ndarray:
+    """Append a clean minimalist vertical turbo colorbar bar on the right margin."""
+    h, w = bgr.shape[:2]
+    bar_w = max(14, int(round(w * 0.022)))
+    pad_r = max(10, int(round(w * 0.015)))
+    pad_y = max(24, int(round(h * 0.08)))
+    bar_h = max(60, h - 2 * pad_y)
+    grad = np.linspace(255, 0, bar_h, dtype=np.uint8)[:, None]
+    bar_bgr = cv2.applyColorMap(np.repeat(grad, bar_w, axis=1), cv2.COLORMAP_TURBO)
+    x0 = w - pad_r - bar_w
+    y0 = pad_y
+    out = bgr.copy()
+    # Semi-transparent dark backing pill
+    overlay = out.copy()
+    cv2.rectangle(overlay, (x0 - 5, y0 - 20), (x0 + bar_w + 5, y0 + bar_h + 20), (15, 23, 42), -1)
+    cv2.addWeighted(overlay, 0.45, out, 0.55, 0, out)
+    out[y0 : y0 + bar_h, x0 : x0 + bar_w] = bar_bgr
+    cv2.rectangle(out, (x0, y0), (x0 + bar_w - 1, y0 + bar_h - 1), (241, 245, 249), 1)
+    # Near / Far ticks in clean English/ASCII or crisp arrows (cv2.putText ASCII safe)
+    cv2.putText(out, "Near", (x0 - 4, y0 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (248, 250, 252), 1, cv2.LINE_AA)
+    cv2.putText(out, "Far", (x0 - 1, y0 + bar_h + 14), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (248, 250, 252), 1, cv2.LINE_AA)
+    return out
+
+
+def _draw_target_overlay(bgr: np.ndarray, rec: dict[str, Any], orig_hw: tuple[int, int]) -> np.ndarray:
+    """Draw a clean target ring and measured distance badge onto the rendered depth frame."""
+    out = bgr.copy()
+    h, w = out.shape[:2]
+    oh, ow = orig_hw
+    sx = w / max(float(ow), 1.0)
+    sy = h / max(float(oh), 1.0)
+    circ = rec.get("circle") or {}
+    z_lf = rec.get("z_lf_m")
+    if circ.get("ok") and circ.get("cx") is not None and circ.get("cy") is not None:
+        cx = int(round(float(circ["cx"]) * sx))
+        cy = int(round(float(circ["cy"]) * sy))
+        rad = max(10, int(round(float(circ.get("r_in", 20.0)) * 0.5 * (sx + sy))))
+        cv2.circle(out, (cx, cy), rad + 2, (15, 23, 42), 3, cv2.LINE_AA)
+        cv2.circle(out, (cx, cy), rad + 2, (255, 255, 255), 1, cv2.LINE_AA)
+        if z_lf is not None and math.isfinite(float(z_lf)):
+            txt = f"{float(z_lf):.2f} m"
+            (tw, th), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, 0.72, 2)
+            bx0 = max(10, min(w - tw - 22, cx - tw // 2 - 8))
+            by0 = max(10, cy - rad - th - 20)
+            if by0 < 12:
+                by0 = min(h - th - 16, cy + rad + 12)
+            ov = out.copy()
+            cv2.rectangle(ov, (bx0, by0), (bx0 + tw + 16, by0 + th + 12), (15, 23, 42), -1)
+            cv2.addWeighted(ov, 0.76, out, 0.24, 0, out)
+            cv2.rectangle(out, (bx0, by0), (bx0 + tw + 16, by0 + th + 12), (248, 250, 252), 1)
+            cv2.putText(out, txt, (bx0 + 8, by0 + th + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (255, 255, 255), 2, cv2.LINE_AA)
+    return out
+
+
+class LiveDepthEngine:
+    """Independent GPU full-frame pseudo-color depth preview & shot renderer (V5_noDAv2_armG2)."""
+
+    def __init__(
+        self,
+        *,
+        model_dir: pathlib.Path | None = None,
+        mock: bool = False,
+        disable_gpu: bool = False,
+        target_fps: float = 2.5,
+        disp_vmin: float = -0.50,
+        disp_vmax: float = 2.80,
+        initial_mode: str = "live",
+        is_paused_fn: Callable[[], bool] | None = None,
+    ):
+        self.model_dir = _resolve_model_dir(model_dir)
+        self.mock = bool(mock)
+        self.disable_gpu = bool(disable_gpu)
+        self.target_fps = max(0.5, min(6.0, float(target_fps)))
+        self.disp_vmin = float(disp_vmin)
+        self.disp_vmax = float(disp_vmax)
+        self._is_paused_fn = is_paused_fn
+
+        self.lock = threading.Lock()
+        self.cond = threading.Condition(self.lock)
+        self.stop_event = threading.Event()
+        self._new_frame_ev = threading.Event()
+
+        self.mode: str = initial_mode if initial_mode in ("live", "on_capture") else "live"
+        self.blend_gray: bool = False
+        self.ready: bool = False
+        self.backend_kind: str = "init"
+        self.last_error: str = ""
+        self.last_ms: float = 0.0
+        self.fps: float = 0.0
+        self.frame_seq: int = 0
+        self.latest_jpg: bytes = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Loading depth map...")
+
+        self._pending_raw: np.ndarray | None = None
+        self._optics_lock = threading.Lock()
+        self._optics_dirty: bool = False
+        self._lat: b1core.Lattice9x9 | None = None
+        self._white_net: np.ndarray | None = None
+        self._dark_f32: np.ndarray | float = 94.5
+        self._gpu_ready_shape: tuple[int, int] | None = None
+
+        # GPU state (initialized strictly inside worker thread or under _gpu_lock)
+        self._gpu_lock = threading.Lock()
+        self._torch: Any = None
+        self._F: Any = None
+        self._dev: Any = None
+        self._model: Any = None
+        self._vpos_t: Any = None
+        self._grid_t: Any = None
+        self._inv_gain_t: Any = None
+        self._dark9_t: Any = None
+        self._pad_info: tuple[int, int, int, int, int, int] = (0, 0, 775, 1035, 784, 1040)
+
+        self._t_fps_hist: collections.deque[float] = collections.deque(maxlen=10)
+        self._thread = threading.Thread(target=self._run_loop, daemon=True, name="lf-depth-gpu")
+        self._thread.start()
+
+    def set_mode(self, mode: str) -> str:
+        m = "live" if str(mode) == "live" else "on_capture"
+        with self.lock:
+            self.mode = m
+        if m == "live":
+            self._new_frame_ev.set()
+        return m
+
+    def set_blend_gray(self, blend: bool) -> bool:
+        b = bool(blend)
+        with self.lock:
+            self.blend_gray = b
+        self._new_frame_ev.set()
+        return b
+
+    def update_optics(
+        self,
+        lat: b1core.Lattice9x9 | None,
+        white_net: np.ndarray | None,
+        dark_f32: np.ndarray | float,
+    ) -> None:
+        with self._optics_lock:
+            self._lat = lat
+            self._white_net = white_net
+            self._dark_f32 = dark_f32
+            self._optics_dirty = True
+
+    def submit_raw_frame(self, raw_arr: np.ndarray) -> None:
+        """Non-blocking callback from Camera9x9Worker preview thread (zero-copy newest-only slot)."""
+        if self.stop_event.is_set():
+            return
+        with self.lock:
+            if self.mode != "live":
+                return
+            self._pending_raw = raw_arr
+        self._new_frame_ev.set()
+
+    def _init_backend(self) -> None:
+        if self.mock or self.disable_gpu or self.model_dir is None:
+            with self.lock:
+                self.backend_kind = "mock" if self.mock else "unavailable"
+                self.ready = self.mock
+                if not self.mock and self.model_dir is None:
+                    self.last_error = "未找到深度模型权重目录"
+                    self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Depth model not found")
+                    self.frame_seq += 1
+                    self.cond.notify_all()
+            return
+        try:
+            import torch
+            import torch.nn.functional as F
+            from hydra.utils import instantiate
+            from omegaconf import OmegaConf
+
+            if not torch.cuda.is_available():
+                raise RuntimeError("CUDA 不可用")
+            src_dir = str(self.model_dir / "src")
+            if src_dir not in sys.path:
+                sys.path.insert(0, src_dir)
+            cfg = OmegaConf.load(str(self.model_dir / "hparams.yaml"))
+            mcfg = OmegaConf.to_container(cfg.model, resolve=False)
+            mcfg["viewspos"] = OmegaConf.to_container(cfg.viewspos, resolve=True)
+            mcfg["mindisp"] = float(cfg.mindisp)
+            mcfg["maxdisp"] = float(cfg.maxdisp)
+            mcfg.setdefault("use_refine_head", False)
+
+            ckpt = torch.load(str(self.model_dir / "checkpoints" / "last.ckpt"), map_location="cpu", weights_only=False)
+            sd = ckpt.get("state_dict", ckpt)
+            clean_sd = {
+                k[len("model.") :].removeprefix("_orig_mod."): v
+                for k, v in sd.items()
+                if k.startswith("model.")
+            }
+            dev = torch.device("cuda:0")
+            model = instantiate(OmegaConf.create(mcfg))
+            model.load_state_dict(clean_sd, strict=False)
+            model = model.eval().to(dev)
+            vpos_t = torch.tensor([[float(a), float(b)] for a, b in OFFS_9V_S1], dtype=torch.float32, device=dev)[None]
+
+            # Quick warmup pass so first real frame has no JIT stall
+            with torch.inference_mode():
+                dummy = torch.zeros((1, 9, 3, 784, 1040), dtype=torch.float32, device=dev)
+                _ = model(dummy, vpos_t)
+                torch.cuda.synchronize(dev)
+
+            with self._gpu_lock:
+                self._torch = torch
+                self._F = F
+                self._dev = dev
+                self._model = model
+                self._vpos_t = vpos_t
+
+            with self.lock:
+                self.backend_kind = "cuda"
+                self.ready = True
+                self.last_error = ""
+                self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, "Depth engine ready")
+                self.frame_seq += 1
+                self.cond.notify_all()
+        except Exception as exc:
+            traceback.print_exc()
+            with self.lock:
+                self.backend_kind = "error"
+                self.ready = False
+                self.last_error = str(exc)
+                self.latest_jpg = llv.make_placeholder_jpg(PREVIEW_W, PREVIEW_H, f"Depth init error: {exc}")
+                self.frame_seq += 1
+                self.cond.notify_all()
+
+    def _ensure_gpu_grids_locked(self, raw_hw: tuple[int, int]) -> bool:
+        """Build/refresh GPU 9-view grid_sample tensors when optics or raw shape changes."""
+        with self._optics_lock:
+            dirty = self._optics_dirty or (self._gpu_ready_shape != raw_hw)
+            if not dirty and self._grid_t is not None:
+                return True
+            lat = self._lat
+            white_net = self._white_net
+            dark_f32 = self._dark_f32
+            self._optics_dirty = False
+
+        if lat is None:
+            return False
+        H_raw, W_raw = int(raw_hw[0]), int(raw_hw[1])
+        H, W = int(lat.nr), int(lat.nc)
+        th = ((H + 15) // 16) * 16
+        tw = ((W + 15) // 16) * 16
+        pt = (th - H) // 2
+        pb = th - H - pt
+        pl = (tw - W) // 2
+        pr = tw - W - pl
+
+        grids = []
+        w9 = []
+        d9 = []
+        has_white = white_net is not None and white_net.shape == (H_raw, W_raw)
+        has_dark_arr = isinstance(dark_f32, np.ndarray) and dark_f32.shape == (H_raw, W_raw)
+        dark_scalar = float(dark_f32) if not has_dark_arr else 0.0
+
+        for dv, du in OFFS_9V_S1:
+            mx = (lat.cx + float(du * lat.ux_raw[0] + dv * lat.uy_raw[0])).astype(np.float32)
+            my = (lat.cy + float(du * lat.ux_raw[1] + dv * lat.uy_raw[1])).astype(np.float32)
+            if has_white:
+                wv = cv2.remap(white_net, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            else:
+                wv = np.ones((H, W), dtype=np.float32)
+            w9.append(cv2.copyMakeBorder(wv, pt, pb, pl, pr, cv2.BORDER_REPLICATE))
+            if has_dark_arr:
+                dv_arr = cv2.remap(dark_f32.astype(np.float32, copy=False), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                d9.append(cv2.copyMakeBorder(dv_arr, pt, pb, pl, pr, cv2.BORDER_REPLICATE))
+            else:
+                d9.append(np.full((th, tw), dark_scalar, dtype=np.float32))
+            mx_p = cv2.copyMakeBorder(mx, pt, pb, pl, pr, cv2.BORDER_REPLICATE)
+            my_p = cv2.copyMakeBorder(my, pt, pb, pl, pr, cv2.BORDER_REPLICATE)
+            gx = 2.0 * (mx_p / max(float(W_raw - 1), 1.0)) - 1.0
+            gy = 2.0 * (my_p / max(float(H_raw - 1), 1.0)) - 1.0
+            grids.append(np.stack([gx, gy], axis=-1))
+
+        w9_arr = np.stack(w9, axis=0)
+        pos = w9_arr[w9_arr > 0]
+        w_scale = float(np.percentile(pos, 99.95)) if pos.size else 1.0
+        gain = np.clip(w9_arr / (w_scale + 1e-6), 0.0, 1.0)
+        inv_gain = (1.0 / np.maximum(np.maximum(gain, 0.5 * gain[4:5]), 1e-4)).astype(np.float32)
+
+        torch = self._torch
+        dev = self._dev
+        self._inv_gain_t = torch.from_numpy(inv_gain).to(dev)
+        self._dark9_t = torch.from_numpy(np.stack(d9, axis=0).astype(np.float32)).to(dev)
+        self._grid_t = torch.from_numpy(np.stack(grids, axis=0).astype(np.float32)).to(dev)
+        self._pad_info = (pt, pl, H, W, th, tw)
+        self._gpu_ready_shape = raw_hw
+        return True
+
+    def _render_mock_depth(self, raw_arr: np.ndarray | None, blend_gray: bool) -> tuple[np.ndarray, tuple[int, int]]:
+        """Realistic synthetic corridor pseudo-color depth frame for --mock UI verification."""
+        h, w = PREVIEW_H, PREVIEW_W
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        # Corridor perspective depth field (near floor/left wall warm, far center hallway cool indigo)
+        cx, cy = w * 0.52, h * 0.48
+        rx = np.abs(xx - cx) / (w * 0.5)
+        ry = np.maximum((yy - cy) / (h * 0.5), 0.0)
+        disp = -0.32 + 2.35 * np.clip(np.maximum(rx * 1.05, ry * 1.15), 0.0, 1.0) ** 1.35
+        # Left cabinet block
+        disp[:, : int(w * 0.17)] = 2.25
+        # Subtle B1 far target disc at center
+        r_disc = np.hypot(xx - cx, yy - cy)
+        disp[r_disc < 34] = -0.24
+        # Gentle animated ripple to verify live streaming in mock mode
+        phase = time.time() * 1.2
+        px = int(w * (0.28 + 0.08 * math.sin(phase)))
+        if abs(math.sin(phase * 0.5)) > 0.35:
+            ped = ((xx - px) ** 2 / (22.0 ** 2) + (yy - h * 0.56) ** 2 / (95.0 ** 2)) <= 1.0
+            disp[ped] = 1.45
+        norm = np.clip((disp - self.disp_vmin) / max(self.disp_vmax - self.disp_vmin, 1e-4), 0.0, 1.0)
+        u8 = (norm * 255.0).astype(np.uint8)
+        bgr = cv2.applyColorMap(u8, cv2.COLORMAP_TURBO)
+        if blend_gray and raw_arr is not None:
+            g = cv2.resize(raw_arr, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+            g = np.clip((g - 80.0) / max(float(np.percentile(g, 99.5)) - 80.0, 1.0), 0.0, 1.0)
+            g_u8 = (np.power(g, 1.0 / 2.2) * 255.0).astype(np.uint8)
+            g_bgr = cv2.cvtColor(g_u8, cv2.COLOR_GRAY2BGR)
+            bgr = cv2.addWeighted(bgr, 0.75, g_bgr, 0.25, 0)
+        return _draw_colorbar(bgr), (h, w)
+
+    def infer_depth_bgr(
+        self,
+        raw_arr: np.ndarray,
+        *,
+        blend_gray: bool | None = None,
+        rec_overlay: dict[str, Any] | None = None,
+    ) -> tuple[bytes, float]:
+        """Run single-frame full-res depth inference and return (JPEG bytes, elapsed_ms)."""
+        t0 = time.perf_counter()
+        if blend_gray is None:
+            with self.lock:
+                blend_gray = self.blend_gray
+
+        if self.mock:
+            bgr, orig_hw = self._render_mock_depth(raw_arr, bool(blend_gray))
+            if rec_overlay is not None:
+                # In mock mode, circle coords are in lattice space (~60x80); remap gracefully
+                with self._optics_lock:
+                    lat = self._lat
+                if lat is not None:
+                    orig_hw = (int(lat.nr), int(lat.nc))
+                bgr = _draw_target_overlay(bgr, rec_overlay, orig_hw)
+            jpg = encode_jpg(bgr, quality=84)
+            return jpg, round((time.perf_counter() - t0) * 1000.0, 1)
+
+        with self._gpu_lock:
+            if self._model is None or self._torch is None:
+                raise RuntimeError(self.last_error or "深度模型未就绪")
+            if not self._ensure_gpu_grids_locked((int(raw_arr.shape[0]), int(raw_arr.shape[1]))):
+                raise RuntimeError("未就绪微透镜格点")
+            torch = self._torch
+            F = self._F
+            dev = self._dev
+            pt, pl, H, W, th, tw = self._pad_info
+
+            with torch.inference_mode():
+                r_gpu = torch.from_numpy(np.ascontiguousarray(raw_arr)).to(dev, non_blocking=True).to(torch.float32)[None, None]
+                v9 = F.grid_sample(
+                    r_gpu.expand(9, -1, -1, -1),
+                    self._grid_t,
+                    mode="bilinear",
+                    padding_mode="border",
+                    align_corners=True,
+                )[:, 0]
+                v9 = torch.clamp((v9 - self._dark9_t) * self._inv_gain_t, min=0.0)
+                div_v = torch.quantile(v9[4, ::4, ::4].reshape(-1), 0.995).clamp(min=1.0)
+                x = torch.clamp(v9 / div_v, 0.0, 1.0)
+                ctr_norm = x[4, pt : pt + H, pl : pl + W] if blend_gray else None
+                x5 = x[None, :, None].expand(1, 9, 3, th, tw).contiguous()
+                disp = self._model(x5, self._vpos_t)["disp"][0, 0, pt : pt + H, pl : pl + W]
+                # Fixed physical disparity colorbar -> zero flicker when pedestrians cross
+                norm = torch.clamp((disp - self.disp_vmin) / max(self.disp_vmax - self.disp_vmin, 1e-4), 0.0, 1.0)
+                u8 = (norm * 255.0).to(torch.uint8).cpu().numpy()
+                ctr_u8 = (
+                    (torch.pow(ctr_norm.clamp(min=1e-6), 1.0 / 2.2) * 255.0).to(torch.uint8).cpu().numpy()
+                    if ctr_norm is not None
+                    else None
+                )
+
+        bgr_full = cv2.applyColorMap(u8, cv2.COLORMAP_TURBO)
+        if ctr_u8 is not None:
+            g_bgr = cv2.cvtColor(ctr_u8, cv2.COLOR_GRAY2BGR)
+            bgr_full = cv2.addWeighted(bgr_full, 0.74, g_bgr, 0.26, 0)
+        bgr = cv2.resize(bgr_full, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA)
+        if rec_overlay is not None:
+            bgr = _draw_target_overlay(bgr, rec_overlay, (H, W))
+        bgr = _draw_colorbar(bgr)
+        jpg = encode_jpg(bgr, quality=85)
+        return jpg, round((time.perf_counter() - t0) * 1000.0, 1)
+
+    def _run_loop(self) -> None:
+        self._init_backend()
+        min_period = 1.0 / self.target_fps
+        last_run = 0.0
+        while not self.stop_event.is_set():
+            self._new_frame_ev.wait(timeout=0.35)
+            if self.stop_event.is_set():
+                break
+            self._new_frame_ev.clear()
+
+            with self.lock:
+                mode = self.mode
+                ready = self.ready
+                raw_arr = self._pending_raw
+                self._pending_raw = None
+            if not ready or mode != "live" or raw_arr is None:
+                continue
+            if self._is_paused_fn is not None and self._is_paused_fn():
+                continue
+
+            now = time.perf_counter()
+            wait_s = min_period - (now - last_run)
+            if wait_s > 0.005:
+                self.stop_event.wait(timeout=min(wait_s, 0.25))
+                if self.stop_event.is_set():
+                    break
+                if self._is_paused_fn is not None and self._is_paused_fn():
+                    continue
+                # Pick fresher frame if one arrived while pacing
+                with self.lock:
+                    if self._pending_raw is not None:
+                        raw_arr = self._pending_raw
+                        self._pending_raw = None
+
+            try:
+                jpg, ms = self.infer_depth_bgr(raw_arr)
+                last_run = time.perf_counter()
+                self._t_fps_hist.append(last_run)
+                fps = 0.0
+                if len(self._t_fps_hist) >= 2:
+                    dt = self._t_fps_hist[-1] - self._t_fps_hist[0]
+                    if dt > 1e-3:
+                        fps = (len(self._t_fps_hist) - 1) / dt
+                with self.lock:
+                    self.latest_jpg = jpg
+                    self.last_ms = ms
+                    self.fps = round(fps, 1)
+                    self.last_error = ""
+                    self.frame_seq += 1
+                    self.cond.notify_all()
+            except Exception as exc:
+                with self.lock:
+                    self.last_error = str(exc)
+
+    def status(self) -> dict[str, Any]:
+        with self.lock:
+            return {
+                "ready": bool(self.ready),
+                "backend": self.backend_kind,
+                "mode": self.mode,
+                "blend_gray": bool(self.blend_gray),
+                "fps": float(self.fps),
+                "last_ms": float(self.last_ms),
+                "error": self.last_error,
+                "seq": int(self.frame_seq),
+            }
+
+    def shutdown(self) -> None:
+        self.stop_event.set()
+        self._new_frame_ev.set()
+        with self.cond:
+            self.cond.notify_all()
+        if self._thread.is_alive():
+            self._thread.join(timeout=3.0)
+
+
+class UnifiedDemoApp:
+    """Fuses Indicator 1.4 Ranging + Live GPU Depth Preview + Indicator 1.3 USAF MTF Perception on 1 shared rig."""
+
+    def __init__(
+        self,
+        *,
+        out_dir: pathlib.Path,
+        usaf_out_dir: pathlib.Path | None = None,
+        exp_ms: int = 30,
+        lidar_frames: int = 3,
+        lidar_power: int = 45,
+        centers_path: pathlib.Path | None = None,
+        dark_dir: pathlib.Path | None = None,
+        white_path: pathlib.Path | None = None,
+        calib_path: pathlib.Path | None = None,
+        spec_path: pathlib.Path | None = None,
+        tmpl_path: pathlib.Path | None = None,
+        model_dir: pathlib.Path | None = None,
+        ranging_mode: str = "steady15",
+        usaf_mode: str = "steady5",
+        depth_mode: str = "live",
+        depth_fps: float = 2.5,
+        disp_vmin: float = -0.50,
+        disp_vmax: float = 2.80,
+        demo_clean: bool = True,
+        use_lidar: bool = True,
+        disable_depth_gpu: bool = False,
+        mock: bool = False,
+        backend_factory: Callable[[], CameraBackend] | None = None,
+    ):
+        self.out_dir = pathlib.Path(out_dir)
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        self.usaf_out_dir = pathlib.Path(usaf_out_dir) if usaf_out_dir else (self.out_dir / "perception_13")
+        self.usaf_out_dir.mkdir(parents=True, exist_ok=True)
+        self.demo_clean = bool(demo_clean)
+        self.mock = bool(mock)
+
+        self.cap_lock = threading.Lock()
+        self._depth_shot_lock = threading.Lock()
+        self._depth_shot_cache: collections.OrderedDict[str, bytes] = collections.OrderedDict()
+
+        # 1. Construct Indicator 1.4 B1 Ranging App (owns shared camera + LiDAR)
+        self.ranging = b1v.B1RangingApp(
+            out_dir=self.out_dir,
+            exp_ms=exp_ms,
+            lidar_frames=lidar_frames,
+            lidar_power=lidar_power,
+            centers_path=centers_path,
+            dark_dir=dark_dir,
+            white_path=white_path,
+            calib_path=calib_path,
+            eval_mode=False,
+            default_mode=ranging_mode,
+            use_lidar=use_lidar,
+            mock=mock,
+            backend_factory=backend_factory,
+            shared_cap_lock=self.cap_lock,
+            on_shot_complete=self._on_ranging_shot_complete,
+        )
+        self.cam = self.ranging.cam
+        self.lidar = self.ranging.lidar
+
+        # 2. Construct Indicator 1.3 USAF Perception App sharing the EXACT SAME camera, LiDAR, and cap_lock
+        self.perception = usafv.UsafMtfApp(
+            out_dir=self.usaf_out_dir,
+            exp_ms=exp_ms,
+            lidar_frames=lidar_frames,
+            lidar_power=lidar_power,
+            centers_path=self.ranging.centers_path if self.ranging.centers_path.is_file() else centers_path,
+            dark_dir=self.ranging.dark_dir,
+            white_path=self.ranging.white_path if (self.ranging.white_path and self.ranging.white_path.is_file()) else white_path,
+            calib_path=self.ranging.calib_path,
+            spec_path=spec_path,
+            tmpl_path=tmpl_path,
+            eval_mode=False,
+            default_mode=usaf_mode,
+            use_lidar=use_lidar,
+            mock=mock,
+            shared_cam=self.cam,
+            shared_lidar=self.lidar,
+            shared_cap_lock=self.cap_lock,
+        )
+        # Keep optical references tightly synced from ranging app
+        self._sync_shared_optics()
+
+        # 3. Construct Live GPU Depth Engine (pauses automatically while capturing/anchoring)
+        self.depth = LiveDepthEngine(
+            model_dir=model_dir,
+            mock=mock,
+            disable_gpu=disable_depth_gpu,
+            target_fps=depth_fps,
+            disp_vmin=disp_vmin,
+            disp_vmax=disp_vmax,
+            initial_mode=depth_mode,
+            is_paused_fn=self._is_capture_busy,
+        )
+        self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, self.ranging.dark_f32)
+        if self.cam is not None:
+            self.cam.set_on_raw_frame(self.depth.submit_raw_frame)
+
+    def _is_capture_busy(self) -> bool:
+        return bool(self.ranging.busy or self.perception.busy or self.ranging.is_anchor_job_running())
+
+    def _sync_shared_optics(self) -> None:
+        if self.ranging.lat is not None:
+            self.perception.lat = self.ranging.lat
+            self.perception.centers_path = self.ranging.centers_path
+            self.perception.centers_calibrated = self.ranging.centers_path.is_file()
+        if self.ranging.white_net_f32 is not None:
+            self.perception.white_net_f32 = self.ranging.white_net_f32
+            self.perception.white_path = self.ranging.white_path
+        if self.ranging.calib is not None:
+            self.perception.calib = self.ranging.calib
+            self.perception.calib_path = self.ranging.calib_path
+
+    def _on_ranging_shot_complete(self, st_id: str, save_frames: list[np.ndarray], rec: dict[str, Any]) -> None:
+        """Render & cache frozen full-frame pseudo-color depth image for the completed ranging shot."""
+        if not save_frames:
+            return
+        # Always use single middle frame (no multi-frame pedestrian ghosting!)
+        mid_frame = save_frames[len(save_frames) // 2]
+        if not self.depth.ready and not self.mock:
+            return
+        try:
+            # Refresh dark master if exposure changed
+            exp_ms = int(rec.get("exp_ms") or round(self.cam.exp_ms))
+            dark_f32, _ = self.ranging._get_dark_cached(exp_ms)
+            self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, dark_f32)
+            jpg, _ = self.depth.infer_depth_bgr(mid_frame, rec_overlay=rec)
+            with self._depth_shot_lock:
+                self._depth_shot_cache[st_id] = jpg
+                while len(self._depth_shot_cache) > 24:
+                    self._depth_shot_cache.popitem(last=False)
+            # Persist best-effort once station dir exists
+            st_dir = self.out_dir / st_id
+            if st_dir.is_dir():
+                (st_dir / "depth_overlay.jpg").write_bytes(jpg)
+        except Exception:
+            traceback.print_exc()
+
+    def get_ranging_depth_shot(self, st_id: str) -> bytes | None:
+        with self._depth_shot_lock:
+            cached = self._depth_shot_cache.get(st_id)
+        if cached is not None:
+            st_dir = self.out_dir / st_id
+            dp = st_dir / "depth_overlay.jpg"
+            if st_dir.is_dir() and not dp.is_file():
+                try:
+                    dp.write_bytes(cached)
+                except OSError:
+                    pass
+            return cached
+        dp = self.out_dir / st_id / "depth_overlay.jpg"
+        if dp.is_file():
+            return dp.read_bytes()
+        # Fallback: lazily synthesize depth image from archived lf_00.tiff if present
+        st_dir = self.out_dir / st_id
+        for fn in ("lf_01.tiff", "lf_00.tiff"):
+            tp = st_dir / fn
+            if tp.is_file() and (self.depth.ready or self.mock):
+                try:
+                    import tifffile
+                    raw = tifffile.imread(str(tp))
+                    mp = st_dir / "meta.json"
+                    rec = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
+                    jpg, _ = self.depth.infer_depth_bgr(raw, rec_overlay=rec)
+                    dp.write_bytes(jpg)
+                    with self._depth_shot_lock:
+                        self._depth_shot_cache[st_id] = jpg
+                    return jpg
+                except Exception:
+                    break
+        # Final fallback to standard grayscale shot overlay
+        sp = st_dir / "shot_overlay.jpg"
+        return sp.read_bytes() if sp.is_file() else None
+
+    def capture_white_shared(self, n_frames: int = 5) -> dict[str, Any]:
+        res = self.ranging.capture_white_field(n_frames=n_frames)
+        if res.get("ok"):
+            self._sync_shared_optics()
+            self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, self.ranging.dark_f32)
+        return res
+
+    def set_exposure_shared(self, exp_ms: int) -> dict[str, Any]:
+        if not self.cap_lock.acquire(blocking=False):
+            return {"ok": False, "error": "采集中，请稍候"}
+        try:
+            if self.ranging.is_anchor_job_running():
+                return {"ok": False, "error": "锚定中"}
+            if self.cam is not None:
+                self.cam.set_exposure_ms(int(exp_ms))
+            dark_f32, _ = self.ranging._get_dark_cached(int(exp_ms))
+            self.depth.update_optics(self.ranging.lat, self.ranging.white_net_f32, dark_f32)
+            return {"ok": True, "exp_ms": int(exp_ms)}
+        finally:
+            self.cap_lock.release()
+
+    def status(self) -> dict[str, Any]:
+        r_st = self.ranging.status()
+        p_st = self.perception.status()
+        d_st = self.depth.status()
+        # Strip internal estimator name from demo_clean metadata display while preserving raw fields
+        return {
+            "demo_clean": self.demo_clean,
+            "busy": bool(r_st.get("busy") or p_st.get("busy")),
+            "cam": r_st.get("cam", {}),
+            "lidar": r_st.get("lidar", {}),
+            "depth": d_st,
+            "ranging": r_st,
+            "perception": p_st,
+        }
+
+    def shutdown(self) -> tuple[bool, str]:
+        if self.cam is not None:
+            self.cam.set_on_raw_frame(None)
+        self.depth.shutdown()
+        self.perception.shutdown()
+        return self.ranging.shutdown()
+
+
+# =============================================================================
+# Clean Unified Expert Presentation HTML UI (Indicator 1.4 + Depth + Indicator 1.3)
+# =============================================================================
+HTML_PAGE = r"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>光场远距感知与测距系统</title>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 18px}
+main{max-width:1460px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.head-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:23px;font-weight:700;letter-spacing:.3px;color:#0f172a}
+.tabs{display:inline-flex;background:#e2e8f0;border-radius:11px;padding:3px;gap:3px}
+.tab{border:none;background:transparent;color:#475569;font-size:16px;font-weight:700;padding:7px 18px;border-radius:9px;cursor:pointer;transition:all .15s}
+.tab:hover{color:#0f172a;background:rgba(255,255,255,.55)}
+.tab.active-r{background:#2563eb;color:#fff;box-shadow:0 1px 3px rgba(37,99,235,.28)}
+.tab.active-p{background:#0d9488;color:#fff;box-shadow:0 1px 3px rgba(13,148,136,.28)}
+.pill{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;background:#e5e7eb;color:#374151}
+.pill.ok{background:#dcfce7;color:#15803d}
+.pill.busy{background:#dbeafe;color:#1d4ed8}
+.pill.bad{background:#fee2e2;color:#b91c1c}
+.pill.warn{background:#fef3c7;color:#b45309}
+.clock{font-family:Consolas,"Cascadia Mono",monospace;font-size:18px;font-weight:700;color:#1f2937;background:#fff;border:1px solid #d7e0ea;border-radius:10px;padding:5px 11px;letter-spacing:.5px}
+.head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.frame{position:relative;width:100%;height:336px;background:#0f172a;display:flex;align-items:center;justify-content:center}
+.frame.click-hint{cursor:crosshair}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame img:not([src]){display:none}
+.vbadge{position:absolute;top:10px;left:12px;z-index:4;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;background:rgba(15,23,42,.68);color:#f8fafc;backdrop-filter:blur(4px);display:flex;align-items:center;gap:6px;pointer-events:none}
+.vdot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
+.vdot.idle{background:#94a3b8}
+.vdot.frozen{background:#f59e0b}
+.vaction{position:absolute;bottom:10px;left:12px;z-index:5;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.38);background:rgba(37,99,235,.88);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.28)}
+.vaction:hover{background:#1d4ed8}
+.hint-dot{position:absolute;width:18px;height:18px;border:2px solid #0d9488;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85);z-index:5}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:16px;font-weight:600;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:9px 16px;cursor:pointer;text-decoration:none;transition:background .12s}
+button:hover,.btn:hover{background:#eff6ff}
+button:disabled{opacity:.42;cursor:not-allowed}
+.primary-r{background:#2563eb;border-color:#2563eb;color:#fff;font-size:19px;padding:10px 34px}
+.primary-r:hover{background:#1d4ed8}
+.primary-p{background:#0d9488;border-color:#0d9488;color:#fff;font-size:19px;padding:10px 32px}
+.primary-p:hover{background:#0f766e}
+.seg-toggle{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}
+.seg-toggle button{border:none;border-radius:0;padding:8px 13px;font-size:14px;font-weight:700;color:#475569;background:transparent}
+.seg-toggle button.on{background:#1e293b;color:#fff}
+.accent{color:#0f766e;border-color:#5eead4;background:#f0fdfa}
+.accent:hover{background:#ccfbf1}
+.danger{color:#b91c1c;border-color:#fecaca}
+select,input{font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;background:#fff;color:#111827;outline:none}
+input{width:145px}
+input:focus,select:focus{border-color:#2563eb}
+.eng-drawer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 14px;margin:0 0 10px 0}
+.eng-tag{font-size:13px;font-weight:700;color:#64748b;margin-right:2px}
+.anchor-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:12px;padding:8px 16px;margin:0 0 10px 0;font-size:15px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#1f2937}
+.anchor-bar.run{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+.anchor-bar.ok{background:#f0fdf4;border-color:#86efac;color:#166534}
+.anchor-bar.bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.anchor-bar.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.anchor-l{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.anchor-r{display:flex;align-items:center;gap:10px;font-family:Consolas,"Cascadia Mono",monospace;font-size:14px;font-weight:600}
+.dots{display:inline-flex;gap:5px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#bfdbfe;border:1px solid #60a5fa}
+.dot.done{background:#2563eb;border-color:#1d4ed8}
+.dot.cur{background:#60a5fa;border-color:#1d4ed8;box-shadow:0 0 0 2px #dbeafe}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.metric{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:10px 18px}
+.mlabel{font-size:15px;font-weight:600;color:#4b5563;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center}
+.mtag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4}
+.mval{font-size:42px;font-weight:700;line-height:1.06;letter-spacing:-.5px}
+.munit{font-size:18px;font-weight:600;color:#6b7280;margin-left:6px}
+.good{color:#15803d}.bad{color:#dc2626}.teal{color:#0f766e}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:8px 18px;margin-top:8px;font-size:17px;font-weight:700;color:#374151}
+.sum-items{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.sum-item span{margin-left:6px;font-size:20px}
+.bottom{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;margin-top:8px}
+.plotbox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:8px 12px;height:194px}
+.plotbox svg{width:100%;height:100%}
+.tablebox{background:#fff;border:1px solid #d7e0ea;border-radius:14px;overflow:auto;max-height:194px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{position:sticky;top:0;background:#eef2f7;color:#374151;font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid #d7e0ea}
+td{padding:7px 10px;border-bottom:1px solid #eef2f7}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:#eff6ff}
+.err-inline{color:#b91c1c;font-size:14px;font-weight:600}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="head-l">
+    <h1>光场远距感知与测距系统</h1>
+    <div class="tabs" role="tablist">
+      <button id="tabRanging" class="tab active-r" type="button">深度测距</button>
+      <button id="tabPerception" class="tab" type="button">感知距离</button>
+    </div>
+    <span id="pill" class="pill">连接中</span>
+    <span id="tempPill" class="pill hidden"></span>
+    <span id="clock" class="clock">--:--:--</span>
+  </div>
+  <div class="head-r">
+    <select id="expSel" title="相机曝光">
+      <option value="10">10 ms</option>
+      <option value="20">20 ms</option>
+      <option value="30">30 ms</option>
+      <option value="40">40 ms</option>
+      <option value="50">50 ms</option>
+      <option value="80">80 ms</option>
+    </select>
+    <button id="btnEng" type="button">工程工具</button>
+  </div>
+</header>
+
+<section id="engDrawer" class="eng-drawer hidden">
+  <span class="eng-tag">现场设置</span>
+  <button id="btnWhite" type="button">拍白场</button>
+  <button id="btnAnchor" class="accent" type="button" disabled>零点锚定</button>
+  <input id="manualRef" type="number" step="0.01" min="1" max="500" placeholder="手动参考(m)">
+  <a id="btnCsvR" class="btn" href="/ranging/measurements.csv" download>测距 CSV</a>
+  <a id="btnCsvP" class="btn" href="/perception/table10_measurements.csv" download>感知 CSV</a>
+  <button id="btnQuit" class="danger" type="button">退出服务</button>
+</section>
+
+<section id="anchorBar" class="anchor-bar hidden">
+  <div class="anchor-l"><span id="anchorTitle">零点未锚定</span></div>
+  <div class="anchor-r"><span id="anchorDots" class="dots hidden"></span><span id="anchorDetail"></span></div>
+</section>
+
+<section class="views">
+  <div class="card">
+    <div class="frame" id="liveFrame">
+      <img id="live" src="/stream/live.mjpg" alt="">
+      <div id="hintDot" class="hint-dot hidden"></div>
+      <div class="vbadge"><span id="liveDot" class="vdot"></span><span id="liveLabel">光场实时画面</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="frame" id="rightFrame">
+      <img id="depthLive" src="/stream/depth.mjpg" alt="">
+      <img id="shotImg" class="hidden" alt="">
+      <div class="vbadge"><span id="rightDot" class="vdot"></span><span id="rightLabel">全幅深度伪彩图</span></div>
+      <button id="btnBackLive" class="vaction hidden" type="button">返回实时深度</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 1: DEPTH RANGING (1.4) ==================== -->
+<div id="paneRanging">
+  <section class="bar">
+    <button id="btnShotR" class="primary-r" type="button" disabled>拍照测距</button>
+    <select id="modeSelR">
+      <option value="steady15" selected>15s 稳态</option>
+      <option value="steady10">10s 稳态</option>
+      <option value="steady5">5s 稳态</option>
+      <option value="fast">0.5s 快拍</option>
+    </select>
+    <div class="seg-toggle" title="切换实时深度预览或仅采集时刷新">
+      <button id="btnDepthLive" class="on" type="button">实时深度</button>
+      <button id="btnDepthCap" type="button">仅采集出图</button>
+    </div>
+    <button id="btnBlend" type="button" title="伪彩叠加灰度边缘">叠加原图</button>
+    <button id="btnUndoR" type="button">撤销</button>
+    <span id="errR" class="err-inline"></span>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="mlabel"><span>光场测距</span><span class="mtag">目标深度</span></div><span id="vLf" class="mval">—</span><span class="munit">m</span></div>
+    <div class="metric"><div class="mlabel"><span>参考真值</span><span id="tagRefR" class="mtag">激光雷达</span></div><span id="vRefR" class="mval">—</span><span class="munit">m</span></div>
+    <div class="metric"><div class="mlabel"><span>测距误差</span><span class="mtag">指标 ≤ 1.0 m</span></div><span id="vErr" class="mval">—</span><span class="munit">m</span></div>
+  </section>
+
+  <section id="sumBarR" class="summary hidden">
+    <div id="sumTitleR">累计有效测距 0 次</div>
+    <div class="sum-items">
+      <div class="sum-item">平均误差<span id="sumMae">—</span></div>
+      <div class="sum-item">最大误差<span id="sumMax">—</span></div>
+      <div class="sum-item">RMSE<span id="sumRmse">—</span></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="plotbox"><svg id="plotR" viewBox="0 0 600 216"></svg></div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>#</th><th>时间</th><th>光场</th><th>真值</th><th>误差</th></tr></thead>
+        <tbody id="tbodyR"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== TAB 2: PERCEPTION RANGE (1.3 USAF MTF) ==================== -->
+<div id="panePerception" class="hidden">
+  <section class="bar">
+    <button id="btnShotP" class="primary-p" type="button" disabled>拍照测 MTF</button>
+    <select id="modeSelP">
+      <option value="steady5" selected>5s 稳态</option>
+      <option value="steady10">10s 稳态</option>
+      <option value="steady3">3s 稳态</option>
+      <option value="fast">0.5s 快拍</option>
+    </select>
+    <select id="usafSel">
+      <option value="auto" selected>自动 (表9)</option>
+      <option value="-6-5">USAF -6-5</option>
+      <option value="-6-4">USAF -6-4</option>
+      <option value="-6-3">USAF -6-3</option>
+      <option value="-6-2">USAF -6-2</option>
+    </select>
+    <div class="seg-toggle" title="感知模式右侧视图切换">
+      <button id="btnPRightShot" class="on" type="button">重构与波形</button>
+      <button id="btnPRightDepth" type="button">实时深度</button>
+    </div>
+    <button id="btnClearHint" class="hidden" type="button">清除靶心</button>
+    <button id="btnUndoP" type="button">撤销</button>
+    <span id="errP" class="err-inline"></span>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="mlabel"><span>参考距离</span><span id="tagRefP" class="mtag">激光雷达</span></div><span id="vRefP" class="mval">—</span><span class="munit">m</span></div>
+    <div class="metric"><div class="mlabel"><span>重构 MTF</span><span id="tagUsaf" class="mtag">USAF —</span></div><span id="vMtf" class="mval">—</span><span id="vMtfSub" class="munit"></span></div>
+    <div class="metric"><div class="mlabel"><span>有效感知范围（MTF &gt; 0.2）</span><span class="mtag">指标 ≥ 10 m</span></div><span id="vRange" class="mval">—</span><span class="munit">m</span></div>
+  </section>
+
+  <section id="sumBarP" class="summary hidden">
+    <div id="sumTitleP">累计测试 0 站</div>
+    <div class="sum-items">
+      <div class="sum-item">达标区间<span id="sumSpan" class="teal">—</span></div>
+      <div class="sum-item">峰值 MTF<span id="sumPeak">—</span></div>
+      <div class="sum-item">判定<span id="sumJudge">—</span></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="plotbox"><svg id="plotP" viewBox="0 0 620 216"></svg></div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>#</th><th>时间</th><th>参考深度</th><th>USAF</th><th>MTF</th><th>状态</th></tr></thead>
+        <tbody id="tbodyP"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let st=null, activeTab='ranging', ended=false, busyCli=false, pollLock=false;
+let selIdR=null, selIdP=null, rShowFrozen=false, pShowDepth=false;
+let lastShotSrc='', modeInitR=false, modeInitP=false, engOpen=false;
+let errR='', errP='';
+
+const fmt2=v=>Number.isFinite(v)?v.toFixed(2):'—';
+const fmt3=v=>Number.isFinite(v)?v.toFixed(3):'—';
+const sfmt2=v=>Number.isFinite(v)?((v>=0?'+':'')+v.toFixed(2)):'—';
+
+function tickClock(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  $('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tickClock(); setInterval(tickClock, 500);
+
+async function post(url, body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  return await r.json();
+}
+
+function setTab(tab){
+  if(busyCli || (st && st.busy)) return;
+  activeTab=tab;
+  $('tabRanging').className='tab'+(tab==='ranging'?' active-r':'');
+  $('tabPerception').className='tab'+(tab==='perception'?' active-p':'');
+  $('paneRanging').classList.toggle('hidden', tab!=='ranging');
+  $('panePerception').classList.toggle('hidden', tab!=='perception');
+  $('liveFrame').classList.toggle('click-hint', tab==='perception');
+  $('liveFrame').title=tab==='perception'?'左键点击锁定靶心，右键清除':'';
+  $('liveLabel').textContent=tab==='perception'?'光场实时画面（可点选靶心）':'光场实时画面';
+  render();
+}
+
+function imageRect(){
+  const img=$('live'), box=img.getBoundingClientRect();
+  if(!img.naturalWidth || !box.width || !box.height) return null;
+  const scale=Math.min(box.width/img.naturalWidth, box.height/img.naturalHeight);
+  const width=img.naturalWidth*scale, height=img.naturalHeight*scale;
+  return {left:box.left+(box.width-width)/2, top:box.top+(box.height-height)/2, width, height};
+}
+
+function drawHint(){
+  const hd=$('hintDot');
+  if(activeTab!=='perception' || !st?.perception){ hd.classList.add('hidden'); return; }
+  const hint=st.perception.click_hint_xy, box=imageRect(), outer=$('liveFrame').getBoundingClientRect();
+  hd.classList.toggle('hidden', !hint||!box);
+  $('btnClearHint').classList.toggle('hidden', !hint);
+  if(!hint || !box) return;
+  hd.style.left=`${box.left-outer.left+(hint[0]+0.5)/st.perception.lat_wh[0]*box.width}px`;
+  hd.style.top=`${box.top-outer.top+(hint[1]+0.5)/st.perception.lat_wh[1]*box.height}px`;
+}
+
+function drawPlotR(recs){
+  const svg=$('plotR');
+  const pts=recs.filter(r=>Number.isFinite(r.z_ref_m)&&Number.isFinite(r.error_m));
+  const W=600,H=216,L=54,R=20,T=18,B=34, pw=W-L-R, ph=H-T-B;
+  let xmin=80, xmax=110;
+  if(pts.length){
+    const xs=pts.map(p=>p.z_ref_m);
+    xmin=Math.min(...xs)-2; xmax=Math.max(...xs)+2;
+    if(xmax-xmin<6){const m=0.5*(xmin+xmax);xmin=m-3;xmax=m+3;}
+  }
+  const ymax=Math.max(1.5, ...pts.map(p=>Math.abs(p.error_m)*1.25));
+  const sx=x=>L+(x-xmin)/(xmax-xmin)*pw;
+  const sy=y=>T+(ymax-y)/(2*ymax)*ph;
+  const yP=sy(1.0), yM=sy(-1.0), y0=sy(0);
+  let out=`<rect x="${L}" y="${yP}" width="${pw}" height="${yM-yP}" fill="#dcfce7" opacity="0.68"/>`;
+  out+=`<line x1="${L}" y1="${y0}" x2="${W-R}" y2="${y0}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  out+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  out+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  for(const yv of [-1,0,1]){
+    const py=sy(yv);
+    out+=`<text x="${L-8}" y="${py+5}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${yv>0?'+1':yv}</text>`;
+  }
+  out+=`<text x="${L}" y="${H-10}" font-size="13" font-weight="600" fill="#4b5563">${xmin.toFixed(0)} m</text>`;
+  out+=`<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${xmax.toFixed(0)} m</text>`;
+  for(const p of pts){
+    const cx=sx(p.z_ref_m), cy=sy(p.error_m);
+    const col=Math.abs(p.error_m)<=1.0?'#15803d':'#dc2626';
+    const rad=p.id===selIdR?8:6;
+    out+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  }
+  svg.innerHTML=out;
+}
+
+function drawPlotP(recs, sm){
+  const svg=$('plotP');
+  const pts=recs.filter(r=>Number.isFinite(r.z_ref_m)&&Number.isFinite(r.mtf)).sort((a,b)=>a.z_ref_m-b.z_ref_m);
+  const W=620,H=216,L=50,R=20,T=18,B=34, pw=W-L-R, ph=H-T-B;
+  let xmin=89, xmax=111;
+  if(pts.length){xmin=Math.min(89, pts[0].z_ref_m-1.5); xmax=Math.max(111, pts[pts.length-1].z_ref_m+1.5);}
+  const ymax=Math.max(0.65, ...pts.map(p=>p.mtf*1.15));
+  const sx=x=>L+(x-xmin)/(xmax-xmin)*pw;
+  const sy=y=>T+(ymax-y)/ymax*ph;
+  const y02=sy(0.2);
+  let out='';
+  if(sm && Number.isFinite(sm.z_min_pass_m) && Number.isFinite(sm.z_max_pass_m) && sm.z_max_pass_m>sm.z_min_pass_m){
+    const xA=sx(sm.z_min_pass_m), xB=sx(sm.z_max_pass_m);
+    out+=`<rect x="${xA.toFixed(1)}" y="${T}" width="${(xB-xA).toFixed(1)}" height="${(y02-T).toFixed(1)}" fill="#dcfce7" opacity="0.72"/>`;
+  }
+  out+=`<line x1="${L}" y1="${y02.toFixed(1)}" x2="${W-R}" y2="${y02.toFixed(1)}" stroke="#15803d" stroke-width="2" stroke-dasharray="6,4"/>`;
+  out+=`<text x="${L+6}" y="${(y02+15).toFixed(1)}" font-size="13" font-weight="700" fill="#15803d">MTF = 0.2 阈值</text>`;
+  out+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  out+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  for(const yv of [0.0,0.2,0.4,0.6]){
+    if(yv<=ymax+1e-6) out+=`<text x="${L-8}" y="${(sy(yv)+5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="600" fill="#4b5563">${yv.toFixed(1)}</text>`;
+  }
+  for(let zv=Math.ceil(xmin/5)*5; zv<=xmax; zv+=5){
+    out+=`<text x="${sx(zv).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="600" fill="#4b5563">${zv} m</text>`;
+  }
+  let d='', prev=null;
+  for(const [z,m] of sm.curve_points||[]){
+    if(m===null){prev=null;continue;}
+    d+=`${prev!==null&&z-prev<=sm.max_gap_m?'L':'M'}${sx(z).toFixed(1)},${sy(m).toFixed(1)} `;
+    prev=z;
+  }
+  out+=`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="2.6"/>`;
+  for(const p of pts){
+    const cx=sx(p.z_ref_m), cy=sy(p.mtf);
+    const col=p.valid_for_range===false?'#94a3b8':(p.mtf>0.2?'#15803d':'#dc2626');
+    const rad=p.id===selIdP?8:5.5;
+    out+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  }
+  svg.innerHTML=out;
+}
+
+function updateRightCanvas(curR, curP, dSt){
+  const dl=$('depthLive'), si=$('shotImg'), rb=$('rightLabel'), rd=$('rightDot'), btnBack=$('btnBackLive');
+  if(activeTab==='ranging'){
+    const isLiveMode=(dSt.mode==='live');
+    if(isLiveMode && !rShowFrozen){
+      dl.classList.remove('hidden'); si.classList.add('hidden'); btnBack.classList.add('hidden');
+      const fpsTxt=dSt.fps>0?` · ${dSt.fps.toFixed(1)} FPS`:'';
+      rb.textContent=`实时深度伪彩图${fpsTxt}`;
+      rd.className='vdot'+(dSt.ready?'':' idle');
+    }else if(curR){
+      dl.classList.add('hidden'); si.classList.remove('hidden');
+      btnBack.classList.toggle('hidden', !isLiveMode);
+      const want=`/ranging/depth_shot/${curR.id}.jpg`;
+      if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
+      rb.textContent=`测站 ${curR.id.replace('pos_','#')} 深度伪彩图`;
+      rd.className='vdot frozen';
+    }else{
+      dl.classList.toggle('hidden', !isLiveMode); si.classList.add('hidden'); btnBack.classList.add('hidden');
+      rb.textContent=isLiveMode?'实时深度伪彩图':'点击「拍照测距」生成深度图';
+      rd.className='vdot idle';
+    }
+  }else{
+    if(pShowDepth){
+      dl.classList.remove('hidden'); si.classList.add('hidden'); btnBack.classList.add('hidden');
+      rb.textContent='实时深度伪彩图';
+      rd.className='vdot'+(dSt.ready?'':' idle');
+    }else{
+      dl.classList.add('hidden'); btnBack.classList.add('hidden');
+      if(curP){
+        si.classList.remove('hidden');
+        const want=`/perception/shot/${curP.id}.jpg`;
+        if(lastShotSrc!==want){ si.src=`${want}?t=${Date.now()}`; lastShotSrc=want; }
+        rb.textContent=`测站 ${curP.id.replace('pos_','#')} 重构与 MTF 波形`;
+        rd.className='vdot frozen';
+      }else{
+        si.classList.add('hidden');
+        rb.textContent='点击「拍照测 MTF」生成重构图';
+        rd.className='vdot idle';
+      }
+    }
+  }
+}
+
+function render(){
+  if(!st) return;
+  const rSt=st.ranging||{}, pSt=st.perception||{}, dSt=st.depth||{}, cam=st.cam||{};
+  const recsR=(rSt.records||[]).concat(rSt.pending_records||[]);
+  const recsP=pSt.records||[];
+  const aj=rSt.anchor_job||{state:'idle'};
+  const ancRun=(aj.state==='running')||!!rSt.anchor_session_active;
+  const busy=st.busy||busyCli||ancRun;
+
+  if(!selIdR && recsR.length) selIdR=recsR[recsR.length-1].id;
+  if(!selIdP && recsP.length) selIdP=recsP[recsP.length-1].id;
+  const curR=recsR.find(r=>r.id===selIdR)||(recsR.length?recsR[recsR.length-1]:null);
+  const curP=recsP.find(r=>r.id===selIdP)||(recsP.length?recsP[recsP.length-1]:null);
+
+  // Header status pill
+  const pill=$('pill');
+  let ptxt='就绪', pcls='pill ok';
+  const curCapTot=(activeTab==='ranging'?rSt.cap_tot:pSt.cap_tot)||0;
+  const curCapCur=(activeTab==='ranging'?rSt.cap_cur:pSt.cap_cur)||0;
+  if(ended){ptxt='已退出';pcls='pill';}
+  else if(ancRun){ptxt=aj.shot_tot?`锚定 ${aj.shot_cur||1}/${aj.shot_tot}`:'锚定中';pcls='pill busy';}
+  else if(busy){ptxt=curCapTot>3?`采集中 ${curCapCur}/${curCapTot}`:'采集中';pcls='pill busy';}
+  else if(!cam.fresh){ptxt='连接中';pcls='pill warn';}
+  else if(activeTab==='ranging' && curR && curR.status_tag && curR.status_tag!=='正常'){ptxt=curR.status_tag;pcls='pill warn';}
+  else if(activeTab==='perception' && curP && (curP.status_tag==='过曝'||curP.status_tag==='未检出')){ptxt=curP.status_tag;pcls='pill warn';}
+  pill.textContent=ptxt; pill.className=pcls;
+
+  // Clean temperature pill (no internal estimator / model names)
+  const tp=$('tempPill');
+  if(Number.isFinite(cam.sensor_temp_c)){
+    tp.textContent=`${cam.sensor_temp_c.toFixed(1)} °C`;
+    tp.classList.remove('hidden');
+  }else{
+    tp.classList.add('hidden');
+  }
+
+  $('liveDot').className='vdot'+(cam.fresh?'':' idle');
+  $('expSel').disabled=ended||busy||!cam.fresh;
+  if(!cam.exp_pending && document.activeElement!==$('expSel')){
+    const ev=String(Math.round(cam.exp_ms||30));
+    if([...$('expSel').options].some(o=>o.value===ev)) $('expSel').value=ev;
+  }
+
+  // Engineering drawer controls
+  $('engDrawer').classList.toggle('hidden', !engOpen);
+  $('btnWhite').disabled=ended||busy||!cam.fresh;
+  $('btnWhite').textContent=rSt.has_white?'白场 ✓':'拍白场';
+  const btnA=$('btnAnchor');
+  const za=rSt.calib_zero_anchor||null;
+  if(aj.state==='running'){
+    btnA.textContent='取消锚定'; btnA.className='danger'; btnA.disabled=ended||aj.phase==='reloading';
+  }else{
+    btnA.textContent=za?'重新锚定':'零点锚定'; btnA.className='accent';
+    btnA.disabled=ended||busy||!cam.fresh||!rSt.can_anchor||(rSt.records||[]).length>0||!rSt.has_white;
+  }
+  $('btnQuit').disabled=ended||busy;
+
+  // Anchor status banner (only visible while running or after completion/failure)
+  const abar=$('anchorBar');
+  if(aj.state==='running'){
+    abar.className='anchor-bar run';
+    const tot=Number(aj.shot_tot)||5, cs=Number(aj.shot_cur)||0;
+    $('anchorTitle').textContent=aj.message||`零点锚定中 · 第 ${cs}/${tot} 组`;
+    $('anchorDetail').textContent=`${cs}/${tot} 组`;
+  }else if(aj.state==='failed'){
+    abar.className='anchor-bar bad';
+    $('anchorTitle').textContent='零点锚定未完成';
+    $('anchorDetail').textContent=aj.error||'';
+  }else if(aj.state==='ok' && engOpen){
+    abar.className='anchor-bar ok';
+    $('anchorTitle').textContent=za&&Number.isFinite(za.z_anchor_mean_m)?`零点已锚定（${za.z_anchor_mean_m.toFixed(2)} m）`:'零点已锚定';
+    $('anchorDetail').textContent=aj.finished_at||'';
+  }else{
+    abar.className='anchor-bar hidden';
+  }
+
+  // Mode dropdown defaults
+  if(!modeInitR && rSt.default_mode){
+    if([...$('modeSelR').options].some(o=>o.value===rSt.default_mode)) $('modeSelR').value=rSt.default_mode;
+    modeInitR=true;
+  }
+  if(!modeInitP && pSt.default_mode){
+    if([...$('modeSelP').options].some(o=>o.value===pSt.default_mode)) $('modeSelP').value=pSt.default_mode;
+    modeInitP=true;
+  }
+
+  // Tab 1 (Ranging) controls & metrics
+  $('btnShotR').disabled=ended||busy||!cam.fresh;
+  $('modeSelR').disabled=ended||busy;
+  $('btnUndoR').disabled=ended||busy||(rSt.records||[]).length===0;
+  $('btnDepthLive').className=dSt.mode==='live'?'on':'';
+  $('btnDepthCap').className=dSt.mode==='on_capture'?'on':'';
+  $('btnBlend').style.background=dSt.blend_gray?'#1e293b':'#fff';
+  $('btnBlend').style.color=dSt.blend_gray?'#fff':'#1f2937';
+  $('errR').textContent=errR||rSt.error||'';
+
+  $('vLf').textContent=curR?fmt2(curR.z_lf_m):'—';
+  $('vRefR').textContent=curR?fmt2(curR.z_ref_m):'—';
+  $('tagRefR').textContent=curR?.ref_source==='manual'?'手动参考':'激光雷达';
+  const eEl=$('vErr');
+  if(curR && Number.isFinite(curR.error_m)){
+    eEl.textContent=sfmt2(curR.error_m);
+    eEl.className='mval '+(Math.abs(curR.error_m)<=1.0?'good':'bad');
+  }else{ eEl.textContent='—'; eEl.className='mval'; }
+
+  const smR=rSt.summary||{};
+  if(smR.n>0){
+    $('sumBarR').classList.remove('hidden');
+    $('sumTitleR').textContent=`累计有效测距 ${smR.n} 次`;
+    $('sumMae').textContent=`${fmt2(smR.mae_m)} m`;
+    $('sumMax').textContent=`${fmt2(smR.max_abs_m)} m`;
+    $('sumMax').className=(Number.isFinite(smR.max_abs_m)&&smR.max_abs_m<=1.0)?'good':'bad';
+    $('sumRmse').textContent=`${fmt2(smR.rmse_m)} m`;
+    $('sumRmse').className=(Number.isFinite(smR.rmse_m)&&smR.rmse_m<=1.0)?'good':'bad';
+  }else{ $('sumBarR').classList.add('hidden'); }
+
+  const tbR=$('tbodyR'); tbR.innerHTML='';
+  for(let i=recsR.length-1;i>=0;i--){
+    const r=recsR[i], tr=document.createElement('tr');
+    if(r.id===selIdR) tr.className='sel';
+    const ec=Number.isFinite(r.error_m)?(Math.abs(r.error_m)<=1.0?'good':'bad'):'';
+    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt2(r.z_lf_m)} m</td><td>${fmt2(r.z_ref_m)} m</td><td class="${ec}">${sfmt2(r.error_m)} m</td>`;
+    tr.onclick=()=>{selIdR=r.id; rShowFrozen=true; lastShotSrc=''; render();};
+    tbR.appendChild(tr);
+  }
+  drawPlotR(recsR);
+
+  // Tab 2 (Perception) controls & metrics
+  $('btnShotP').disabled=ended||busy||!cam.fresh||cam.exp_pending;
+  $('modeSelP').disabled=ended||busy;
+  $('usafSel').disabled=ended||busy;
+  $('btnUndoP').disabled=ended||busy||recsP.length===0;
+  $('btnPRightShot').className=!pShowDepth?'on':'';
+  $('btnPRightDepth').className=pShowDepth?'on':'';
+  $('errP').textContent=errP||pSt.error||'';
+
+  const smP=pSt.summary||{};
+  $('vRefP').textContent=curP?fmt2(curP.z_ref_m):'—';
+  $('tagRefP').textContent=curP?.ref_source==='manual'?'手动参考':'激光雷达';
+  $('tagUsaf').textContent=curP?`USAF ${curP.usaf_id||'—'}`:'USAF —';
+  const mEl=$('vMtf');
+  if(curP && Number.isFinite(curP.mtf)){
+    mEl.textContent=fmt3(curP.mtf);
+    mEl.className='mval '+(curP.valid_for_range===false?'':(curP.mtf>0.2?'good':'bad'));
+    $('vMtfSub').textContent=(Number.isFinite(curP.mtf_h)&&Number.isFinite(curP.mtf_v))?`(H ${curP.mtf_h.toFixed(2)} / V ${curP.mtf_v.toFixed(2)})`:'';
+  }else{ mEl.textContent='—'; mEl.className='mval'; $('vMtfSub').textContent=''; }
+  const rgEl=$('vRange');
+  if(smP.n>0){
+    rgEl.textContent=smP.range_m.toFixed(1);
+    rgEl.className='mval '+(smP.passed_10m?'good':'teal');
+  }else{ rgEl.textContent='—'; rgEl.className='mval'; }
+
+  if(smP.n>0){
+    $('sumBarP').classList.remove('hidden');
+    $('sumTitleP').textContent=`累计有效测站 ${smP.n} 站（达标 ${smP.n_pass} 站）`;
+    $('sumSpan').textContent=(Number.isFinite(smP.z_min_pass_m)&&Number.isFinite(smP.z_max_pass_m))?`${smP.z_min_pass_m.toFixed(1)}–${smP.z_max_pass_m.toFixed(1)} m`:'—';
+    $('sumPeak').textContent=Number.isFinite(smP.mtf_max)?smP.mtf_max.toFixed(3):'—';
+    $('sumJudge').textContent=smP.passed_10m?'达标（≥ 10 m）':'继续采站';
+    $('sumJudge').className=smP.passed_10m?'good':'teal';
+  }else{ $('sumBarP').classList.add('hidden'); }
+
+  const tbP=$('tbodyP'); tbP.innerHTML='';
+  for(let i=recsP.length-1;i>=0;i--){
+    const r=recsP[i], tr=document.createElement('tr');
+    if(r.id===selIdP) tr.className='sel';
+    const mc=Number.isFinite(r.mtf)&&r.valid_for_range!==false?(r.mtf>0.2?'good':'bad'):'';
+    tr.innerHTML=`<td>${r.id.replace('pos_','')}</td><td>${r.time_local||'—'}</td><td>${fmt2(r.z_ref_m)} m</td><td>${r.usaf_id||'—'}</td><td class="${mc}">${fmt3(r.mtf)}</td><td class="${mc}">${r.status_tag||'—'}</td>`;
+    tr.onclick=()=>{selIdP=r.id; pShowDepth=false; lastShotSrc=''; render();};
+    tbP.appendChild(tr);
+  }
+  drawPlotP(recsP, smP);
+  drawHint();
+  updateRightCanvas(curR, curP, dSt);
+}
+
+async function poll(){
+  if(pollLock||ended) return;
+  pollLock=true;
+  try{ const r=await fetch('/api/status'); if(r.ok){ st=await r.json(); render(); } }
+  catch(_){} finally{ pollLock=false; }
+}
+
+$('tabRanging').onclick=()=>setTab('ranging');
+$('tabPerception').onclick=()=>setTab('perception');
+$('btnEng').onclick=()=>{ engOpen=!engOpen; render(); };
+$('btnBackLive').onclick=()=>{ rShowFrozen=false; render(); };
+
+$('btnDepthLive').onclick=async()=>{ await post('/api/depth_config',{mode:'live'}); rShowFrozen=false; await poll(); };
+$('btnDepthCap').onclick=async()=>{ await post('/api/depth_config',{mode:'on_capture'}); rShowFrozen=true; await poll(); };
+$('btnBlend').onclick=async()=>{ const cur=!!(st?.depth?.blend_gray); await post('/api/depth_config',{blend_gray:!cur}); await poll(); };
+
+$('btnPRightShot').onclick=()=>{ pShowDepth=false; lastShotSrc=''; render(); };
+$('btnPRightDepth').onclick=()=>{ pShowDepth=true; render(); };
+
+$('btnShotR').onclick=async()=>{
+  if($('btnShotR').disabled) return;
+  errR=''; busyCli=true; render();
+  try{
+    const mv=$('manualRef').value.trim();
+    const payload={mode:$('modeSelR').value};
+    if(mv) payload.manual_ref_m=Number(mv);
+    const res=await post('/api/ranging/capture', payload);
+    if(res.ok && res.record){ selIdR=res.record.id; rShowFrozen=true; lastShotSrc=''; $('manualRef').value=''; }
+    else errR=res.error||'测距失败';
+  }catch(e){ errR=String(e); }
+  finally{ busyCli=false; render(); await poll(); }
+};
+$('btnUndoR').onclick=async()=>{
+  if($('btnUndoR').disabled) return;
+  busyCli=true; render();
+  try{
+    const res=await post('/api/ranging/undo',{});
+    errR=res.ok?'':(res.error||'撤销失败');
+    if(res.ok){ selIdR=null; lastShotSrc=''; }
+  }catch(e){ errR=String(e); }
+  finally{ busyCli=false; render(); await poll(); }
+};
+
+$('btnShotP').onclick=async()=>{
+  if($('btnShotP').disabled) return;
+  errP=''; busyCli=true; render();
+  try{
+    const mv=$('manualRef').value.trim();
+    const payload={mode:$('modeSelP').value, usaf_override:$('usafSel').value};
+    if(mv) payload.manual_ref_m=Number(mv);
+    const res=await post('/api/perception/capture', payload);
+    if(res.ok && res.record){ selIdP=res.record.id; pShowDepth=false; lastShotSrc=''; $('manualRef').value=''; }
+    else errP=res.error||'采集失败';
+  }catch(e){ errP=String(e); }
+  finally{ busyCli=false; render(); await poll(); }
+};
+$('btnUndoP').onclick=async()=>{
+  if($('btnUndoP').disabled) return;
+  busyCli=true; render();
+  try{
+    const res=await post('/api/perception/undo',{});
+    errP=res.ok?'':(res.error||'撤销失败');
+    if(res.ok){ selIdP=null; lastShotSrc=''; }
+  }catch(e){ errP=String(e); }
+  finally{ busyCli=false; render(); await poll(); }
+};
+
+$('liveFrame').onclick=async(e)=>{
+  if(activeTab!=='perception') return;
+  const rect=imageRect(); if(!rect) return;
+  const xn=(e.clientX-rect.left)/rect.width, yn=(e.clientY-rect.top)/rect.height;
+  if(xn<0||xn>1||yn<0||yn>1) return;
+  await post('/api/perception/set_hint',{x_norm:xn,y_norm:yn});
+  await poll();
+};
+$('liveFrame').oncontextmenu=async(e)=>{
+  if(activeTab!=='perception') return;
+  e.preventDefault();
+  await post('/api/perception/set_hint',{x_norm:null,y_norm:null});
+  await poll();
+};
+$('btnClearHint').onclick=async()=>{ await post('/api/perception/set_hint',{x_norm:null,y_norm:null}); await poll(); };
+$('live').addEventListener('load', drawHint);
+window.addEventListener('resize', drawHint);
+
+$('expSel').onchange=async()=>{
+  try{ await post('/api/exposure',{exp_ms:Number($('expSel').value)}); }catch(_){}
+  await poll();
+};
+$('btnWhite').onclick=async()=>{
+  if($('btnWhite').disabled) return;
+  busyCli=true; render();
+  try{ await post('/api/capture_white',{}); }finally{ busyCli=false; await poll(); }
+};
+$('btnAnchor').onclick=async()=>{
+  if($('btnAnchor').disabled) return;
+  const aj=st?.ranging?.anchor_job||{};
+  if(aj.state==='running'){ await post('/api/ranging/anchor_cancel',{}); }
+  else{
+    const mv=$('manualRef').value.trim();
+    const payload={mode:$('modeSelR').value};
+    if(mv) payload.manual_ref_m=Number(mv);
+    await post('/api/ranging/anchor_start', payload);
+  }
+  await poll();
+};
+$('btnQuit').onclick=async()=>{ ended=true; render(); try{await post('/api/shutdown',{});}catch(_){} };
+
+window.addEventListener('keydown', e=>{
+  if(e.code==='Space' && document.activeElement!==$('manualRef')){
+    e.preventDefault();
+    if(activeTab==='ranging') $('btnShotR').click();
+    else $('btnShotP').click();
+  }
+});
+
+poll(); setInterval(poll, 700);
+</script>
+</body>
+</html>
+"""
+
+
+def create_http_server(app: UnifiedDemoApp, host: str = "127.0.0.1", port: int = 8768) -> ThreadingHTTPServer:
+    def _get_live_jpg(h) -> None:
+        _, jpg = app.cam.get_preview("main")
+        send_jpg(h, jpg)
+
+    def _get_depth_jpg(h) -> None:
+        with app.depth.lock:
+            jpg = app.depth.latest_jpg
+        send_jpg(h, jpg)
+
+    def _get_ranging_csv(h) -> None:
+        p = app.out_dir / "measurements.csv"
+        b = p.read_bytes() if p.is_file() else b"id,time_local,z_lf_m,z_ref_m,error_m\n"
+        send_bytes(h, 200, "text/csv; charset=utf-8", b)
+
+    def _get_perception_csv(h) -> None:
+        p = app.usaf_out_dir / "table10_measurements.csv"
+        b = p.read_bytes() if p.is_file() else b"id,time_local,usaf_id,mtf,z_ref_m\n"
+        send_bytes(h, 200, "text/csv; charset=utf-8", b)
+
+    def _get_ranging_depth_shot(h) -> None:
+        path = urlparse(h.path).path
+        if not path.endswith(".jpg"):
+            h.send_error(404); return
+        st_id = path[len("/ranging/depth_shot/") : -len(".jpg")]
+        if not st_id or "/" in st_id or "\\" in st_id or ".." in st_id:
+            h.send_error(400); return
+        jpg = app.get_ranging_depth_shot(st_id)
+        if jpg is None:
+            h.send_error(404); return
+        send_jpg(h, jpg)
+
+    def _get_perception_shot(h) -> None:
+        path = urlparse(h.path).path
+        if not path.endswith(".jpg"):
+            h.send_error(404); return
+        st_id = path[len("/perception/shot/") : -len(".jpg")]
+        if not st_id or "/" in st_id or "\\" in st_id or ".." in st_id:
+            h.send_error(400); return
+        jp = app.usaf_out_dir / st_id / "shot_overlay.jpg"
+        try:
+            jpg = jp.read_bytes()
+        except FileNotFoundError:
+            h.send_error(404); return
+        send_jpg(h, jpg)
+
+    def _post_depth_config(h, body: dict[str, Any]) -> None:
+        if "mode" in body:
+            app.depth.set_mode(str(body["mode"]))
+        if "blend_gray" in body:
+            app.depth.set_blend_gray(bool(body["blend_gray"]))
+        send_json(h, {"ok": True, "depth": app.depth.status()})
+
+    def _post_ranging_capture(h, body: dict[str, Any]) -> None:
+        mref = body.get("manual_ref_m")
+        mref_val = float(mref) if mref is not None else None
+        mode = str(body.get("mode", app.ranging.default_mode))
+        res = app.ranging.capture_and_measure(manual_ref_m=mref_val, mode=mode)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_ranging_undo(h, _body: dict[str, Any]) -> None:
+        res = app.ranging.undo_last()
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_ranging_anchor_start(h, body: dict[str, Any]) -> None:
+        mref = body.get("manual_ref_m")
+        mref_val = float(mref) if mref is not None else None
+        mode = str(body.get("mode", app.ranging.default_mode))
+        res = app.ranging.start_anchor_job(manual_ref_m=mref_val, mode=mode)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_ranging_anchor_cancel(h, _body: dict[str, Any]) -> None:
+        res = app.ranging.cancel_anchor_job()
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_perception_capture(h, body: dict[str, Any]) -> None:
+        try:
+            mref = body.get("manual_ref_m")
+            mref_val = float(mref) if mref is not None else None
+            mode = str(body.get("mode", app.perception.default_mode))
+            uov = str(body.get("usaf_override", "auto"))
+            if mref_val is not None and (not math.isfinite(mref_val) or not 10.0 <= mref_val <= 200.0):
+                raise ValueError("参考距离须在 10–200 m 内")
+            if mode not in {"fast", "steady3", "steady5", "steady10"}:
+                raise ValueError("无效的采集模式")
+        except (TypeError, ValueError) as exc:
+            send_json(h, {"ok": False, "error": str(exc)}, code=400); return
+        res = app.perception.capture_and_measure(manual_ref_m=mref_val, mode=mode, usaf_override=uov)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_perception_set_hint(h, body: dict[str, Any]) -> None:
+        xn, yn = body.get("x_norm"), body.get("y_norm")
+        res = app.perception.set_click_hint(float(xn) if xn is not None else None, float(yn) if yn is not None else None)
+        send_json(h, res, code=200 if res.get("ok") else 400)
+
+    def _post_perception_undo(h, _body: dict[str, Any]) -> None:
+        res = app.perception.undo_last()
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_exposure(h, body: dict[str, Any]) -> None:
+        try:
+            exp_ms = int(round(float(body["exp_ms"])))
+            if not 5 <= exp_ms <= 500:
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            send_json(h, {"ok": False, "error": "曝光须在 5–500 ms"}, code=400); return
+        res = app.set_exposure_shared(exp_ms)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    def _post_capture_white(h, body: dict[str, Any]) -> None:
+        n_f = int(body.get("n_frames", 5))
+        res = app.capture_white_shared(n_frames=n_f)
+        send_json(h, res, code=200 if res.get("ok") else 409)
+
+    return create_viewer_server(
+        host,
+        port,
+        get_routes={
+            "/": lambda h: send_html(h, HTML_PAGE),
+            "/index.html": lambda h: send_html(h, HTML_PAGE),
+            "/api/status": lambda h: send_json(h, app.status()),
+            "/snap/live.jpg": _get_live_jpg,
+            "/snap/depth.jpg": _get_depth_jpg,
+            "/stream/live.mjpg": lambda h: stream_mjpg(
+                h, app.cam.cond, lambda: app.cam.frame_seq, lambda: app.cam.latest_jpg, app.cam.stop_event
+            ),
+            "/stream/depth.mjpg": lambda h: stream_mjpg(
+                h, app.depth.cond, lambda: app.depth.frame_seq, lambda: app.depth.latest_jpg, app.depth.stop_event
+            ),
+            "/ranging/measurements.csv": _get_ranging_csv,
+            "/perception/table10_measurements.csv": _get_perception_csv,
+            "/ranging/depth_shot/": _get_ranging_depth_shot,
+            "/perception/shot/": _get_perception_shot,
+        },
+        post_routes={
+            "/api/depth_config": _post_depth_config,
+            "/api/exposure": _post_exposure,
+            "/api/capture_white": _post_capture_white,
+            "/api/ranging/capture": _post_ranging_capture,
+            "/api/ranging/undo": _post_ranging_undo,
+            "/api/ranging/anchor_start": _post_ranging_anchor_start,
+            "/api/ranging/anchor_cancel": _post_ranging_anchor_cancel,
+            "/api/perception/capture": _post_perception_capture,
+            "/api/perception/set_hint": _post_perception_set_hint,
+            "/api/perception/undo": _post_perception_undo,
+        },
+        on_shutdown=lambda: app.shutdown(),
+        register_shutdown=True,
+        shutdown_delay_s=0.1,
+    )
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Unified 9x9 Light-Field Demo Viewer (Ranging + Live Depth + Perception MTF)")
+    ap.add_argument("--out-dir", type=str, default=r"D:\20261208_m9_4f_demo")
+    ap.add_argument("--usaf-out-dir", type=str, default="")
+    ap.add_argument("--port", type=int, default=8768)
+    ap.add_argument("--exp-ms", type=int, default=30)
+    ap.add_argument("--lidar-frames", type=int, default=3)
+    ap.add_argument("--lidar-power", type=int, default=45)
+    ap.add_argument("--centers", type=str, default="")
+    ap.add_argument("--dark-dir", type=str, default="")
+    ap.add_argument("--white", type=str, default="")
+    ap.add_argument("--calib", type=str, default="")
+    ap.add_argument("--spec", type=str, default="")
+    ap.add_argument("--tmpl", type=str, default="")
+    ap.add_argument("--model-dir", type=str, default="")
+    ap.add_argument("--ranging-mode", type=str, default="steady15", choices=("fast", "steady5", "steady10", "steady15"))
+    ap.add_argument("--usaf-mode", type=str, default="steady5", choices=("fast", "steady3", "steady5", "steady10"))
+    ap.add_argument("--depth-mode", type=str, default="live", choices=("live", "on_capture"))
+    ap.add_argument("--depth-fps", type=float, default=2.5)
+    ap.add_argument("--disp-vmin", type=float, default=-0.50)
+    ap.add_argument("--disp-vmax", type=float, default=2.80)
+    ap.add_argument("--no-lidar", action="store_true")
+    ap.add_argument("--no-depth-gpu", action="store_true")
+    ap.add_argument("--mock", action="store_true")
+    args = ap.parse_args()
+
+    app = UnifiedDemoApp(
+        out_dir=pathlib.Path(args.out_dir),
+        usaf_out_dir=pathlib.Path(args.usaf_out_dir) if args.usaf_out_dir else None,
+        exp_ms=args.exp_ms,
+        lidar_frames=args.lidar_frames,
+        lidar_power=args.lidar_power,
+        centers_path=pathlib.Path(args.centers) if args.centers else None,
+        dark_dir=pathlib.Path(args.dark_dir) if args.dark_dir else None,
+        white_path=pathlib.Path(args.white) if args.white else None,
+        calib_path=pathlib.Path(args.calib) if args.calib else None,
+        spec_path=pathlib.Path(args.spec) if args.spec else None,
+        tmpl_path=pathlib.Path(args.tmpl) if args.tmpl else None,
+        model_dir=pathlib.Path(args.model_dir) if args.model_dir else None,
+        ranging_mode=args.ranging_mode,
+        usaf_mode=args.usaf_mode,
+        depth_mode=args.depth_mode,
+        depth_fps=args.depth_fps,
+        disp_vmin=args.disp_vmin,
+        disp_vmax=args.disp_vmax,
+        use_lidar=not args.no_lidar,
+        disable_depth_gpu=args.no_depth_gpu,
+        mock=args.mock,
+    )
+    srv = create_http_server(app, "127.0.0.1", int(args.port))
+    print(
+        f"LF_9X9_DEMO_VIEWER_READY http://127.0.0.1:{args.port} "
+        f"out_dir={args.out_dir} usaf_out_dir={app.usaf_out_dir} depth={app.depth.backend_kind}",
+        flush=True,
+    )
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        app.shutdown()
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

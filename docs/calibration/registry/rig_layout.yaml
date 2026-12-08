@@ -3,10 +3,10 @@
 # 修改本文件后运行 scripts/tools/render_rig_layout.py 自动重绘 docs/calibration/assets/rig_layout/rig_layout_schematic.png。
 
 schema: lf-registry/rig-layout/v0.1
-layout_id: CART-4040-MBB3030-20261202
-updated: 2026-12-02
+layout_id: CART-4040-MBB3030-20261208
+updated: 2026-12-08
 status: active
-supersedes: null
+supersedes: CART-4040-MBB3030-20261202
 invalidated_when:
   - 迁离 600x600 推车并改用 ZWO AM5N 侧挂云台
   - 拆除 Titan M1-R 雷达或白色 C7 龙门架
@@ -18,7 +18,7 @@ coordinate_frame:
     X: "朝右为正（沿光轴前看右手方向），mm"
     Y: "竖直向上为正（距地面高度），mm"
     Z: "沿主镜头光轴向前为正（推车后沿 Z=0 -> 前沿 Z=600），mm"
-  precision_note: "MBB-3030（300x300, 25 mm 孔阵）、V7.2 光轴高度（100.0 mm）与 C7A/C7B 龙门架高度（167.5+14.0 mm）为精确 CAD/标称值；推车外廓（600x600x800）、中层高度（400）、MBB-3030 居中靠后与笔记本朝前排风（+Z）均已于 2026-12-02 结合 8 张实拍图经用户确认（user_confirmed）；电源块包络为照片孔阵估算（photo_est）。"
+  precision_note: "MBB-3030（300x300, 25 mm 孔阵）、V7.2 光轴高度（100.0 mm）与 C7A/C7B 龙门架高度（167.5+14.0 mm）为精确 CAD/标称值；推车外廓（600x600x800）、中层高度（400）与 MBB-3030 居中靠后已于 2026-12-02 结合 8 张实拍图经用户确认（user_confirmed）；笔记本朝向已由用户后续调整并确认改为机身后沿排风朝后（-Z，user_confirmed，2026-12-08 同步入账）；电源块包络为照片孔阵估算（photo_est）。"
 
 structure_and_barriers:
   - id: CART-FRAME
@@ -86,16 +86,16 @@ optical_and_sensing:
 
 compute_and_power:
   - id: LAPTOP-P16GEN2
-    label: "ThinkPad P16 Gen 2 采集主机（中层后半区，开盖操作）"
+    label: "ThinkPad P16 Gen 2 采集与推理主机（中层后半区，已掉头改为朝后排风）"
     bbox_mm: {x: [-180, 180], y: [405, 625], z: [40, 300]}
     grade: user_confirmed
-    orientation: "键盘面朝后（-Z），屏幕在 Z≈290 mm 竖直展开，机身后沿红色出风口朝前（+Z，与镜头拍摄方向同向）对着中层前半区的电源适配器群。"
+    orientation: "已调整朝向，机身后沿红色出风口严格朝后（-Z，背离镜头拍摄方向）直接排向推车后方外部空间。"
     thermal:
-      power_class: "idle_capture (~20–35 W, GPU 0%, 44 C) / heavy_gpu (~100–170 W)"
-      intake: "底部与键盘面（-Z/下侧）"
-      exhaust_origin_mm: [0, 425, 300]
-      exhaust_dir_unit: [0.0, 0.0, 1.0]
-      exhaust_note: "常规轻载采图时风速弱、被前方电源块与线缆打散且上方有 600x600 实体顶板阻隔（2026-12-02 三楼 11.2→45.1 m 实测已排除贴镜头 <0.5 m 薄层为主导湍流源）；但因排风朝向 +Z（与拍摄同向），若未来在推车上边采图边跑 >100 W 重度 GPU 推理，强热风可能绕过 Z=600 推车前沿上升穿过镜头前 25 cm 光路，届时应将笔记本掉头 180° 改为朝后（-Z）排风。"
+      power_class: "idle_capture (~20–35 W, GPU 0%, 44 C) / live_gpu_demo (~45–105 W)"
+      intake: "底部与键盘面"
+      exhaust_origin_mm: [0, 425, 40]
+      exhaust_dir_unit: [0.0, 0.0, -1.0]
+      exhaust_note: "机身后沿排风口已调整为严格朝正后方（-Z）直接排出推车外部，叠加顶层 600x600 实体光学面包板完全物理隔断，即使在中层开展 100 W 级实时 GPU 深度推理，热风亦向后排出而不绕过推车前沿进入镜头前方光路。"
 
   - id: POWER-BRICKS-AND-HUB
     label: "电源适配器群（3–4 只黑色电源块 + USB Hub，中层前半区）"
@@ -113,6 +113,6 @@ cabling_paths:
 
 physics_priors_for_agents:
   - "相机 TEC 排风严格朝正后方（-Z），雷达位于镜头正上方（+Y 浮升），两者均无直吹镜头前口的热风路径。"
-  - "笔记本与电源块位于 Y=400 mm 中层，上方被 600x600 实体光学面包板（Y=800 mm）完全隔断；轻载采图时禁止无依据臆测电脑热气直冲镜头口，但若未来在推车上开展 >100 W 重度 GPU 实时推理，因笔记本红色排风口朝前（+Z，与镜头拍摄同向），须防范强热风绕过 Z=600 推车前沿上升进入前方光路。"
+  - "笔记本与电源块位于 Y=400 mm 中层，上方被 600x600 实体光学面包板（Y=800 mm）完全隔断，且 P16 Gen 2 红色排风口已调整为朝后（-Z）排向推车后方外部；轻载采图与中层实时 GPU 深度推理均无直吹或绕前沿进入镜头前口的热风路径。"
   - "镜头前口缩进推车前沿约 245 mm，顶板前半区（Z=355..600 mm）保持物高 <35 mm 净空即不会遮挡 70–200 mm 全焦段光锥。"
   - "雷达光窗相对主镜头前口约 (dX≈0, dY≈+113 mm, dZ≈-80 mm)，仅作点云初筛与视角粗对准参考，精确外参以标定 JSON 为准。"

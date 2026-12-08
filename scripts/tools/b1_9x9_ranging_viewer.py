@@ -147,9 +147,11 @@ class Camera9x9Worker(CameraStreamWorker):
         force_ip: str | None = CAM_IP,
         reconnect: bool = False,
         preview_maps: tuple[np.ndarray, np.ndarray] | None = None,
+        on_raw_frame: Callable[[np.ndarray], None] | None = None,
     ):
         self._preview_lock = threading.Lock()
         self._preview_maps: tuple[np.ndarray, np.ndarray] | None = preview_maps
+        self._on_raw_frame: Callable[[np.ndarray], None] | None = on_raw_frame
         sn_clean = str(sn or "").strip()
         if backend_factory is None and mock:
             mock_sn = sn_clean or CAM_SN
@@ -189,9 +191,19 @@ class Camera9x9Worker(CameraStreamWorker):
         with self._preview_lock:
             self._preview_maps = (np.asarray(cx, dtype=np.float32), np.asarray(cy, dtype=np.float32))
 
+    def set_on_raw_frame(self, cb: Callable[[np.ndarray], None] | None) -> None:
+        with self._preview_lock:
+            self._on_raw_frame = cb
+
     def _build_b1_preview(self, arr: np.ndarray, _worker: CameraStreamWorker) -> bytes:
         with self._preview_lock:
             pmaps = self._preview_maps
+            raw_cb = self._on_raw_frame
+        if raw_cb is not None:
+            try:
+                raw_cb(arr)
+            except Exception:
+                pass
         if pmaps is not None and arr.shape[0] >= 6000 and arr.shape[1] >= 8000:
             # Exact lattice-locked nearest-neighbor remap (~0.9 ms): eliminates 9 vs 9.0085 px chrome moire band
             sub = cv2.remap(arr, pmaps[0], pmaps[1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
@@ -455,6 +467,10 @@ class B1RangingApp:
         use_lidar: bool = True,
         mock: bool = False,
         backend_factory: Callable[[], CameraBackend] | None = None,
+        shared_cam: Camera9x9Worker | None = None,
+        shared_lidar: llv.LidarWorker | None = None,
+        shared_cap_lock: threading.Lock | None = None,
+        on_shot_complete: Callable[[str, list[np.ndarray], dict[str, Any]], None] | None = None,
     ):
         self.out_dir = pathlib.Path(out_dir)
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -466,9 +482,12 @@ class B1RangingApp:
         self.all_estimators = bool(all_estimators)
         self.use_lidar = bool(use_lidar)
         self.mock = bool(mock)
+        self._owns_cam = shared_cam is None
+        self._owns_lidar = shared_lidar is None
+        self._on_shot_complete = on_shot_complete
 
         self.lock = threading.Lock()
-        self.cap_lock = threading.Lock()
+        self.cap_lock = shared_cap_lock if shared_cap_lock is not None else threading.Lock()
         self._shutdown_lock = threading.Lock()
         self._shutdown_result: tuple[bool, str] | None = None
         self.busy = False
@@ -584,19 +603,27 @@ class B1RangingApp:
         self._load_existing_records()
         self._write_capture_note()
 
-        self.cam = Camera9x9Worker(
-            exp_ms=exp_ms,
-            sn=CAM_SN,
-            auto_start=True,
-            mock=self.mock,
-            backend_factory=backend_factory,
-            preview_maps=(self.lat.cx, self.lat.cy) if self.lat is not None else None,
-        )
-        self.lidar = (
-            llv.LidarWorker(init_power=lidar_power, depth_max_m=125.0, auto_start=True, mock=self.mock)
-            if self.use_lidar
-            else None
-        )
+        if shared_cam is not None:
+            self.cam = shared_cam
+            if self.lat is not None:
+                self.cam.set_preview_maps(self.lat.cx, self.lat.cy)
+        else:
+            self.cam = Camera9x9Worker(
+                exp_ms=exp_ms,
+                sn=CAM_SN,
+                auto_start=True,
+                mock=self.mock,
+                backend_factory=backend_factory,
+                preview_maps=(self.lat.cx, self.lat.cy) if self.lat is not None else None,
+            )
+        if shared_lidar is not None:
+            self.lidar = shared_lidar
+        else:
+            self.lidar = (
+                llv.LidarWorker(init_power=lidar_power, depth_max_m=125.0, auto_start=True, mock=self.mock)
+                if self.use_lidar
+                else None
+            )
 
     @staticmethod
     def _freeze_array(arr: np.ndarray | float | None) -> np.ndarray | float | None:
@@ -2573,6 +2600,11 @@ class B1RangingApp:
                     self._pending_records.pop(st_id, None)
                     self._overlay_cache.pop(st_id, None)
                 raise
+            if self._on_shot_complete is not None:
+                try:
+                    self._on_shot_complete(st_id, save_frames, rec)
+                except Exception:
+                    traceback.print_exc()
             return {"ok": True, "record": rec, "archiving": True}
         except Exception as e:
             traceback.print_exc()
@@ -2976,9 +3008,9 @@ class B1RangingApp:
             cancel_ev = getattr(self, "_anchor_cancel_event", None)
             if cancel_ev is not None:
                 cancel_ev.set()
-            if getattr(self, "cam", None) is not None:
+            if getattr(self, "_owns_cam", True) and getattr(self, "cam", None) is not None:
                 self.cam.shutdown()
-            if getattr(self, "lidar", None) is not None:
+            if getattr(self, "_owns_lidar", True) and getattr(self, "lidar", None) is not None:
                 self.lidar.shutdown()
             dw = getattr(self, "_disk_writer", None)
             return dw.shutdown() if dw is not None else (True, "")
@@ -3007,9 +3039,9 @@ class B1RangingApp:
                 job_th.join(timeout=max(0.1, float(job_join_timeout_s)))
                 if job_th.is_alive():
                     return (False, "anchor_job_still_running_at_shutdown")
-            if self.cam is not None:
+            if getattr(self, "_owns_cam", True) and self.cam is not None:
                 self.cam.shutdown()
-            if self.lidar is not None:
+            if getattr(self, "_owns_lidar", True) and self.lidar is not None:
                 self.lidar.shutdown()
             res = self._disk_writer.shutdown()
             self._shutdown_result = res

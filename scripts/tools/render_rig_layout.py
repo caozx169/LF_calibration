@@ -138,13 +138,19 @@ def render_schematic(yaml_path: pathlib.Path, out_path: pathlib.Path) -> None:
 
     # Laptop & Power bricks on middle shelf
     lap_b = laptop["bbox_mm"]
+    lap_ex = laptop["thermal"]["exhaust_origin_mm"]
+    lap_dir = laptop["thermal"]["exhaust_dir_unit"]
+    lap_rear = float(lap_dir[2]) < 0.0
     ax.add_patch(patches.Rectangle((lap_b["z"][0], lap_b["y"][0]), lap_b["z"][1] - lap_b["z"][0], 28,
                                    facecolor="#1e293b", edgecolor="#ef4444", lw=1.3))
-    ax.add_patch(patches.Rectangle((lap_b["z"][1] - 14, lap_b["y"][0] + 28), 14, lap_b["y"][1] - lap_b["y"][0] - 28,
+    scr_z = lap_b["z"][0] if lap_rear else (lap_b["z"][1] - 14)
+    ax.add_patch(patches.Rectangle((scr_z, lap_b["y"][0] + 28), 14, lap_b["y"][1] - lap_b["y"][0] - 28,
                                    facecolor="#334155", edgecolor="#0f172a", lw=1.2))
-    ax.text(0.5 * sum(lap_b["z"]), lap_b["y"][0] + 90, "P16 Gen 2\n键盘朝后(-Z)\n红条排风朝前(+Z)", ha="center", va="center",
+    lap_lbl = "P16 Gen 2\n红条排风朝后(-Z)\n背离光路" if lap_rear else "P16 Gen 2\n键盘朝后(-Z)\n红条排风朝前(+Z)"
+    ax.text(0.5 * sum(lap_b["z"]), lap_b["y"][0] + 95, lap_lbl, ha="center", va="center",
             fontsize=7.8, color="#0f172a", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="#fff7ed", edgecolor="#ea580c", alpha=0.92))
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="#f0fdf4" if lap_rear else "#fff7ed",
+                      edgecolor="#16a34a" if lap_rear else "#ea580c", alpha=0.92))
     _rect_zy(ax, bricks["bbox_mm"], facecolor="#475569", edgecolor="#0f172a", lw=1.1)
     ax.text(0.5 * sum(bricks["bbox_mm"]["z"]), 0.5 * sum(bricks["bbox_mm"]["y"]), "3–4 只电源块",
             ha="center", va="center", fontsize=7.8, color="white", fontweight="bold")
@@ -162,16 +168,23 @@ def render_schematic(yaml_path: pathlib.Path, out_path: pathlib.Path) -> None:
                     arrowprops=dict(arrowstyle="->", color="#ea580c", lw=1.8))
     ax.text(lid_ex[2], lid_ex[1] + 100, "雷达散热向上浮升(+Y)", ha="center", fontsize=8.1, color="#c2410c", fontweight="bold")
 
-    lap_ex = laptop["thermal"]["exhaust_origin_mm"]
-    ax.annotate("", xy=(lap_ex[2] + 115, lap_ex[1] + 70), xytext=(lap_ex[2] + 2, lap_ex[1] + 7),
-                arrowprops=dict(arrowstyle="->", color="#f97316", lw=2.0, ls="--"))
-    ax.annotate("", xy=(z_cart_max + 45, 675), xytext=(515, 480),
-                arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.8, ls="--"))
-    ax.annotate("", xy=(z_cart_max + 85, 875), xytext=(z_cart_max + 45, 680),
-                arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.5, ls=":"))
-    ax.text(780, 470, "中层排风朝前(+Z):\n轻载采图极弱且被\n顶板隔断；仅重度\nGPU(>100W)时可能\n绕前沿 Z=600 上升",
-            ha="center", va="center", fontsize=7.6, color="#9a3412",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffedd5", edgecolor="#fb923c", alpha=0.92))
+    if lap_rear:
+        for dy in [-12, 6, 24]:
+            ax.annotate("", xy=(lap_ex[2] - 125, lap_ex[1] + dy), xytext=(lap_ex[2] - 4, lap_ex[1] + dy),
+                        arrowprops=dict(arrowstyle="->", color="#16a34a", lw=2.0))
+        ax.text(lap_ex[2] - 135, lap_ex[1] - 58, "中层主机排风朝后(-Z)\n直接排出车外、远离光路",
+                ha="center", va="center", fontsize=7.8, color="#166534", fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.24", facecolor="#f0fdf4", edgecolor="#16a34a", alpha=0.92))
+    else:
+        ax.annotate("", xy=(lap_ex[2] + 115, lap_ex[1] + 70), xytext=(lap_ex[2] + 2, lap_ex[1] + 7),
+                    arrowprops=dict(arrowstyle="->", color="#f97316", lw=2.0, ls="--"))
+        ax.annotate("", xy=(z_cart_max + 45, 675), xytext=(515, 480),
+                    arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.8, ls="--"))
+        ax.annotate("", xy=(z_cart_max + 85, 875), xytext=(z_cart_max + 45, 680),
+                    arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.5, ls=":"))
+        ax.text(780, 470, "中层排风朝前(+Z):\n轻载采图极弱且被\n顶板隔断；仅重度\nGPU(>100W)时可能\n绕前沿 Z=600 上升",
+                ha="center", va="center", fontsize=7.6, color="#9a3412",
+                bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffedd5", edgecolor="#fb923c", alpha=0.92))
 
     # Rear cables
     ax.plot([cam["bbox_mm"]["z"][0], -35, -35, lap_b["z"][0]], [895, 860, 450, 425], color="#2563eb", lw=1.5, alpha=0.75)
@@ -229,9 +242,15 @@ def render_schematic(yaml_path: pathlib.Path, out_path: pathlib.Path) -> None:
                     arrowprops=dict(arrowstyle="->", color="#dc2626", lw=2.0))
     ax.text(x_opt, -130, "相机 TEC 排风 (-Z)", ha="center", fontsize=8.2, color="#b91c1c", fontweight="bold")
 
-    for dx in [-55, 0, 55]:
-        ax.annotate("", xy=(dx, lap_ex[2] + 110), xytext=(dx, lap_ex[2] + 5),
-                    arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.6, ls="--"))
+    if lap_rear:
+        for dx in [-95, 95]:
+            ax.annotate("", xy=(dx, lap_ex[2] - 105), xytext=(dx, lap_ex[2] - 4),
+                        arrowprops=dict(arrowstyle="->", color="#16a34a", lw=1.8, ls="--"))
+        ax.text(-190, -108, "P16 排风(-Z)", ha="center", fontsize=7.8, color="#166534", fontweight="bold")
+    else:
+        for dx in [-55, 0, 55]:
+            ax.annotate("", xy=(dx, lap_ex[2] + 110), xytext=(dx, lap_ex[2] + 5),
+                        arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.6, ls="--"))
 
     ax.add_patch(patches.Rectangle((175, 220), 105, 110, facecolor="#dbeafe", edgecolor="#2563eb", lw=1.0, alpha=0.85))
     ax.text(227, 275, "光瞳插片\n放置区", ha="center", va="center", fontsize=7.4, color="#1d4ed8")
