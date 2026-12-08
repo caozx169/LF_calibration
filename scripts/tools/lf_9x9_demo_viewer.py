@@ -29,6 +29,16 @@ import traceback
 from typing import Any, Callable
 from urllib.parse import urlparse
 
+# On Windows, PyTorch's c10.dll must be loaded on the main thread BEFORE OpenCV,
+# Daheng GalaxySDK (GxIAPI.dll), and Neuvition LiDAR DLLs consume static TLS slots
+# (otherwise lazy `import torch` inside a worker thread fails with WinError 1114).
+if "--mock" not in sys.argv and "--no-depth-gpu" not in sys.argv:
+    try:
+        os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+        import torch as _preload_torch  # noqa: F401
+    except Exception:
+        pass
+
 import cv2
 import numpy as np
 
