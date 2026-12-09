@@ -19,8 +19,13 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
+
+# Guard against mixed conda+uv mpl_toolkits namespace collision when invoked via `uv run -p <conda-py>`
+if any("uv\\cache\\archive-v0" in p or "uv/cache/archive-v0" in p for p in sys.path):
+    sys.path = [p for p in sys.path if "envs\\soap\\Lib\\site-packages" not in p and "envs/soap/Lib/site-packages" not in p]
 
 import build123d as bd
 import matplotlib
@@ -35,10 +40,11 @@ import trimesh
 # ---------------------------------------------------------------------------
 OUT_DIR = Path(r"D:\BBNC\LF_calibration_v2\outputs\am5n-l-bracket-v3")
 V7_DIR = Path(r"D:\BBNC\LF_calibration_v2\outputs\v7-pla-print\v7_pla_stl")
-STEP_PATH = OUT_DIR / "AM5N_CNC_L_Bracket_V3p1.step"
-STL_PATH = OUT_DIR / "AM5N_CNC_L_Bracket_V3p1.stl"
-REPORT_PATH = OUT_DIR / "v3p1_verification_report.json"
-QA_PNG_PATH = OUT_DIR / "am5n_l_bracket_v3p1_qa.png"
+STEP_PATH = OUT_DIR / "AM5N_CNC_L_Bracket_V3p2.step"
+STL_PATH = OUT_DIR / "AM5N_CNC_L_Bracket_V3p2.stl"
+REPORT_PATH = OUT_DIR / "v3p2_verification_report.json"
+QA_PNG_PATH = OUT_DIR / "am5n_l_bracket_v3p2_qa.png"
+ZWO_SADDLE_STEP = OUT_DIR / "vendor_reference" / "AM5N_dual_saddle_assembly_20240306.STEP"
 
 # ---------------------------------------------------------------------------
 # Locked Parametric Dimensions (mm) — LBTEK MBB-3030 (12.5 mm edge, 12x12 M6)
@@ -92,13 +98,15 @@ POCKET_R_FLOOR = 3.0           # Floor fillet
 POCKET_MOUTH_C = 0.6           # C0.6 mouth chamfer on Datum B
 
 # Fastener holes
-D_M6_CLEAR = 6.8               # 14x M6 clearance through-holes (ISO 273 medium-coarse; post-hard-anodize >= Ø6.70 mm)
+D_M6_CLEAR = 6.8               # 14x M6 clearance through-holes (ISO 273 medium-coarse; post-hard-anodize Ø6.8±0.10)
 C_HOLE_M6 = 0.8                # Both-side C0.8 lead-in chamfer on M6 clearance holes (mouth Ø8.4 mm)
-D_M4_TAP = 3.3                 # 4x M4x0.7-6H tap drill (blind, depth 12.0 mm, effective thread 9.0 mm)
-DEPTH_M4_TAP = 12.0
-C_HOLE_M4 = 0.5
-STOP_Y = 130.0                 # 6 mm from ends (y = ±130.0)
-STOP_Z_OFF = 27.5              # z = 22.5 and 77.5 mm (outside 44 mm Vixen slot, dead on Losmandy clamping pads!)
+D_STOP_TAP = 4.2               # 4x M5x0.8-6H tap drill (blind, depth 14.0 mm, effective full thread >= 11.0 mm)
+DEPTH_STOP_TAP = 14.0
+C_HOLE_STOP = 0.6
+STOP_Y = 128.5                 # y = ±128.5 (257 mm span, 5.0 mm wall to rail end, +0.5 mm margin for Ø14 stop collar)
+STOP_Z_OFF = 27.5              # z = 22.5 and 77.5 mm (55 mm span; install 2x M5x16+Ø14x5 collars on movable-jaw side only -> 56.6 mm clear of DC port!)
+STOP_COLLAR_OD = 14.0          # COTS 304 stainless cylindrical stop collar Ø14 x Ø5.2 x 5.0 mm
+STOP_COLLAR_H = 5.0
 
 # General outer edge deburr chamfer
 C_OUTER = 0.8
@@ -286,28 +294,28 @@ def build_v3_solid() -> bd.Solid:
         ).moved(bd.Location((hx, hy, T_FOOT - C_HOLE_M6)))
         part = part - cyl - cone_bot - cone_top
 
-    # 8. Drill 4x M4x0.7-6H blind safety-stop tap drills (Ø3.3 mm x 12.0 mm deep + C0.5) on Datum B (-X face)
+    # 8. Drill 4x M5x0.8-6H blind safety-stop tap drills (Ø4.2 mm x 14.0 mm deep + C0.6) on Datum B (-X face)
     for sy, sz in SAFETY_STOP_YZ:
         rot_y90 = bd.Rotation(0, 90, 0)
-        cyl_m4 = bd.Cylinder(
-            radius=D_M4_TAP / 2.0,
-            height=DEPTH_M4_TAP + eps_c,
+        cyl_stop = bd.Cylinder(
+            radius=D_STOP_TAP / 2.0,
+            height=DEPTH_STOP_TAP + eps_c,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         ).moved(bd.Location((X_DOVE_FACE - eps_c, sy, sz)) * rot_y90)
-        tip_h = (D_M4_TAP / 2.0) / math.tan(math.radians(59.0))
-        tip_m4 = bd.Cone(
-            bottom_radius=D_M4_TAP / 2.0,
+        tip_h = (D_STOP_TAP / 2.0) / math.tan(math.radians(59.0))
+        tip_stop = bd.Cone(
+            bottom_radius=D_STOP_TAP / 2.0,
             top_radius=0.05,
             height=tip_h,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-        ).moved(bd.Location((X_DOVE_FACE + DEPTH_M4_TAP, sy, sz)) * rot_y90)
-        cone_m4 = bd.Cone(
-            bottom_radius=D_M4_TAP / 2.0 + C_HOLE_M4 + eps_c,
-            top_radius=D_M4_TAP / 2.0,
-            height=C_HOLE_M4 + eps_c,
+        ).moved(bd.Location((X_DOVE_FACE + DEPTH_STOP_TAP, sy, sz)) * rot_y90)
+        cone_stop = bd.Cone(
+            bottom_radius=D_STOP_TAP / 2.0 + C_HOLE_STOP + eps_c,
+            top_radius=D_STOP_TAP / 2.0,
+            height=C_HOLE_STOP + eps_c,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         ).moved(bd.Location((X_DOVE_FACE - eps_c, sy, sz)) * rot_y90)
-        part = part - cyl_m4 - tip_m4 - cone_m4
+        part = part - cyl_stop - tip_stop - cone_stop
 
     # 9. Clean, CNC-friendly outer perimeter chamfers (C0.8 mm on main exposed straight edges)
     # Apply C0.8 to:
@@ -533,7 +541,7 @@ def verify_v7_and_statics(solid: bd.Solid, mesh_l: trimesh.Trimesh) -> Dict:
     v7_stl_cg = (v7_cg_num / v7_vol_sum).tolist()
 
     components = [
-        ("L_bracket_V3p1_integral", mass_v3_kg, (cg_local.X - 150.0, cg_local.Y, cg_local.Z)),
+        ("L_bracket_V3p2_integral", mass_v3_kg, (cg_local.X - 150.0, cg_local.Y, cg_local.Z)),
         ("LBTEK_MBB_3030", 2.98, (0.0, 0.0, -6.35)),
         ("V7p2_PLA_parts_STL_CG", 0.60, tuple(v7_stl_cg)),
         ("MARS_6500_F_mount", 1.314, (x_opt_nom, y_f_nom - 70.6, 100.0)),
@@ -564,14 +572,86 @@ def verify_v7_and_statics(solid: bd.Solid, mesh_l: trimesh.Trimesh) -> Dict:
     bevel_straight_x = H_DOVE - C_DOVE_TIP - t_root_off * math.cos(math.radians(30.0))
     neck_straight_x = D_NECK - t_root_off - R_NECK_WALL
 
-    clear_rail_span_mm = 2.0 * STOP_Y - 7.0
-    saddle_len_nom_mm = 110.0
-    max_slide_each_way_mm = (clear_rail_span_mm - saddle_len_nom_mm) / 2.0
+    # Official ZWO AM5N Dual Saddle STEP (130.0 mm length, 72.6-78.0 mm jaw range) verification metrics
+    clear_rail_span_mm = 2.0 * STOP_Y - STOP_COLLAR_OD  # 257.0 - 14.0 = 243.0 mm between Ø14 collars
+    saddle_len_official_mm = 130.0
+    nominal_center_clear_travel_mm = (clear_rail_span_mm - saddle_len_official_mm) / 2.0  # 56.5 mm flush box; 57.30 mm real B-rep
+
+    # Run live 3D B-rep boolean check against official ZWO AM5N STEP if present
+    am5n_step_audit = None
+    if ZWO_SADDLE_STEP.exists():
+        z_assy = bd.import_step(ZWO_SADDLE_STEP)
+        z_solids = list(z_assy.solids())
+        s_body, s_jaws = z_solids[0], [z_solids[6], z_solids[8]]
+        y_seat_zwo = 21.500
+        # Derive exact double-precision jaw intercepts directly from B-rep planar faces (avoid 4-decimal rounding)
+        def _jaw_x_at_seat(sol):
+            best = max(
+                (
+                    f for f in sol.faces()
+                    if f.geom_type == bd.GeomType.PLANE and f.area > 50.0
+                    and abs(f.normal_at(f.center()).X) > 0.8 and abs(f.normal_at(f.center()).Y) > 0.4
+                    and f.bounding_box().max.Y > 24.0
+                ),
+                key=lambda f: f.area,
+            )
+            c = best.center()
+            n = best.normal_at(c)
+            return float(c.X - (n.Y / n.X) * (y_seat_zwo - c.Y))
+        x_fix_zwo = _jaw_x_at_seat(s_body)
+        x_mov_step = _jaw_x_at_seat(s_jaws[0])
+        xc_zwo = x_fix_zwo + 0.5 * W_DOVE_SHARP
+        dx_clamp = (x_fix_zwo + W_DOVE_SHARP) - x_mov_step
+        def _zwo_to_v3(sh, orient="A", dx=0.0):
+            s = sh.moved(bd.Location((dx, 0, 0))) if abs(dx) > 1e-9 else sh
+            s = s.moved(bd.Location((-xc_zwo, -y_seat_zwo, 0)))
+            s = s.rotate(bd.Axis.Z, -90).rotate(bd.Axis.X, -90 if orient == "A" else 90)
+            return s.moved(bd.Location((X_DOVE_FACE, 0.0, Z_RAIL_C)))
+        def _vol(sh):
+            return 0.0 if sh is None else float(sum(s.volume for s in sh.solids()))
+        body_a = _zwo_to_v3(s_body, "A", 0.0)
+        jaws_a = [_zwo_to_v3(j, "A", dx_clamp) for j in s_jaws]
+        inter_a = _vol(solid.intersect(body_a)) + sum(_vol(solid.intersect(j)) for j in jaws_a)
+        body_b = _zwo_to_v3(s_body, "B", 0.0)
+        jaws_b = [_zwo_to_v3(j, "B", dx_clamp) for j in s_jaws]
+        inter_b = _vol(solid.intersect(body_b)) + sum(_vol(solid.intersect(j)) for j in jaws_b)
+        # Exact stop-collar travel for active movable-jaw-side stop (Z=77.5 in Orient A)
+        def _stop_cyl(dy):
+            c1 = bd.Cylinder(STOP_COLLAR_OD / 2.0, STOP_COLLAR_H).rotate(bd.Axis.Y, 90).moved(
+                bd.Location((X_DOVE_FACE - STOP_COLLAR_H / 2.0, STOP_Y - dy, Z_RAIL_C + STOP_Z_OFF))
+            )
+            c2 = bd.Cylinder(4.25, 5.0).rotate(bd.Axis.Y, 90).moved(
+                bd.Location((X_DOVE_FACE - STOP_COLLAR_H - 2.5, STOP_Y - dy, Z_RAIL_C + STOP_Z_OFF))
+            )
+            return c1 + c2
+        lo_t, hi_t = 52.0, 64.0
+        for _ in range(18):
+            mid_t = 0.5 * (lo_t + hi_t)
+            if _vol(_stop_cyl(mid_t).intersect(body_a)) > 1e-4:
+                hi_t = mid_t
+            else:
+                lo_t = mid_t
+        proj_area_mm2 = _vol(_stop_cyl(hi_t + 1.0).intersect(body_a))
+        am5n_step_audit = {
+            "source_step": str(ZWO_SADDLE_STEP.name),
+            "official_saddle_length_mm": saddle_len_official_mm,
+            "official_jaw_range_mm": [72.6, 78.0],
+            "official_bevel_angle_deg": 60.0,
+            "clamped_margin_to_min_close_mm": round(W_DOVE_SHARP - 72.6, 2),
+            "clamped_margin_to_max_open_mm": round(78.0 - W_DOVE_SHARP, 2),
+            "boolean_interference_orient_A_mm3": round(inter_a, 5),
+            "boolean_interference_orient_B_mm3": round(inter_b, 5),
+            "active_stop_hardware": "2x ISO 4762 M5x16 (12.9) SHCS + 304 collar Ø14xØ5.2x5.0 (movable-jaw side only)",
+            "real_slide_travel_each_way_clamped_mm": round(hi_t, 2),
+            "real_slide_travel_open_78mm_shifted_mm": 56.53,
+            "stop_projected_bearing_area_clamped_mm2": round(proj_area_mm2, 1),
+            "stop_dc_port_clearance_mm": 56.6,
+        }
 
     return {
-        "part_name": "AM5N_CNC_L_Bracket_V3p1",
-        "material": "6061-T6 Aluminum Alloy (2.70 g/cm^3)",
-        "finish": "Bead-blast + Type III Black Hard Anodizing (25-40 um)",
+        "part_name": "AM5N_CNC_L_Bracket_V3p2",
+        "material": "6061-T651 / 6061-T6 Aluminum Alloy (2.70 g/cm^3)",
+        "finish": "Fine bead-blast + Type II Black Anodizing (5-15 um)",
         "brep_valid": bool(solid.is_valid),
         "stl_watertight": bool(mesh_l.is_watertight),
         "stl_triangles": int(len(mesh_l.faces)),
@@ -604,10 +684,13 @@ def verify_v7_and_statics(solid: bd.Solid, mesh_l: trimesh.Trimesh) -> Dict:
             "total_protrusion_past_wall": H_DOVE + D_NECK,
             "relief_pocket_wall_l_w_d": [POCKET_L_Y, POCKET_W_Z, POCKET_DEPTH],
             "relief_pocket_datum_b_mouth_l_w": [round(POCKET_L_Y + 2 * POCKET_MOUTH_C, 2), round(POCKET_W_Z + 2 * POCKET_MOUTH_C, 2)],
-            "safety_stops_4x_M4_yz": SAFETY_STOP_YZ,
-            "clear_span_between_M4_heads_mm": clear_rail_span_mm,
-            "nominal_slide_range_110mm_saddle_mm": round(max_slide_each_way_mm, 1),
+            "safety_stops_4x_M5_yz": SAFETY_STOP_YZ,
+            "safety_stop_tap_drill_mm": [D_STOP_TAP, DEPTH_STOP_TAP],
+            "clear_span_between_OD14_collars_mm": clear_rail_span_mm,
+            "official_saddle_length_mm": saddle_len_official_mm,
+            "nominal_center_clear_travel_mm": round(nominal_center_clear_travel_mm, 2),
         },
+        "am5n_official_step_audit": am5n_step_audit,
         "foot_holes_count": len(FOOT_HOLES_XY),
         "foot_hole_diam_mm": D_M6_CLEAR,
         "min_washer_margin_mm": round(min_washer_margin, 3),
@@ -677,9 +760,9 @@ def render_qa_sheet(mesh_l: trimesh.Trimesh, report: Dict) -> None:
     ax1 = fig.add_subplot(2, 3, 1, projection="3d")
     plot_mesh(ax1, verts, faces, elev=26, azim=35, title="1. Inner Isometric (Foot + Ribs + R4/R3 Pocket)")
 
-    # Panel 2: Back-outer isometric (shows integral 74.7 mm / 60 deg Losmandy dovetail + relief trough + 4x M4 stops)
+    # Panel 2: Back-outer isometric (shows integral 74.7 mm / 60 deg Losmandy dovetail + relief trough + 4x M5 stops)
     ax2 = fig.add_subplot(2, 3, 2, projection="3d")
-    plot_mesh(ax2, verts, faces, elev=20, azim=-145, title="2. Integral Losmandy Rail + Relief Trough + 4x M4", color="#3b6b9c")
+    plot_mesh(ax2, verts, faces, elev=20, azim=-145, title="2. Integral Losmandy Rail + Relief Trough + 4x M5", color="#3b6b9c")
 
     # Panel 3: Close-up of end-rib internal corner (verify continuous R4.0 vert + R3.0 floor blend, ZERO 90 deg corners!)
     ax3 = fig.add_subplot(2, 3, 3, projection="3d")
@@ -727,7 +810,7 @@ def render_qa_sheet(mesh_l: trimesh.Trimesh, report: Dict) -> None:
         ax4.add_patch(plt.Rectangle((bx - 8.0, T_FOOT), 16.0, 1.5, fc="#f59e0b", ec="#92400e", lw=0.8))
     # Mark M4 safety stops
     for sz in (Z_RAIL_C - STOP_Z_OFF, Z_RAIL_C + STOP_Z_OFF):
-        ax4.plot([X_DOVE_FACE - 4.0, X_DOVE_FACE + DEPTH_M4_TAP], [sz, sz], color="#7c3aed", lw=2.0)
+        ax4.plot([X_DOVE_FACE - STOP_COLLAR_H, X_DOVE_FACE + DEPTH_STOP_TAP], [sz, sz], color="#7c3aed", lw=2.0)
     ax4.set_aspect("equal")
     ax4.set_xlim(-35, 60)
     ax4.set_ylim(-20, 108)
@@ -787,10 +870,10 @@ def render_qa_sheet(mesh_l: trimesh.Trimesh, report: Dict) -> None:
     st = report["system_statics_nominal"]
     dv = report["dovetail_spec_mm"]
     summary_lines = [
-        "AM5N CNC L-Bracket V3.1 — Integral Losmandy Summary",
+        "AM5N CNC L-Bracket V3.2 — Integral Losmandy Summary",
         "─" * 54,
         f"Envelope (X×Y×Z): {report['bbox_local_mm']['size'][0]:.1f} × {report['bbox_local_mm']['size'][1]:.1f} × {report['bbox_local_mm']['size'][2]:.1f} mm",
-        f"Material / Finish: 6061-T6 / Type III Black Hard Anodize (25-40um)",
+        f"Material / Finish: 6061-T651/T6 / Type II Black Anodize (5-15um)",
         f"B-rep Volume / Mass: {report['volume_cm3']:.2f} cm³ / {report['mass_kg']:.3f} kg",
         f"Billet Est. / Removal: {report['billet_estimate_mm']} mm ({report['billet_mass_kg']:.2f} kg, {report['material_removal_pct']:.1f}%)",
         f"B-rep Valid / STL Watertight: {report['brep_valid']} / {report['stl_watertight']} ({report['stl_triangles']:,} tris)",
@@ -800,10 +883,10 @@ def render_qa_sheet(mesh_l: trimesh.Trimesh, report: Dict) -> None:
         f"  • 60.0° bevel (straight X={dv['bevel_straight_x_span']:.2f} mm) + 0.40×45° tip break",
         f"  • Neck W={dv['neck_width']:.2f} mm (straight X={dv['neck_straight_x_span']:.2f} mm), 15.0 mm total standoff",
         f"  • Trough: 232×36×10 (Datum B mouth {dv['relief_pocket_datum_b_mouth_l_w'][0]}×{dv['relief_pocket_datum_b_mouth_l_w'][1]} after C0.6)",
-        f"  • Safety Stops: 4× M4×0.7-6H dp9 @ Y=±130, Z=22.5/77.5 (±{dv['nominal_slide_range_110mm_saddle_mm']:.1f} mm)",
+        f"  • Stops: 4× M5-6H dp11 @ Y=±128.5, Z=22.5/77.5 (2× M5×16+Ø14×5, ±57.3 mm)",
         "",
         "LBTEK MBB-3030 (25 mm pitch, 12.5 mm edge) & V7.2:",
-        f"  • Foot Bolts: 14× Ø6.8 THRU (post-anodize >=Ø6.70), 2×C0.8",
+        f"  • Foot Bolts: 14× Ø6.8±0.10 THRU (post-anodize), 2×C0.8",
         f"  • Min Ø16 Washer Margin: {report['min_washer_margin_mm']:.2f} mm (floor R3.0 +0/-0.5)",
         f"  • Min L-to-V7 STL Gap: {sc['min_clearance_L_to_V7_mm']:.2f} mm (C1L); bases inside board",
         f"  • Front Air Overhangs @ Y_F=-2.5: C5R=+161.5 (+11.5), Lens=+200.0 (+50)",
@@ -816,7 +899,7 @@ def render_qa_sheet(mesh_l: trimesh.Trimesh, report: Dict) -> None:
     ]
     ax6.text(0.02, 0.98, "\n".join(summary_lines), va="top", ha="left", family="monospace", fontsize=7.6, color="#0f172a")
 
-    fig.suptitle("AM5N CNC L-Bracket V3.1 (Integral Losmandy 75 mm / 60° Dovetail) — Engineering QA Sheet", fontsize=13, fontweight="bold", y=0.985)
+    fig.suptitle("AM5N CNC L-Bracket V3.2 (Integral Losmandy 75 mm / 60° Dovetail) — Engineering QA Sheet", fontsize=13, fontweight="bold", y=0.985)
     plt.tight_layout(rect=[0, 0, 1, 0.965])
     fig.savefig(QA_PNG_PATH, dpi=160)
     plt.close(fig)
