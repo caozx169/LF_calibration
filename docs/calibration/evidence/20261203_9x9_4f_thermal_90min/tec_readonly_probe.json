@@ -1,0 +1,67 @@
+{
+  "probed_at_utc": "2026-12-03T12:00:10Z",
+  "host": "P16Gen2",
+  "access_mode": "GX_ACCESS_READONLY",
+  "device": {
+    "vendor_name": "Daheng Imaging",
+    "model_name": "MARS-6500-18GTM-TF",
+    "serial_number": "CFR24070002",
+    "firmware_version": "01.21.128.173;02.02.2402.9201",
+    "device_version": "11.10;11.10;11.10",
+    "ip": "192.168.102.11"
+  },
+  "features": {
+    "BOOL_TEC_ENABLE": {
+      "implemented": true,
+      "readable": true,
+      "writable_under_ro_handle": true,
+      "value": true
+    },
+    "FLOAT_TEC_TARGET_TEMPERATURE": {
+      "implemented": true,
+      "readable": true,
+      "writable_under_ro_handle": true,
+      "value": 0.0,
+      "range": {
+        "min": -10.0,
+        "max": 60.0,
+        "unit": "C"
+      }
+    },
+    "BOOL_FAN_ENABLE": {
+      "implemented": true,
+      "readable": true,
+      "writable_under_ro_handle": true,
+      "value": true
+    },
+    "INT_FAN_SPEED": {
+      "implemented": true,
+      "readable": true,
+      "writable_under_ro_handle": false,
+      "value": 4680
+    },
+    "ENUM_DEVICE_TEMPERATURE_SELECTOR": {
+      "implemented": true,
+      "readable": true,
+      "value": [
+        1,
+        "Sensor"
+      ],
+      "range": {
+        "Sensor": 1
+      }
+    },
+    "FLOAT_DEVICE_TEMPERATURE": {
+      "implemented": true,
+      "readable": true,
+      "writable_under_ro_handle": false,
+      "value": 1.7,
+      "range": {
+        "min": -40.0,
+        "max": 70.0,
+        "unit": "C"
+      }
+    }
+  },
+  "notes": "Read-only probe while lf_turbulence_viewer.py (PID 161656, port 8770) held exclusive streaming handle. Actual writable verification and streaming setpoint stability remain untested."
+}
