@@ -373,6 +373,7 @@ def compute_anchored_calib(
     allow_uniform_white: bool = False,
     allow_dark_fallback: bool = False,
     allow_mixed_ref_source: bool = False,
+    allow_exp_change: bool = False,
     verify_asset_paths: bool = True,
     require_temp: bool = False,
     live_assets: dict[str, str] | None = None,
@@ -510,7 +511,7 @@ def compute_anchored_calib(
         if exp_rec is not None:
             if not math.isfinite(float(exp_rec)):
                 reasons.append("invalid_exp_ms")
-            elif base_exp_ms is not None and int(round(float(exp_rec))) != base_exp_ms:
+            elif (not allow_exp_change) and base_exp_ms is not None and int(round(float(exp_rec))) != base_exp_ms:
                 reasons.append(f"exp_ms_mismatch(shot={int(round(float(exp_rec)))},base={base_exp_ms})")
 
         circ = rec.get("circle") if isinstance(rec.get("circle"), dict) else {}

@@ -2574,3 +2574,67 @@ def test_preview_gamma_lut_fixed_1_over_1p8_and_raw_untouched():
     assert abs(m_bright - float(lut[3000])) < 3.0, f"bright preview {m_bright} != lut[3000]={int(lut[3000])}"
     assert m_bright > m_dim + 100.0
 
+
+def test_ui_anchor_allows_exposure_change_with_sibling_dark_master(tmp_path):
+    """Switching 30->20 ms in UI before zero-anchoring resolves sibling master_dark_0020ms.npy and commits exp_ms=20."""
+    import b1_9x9_ranging_viewer as rv
+
+    lat, fr, dark30, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=711)
+    dark20 = np.clip(dark30 - 1.5, 0.0, 4095.0).astype(np.float32)
+    cpath = tmp_path / "c.npy"
+    wpath = tmp_path / "w.npy"
+    d30_path = tmp_path / "master_dark_0030ms.npy"
+    d20_path = tmp_path / "master_dark_0020ms.npy"
+    np.save(cpath, lat.centers_native.astype(np.float32))
+    np.save(wpath, white)
+    np.save(d30_path, dark30)
+    np.save(d20_path, dark20)
+
+    # Verify sibling dark lookup directly
+    d_loaded, d_src = rv._find_best_dark_master(d30_path, 20)
+    assert pathlib.Path(d_src).name == "master_dark_0020ms.npy"
+    assert np.allclose(d_loaded, dark20)
+
+    cal = _make_blend_base_calib(u0=80.0)
+    cal.update({"exp_ms": 30, "white_path": str(wpath), "centers_path": str(cpath), "dark_path": str(d30_path)})
+    cal_p = tmp_path / "base_30ms.json"
+    cal_p.write_text(json.dumps(cal), encoding="utf-8")
+
+    app = rv.B1RangingApp(
+        out_dir=tmp_path / "run_20ms",
+        exp_ms=30,
+        lf_frames=1,
+        lidar_frames=1,
+        centers_path=cpath,
+        dark_dir=d30_path,
+        white_path=wpath,
+        calib_path=cal_p,
+        use_lidar=False,
+        mock=True,
+        backend_factory=lambda: _ScriptedCameraBackend([fr] * 40, frame_delay_s=0.01),
+    )
+    try:
+        t0 = time.monotonic()
+        while not app.cam.status()["fresh"] and time.monotonic() - t0 < 3.0:
+            time.sleep(0.01)
+        app.cam.set_exposure_ms(20)
+        t1 = time.monotonic()
+        while (app.cam.status().get("exp_pending") or app.cam.status().get("exp_ms") != 20) and time.monotonic() - t1 < 3.0:
+            time.sleep(0.01)
+        assert app.cam.status()["exp_ms"] == 20
+
+        res = app.start_anchor_job(manual_ref_m=93.0, adaptive=False, n_shots=3, interval_s=0.0, mode="fast")
+        assert res["ok"] is True, f"20ms anchor rejected: {res}"
+        t2 = time.monotonic()
+        while app.status()["anchor_job"]["state"] == "running" and time.monotonic() - t2 < 20.0:
+            time.sleep(0.05)
+        st = app.status()
+        aj = st["anchor_job"]
+        assert aj["state"] == "ok", f"20ms anchor failed: {aj}"
+        assert st["calib_exp_ms"] == 20
+        assert pathlib.Path(st["dark_src"]).name == "master_dark_0020ms.npy"
+        assert st["calib_anchor_drift_warn"] == ""
+    finally:
+        app.shutdown()
+
+

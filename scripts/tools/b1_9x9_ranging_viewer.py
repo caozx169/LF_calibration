@@ -355,6 +355,10 @@ def _find_best_dark_master(dark_dir: pathlib.Path | None, exp_ms: int) -> tuple[
     if dark_dir is None:
         return 94.5, "scalar_94.5_fallback"
     if dark_dir and dark_dir.is_file() and dark_dir.suffix.lower() == ".npy":
+        if dark_dir.name.startswith("master_dark_"):
+            sib = dark_dir.parent / f"master_dark_{int(exp_ms):04d}ms.npy"
+            if sib.is_file():
+                return np.load(sib).astype(np.float32), str(sib)
         return np.load(dark_dir).astype(np.float32), str(dark_dir)
     if dark_dir and dark_dir.is_dir():
         exact = dark_dir / f"master_dark_{int(exp_ms):04d}ms.npy"
@@ -1401,15 +1405,8 @@ class B1RangingApp:
                 return {"ok": False, "error": "已有正式记录，请新建目录或清空后再锚定", "http_status": 409}
             if not st0.get("has_white") or str(st0.get("white_src") or "") in ("", "uniform_fallback"):
                 return {"ok": False, "error": "缺少实拍白场，请先拍白场", "http_status": 409}
-            base_exp = base_calib.get("exp_ms")
-            live_exp = cam0.get("exp_ms")
-            if base_exp is not None and live_exp is not None:
-                if int(round(float(live_exp))) != int(round(float(base_exp))):
-                    return {
-                        "ok": False,
-                        "error": f"相机曝光({int(round(float(live_exp)))} ms)与底座标定({int(round(float(base_exp)))} ms)不一致",
-                        "http_status": 409,
-                    }
+            if bool(cam0.get("exp_pending")):
+                return {"ok": False, "error": "曝光切换中，请稍候再锚定", "http_status": 409}
             if st0.get("has_calib"):
                 live_sha = str(st0.get("calib_sha256") or "")
                 live_est = str(st0.get("calib_estimator") or "")
@@ -1487,9 +1484,13 @@ class B1RangingApp:
                     raise RuntimeError("激光雷达未扫描且未填手输距离")
                 if not st_locked.get("has_white") or str(st_locked.get("white_src") or "") in ("", "uniform_fallback"):
                     raise RuntimeError("缺少实拍白场")
-                if base_exp_lk is not None and cam_lk.get("exp_ms") is not None:
-                    if int(round(float(cam_lk["exp_ms"]))) != int(round(float(base_exp_lk))):
-                        raise RuntimeError("相机曝光与底座标定不一致")
+                if bool(cam_lk.get("exp_pending")):
+                    raise RuntimeError("曝光切换中，请稍候再锚定")
+                target_exp_ms = (
+                    int(round(float(cam_lk["exp_ms"])))
+                    if cam_lk.get("exp_ms") is not None and math.isfinite(float(cam_lk["exp_ms"]))
+                    else (int(round(float(base_exp_lk))) if base_exp_lk is not None else 30)
+                )
                 if st_locked.get("has_calib"):
                     lk_sha = str(st_locked.get("calib_sha256") or "")
                     lk_est = str(st_locked.get("calib_estimator") or "")
@@ -1505,13 +1506,15 @@ class B1RangingApp:
                         raise RuntimeError(f"当前标定({lk_est})与底座标定({est_name_lk})谱系不一致")
 
                 initial_rc = len(st_locked.get("records") or [])
+                d_arr_tgt, d_src_tgt = self._get_dark_cached(target_exp_ms)
+                d_sha_tgt = _array_sha256(d_arr_tgt)
                 live_assets = {
                     "white_src": str(st_locked.get("white_src") or "").strip(),
                     "white_sha256": str(st_locked.get("white_sha256") or "").strip(),
                     "centers_path": str(st_locked.get("centers_path") or "").strip(),
                     "centers_sha256": str(st_locked.get("centers_sha256") or "").strip(),
-                    "dark_src": str(st_locked.get("dark_src") or "").strip(),
-                    "dark_sha256": str(st_locked.get("dark_sha256") or "").strip(),
+                    "dark_src": str(d_src_tgt or "").strip(),
+                    "dark_sha256": str(d_sha_tgt or "").strip(),
                 }
 
                 self._anchor_cancel_event.clear()
@@ -1560,6 +1563,7 @@ class B1RangingApp:
                         "anchor_run_dir": anchor_run_dir,
                         "initial_rc": initial_rc,
                         "live_assets": live_assets,
+                        "target_exp_ms": target_exp_ms,
                         "n_shots": n_req,
                         "mode": mode_k,
                         "interval_s": iv_s,
@@ -1821,6 +1825,7 @@ class B1RangingApp:
         anchor_run_dir: str,
         initial_rc: int,
         live_assets: dict[str, str],
+        target_exp_ms: int | None = None,
         n_shots: int,
         mode: str,
         interval_s: float,
@@ -1905,9 +1910,13 @@ class B1RangingApp:
             ws_b = str(rec.get("white_src") or "").strip()
             if ws_b == "uniform_fallback":
                 return False, "uniform_fallback_white"
-            base_exp = int(round(float(base_calib["exp_ms"]))) if base_calib.get("exp_ms") is not None else None
+            exp_expected = (
+                int(target_exp_ms)
+                if target_exp_ms is not None
+                else (int(round(float(base_calib["exp_ms"]))) if base_calib.get("exp_ms") is not None else None)
+            )
             exp_b = rec.get("exp_ms")
-            if base_exp is not None and exp_b is not None and int(round(float(exp_b))) != base_exp:
+            if exp_expected is not None and exp_b is not None and int(round(float(exp_b))) != exp_expected:
                 return False, "exp_ms_mismatch"
             return True, ""
 
@@ -2231,6 +2240,7 @@ class B1RangingApp:
                             max_se_mpx=eff_se,
                             max_std_mpx=3.5,
                             max_ptp_mpx=12.0,
+                            allow_exp_change=True,
                             live_assets=live_assets,
                         )
                         pe_p = (probe.get("report", {}).get("gates") or {}).get("per_estimator") or {}
@@ -2356,6 +2366,7 @@ class B1RangingApp:
                             max_se_mpx=eff_se_final,
                             max_std_mpx=3.5,
                             max_ptp_mpx=12.0,
+                            allow_exp_change=True,
                             live_assets=live_assets,
                         )
                         if (not calc.get("ok")) and hard_abort_reason:
@@ -2375,6 +2386,7 @@ class B1RangingApp:
                         base_calib_path=str(base_p),
                         base_calib_sha256=base_sha,
                         manual_ref_m=manual_ref_m,
+                        allow_exp_change=True,
                         live_assets=live_assets,
                     )
             calc["report"]["capture_errors"] = capture_errors

@@ -1820,9 +1820,15 @@ function render(){
   const curCapState=(activeTab==='ranging'?(rSt.cap_state||''):'');
   let ptxt='就绪', pcls='pill ok';
   if(ended){ptxt='已退出';pcls='pill';}
-  else if(ancRun){ptxt='锚定中';pcls='pill busy';}
+  else if(curCapState==='saturated'){ptxt='靶面过曝·请降曝光';pcls='pill warn';}
+  else if(ancRun){
+    if(curCapState==='waiting_clear'){ptxt='锚定·等待清场';pcls='pill warn';}
+    else if(curCapState==='waiting_target'){ptxt='锚定·未检出靶标';pcls='pill warn';}
+    else{ptxt='锚定中';pcls='pill busy';}
+  }
   else if(busy){
     if(curCapState==='waiting_clear'){ptxt='等待画面稳定';pcls='pill warn';}
+    else if(curCapState==='waiting_target'){ptxt='未检出靶标';pcls='pill warn';}
     else{ptxt=activeTab==='ranging'?'测距中':'测量中';pcls='pill busy';}
   }
   else if(!cam.fresh){ptxt='连接中';pcls='pill warn';}
@@ -1894,10 +1900,13 @@ function render(){
   // Anchor status banner
   const abar=$('anchorBar'), adots=$('anchorDots');
   if(aj.state==='running'){
-    abar.className='anchor-bar run';
+    abar.className=(curCapState==='saturated')?'anchor-bar bad':'anchor-bar run';
     const tot=Number(aj.shot_tot)||4, cs=Number(aj.adaptive?(aj.n_valid||aj.shot_cur):aj.shot_cur)||0;
     const tse=Number.isFinite(aj.target_se_mpx)?aj.target_se_mpx.toFixed(2):'0.65';
-    $('anchorTitle').textContent=aj.message||(aj.adaptive && cs>=tot?`零点锚定中 · 已攒 ${cs} 组（目标 SE ≤ ${tse} mpx）`:`零点锚定中 · 已攒 ${cs}/${tot} 组`);
+    const baseMsg=aj.message||(aj.adaptive && cs>=tot?`零点锚定中 · 已攒 ${cs} 组（目标 SE ≤ ${tse} mpx）`:`零点锚定中 · 已攒 ${cs}/${tot} 组`);
+    $('anchorTitle').textContent=(curCapState==='saturated')
+      ? `靶面过曝（当前 ${Math.round(cam.exp_ms||30)} ms），请取消锚定并在右上角 ⚙ 调低曝光`
+      : baseMsg;
     const nDots=Math.min(12, Math.max(tot, cs));
     let dHtml='';
     for(let k=0;k<nDots;k++){
