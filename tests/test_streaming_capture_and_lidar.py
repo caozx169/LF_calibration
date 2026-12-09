@@ -2538,3 +2538,39 @@ def test_wall_demo_v2_guide_box_defaults_off_and_toggles(tmp_path):
         srv.shutdown()
         srv.server_close()
         app.shutdown()
+
+
+def test_preview_gamma_lut_fixed_1_over_1p8_and_raw_untouched():
+    """Camera9x9Worker preview uses fixed [80, 4095] gamma=1/1.8 LUT without mutating 12-bit RAW."""
+    import cv2
+    import b1_9x9_ranging_viewer as rv
+
+    lut = rv._PREVIEW_GAMMA_LUT_U8
+    assert lut.shape == (4096,) and lut.dtype == np.uint8
+    assert int(lut[0]) == 0 and int(lut[80]) == 0
+    assert int(lut[4095]) == 255
+    assert np.all(np.diff(lut.astype(np.int32)) >= 0), "Gamma LUT must be non-decreasing"
+    # Verify exact gamma = 1/1.8 mapping at representative dark/mid/bright ADU
+    for adu in (200, 500, 1000, 2000, 3500):
+        expected = int(round((((adu - 80.0) / (4095.0 - 80.0)) ** (1.0 / 1.8)) * 255.0))
+        assert int(lut[adu]) == expected, f"adu={adu}: got {int(lut[adu])}, expected {expected}"
+
+    # Verify _build_b1_preview invokes raw_cb with untouched uint16 array and applies fixed LUT (no per-frame AGC)
+    seen_raw: list[np.ndarray] = []
+    cam = rv.Camera9x9Worker(mock=True, auto_start=False, show_guide_box=False, on_raw_frame=lambda a: seen_raw.append(a.copy()))
+    arr_dim = np.full((180, 270), 500, dtype=np.uint16)
+    arr_bright = np.full((180, 270), 3000, dtype=np.uint16)
+    jpg_dim = cam._build_b1_preview(arr_dim, cam)
+    jpg_bright = cam._build_b1_preview(arr_bright, cam)
+    assert len(seen_raw) == 2
+    assert np.array_equal(seen_raw[0], arr_dim) and np.array_equal(seen_raw[1], arr_bright)
+    assert int(arr_dim[0, 0]) == 500 and int(arr_bright[0, 0]) == 3000
+    img_dim = cv2.imdecode(np.frombuffer(jpg_dim, np.uint8), cv2.IMREAD_GRAYSCALE)
+    img_bright = cv2.imdecode(np.frombuffer(jpg_bright, np.uint8), cv2.IMREAD_GRAYSCALE)
+    # Sample away from center green crosshair -> fixed gamma curve (not stretched to 255!)
+    m_dim = float(img_dim[:40, :40].mean())
+    m_bright = float(img_bright[:40, :40].mean())
+    assert abs(m_dim - float(lut[500])) < 3.0, f"dim preview {m_dim} != lut[500]={int(lut[500])}"
+    assert abs(m_bright - float(lut[3000])) < 3.0, f"bright preview {m_bright} != lut[3000]={int(lut[3000])}"
+    assert m_bright > m_dim + 100.0
+

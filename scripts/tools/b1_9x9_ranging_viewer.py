@@ -370,6 +370,27 @@ def _find_best_dark_master(dark_dir: pathlib.Path | None, exp_ms: int) -> tuple[
     return 94.5, "scalar_94.5_fallback"
 
 
+# Fixed 12-bit -> 8-bit preview Gamma LUT (gamma = 1 / 1.8 on fixed [80, 4095], NO per-frame AGC).
+# Strictly visual preview only; never alters 12-bit RAW frames or ranging/MTF/depth inputs.
+PREVIEW_BLACK_LEVEL: float = 80.0
+PREVIEW_GAMMA_EXP: float = 1.0 / 1.8
+_PREVIEW_GAMMA_LUT_U8: np.ndarray = np.clip(
+    np.rint(
+        (
+            np.clip(
+                (np.arange(4096, dtype=np.float32) - PREVIEW_BLACK_LEVEL) / (4095.0 - PREVIEW_BLACK_LEVEL),
+                0.0,
+                1.0,
+            )
+            ** PREVIEW_GAMMA_EXP
+        )
+        * 255.0
+    ),
+    0.0,
+    255.0,
+).astype(np.uint8)
+
+
 # =============================================================================
 # Camera Worker (SN CFR24070002, upright 9x9, auto GigE Force IP)
 # =============================================================================
@@ -458,7 +479,10 @@ class Camera9x9Worker(CameraStreamWorker):
             sub = cv2.remap(arr, pmaps[0], pmaps[1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
         else:
             sub = arr[4::9, 4::9]
-        u8 = np.clip((sub.astype(np.int32) - 80) >> 4, 0, 255).astype(np.uint8)
+        if sub.dtype == np.uint16:
+            u8 = _PREVIEW_GAMMA_LUT_U8[np.minimum(sub, 4095)]
+        else:
+            u8 = _PREVIEW_GAMMA_LUT_U8[np.clip(sub.astype(np.int32, copy=False), 0, 4095)]
         bgr = cv2.cvtColor(cv2.resize(u8, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
 
         cx, cy = PREVIEW_W // 2, PREVIEW_H // 2
