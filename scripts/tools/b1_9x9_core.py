@@ -2663,14 +2663,17 @@ def extract_b1_lidar_apd2(
                 round((max(per_frame) - min(per_frame)) * 1000.0, 1) if len(per_frame) >= 2 else None
             )
 
-            # Foreground passerby occlusion check strictly inside narrow line-of-sight cone toward board center
+            # Foreground passerby occlusion check inside the true projective frustum toward the B1 board
+            # (a fixed ±0.24x0.30 m cylinder at z=13 m subtends ±1.9x2.4 m at 105 m and clips static doorframes).
             z_frac = z / max(z_plane, 1.0)
+            wx_fg = np.clip(0.55 * z_frac, 0.09, 0.24)
+            wy_fg = np.clip(0.60 * z_frac, 0.11, 0.30)
             m_fg = (
                 valid
                 & (z >= 2.5)
                 & (z <= z_plane - 2.0)
-                & (np.abs(x - xm * z_frac) <= 0.24)
-                & (np.abs(y - ym * z_frac) <= 0.30)
+                & (np.abs(x - xm * z_frac) <= wx_fg)
+                & (np.abs(y - ym * z_frac) <= wy_fg)
             )
             fg_pts = int(m_fg.sum())
             occluded = (fg_pts >= 150) or (frame_spread_mm is not None and frame_spread_mm > 50.0)
