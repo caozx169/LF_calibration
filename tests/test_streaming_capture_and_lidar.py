@@ -2662,4 +2662,24 @@ def test_field_robustness_cloud_dim_projective_fg_and_pitched_105m_lintel():
     assert res_p105["ok"] is True and res_p105["ambiguous"] is False and res_p105["mirror_suspected"] is False
 
 
+def test_streaming_gate_pedestrian_passage_12_skips_resumes_without_wiping_prefix():
+    """After >=6 clean frames and a >=10-frame pedestrian passage, the next clean frame resumes via 'accept'
+    (never triggering persistent_relock -> 'reset_accept' that wiped 24-32 frames on R2 pos_012/014)."""
+    lat, fr_clean, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=901)
+    _, fr_occ, _, _ = _make_synth_lattice_and_frame(veil_alpha=0.88, seed=902)
+    # Mild +9% sunlight brightening after prefix >= 6 frames should also keep prefix via affine accept, not wipe it
+    fr_bright = np.clip(80.0 + 1.09 * (fr_clean.astype(np.float32) - 80.0), 0.0, 4095.0).astype(np.uint16)
+
+    gate = core.StreamingCleanFrameGate(lat, dark, white)
+    for _ in range(10):
+        assert gate.evaluate(fr_clean) == ("accept", "collecting")
+    # Pedestrian blocks for 12 consecutive frames (>= 10 skips threshold of persistent_relock)
+    for _ in range(12):
+        assert gate.evaluate(fr_occ) == ("skip", "waiting_clear")
+    # Corridor clears -> MUST resume via 'accept' (NOT 'reset_accept'!)
+    assert gate.evaluate(fr_clean) == ("accept", "collecting")
+    assert gate.evaluate(fr_bright) == ("accept", "collecting")
+
+
+
 
