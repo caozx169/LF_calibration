@@ -43,7 +43,7 @@ def main():
         user_setup_context='Moved from room to corridor; camera/lens and laser meter placed separately on a table; user reports no intentional focus/zoom adjustment.',
         status='Existing calibration fails this new capture at the provided reference; cause not identified.',
         interpretation='Model and circle agree on the range error. This is evidence of a shared calibration/reference/setup mismatch, not proof of a specific vibration mechanism.',
-        network=dict(successful_path='SSH via campus Ubuntu to 183.173.47.243; host key matched',
+        network=dict(successful_path='SSH via campus Ubuntu to <redacted-host-ip>; host key matched',
             tailscale='Control endpoint IPv4 HTTP 200; service restart and bounded up retry did not reach Running'),
         capture_selection='1.5 ms initial capture was too dark; 100 ms capture used for exposure diagnosis; 40 ms primary frame selected from target brightness before depth inference.',
         calibration_updated=False,checkpoint_updated=False)

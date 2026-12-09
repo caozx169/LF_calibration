@@ -15,7 +15,7 @@
 
 所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本机工作站未跟踪草稿区目录说明见 `runs/README.md`（被 `.gitignore` 排除、仅存于本机工作站，不随 Git 同步；跨机恢复上下文以受跟踪的 `docs/calibration/` 与 A1003 `scripts/brief.py` 为准）。
 
-**LFdisp 远端与本地开发分工**：只读分析、单文件小改、台账更新与训练启停直接通过 SSH 在 A1003 `/home/caozx/LFdisp` 执行，不碰本地克隆；多文件重开发（如 `capture-stability`）统一基于本地镜像母仓 `D:\BBNC\LFdisp_nl`（保持其 `master` 干净并与 A1003 同步）开临时 feature worktree，经 `git push` 推送到 A1003/Fit1 运行，合入后立即 `git worktree remove` 与 `git fetch --prune`。
+**LFdisp 远端与本地开发分工**：GitHub `origin` 为持久权威远端，训练主机（当前为 `HOST-A1003`，预计 2026-12 底到期后迁至 `mecs` 或新服务器）视为可替换活动算力节点，合入 `master` 后定期推回 GitHub 以便无缝迁机。主线只读分析、单文件小改、台账更新与训练启停直接通过 SSH 在当前活动训练机（`A1003-ts:/home/caozx/LFdisp`）执行，不碰本地克隆；多文件重开发（如 `capture-stability`）统一基于本地镜像母仓 `D:\BBNC\LFdisp_nl`（保持其 `master` 干净并与主线同步）开临时 sibling feature worktree，推送至对应远端（主线推活动训练机/GitHub；Fit1 独立特性分支经本机 SSH 别名 `Fit1` 推至 `/data/czx/LFdisp-scratch/capstab/code*`，严禁改写 A1003 Syncthing 只接收镜像 `/data/czx/projects/LFdisp`），合入后立即 `git worktree remove` 与 `git fetch --prune`。
 
 ## 下结论之前
 

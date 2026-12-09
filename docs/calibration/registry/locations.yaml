@@ -29,24 +29,25 @@ hosts:
     verified: 2026-12-06
 
   - id: HOST-A1003
-    label: A1003 训练服务器
+    label: A1003 训练服务器（临时活动节点，预计 2026-12 底到期）
     ssh_alias: A1003-ts
     ssh_note: 从本机走 Tailscale 别名 A1003-ts；公网别名 A1003 从本机连接被拒（2026-11-19 用户指定用 A1003-ts）
     hostname: instance-va689qfe
     os: Linux
-    role: LFdisp 训练、评测；LFdisp 仓库的主工作副本
+    role: LFdisp 当前活动训练与评测主机（2026-12 底到期后将迁至 mecs 或新服务器，须定期推回 GitHub origin）
     shared: GPU 与其他用户共用
     grade: file_verified
-    verified: 2026-12-06
+    verified: 2026-12-09
 
   - id: HOST-FIT1
     label: Fit1 服务器
     ssh_alias: Fit1
+    ssh_note: 本机 Windows 走别名 Fit1；A1003 内部旧 offload 通道走别名 Fit1TS（随 A1003 退役）
     hostname: server
     os: Linux
-    role: LFdisp 渲染与训练的分流机
+    role: LFdisp 渲染、特性分支（capture-stability）与训练的分流机
     grade: file_verified
-    verified: 2026-12-06
+    verified: 2026-12-09
 
   # 手册“远程 GPU 训练集群”一行点名、但本登记尚未核对的机器。用到时再补全。
   - {id: HOST-FIT2, ssh_alias: Fit2, grade: historical_config, basis: motorized_rig_manual.md 第二节}
@@ -97,42 +98,57 @@ repos:
     authoritative:
       kind: remote
       remote: git@github.com:caozx169/LFdisp.git
-      grade: file_verified            # 取自 A1003 主工作副本的 origin
+      note: 持久权威远端；各训练主机（当前 HOST-A1003，预计 2026-12 底到期迁至 mecs 或新服务器）均为可替换活动算力节点，合入 master 后定期推回 GitHub 以便无缝迁机
+      grade: file_verified            # 取自 A1003 活动工作副本的 origin
       verified: 2026-12-09
     copies:
       - host: HOST-A1003
-        kind: primary_checkout
+        kind: active_training_checkout
         path: /home/caozx/LFdisp
         origin: git@github.com:caozx169/LFdisp.git
         worktrees_under: /home/caozx/LFdisp/.worktrees/
         list_live_state: ssh A1003-ts 'git -C /home/caozx/LFdisp worktree list'
+        note: 当前活动训练主副本（预计 2026-12 底到期退役，退役前须将 master 及保留快照推回 GitHub）
         grade: file_verified
         verified: 2026-12-09
       - host: HOST-WORKSTATION
         kind: clone
         path: D:\BBNC\LFdisp_nl
-        origin: A1003-ts:/home/caozx/LFdisp     # 这份克隆的 origin 指向 A1003 的工作副本，不是 GitHub
+        origin: A1003-ts:/home/caozx/LFdisp     # 当前 origin 指向 A1003 活动副本，A1003 到期后改指 GitHub 或新训练机
         grade: file_verified
         verified: 2026-12-09
       - host: HOST-WORKSTATION
         kind: worktree_of_clone
         path: D:\BBNC\LFdisp_capstab
         parent: D:\BBNC\LFdisp_nl
-        note: 视频时序稳定性（capture-stability 分支）开发工作树
+        note: 视频时序稳定性（capture-stability 分支）开发工作树，经 Fit1 推至 Fit1:/data/czx/LFdisp-scratch/capstab/code
         grade: file_verified
         verified: 2026-12-09
       - host: HOST-WORKSTATION
         kind: worktree_of_clone
         path: D:\BBNC\LFdisp_capstab_synth
         parent: D:\BBNC\LFdisp_nl
-        note: 时序稳定性合成视频分支（capture-stability-synth）工作树
+        note: 时序稳定性合成视频分支（capture-stability-synth）工作树，经 Fit1 推至 Fit1:/data/czx/LFdisp-scratch/capstab/code_synth
         grade: file_verified
         verified: 2026-12-09
       - host: HOST-FIT1
-        kind: deployed_files          # 顶层没有 .git，版本无法从目录本身回指到提交
-        paths: [/data/czx/LFdisp, /data/czx/LFdisp_mla13_ft, /data/czx/LFdisp_mla_v6main, /data/czx/LFdisp-return]
+        kind: syncthing_receive_only
+        path: /data/czx/projects/LFdisp
+        note: A1003 Syncthing（lfdisp-code）只接收镜像，无 .git，严禁原地修改；随 A1003 2026-12 底退役后改走标准 GitHub clone
         grade: file_verified
-        verified: 2026-12-06
+        verified: 2026-12-09
+      - host: HOST-FIT1
+        kind: git_feature_checkout
+        paths: [/data/czx/LFdisp-scratch/capstab/code, /data/czx/LFdisp-scratch/capstab/code_synth]
+        note: 本机工作站经 SSH 别名 Fit1 直接 git push 推送的独立特性分支工作区（fit1cap / fit1synth）
+        grade: file_verified
+        verified: 2026-12-09
+      - host: HOST-FIT1
+        kind: return_and_legacy
+        paths: [/data/czx/LFdisp-return, /data/czx/LFdisp, /data/czx/LFdisp_mla13_ft, /data/czx/LFdisp_mla_v6main]
+        note: LFdisp-return 为 A1003 Syncthing 回传通道；其余三项为早期遗留日志或旧副本
+        grade: file_verified
+        verified: 2026-12-09
 
 data_roots:
   # authority: source 为该类数据的真源；replica 为可由真源重新取得的副本；cache 为可重建；backup 为冷备；unknown 为未核清。

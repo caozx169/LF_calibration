@@ -409,7 +409,7 @@ class RGBPupilViewerApp:
         if not require_ack:
             return connected
         if not connected:
-            raise RuntimeError("MacBook 同步屏幕未连接（请在 MBA 打开 http://100.114.231.7:8768/screen 并全屏，或使用下方单色手动模式）")
+            raise RuntimeError(f"MacBook 同步屏幕未连接（请在 MBA 打开 http://<P16Gen2-host>:{self.port}/screen 并全屏，或使用下方单色手动模式）")
 
         t0 = time.perf_counter()
         while time.perf_counter() - t0 < timeout_s:
@@ -1189,7 +1189,7 @@ def main() -> int:
         mock=args.mock,
     )
     httpd = create_http_server(app, "0.0.0.0", args.port)
-    print(f"[rgb-viewer] Control: http://127.0.0.1:{args.port}/ | MBA screen: http://100.114.231.7:{args.port}/screen | session={app.session_dir}", flush=True)
+    print(f"[rgb-viewer] Control: http://127.0.0.1:{args.port}/ | MBA screen: http://<P16Gen2-host>:{args.port}/screen | session={app.session_dir}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
