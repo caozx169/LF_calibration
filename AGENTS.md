@@ -15,6 +15,8 @@
 
 所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本地未跟踪草稿区目录说明见 `runs/README.md`。
 
+**LFdisp 远端与本地开发分工**：只读分析、单文件小改、台账更新与训练启停直接通过 SSH 在 A1003 `/home/caozx/LFdisp` 执行，不碰本地克隆；多文件重开发（如 `capture-stability`）统一基于本地镜像母仓 `D:\BBNC\LFdisp_nl`（保持其 `master` 干净并与 A1003 同步）开临时 feature worktree，经 `git push` 推送到 A1003/Fit1 运行，合入后立即 `git worktree remove` 与 `git fetch --prune`。
+
 ## 下结论之前
 
 1. **先说清这个量是什么。** 零阶量（亮度、占比、调制度）只说明哪里有多少光；一阶量（位置、视差—逆深度斜率）才说明光从光瞳哪里来；形状（宽度、轮廓）介于两者之间。不要用零阶量回答一阶的问题。
