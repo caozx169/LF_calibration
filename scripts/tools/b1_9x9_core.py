@@ -2257,11 +2257,13 @@ class StreamingCleanFrameGate:
         else:
             span = float(np.percentile(fv, 92) - np.percentile(fv, 10))
 
-        # Self-healing bootstrap upgrade: if a noticeably higher-contrast or shifted-clean frame appears
-        # (e.g. first bootstrap frame was slightly veiled by a passing pedestrian or target finished moving),
-        # verify full circle quality and promote to the cleaner reference!
-        upgrade_probe = (span > 1.07 * max(self._ref_span, 1e-3)) or (
-            cc < self.min_cc and (self._consecutive_skips >= 2 and self._consecutive_skips % 2 == 0)
+        # Self-healing bootstrap upgrade:
+        #   1) noticeably higher-contrast or shifted-clean frame (e.g. bootstrap frame was veiled), OR
+        #   2) persistent clean lighting/cloud shift after >=10 consecutive skips (prevents 45 s cloud-dim deadlock).
+        upgrade_probe = (
+            (span > 1.07 * max(self._ref_span, 1e-3))
+            or (cc < self.min_cc and (self._consecutive_skips >= 2 and self._consecutive_skips % 2 == 0))
+            or (self._consecutive_skips >= 10 and self._consecutive_skips % 2 == 0)
         )
         if upgrade_probe:
             ctr_im = self.lat.decode_center_view_full(raw_u16, self.dark_f32, self.white_net_f32)
@@ -2272,9 +2274,15 @@ class StreamingCleanFrameGate:
                 and float(cand.get("contour_rms_px", 9.9)) <= self.max_bootstrap_rms
             ):
                 cand_ncc = float(cand.get("ncc_score", 0.0))
+                cand_rms = float(cand.get("contour_rms_px", 9.9))
                 cand_contrast = float(cand.get("bright_lvl", 0.0)) - float(cand.get("dark_lvl", 0.0))
                 old_contrast = float((self._circ or {}).get("bright_lvl", 0.0)) - float((self._circ or {}).get("dark_lvl", 0.0))
-                if (cand_ncc > self._ref_ncc + 0.025) or (cand_ncc >= self._ref_ncc - 0.015 and cand_contrast > 1.06 * max(old_contrast, 1e-3)):
+                persistent_relock = (self._consecutive_skips >= 10) and (cand_ncc >= 0.72) and (cand_rms <= 0.55)
+                if (
+                    (cand_ncc > self._ref_ncc + 0.025)
+                    or (cand_ncc >= self._ref_ncc - 0.015 and cand_contrast > 1.06 * max(old_contrast, 1e-3))
+                    or persistent_relock
+                ):
                     ok_up, st_up = self._lock_from_circle(raw_u16, cand)
                     if ok_up:
                         return "reset_accept", st_up
@@ -2283,6 +2291,16 @@ class StreamingCleanFrameGate:
         if cc >= self.min_cc and mae <= mae_thr and span >= 0.86 * self._ref_span:
             self._consecutive_skips = 0
             return "accept", "collecting"
+
+        # Global illumination drift (e.g. cloud passing over corridor sun): affine gain/offset shifts raw MAE
+        # while keeping spatial pattern correlation near unity (cc >= 0.992) and affine-matched residual tiny.
+        if cc >= max(self.min_cc, 0.992) and (0.72 * self._ref_span <= span <= 1.40 * self._ref_span) and fn > 1e-6:
+            scale = self._ref_n / fn
+            fv_aff = fc * scale + float(np.mean(self._ref_vec))
+            mae_aff = float(np.mean(np.abs(fv_aff - self._ref_vec)))
+            if mae_aff <= mae_thr:
+                self._consecutive_skips = 0
+                return "accept", "collecting"
 
         self._consecutive_skips += 1
         return "skip", "waiting_clear"
@@ -2648,9 +2666,10 @@ def extract_b1_lidar_apd2(
             )
             upper_same_z_pts = int(m_upper_same_z.sum())
             # Floor specular reflections sit in the lower/floor zone below the cart axis (y > 0 is downward).
-            # An eye-height board directly beneath an overhead doorway lintel (ym ~ +0.28 m, y_top_true ~ -0.15 m)
-            # is not a floor reflection and must not be flagged ambiguous.
-            in_floor_zone = (ym > 0.80) or (y_top_true > 0.50)
+            # Account for the ~+0.5 deg LiDAR-to-camera upward pitch offset (~0.009 * z_plane) so an eye-height
+            # board at 95-105 m (ym ~ +0.9..+1.7 m) beneath an overhead lintel is not misclassified as floor zone.
+            y_pitch_off = 0.010 * z_plane
+            in_floor_zone = (ym > 0.80 + y_pitch_off) or (y_top_true > 0.50 + y_pitch_off)
             mirror_suspected = in_floor_zone and (upper_same_z_pts >= 6)
 
             # Per-frame consistency (never fabricate spread=0.0 from a single frame!)

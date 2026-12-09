@@ -2022,7 +2022,7 @@ function render(){
       if(a.ref_source!=='manual'){
         const xa=validXY(a), xb=validXY(b);
         if(!xa.ok || !xb.ok || xa.has!==xb.has) return false;
-        if(xa.has && (Math.abs(xa.v[0]-xb.v[0])>0.30 || Math.abs(xa.v[1]-xb.v[1])>0.30)) return false;
+        if(xa.has && (Math.abs(xa.v[0]-xb.v[0])>0.65 || Math.abs(xa.v[1]-xb.v[1])>0.65)) return false;
       }
       const ca=validCirc(a), cb=validCirc(b);
       if(!ca.ok || !cb.ok || ca.has!==cb.has) return false;

@@ -2638,3 +2638,28 @@ def test_ui_anchor_allows_exposure_change_with_sibling_dark_master(tmp_path):
         app.shutdown()
 
 
+def test_field_robustness_cloud_dim_projective_fg_and_pitched_105m_lintel():
+    """Verify (1) -18% cloud dim does not deadlock StreamingCleanFrameGate, (2) static 13m doorframe outside projective
+    frustum is not occluded, and (3) pitched 105m eye-height board under overhead beam is not flagged as floor mirror."""
+    # 1. Global -18% cloud dimming keeps cc ~ 1.0 -> MUST accept without deadlock
+    lat, fr_sun, dark, white = _make_synth_lattice_and_frame(veil_alpha=0.0, seed=801)
+    fr_cloud = np.clip(80.0 + 0.82 * (fr_sun.astype(np.float32) - 80.0), 0.0, 4095.0).astype(np.uint16)
+    gate = core.StreamingCleanFrameGate(lat, dark, white)
+    assert gate.evaluate(fr_sun) == ("accept", "collecting")
+    assert gate.evaluate(fr_cloud) == ("accept", "collecting")
+
+    # 2. Static 13.2 m doorframe offset +0.16..+0.24 m beside ray (clipped old +-0.24 m cylinder) -> occluded=False
+    board_105 = _make_cloud_patch((1.50, 2.40), (0.50, 1.40), 105.50, nx=12, ny=12, n_frames=3, seed=802)
+    # Ray center at z=13.2 m is x=1.95*13.2/105.5=0.244 m, y=0.95*13.2/105.5=0.119 m
+    doorframe_13m = _make_cloud_patch((0.38, 0.48), (-0.15, 0.40), 13.23, nx=14, ny=18, n_frames=3, seed=803)
+    res_df = core.extract_b1_lidar_apd2(_merge_clouds(board_105, doorframe_13m))
+    assert res_df["ok"] is True and res_df["occluded"] is False, f"Static 13m doorframe falsely occluded: {res_df}"
+
+    # 3. Real pitched 105 m eye-height board (ym=+1.35 m, y_top=+0.85 m) beneath overhead beam -> NOT floor mirror!
+    board_105_pitched = _make_cloud_patch((1.50, 2.40), (0.85, 1.85), 105.20, nx=12, ny=12, n_frames=3, seed=804)
+    overhead_105 = _make_cloud_patch((1.50, 2.40), (-0.40, 0.20), 105.22, nx=8, ny=5, n_frames=3, seed=805)
+    res_p105 = core.extract_b1_lidar_apd2(_merge_clouds(board_105_pitched, overhead_105))
+    assert res_p105["ok"] is True and res_p105["ambiguous"] is False and res_p105["mirror_suspected"] is False
+
+
+

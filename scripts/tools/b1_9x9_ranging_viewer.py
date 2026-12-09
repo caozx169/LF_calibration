@@ -2237,6 +2237,7 @@ class B1RangingApp:
                             base_calib_sha256=base_sha,
                             manual_ref_m=manual_ref_m,
                             min_valid_shots=min_blocks,
+                            max_cx_offset_px=80.0,
                             max_se_mpx=eff_se,
                             max_std_mpx=3.5,
                             max_ptp_mpx=12.0,
@@ -2363,6 +2364,7 @@ class B1RangingApp:
                             base_calib_sha256=base_sha,
                             manual_ref_m=manual_ref_m,
                             min_valid_shots=int(n_shots),
+                            max_cx_offset_px=80.0,
                             max_se_mpx=eff_se_final,
                             max_std_mpx=3.5,
                             max_ptp_mpx=12.0,
@@ -2386,6 +2388,7 @@ class B1RangingApp:
                         base_calib_path=str(base_p),
                         base_calib_sha256=base_sha,
                         manual_ref_m=manual_ref_m,
+                        max_cx_offset_px=80.0,
                         allow_exp_change=True,
                         live_assets=live_assets,
                     )
