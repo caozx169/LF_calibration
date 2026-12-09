@@ -1,8 +1,10 @@
 """Fit & freeze 9x9 Board 1 depth calibration JSON from a captured Viewer session (with exact LODO audit).
 
-Reads a Viewer session directory (records.json + pos_*/meta.json, or recomputes from raw TIFFs if --recompute),
-evaluates all 4 estimators (D_2d_ecc, D_esf_cent, D_lsf_peak, D_disk_cent) via Leave-One-Station-Out (LODO),
-optionally estimates horizontal k_u from fixed-distance left/center/right stations (--horiz-ids),
+Reads a Viewer session directory (records.json + pos_*/meta.json),
+evaluates all 7 single estimators (D_fft_bp_45v, D_jf49, D_esf_fixed, D_2d_ecc,
+D_esf_cent, D_lsf_peak, D_disk_cent) and 50/50 depth blends via Leave-One-Depth-Group-Out
+(LODO, default +/-0.5 m grouping to prevent repeat-station leakage),
+optionally estimates horizontal k_u / k_u2 from fixed-distance stations (--horiz-ids) or --horiz-json,
 writes calib_9x9_b1_frozen.json, and optionally hot-reloads it into the live Viewer.
 """
 from __future__ import annotations
@@ -31,14 +33,20 @@ from lf_common.capture_store import resolve_topic_asset  # noqa: E402
 from lf_common.io import write_json_atomic  # noqa: E402
 
 
-ESTIMATORS = ("D_2d_ecc", "D_esf_cent", "D_lsf_peak", "D_disk_cent")
+ESTIMATORS = ("D_fft_bp_45v", "D_jf49", "D_esf_fixed", "D_2d_ecc", "D_esf_cent", "D_lsf_peak", "D_disk_cent")
+BLEND_SPECS: dict[str, tuple[str, str]] = {
+    "blend_fftbp_jf49": ("D_fft_bp_45v", "D_jf49"),
+    "blend_esf_jf49": ("D_jf49", "D_esf_fixed"),
+}
+BLEND_ESTIMATOR = "blend_esf_jf49"
+BLEND_COMPONENTS = ("D_jf49", "D_esf_fixed")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Fit frozen 9x9 B1 ranging calibration with LODO audit")
     ap.add_argument("session_dir", type=str, help="Viewer session directory containing records.json")
     ap.add_argument("--out", type=str, default="", help="Output frozen calib JSON path")
-    ap.add_argument("--estimator", type=str, default="auto", choices=("auto",) + ESTIMATORS)
+    ap.add_argument("--estimator", type=str, default="auto", choices=("auto",) + ESTIMATORS + tuple(BLEND_SPECS.keys()))
     ap.add_argument("--calib-ids", type=str, default="", help="Comma-separated station IDs for distance fit (default: all valid excluding --horiz-ids and --exclude-ids)")
     ap.add_argument("--horiz-ids", type=str, default="", help="Comma-separated station IDs at fixed distance (L/C/R) to fit horizontal slope k_u")
     ap.add_argument("--horiz-json", type=str, default="", help="Optional precomputed horiz_fov_5pt_paired_white.json path")
@@ -47,6 +55,7 @@ def main() -> None:
     ap.add_argument("--u0", type=float, default=512.0, help="Reference horizontal center pixel u0")
     ap.add_argument("--weight-power", type=float, default=2.0, help="Depth-weighting exponent w = z^p (2.0 = depth-error optimal)")
     ap.add_argument("--model-type", type=str, default="linear_invz", choices=("linear_invz", "quad_invz"))
+    ap.add_argument("--lodo-group-tol", type=float, default=0.5, help="Hold out repeat stations within +/-tol m during LODO (0 = row-wise)")
     ap.add_argument("--reload-url", type=str, default="", help="Optional Viewer base URL (e.g. http://127.0.0.1:8768) to hot-reload frozen calib")
     args = ap.parse_args()
 
@@ -80,19 +89,48 @@ def main() -> None:
     # Optional horizontal k_u / k_u2 fit from precomputed JSON or fixed-distance L/C/R stations
     ku_by_est: dict[str, float] = {e: 0.0 for e in ESTIMATORS}
     ku2_by_est: dict[str, float] = {e: 0.0 for e in ESTIMATORS}
+    ku_src_by_est: dict[str, str] = {e: "zero" for e in ESTIMATORS}
     if args.horiz_json and pathlib.Path(args.horiz_json).is_file():
         hj = json.loads(pathlib.Path(args.horiz_json).read_text(encoding="utf-8"))
+        est_map = hj.get("estimators", {})
+        req_keys = ("deg2_ku", "deg2_ku2") if int(args.horiz_deg) == 2 else ("deg1_ku",)
+
+        def _valid_horiz_entry(ee: Any) -> bool:
+            if not isinstance(ee, dict):
+                return False
+            for rk in req_keys:
+                if rk not in ee or ee[rk] is None:
+                    return False
+                try:
+                    if not math.isfinite(float(ee[rk])):
+                        return False
+                except (TypeError, ValueError):
+                    return False
+            return True
+
+        fallback_e = est_map.get("D_2d_ecc") if _valid_horiz_entry(est_map.get("D_2d_ecc")) else None
+        missing_own: list[str] = []
         for e in ESTIMATORS:
-            if e in hj.get("estimators", {}):
-                ee = hj["estimators"][e]
+            has_own = _valid_horiz_entry(est_map.get(e))
+            ee = est_map[e] if has_own else fallback_e
+            if ee is not None:
                 if int(args.horiz_deg) == 2:
-                    ku_by_est[e] = float(ee.get("deg2_ku", 0.0))
-                    ku2_by_est[e] = float(ee.get("deg2_ku2", 0.0))
+                    ku_by_est[e] = float(ee["deg2_ku"])
+                    ku2_by_est[e] = float(ee["deg2_ku2"])
                 else:
-                    ku_by_est[e] = float(ee.get("deg1_ku", 0.0))
+                    ku_by_est[e] = float(ee["deg1_ku"])
+                ku_src_by_est[e] = "own" if has_own else "fallback_D_2d_ecc"
+                if not has_own:
+                    missing_own.append(e)
+            else:
+                ku_src_by_est[e] = "zero_incomplete"
+                missing_own.append(e)
         print(f"Loaded horizontal poly(deg={args.horiz_deg}) from {args.horiz_json}:")
+        if missing_own:
+            print(f"  [WARN] Missing complete deg={args.horiz_deg} horizontal k_u fields in {args.horiz_json} for {missing_own}.")
         for e in ESTIMATORS:
-            print(f"  {e:12s}: k_u = {ku_by_est[e]:+.7f} /vpx,  k_u2 = {ku2_by_est[e]:+.3e} /vpx^2")
+            src_note = "" if ku_src_by_est[e] == "own" else f" ({ku_src_by_est[e]})"
+            print(f"  {e:14s}: k_u = {ku_by_est[e]:+.7f} /vpx,  k_u2 = {ku2_by_est[e]:+.3e} /vpx^2{src_note}")
     elif len(horiz_set) >= 2:
         h_recs = [by_id[i] for i in sorted(horiz_set) if i in by_id and by_id[i].get("lf_ok")]
         us_h = np.array([float(r["circle"]["cx"]) for r in h_recs], dtype=np.float64)
@@ -106,9 +144,10 @@ def main() -> None:
                     ku_by_est[e] = float(p[1])
                 else:
                     ku_by_est[e] = float(p[0])
+                ku_src_by_est[e] = "session_horiz_ids"
         print(f"Horizontal poly(deg={deg}) from {sorted(horiz_set)} (u span {us_h.min():.1f}..{us_h.max():.1f} px):")
         for e in ESTIMATORS:
-            print(f"  {e:12s}: k_u = {ku_by_est[e]:+.7f} /vpx,  k_u2 = {ku2_by_est[e]:+.3e} /vpx^2")
+            print(f"  {e:14s}: k_u = {ku_by_est[e]:+.7f} /vpx,  k_u2 = {ku2_by_est[e]:+.3e} /vpx^2")
 
     c_recs = [by_id[i] for i in calib_ids]
     zs = np.array([float(r["z_ref_m"]) for r in c_recs], dtype=np.float64)
@@ -129,26 +168,38 @@ def main() -> None:
         X1 = np.column_stack([invz, np.ones_like(invz)])
         A_w, C_w = np.linalg.lstsq(X1 * w_vec[:, None], d_corr * w_vec, rcond=None)[0]
         X2 = np.column_stack([d_corr ** 2, d_corr, np.ones_like(d_corr)])
-        q_coef = np.linalg.lstsq(X2, invz, rcond=None)[0]
+        q_coef = np.linalg.lstsq(X2 * w_vec[:, None], invz * w_vec, rcond=None)[0]
         r2 = 1.0 - float(np.sum((d_corr - (A_w * invz + C_w)) ** 2) / max(np.sum((d_corr - d_corr.mean()) ** 2), 1e-12))
+        tol = max(0.0, float(args.lodo_group_tol))
+        min_train = 3 if args.model_type == "quad_invz" else 2
         lodo_errs = []
         for i in range(len(zs)):
-            m = np.arange(len(zs)) != i
-            if args.model_type == "quad_invz":
-                qi = np.linalg.lstsq(X2[m], invz[m], rcond=None)[0]
-                iv_hat = float(X2[i] @ qi)
-                z_hat = (1.0 / iv_hat) if iv_hat > 1e-5 else float("nan")
+            if tol > 0.0:
+                m = np.abs(zs - zs[i]) > tol
             else:
-                wi = zs[m] ** float(args.weight_power)
+                m = np.arange(len(zs)) != i
+            if int(np.sum(m)) < min_train:
+                lodo_errs.append(float("nan"))
+                continue
+            wi = zs[m] ** float(args.weight_power)
+            if args.model_type == "quad_invz":
+                qi = np.linalg.lstsq(X2[m] * wi[:, None], invz[m] * wi, rcond=None)[0]
+                iv_hat = float(X2[i] @ qi)
+                z_hat = (1.0 / iv_hat) if (math.isfinite(iv_hat) and iv_hat > 1e-4) else float("nan")
+            else:
                 ci = np.linalg.lstsq(X1[m] * wi[:, None], d_corr[m] * wi, rcond=None)[0]
                 denom = float(d_corr[i] - ci[1])
-                z_hat = float(ci[0] / denom) if abs(denom) > 1e-7 else float("nan")
+                z_hat = float(ci[0] / denom) if abs(denom) > 1e-6 else float("nan")
+            if not math.isfinite(z_hat) or z_hat <= 0.5 or z_hat > 500.0:
+                z_hat = float("nan")
             lodo_errs.append(z_hat - float(zs[i]))
         la = np.array(lodo_errs, dtype=np.float64)
+        lodo_ok = bool(np.all(np.isfinite(la)))
         fit = {
             "n": int(len(zs)),
             "weight_power": float(args.weight_power),
             "model_type": str(args.model_type),
+            "lodo_group_tol_m": round(tol, 4),
             "A_px_m": round(float(A_w), 4),
             "C_px": round(float(C_w), 6),
             "p2": round(float(q_coef[0]), 8),
@@ -156,25 +207,68 @@ def main() -> None:
             "p0": round(float(q_coef[2]), 8),
             "k_u_per_px": round(float(ku_by_est[e]), 8),
             "k_u2_per_px2": round(float(ku2_by_est[e]), 11),
+            "k_u_source": ku_src_by_est[e],
             "u0_px": round(float(args.u0), 2),
             "r2": round(r2, 6),
-            "lodo_rmse_m": round(float(np.sqrt(np.mean(la ** 2))), 4) if np.all(np.isfinite(la)) else None,
-            "lodo_mae_m": round(float(np.mean(np.abs(la))), 4) if np.all(np.isfinite(la)) else None,
-            "lodo_max_abs_m": round(float(np.max(np.abs(la))), 4) if np.all(np.isfinite(la)) else None,
-            "lodo_errs_m": [round(float(err_v), 4) for err_v in la],
+            "lodo_valid": lodo_ok,
+            "lodo_rmse_m": round(float(np.sqrt(np.mean(la ** 2))), 4) if lodo_ok else None,
+            "lodo_mae_m": round(float(np.mean(np.abs(la))), 4) if lodo_ok else None,
+            "lodo_max_abs_m": round(float(np.max(np.abs(la))), 4) if lodo_ok else None,
+            "lodo_errs_m": [round(float(err_v), 4) if math.isfinite(err_v) else None for err_v in la],
         }
         fits[e] = fit
+        rmse_s = f"{fit['lodo_rmse_m']:.3f} m" if fit["lodo_rmse_m"] is not None else "INVALID"
+        mae_s = f"{fit['lodo_mae_m']:.3f} m" if fit["lodo_mae_m"] is not None else "INVALID"
+        max_s = f"{fit['lodo_max_abs_m']:.3f} m" if fit["lodo_max_abs_m"] is not None else "INVALID"
         print(
-            f"  {e:12s}: A={fit['A_px_m']:+8.3f}  C={fit['C_px']:+.6f}  k_u={fit['k_u_per_px']:+.2e}  k_u2={fit['k_u2_per_px2']:+.2e}  "
-            f"R2={fit['r2']:.6f}  LODO_RMSE={fit['lodo_rmse_m']:.3f} m  MAE={fit['lodo_mae_m']:.3f} m  MAX={fit['lodo_max_abs_m']:.3f} m"
+            f"  {e:14s}: A={fit['A_px_m']:+8.3f}  C={fit['C_px']:+.6f}  k_u={fit['k_u_per_px']:+.2e}  k_u2={fit['k_u2_per_px2']:+.2e}  "
+            f"R2={fit['r2']:.6f}  LODO_RMSE={rmse_s}  MAE={mae_s}  MAX={max_s}"
         )
 
     if not fits:
         raise SystemExit("No valid estimator fit succeeded.")
 
+    # Optional leak-free LODO evaluation for 50/50 depth blends
+    for bname, bcomps in BLEND_SPECS.items():
+        if all(c in fits and fits[c].get("lodo_valid") for c in bcomps):
+            e1 = np.asarray(fits[bcomps[0]]["lodo_errs_m"], dtype=np.float64)
+            e2 = np.asarray(fits[bcomps[1]]["lodo_errs_m"], dtype=np.float64)
+            eb = 0.5 * (e1 + e2)
+            base_f = fits[bcomps[0]]
+            fits[bname] = {
+                "n": int(len(zs)),
+                "weight_power": float(args.weight_power),
+                "model_type": str(args.model_type),
+                "blend_components": list(bcomps),
+                "A_px_m": base_f["A_px_m"],
+                "C_px": base_f["C_px"],
+                "p2": base_f["p2"],
+                "p1": base_f["p1"],
+                "p0": base_f["p0"],
+                "k_u_per_px": base_f["k_u_per_px"],
+                "k_u2_per_px2": base_f["k_u2_per_px2"],
+                "u0_px": base_f["u0_px"],
+                "r2": round(0.5 * (base_f["r2"] + fits[bcomps[1]]["r2"]), 6),
+                "lodo_valid": bool(np.all(np.isfinite(eb))),
+                "lodo_rmse_m": round(float(np.sqrt(np.mean(eb ** 2))), 4) if np.all(np.isfinite(eb)) else None,
+                "lodo_mae_m": round(float(np.mean(np.abs(eb))), 4) if np.all(np.isfinite(eb)) else None,
+                "lodo_max_abs_m": round(float(np.max(np.abs(eb))), 4) if np.all(np.isfinite(eb)) else None,
+                "lodo_errs_m": [round(float(err_v), 4) if math.isfinite(err_v) else None for err_v in eb],
+            }
+            bf = fits[bname]
+            print(
+                f"  {bname:16s}: (50/50 {'+'.join(bcomps)})  "
+                f"LODO_RMSE={bf['lodo_rmse_m']:.3f} m  MAE={bf['lodo_mae_m']:.3f} m  MAX={bf['lodo_max_abs_m']:.3f} m"
+            )
+
     if args.estimator == "auto":
-        best_est = min(fits.keys(), key=lambda k: fits[k]["lodo_rmse_m"] if fits[k]["lodo_rmse_m"] is not None else 1e9)
+        single_keys = [k for k in ESTIMATORS if k in fits and fits[k].get("lodo_rmse_m") is not None]
+        if not single_keys:
+            raise SystemExit("No estimator produced valid finite LODO folds across all stations.")
+        best_est = min(single_keys, key=lambda k: fits[k]["lodo_rmse_m"])
     else:
+        if args.estimator not in fits or fits[args.estimator].get("lodo_rmse_m") is None:
+            raise SystemExit(f"Requested estimator {args.estimator!r} incomplete or failed LODO validation; valid={sorted(k for k, v in fits.items() if v.get('lodo_rmse_m') is not None)}")
         best_est = args.estimator
     chosen = fits[best_est]
 
@@ -214,6 +308,7 @@ def main() -> None:
         "dark_path": resolved_dark,
         "white_path": str(w_path) if w_path.is_file() else str(ref_r.get("white_src", "")),
         "estimator": best_est,
+        "blend_components": list(BLEND_SPECS[best_est]) if best_est in BLEND_SPECS else None,
         "model_type": chosen["model_type"],
         "A_px_m": chosen["A_px_m"],
         "C_px": chosen["C_px"],
@@ -237,7 +332,7 @@ def main() -> None:
         out_path = sdir / "analysis" / "b1_campaign" / "calib_9x9_b1_frozen.json"
     else:
         out_path = sdir / "calib_9x9_b1_frozen.json"
-    write_json_atomic(out_path, calib_obj, allow_nan=True)
+    write_json_atomic(out_path, calib_obj, allow_nan=False)
     print(f"\nFROZEN CALIB SAVED: {out_path} (estimator={best_est}, LODO_RMSE={chosen['lodo_rmse_m']:.3f} m)")
 
     if args.reload_url:

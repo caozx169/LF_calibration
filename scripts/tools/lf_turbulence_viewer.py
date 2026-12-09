@@ -21,6 +21,7 @@ import datetime
 import json
 import math
 import pathlib
+import shutil
 import sys
 import threading
 import time
@@ -46,6 +47,7 @@ from lf_common.camera import (  # noqa: E402
     configure_mars_mono12,
     read_camera_temps as _lf_read_camera_temps,
 )
+from lf_common.capture_store import CaptureStore  # noqa: E402
 from lf_common.io import (  # noqa: E402
     write_capture_note,
     write_json_atomic,
@@ -64,6 +66,23 @@ from lf_common.viewer import (  # noqa: E402
 
 PREVIEW_W, PREVIEW_H = 828, 620
 DEFAULT_PORT = 8769
+THERMAL_SCHEDULE_S = tuple(range(0, 601, 60)) + tuple(range(720, 1801, 120)) + tuple(range(2100, 5401, 300))
+THERMAL_BURST_S = 15.0
+
+
+def thermal_occlusion_qa(crops: list[np.ndarray], reference: np.ndarray) -> dict[str, Any]:
+    """Flag local brightness changes against a clear, fixed reference crop."""
+    ref = reference[::4, ::4].astype(np.float32)
+    bh, bw = ref.shape[0] // 6, ref.shape[1] // 6
+    h, w = bh * 6, bw * 6
+    scores = []
+    for crop in crops:
+        delta = np.abs(crop[:4*h:4, :4*w:4] - ref[:h, :w])
+        scores.append(float(delta.reshape(6, bh, 6, bw).mean(axis=(1, 3)).max()))
+    # Fixed floor from the previous 4F analysis. Do not recenter on this burst:
+    # a stationary occluder can otherwise become the new background.
+    suspect = [i for i, score in enumerate(scores) if score > 55.0]
+    return {"threshold_dn": 55.0, "max_tile_mae_dn": [round(s, 2) for s in scores], "suspect_indices": suspect}
 
 DEFAULT_ASSETS = {
     "CFR24070002": {
@@ -100,6 +119,11 @@ def _encode_jpg(bgr: np.ndarray, quality: int = 86) -> bytes:
     return encode_jpg(bgr, quality=quality)
 
 
+def _dark_exposure_ms(path: pathlib.Path) -> int | None:
+    digits = "".join(ch for ch in path.stem.split("ms")[0] if ch.isdigit())
+    return int(digits) if digits else None
+
+
 def _find_best_dark(dark_dir: pathlib.Path | None, exp_ms: int, fallback: float) -> tuple[np.ndarray | float, str]:
     if dark_dir is not None and dark_dir.is_file() and dark_dir.suffix.lower() == ".npy":
         return np.load(dark_dir).astype(np.float32), str(dark_dir)
@@ -110,10 +134,7 @@ def _find_best_dark(dark_dir: pathlib.Path | None, exp_ms: int, fallback: float)
                 return np.load(p).astype(np.float32), str(p)
         cands = sorted(dark_dir.glob("master_dark*ms*.npy"))
         if cands:
-            def _ms(p: pathlib.Path) -> int:
-                digits = "".join(ch for ch in p.stem.split("ms")[0] if ch.isdigit())
-                return int(digits) if digits else 999999
-            best = min(cands, key=lambda p: abs(_ms(p) - int(exp_ms)))
+            best = min(cands, key=lambda p: abs((_dark_exposure_ms(p) or 999999) - int(exp_ms)))
             return np.load(best).astype(np.float32), str(best)
     return float(fallback), f"scalar_{fallback:.1f}"
 
@@ -153,6 +174,7 @@ class TurbulenceSourceWorker:
         self.profile: core.CameraProfile = core.PROFILE_9X9
         self.raw_hw: tuple[int, int] = (0, 0)
         self.sensor_temp_c: float | None = 5.0 if mock else None
+        self.mainboard_temp_c: float | None = None
         self.error_msg = ""
 
         self._exp_req: int | None = None
@@ -218,6 +240,7 @@ class TurbulenceSourceWorker:
                 "exp_pending": self._exp_req is not None,
                 "fps": round(fps, 2),
                 "sensor_temp_c": self.sensor_temp_c,
+                "mainboard_temp_c": self.mainboard_temp_c,
                 "raw_hw": list(self.raw_hw),
                 "error": self.error_msg,
             }
@@ -307,6 +330,7 @@ class TurbulenceSourceWorker:
                         last_temp_t = ts
                         with self.lock:
                             self.sensor_temp_c = td.get("sensor_temp_c")
+                            self.mainboard_temp_c = td.get("mainboard_temp_c")
 
                     with self.cond:
                         self._latest_raw = arr_c
@@ -342,9 +366,16 @@ class TurbulenceObserverApp:
         dark_dir: pathlib.Path | None = None,
         mock: bool = False,
         mock_mode: str = "turbulence",
+        topic_dir: pathlib.Path | None = None,
+        white_exp_ms: int = 80,
     ):
         self.out_root = pathlib.Path(out_root)
-        self.out_root.mkdir(parents=True, exist_ok=True)
+        self.topic_store = CaptureStore(topic_dir) if topic_dir is not None else None
+        if not 5 <= white_exp_ms <= 500:
+            raise ValueError("White exposure must be in 5–500 ms")
+        self.white_exp_ms = white_exp_ms
+        if self.topic_store is None:
+            self.out_root.mkdir(parents=True, exist_ok=True)
         self.user_centers_path = centers_path
         self.user_white_path = white_path
         self.user_dark_dir = dark_dir
@@ -387,6 +418,20 @@ class TurbulenceObserverApp:
         self.rec_state = "idle"  # "idle" | "recording" | "analyzing"
         self.rec_progress = {"captured": 0, "elapsed_s": 0.0, "target_s": 0.0, "tag": ""}
         self.rec_error = ""
+        self.thermal_status: dict[str, Any] = {}
+        self.white_status: dict[str, Any] = {}
+        if self.topic_store is not None:
+            for path in sorted(self.topic_store.analysis_dir.glob("thermal_*.json"), reverse=True):
+                try:
+                    series = json.loads(path.read_text(encoding="utf-8"))
+                except (ValueError, OSError):
+                    continue
+                if series.get("status") == "finished" and "schedule_s" in series:
+                    self.thermal_status = {
+                        "status": "finished", "series_id": path.stem, "directory": str(self.topic_store.experiment_dir),
+                        "completed": len(series["groups"]), "total": len(series["schedule_s"]),
+                    }
+                    break
         self.sessions: list[dict[str, Any]] = []
         self._load_existing_sessions()
 
@@ -516,9 +561,7 @@ class TurbulenceObserverApp:
 
                 # 1. Live upright center view
                 ctr_full = lat.decode_center_view_full(raw, dark_f32=dark_f32)
-                p_lo = float(np.percentile(ctr_full, 1.0))
-                p_hi = max(float(np.percentile(ctr_full, 99.5)), p_lo + 50.0)
-                u8 = np.clip((ctr_full - p_lo) / (p_hi - p_lo) * 255.0, 0, 255).astype(np.uint8)
+                u8 = np.clip(ctr_full * (255.0 / 4095.0), 0, 255).astype(np.uint8)
                 live_bgr = cv2.cvtColor(u8, cv2.COLOR_GRAY2BGR)
                 live_disp = cv2.resize(live_bgr, (PREVIEW_W, PREVIEW_H), interpolation=cv2.INTER_AREA)
 
@@ -627,7 +670,7 @@ class TurbulenceObserverApp:
             with self.lock:
                 if self.rec_state != "idle":
                     return {"ok": False, "error": "录制中锁定曝光"}
-            self.cam.request_exposure(int(body["exp_ms"]))
+                self.cam.request_exposure(int(body["exp_ms"]))
         if "vmax_pct" in body:
             with self.lock:
                 self.vmax_pct = max(2.0, min(50.0, float(body["vmax_pct"])))
@@ -658,8 +701,232 @@ class TurbulenceObserverApp:
         th.start()
         return {"ok": True}
 
-    def _record_worker(self, duration_s: float, clean_tag: str) -> None:
+    def start_thermal(self, note: str, smoke: bool = False) -> dict[str, Any]:
+        with self.lock:
+            if self.rec_state != "idle" or self.lat is None or self.far_roi is None or self.near_roi is None:
+                return {"ok": False, "error": "需要空闲 Viewer，并框好远靶和近靶"}
+            cam = self.cam.status()
+            if not cam["fresh"] or cam["exp_pending"] or cam["sn"] not in ("CFR24070002", "MOCK_9X9"):
+                return {"ok": False, "error": "等待 9×9 相机图像和曝光设置就绪"}
+            if smoke and not self.cam.mock:
+                return {"ok": False, "error": "短跑仅用于模拟相机"}
+            with self.cam.lock:
+                raw = self.cam._latest_raw
+                ref_time = self.cam._latest_ts
+            refs = []
+            for roi in (self.far_roi, self.near_roi):
+                y0, y1, x0, x1 = self.lat.roi_raw_box(roi, raw.shape)
+                refs.append(raw[y0:y1, x0:x1].copy())
+            if any(min(ref.shape) < 24 for ref in refs):
+                return {"ok": False, "error": "近靶或远靶框太小"}
+            schedule = (0, 8) if smoke else THERMAL_SCHEDULE_S
+            duration = 5.0 if smoke else THERMAL_BURST_S
+            # Reserve space for one makeup burst per planned time point.
+            bytes_per_burst = 3 * raw.nbytes + math.ceil(duration * max(cam["fps"], 10)) * sum(r.nbytes for r in refs)
+            needed = math.ceil(2 * len(schedule) * bytes_per_burst * 1.15)
+            store = self.topic_store or CaptureStore(self.out_root)
+            disk_path = store.experiment_dir
+            while not disk_path.exists() and disk_path != disk_path.parent:
+                disk_path = disk_path.parent
+            if shutil.disk_usage(disk_path).free < needed:
+                return {"ok": False, "error": f"按当前框和补拍预算需要 {needed / 1e9:.1f} GB 空间"}
+            stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            run_id = f"thermal_{stamp}"
+            self.rec_state = "thermal"
+            self.rec_error = ""
+            self.z_est_m = self.z_est_m or 115.0
+            self.thermal_status = {
+                "directory": str(store.experiment_dir), "completed": 0, "total": len(schedule),
+                "series_id": run_id, "status": "running", "head_white": self.white_status.get("head"),
+            }
+            self.white_status.pop("tail", None)
+        threading.Thread(
+            target=self._thermal_worker, args=(store, run_id, refs, ref_time, cam, note, schedule, duration, smoke),
+            daemon=True,
+        ).start()
+        return {"ok": True, "directory": str(store.experiment_dir), "series": f"{run_id}.json"}
+
+    def _thermal_worker(self, store, run_id, refs, ref_time, cam, note, schedule, duration, smoke) -> None:
+        start = time.monotonic()
+        series_path = store.analysis_dir / f"{run_id}.json"
+        manifest = {
+            "start_unix": time.time(), "reference_unix": ref_time, "note": note,
+            "schedule_s": schedule, "burst_s": duration, "status": "running", "groups": [],
+            "head_white_capture_id": (self.thermal_status["head_white"] or {}).get("capture_id"),
+        }
         try:
+            ref = store.allocate_capture(
+                "bringup", camera_sn=cam["sn"], captured_at=datetime.datetime.fromtimestamp(ref_time, datetime.timezone.utc),
+                parts=[("occlusion_ref", ".npz")],
+            )
+            np.savez(ref.paths[0], far=refs[0], near=refs[1],
+                     far_roi_box=self.far_roi, near_roi_box=self.near_roi, t_unix=ref_time)
+            store.append_capture(
+                role=ref.role, files=ref.files, capture_id=ref.capture_id, seq=ref.seq,
+                captured_at=ref.captured_at_utc, camera_sn=ref.camera_sn, exp_ms=cam["exp_ms"],
+                gain_db=0.0, black_level=80.0, pixel_format="Mono12",
+                temp_sensor_c=cam["sensor_temp_c"], temp_mainboard_c=cam["mainboard_temp_c"],
+                tag="occlusion_reference", extra={"series_id": run_id, "mock": cam["mock"]},
+            )
+            manifest["reference_capture_id"] = ref.capture_id
+            if note:
+                store.append_event("note", note, camera_sn=cam["sn"])
+            store.analysis_dir.mkdir(exist_ok=True)
+            write_json_atomic(series_path, manifest, allow_nan=False)
+            for index, due in enumerate(schedule):
+                if self.stop_event.wait(max(0, start + due - time.monotonic())):
+                    break
+                group = {"scheduled_s": due, "attempts": []}
+                manifest["groups"].append(group)
+                for attempt in (1, 2):
+                    elapsed = time.monotonic() - start
+                    result = {"attempt": attempt, "actual_start_s": round(elapsed, 3)}
+                    tag = f"t{due:04d}s_a{attempt}"
+                    try:
+                        if not self.cam.status()["fresh"]:
+                            raise RuntimeError("相机没有新帧")
+                        result.update(self._record_worker(
+                            duration, tag, store=store, series_id=run_id, references=refs,
+                        ))
+                    except Exception as ex:
+                        result["error"] = str(ex)
+                    group["attempts"].append(result)
+                    write_json_atomic(series_path, manifest, allow_nan=False)
+                    # Keep original time points even when an attempted burst was blocked.
+                    next_due = schedule[index + 1] if index + 1 < len(schedule) else float("inf")
+                    if (result.get("usable_overlap") or smoke or self.stop_event.is_set()
+                            or time.monotonic() - start + duration + 10 >= next_due):
+                        break
+                    if attempt == 1 and self.stop_event.wait(5):
+                        break
+                with self.lock:
+                    self.thermal_status["completed"] = index + 1
+                    self.thermal_status["usable_overlap"] = sum(
+                        any(a.get("usable_overlap") for a in g["attempts"]) for g in manifest["groups"]
+                    )
+            manifest["status"] = "stopped" if self.stop_event.is_set() else "finished"
+        except Exception as ex:
+            manifest["status"] = "failed"
+            with self.lock:
+                self.rec_error = str(ex)
+        finally:
+            try:
+                if series_path.parent.is_dir():
+                    write_json_atomic(series_path, manifest, allow_nan=False)
+            finally:
+                with self.lock:
+                    self.thermal_status["status"] = manifest["status"]
+                    self.rec_state = "idle"
+
+    def start_white(self, phase: str) -> dict[str, Any]:
+        with self.lock:
+            cam = self.cam.status()
+            if self.rec_state != "idle" or not cam["fresh"] or cam["exp_pending"]:
+                return {"ok": False, "error": "相机或 Viewer 尚未空闲"}
+            if self.topic_store is None or cam["sn"] not in ("CFR24070002", "MOCK_9X9"):
+                return {"ok": False, "error": "请使用四楼 9×9 主题采集入口"}
+            if phase not in ("head", "tail"):
+                return {"ok": False, "error": "请选择开头或结尾白场"}
+            if phase == "tail" and self.thermal_status.get("status") != "finished":
+                return {"ok": False, "error": "等双靶时序完成再拍结尾白场"}
+            self.rec_error = ""
+            self.rec_state = "white"
+        threading.Thread(target=self._white_worker, args=(phase, cam), daemon=True).start()
+        return {"ok": True}
+
+    def _settle_exposure(self, exp_ms: int) -> tuple[np.ndarray, int]:
+        self.cam.request_exposure(exp_ms)
+        deadline = time.monotonic() + 8.0
+        while not self.stop_event.is_set() and time.monotonic() < deadline:
+            status = self.cam.status()
+            if status["fresh"] and not status["exp_pending"] and status["exp_ms"] == exp_ms:
+                break
+            self.stop_event.wait(0.05)
+        else:
+            raise RuntimeError(f"相机未确认 {exp_ms} ms 曝光")
+        with self.cam.lock:
+            fid = self.cam._latest_id
+        # SDK acknowledgement can precede the last frames queued at the previous exposure.
+        for _ in range(3):
+            frame, _, fid = self.cam.wait_next_frame(fid)
+            if frame is None:
+                raise RuntimeError("等待曝光稳定时缺少新帧")
+        return frame, fid
+
+    def _white_worker(self, phase: str, scene_cam: dict[str, Any]) -> None:
+        store = self.topic_store
+        head = self.thermal_status.get("head_white") if phase == "tail" else None
+        scene_ms = int(scene_cam["exp_ms"])
+        white_ms = self.white_exp_ms
+        result = None
+        error = ""
+        try:
+            _, fid = self._settle_exposure(white_ms)
+
+            frames = []
+            timestamps = []
+            for _ in range(5):
+                raw, stamp, fid = self.cam.wait_next_frame(fid, timeout=3.0)
+                if raw is None:
+                    raise RuntimeError("白场未取满 5 帧")
+                frames.append(raw.copy())
+                timestamps.append(stamp)
+            white_cam = self.cam.status()
+            stats = [{
+                "mean_dn": round(float(raw.mean()), 2),
+                "p99_dn": round(float(np.percentile(raw[::7, ::7], 99)), 2),
+                "sat_px": int(np.count_nonzero(raw >= 4090)),
+            } for raw in frames]
+            usable = all(s["p99_dn"] >= 1000 and s["sat_px"] < 0.001 * frames[0].size for s in stats)
+            capture = store.allocate_capture(
+                "white", camera_sn=white_cam["sn"],
+                captured_at=datetime.datetime.fromtimestamp(timestamps[0], datetime.timezone.utc),
+                parts=[(f"lf{i}", ".tiff") for i in range(len(frames))],
+            )
+            for path, raw in zip(capture.paths, frames):
+                core.write_tiff_u16_atomic(path, raw)
+            motors: dict[str, Any] = {}
+            if not self.cam.mock:
+                motors = (read_motors_readonly(mock=False).get("motors") or {})
+            store.append_capture(
+                role=capture.role, files=capture.files, capture_id=capture.capture_id, seq=capture.seq,
+                captured_at=capture.captured_at_utc, camera_sn=capture.camera_sn,
+                lens="Nikon AF-S 70-200mm f/2.8E FL ED VR", exp_ms=white_ms,
+                gain_db=0.0, black_level=80.0, pixel_format="Mono12", aperture=2.8,
+                temp_sensor_c=white_cam["sensor_temp_c"], temp_mainboard_c=white_cam["mainboard_temp_c"],
+                zoom_pos=(motors.get("zoom") or {}).get("pos"), focus_pos=(motors.get("focus") or {}).get("pos"),
+                tag=f"thermal_white_{phase}",
+                extra={"frame_unix": timestamps, "frame_stats": stats, "brightness_qa_pass": usable,
+                       "mock": white_cam["mock"],
+                       "series_id": self.thermal_status.get("series_id") if phase == "tail" else None,
+                       "head_white_capture_id": head["capture_id"] if head and head["exposure_ms"] == white_ms else None},
+            )
+            if not usable:
+                store.invalidate(capture.capture_id, "White-field brightness QA failed (too dark or clipped)")
+                error = "白场太暗或过曝，已保留原图并标记作废。检查白屏再拍"
+            else:
+                result = {"capture_id": capture.capture_id, "exposure_ms": white_ms, "p99_dn": stats[0]["p99_dn"]}
+        except Exception as ex:
+            error = str(ex)
+        finally:
+            try:
+                self._settle_exposure(scene_ms)
+            except Exception as ex:
+                error = f"{error} · " if error else ""
+                error += f"双靶曝光恢复失败：{ex}"
+            with self.lock:
+                if result:
+                    self.white_status[phase] = result
+                self.rec_error = error
+                self.rec_state = "idle"
+
+    def _record_worker(
+        self, duration_s: float, clean_tag: str, *,
+        store: CaptureStore | None = None, series_id: str | None = None,
+        references: list[np.ndarray] | None = None,
+    ) -> dict[str, Any] | None:
+        try:
+            store = store or self.topic_store
             with self.lock:
                 lat = self.lat
                 far_roi = self.far_roi
@@ -705,23 +972,39 @@ class TurbulenceObserverApp:
             if len(far_crops) < 4:
                 raise RuntimeError(f"有效帧数不足 ({len(far_crops)})")
 
-            with self.lock:
-                self.rec_state = "analyzing"
+            if series_id is None:
+                with self.lock:
+                    self.rec_state = "analyzing"
 
-            # Create session directory
-            stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            suffix = f"_{clean_tag}" if clean_tag else ""
-            sdir = self.out_root / f"turb_{stamp}{suffix}_{lat.profile.sn}"
-            sdir.mkdir(parents=True, exist_ok=True)
+            capture = None
+            if store is not None:
+                parts = [(f"lf{i}", ".tiff") for i in range(len(ref_fulls))] + [("far", ".npz")]
+                if near_crops:
+                    parts.append(("near", ".npz"))
+                capture = store.allocate_capture(
+                    "data" if series_id else "bringup", camera_sn=cam_st["sn"],
+                    captured_at=datetime.datetime.fromtimestamp(t_list[0], datetime.timezone.utc), parts=parts,
+                )
+                paths = capture.paths
+                full_paths = paths[:len(ref_fulls)]
+                far_path = paths[len(ref_fulls)]
+                near_path = paths[-1] if near_crops else None
+            else:
+                stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                suffix = f"_{clean_tag}" if clean_tag else ""
+                sdir = self.out_root / f"turb_{stamp}{suffix}_{lat.profile.sn}"
+                sdir.mkdir(parents=True, exist_ok=True)
+                full_paths = [sdir / f"ref_full_{i:02d}.tiff" for i in range(len(ref_fulls))]
+                far_path = sdir / "roi_far_u16.npz"
+                near_path = sdir / "roi_near_u16.npz"
 
-            # Flush 3 full reference RAW TIFFs atomically
-            for idx, rfull in enumerate(ref_fulls):
-                core.write_tiff_u16_atomic(sdir / f"ref_full_{idx:02d}.tiff", rfull)
+            for path, rfull in zip(full_paths, ref_fulls):
+                core.write_tiff_u16_atomic(path, rfull)
 
             # Save lossless 16-bit ROI stacks
             t_arr = np.asarray(t_list, dtype=np.float64)
             np.savez(
-                sdir / "roi_far_u16.npz",
+                far_path,
                 roi_u16=np.stack(far_crops, axis=0),
                 raw_box=np.asarray(far_rbox, dtype=np.int32),
                 roi_box=np.asarray(far_roi, dtype=np.int32),
@@ -729,7 +1012,7 @@ class TurbulenceObserverApp:
             )
             if near_crops and near_roi is not None and near_rbox is not None:
                 np.savez(
-                    sdir / "roi_near_u16.npz",
+                    near_path,
                     roi_u16=np.stack(near_crops, axis=0),
                     raw_box=np.asarray(near_rbox, dtype=np.int32),
                     roi_box=np.asarray(near_roi, dtype=np.int32),
@@ -762,6 +1045,7 @@ class TurbulenceObserverApp:
                 "black_level": 80.0,
                 "gain_db": 0.0,
                 "sensor_temp_c_start_end": [temp_list[0], temp_list[-1]],
+                "mainboard_temp_c_start_end": [cam_st["mainboard_temp_c"], self.cam.status()["mainboard_temp_c"]],
                 "z_est_m": z_est_m,
                 "n_frames": len(far_crops),
                 "duration_s": round(float(t_arr[-1] - t_arr[0]), 2),
@@ -776,7 +1060,8 @@ class TurbulenceObserverApp:
                 "mock": self.cam.mock,
                 "mock_mode": self.cam.mock_mode if self.cam.mock else None,
             }
-            write_json_atomic(sdir / "session_meta.json", meta, allow_nan=False)
+            if capture is None:
+                write_json_atomic(sdir / "session_meta.json", meta, allow_nan=False)
 
             # Write AGENTS.md-compliant capture_note.txt
             note_lines = [
@@ -788,19 +1073,47 @@ class TurbulenceObserverApp:
                 f"Far ROI (ml y0,y1,x0,x1): {far_roi} | Near ROI: {near_roi}",
                 f"Assets: lattice={lat.source_label}, white={white_src}, dark={dark_src}",
             ]
-            write_capture_note(
-                sdir / "capture_note.txt",
-                session=sdir.name,
-                camera_model=lat.profile.name,
-                camera_sn=lat.profile.sn,
-                pixel_format="Mono12",
-                exposure_ms=float(meta["exposure_ms"]),
-                gain_db=0.0,
-                black_level_sdk_units=80.0,
-                lens_mla_moved="unchanged",
-                extra_lines=note_lines,
-                timestamp_local=meta["created_at"],
-            )
+            note_path = (store.experiment_dir if store is not None else sdir) / "capture_note.txt"
+            if not note_path.exists() or capture is None:
+                write_capture_note(
+                    note_path,
+                    session=capture.capture_id if capture is not None else sdir.name,
+                    camera_model=lat.profile.name,
+                    camera_sn=cam_st["sn"],
+                    pixel_format="Mono12",
+                    exposure_ms=float(meta["exposure_ms"]),
+                    gain_db=0.0,
+                    black_level_sdk_units=80.0,
+                    lens_mla_moved="unchanged",
+                    aperture_note="Nikon 70-200E F2.8 fixed open",
+                    extra_lines=note_lines,
+                    timestamp_local=meta["created_at"],
+                )
+
+            qc = {"n_frames": len(far_crops), "first_frame_unix": float(t_arr[0]), "last_frame_unix": float(t_arr[-1])}
+            if references is not None:
+                far_qa = thermal_occlusion_qa(far_crops, references[0])
+                near_qa = thermal_occlusion_qa(near_crops, references[1])
+                both_clear = len(far_crops) - len(set(far_qa["suspect_indices"]) | set(near_qa["suspect_indices"]))
+                qc.update({
+                    "near_suspect": len(near_qa["suspect_indices"]), "far_suspect": len(far_qa["suspect_indices"]),
+                    "both_clear": both_clear, "usable_overlap": both_clear >= 20,
+                })
+                write_json_atomic(
+                    store.analysis_dir / f"{capture.capture_id}_occlusion_qa.json",
+                    {"far": far_qa, "near": near_qa, **qc}, allow_nan=False,
+                )
+            if capture is not None:
+                store.append_capture(
+                    role=capture.role, files=capture.files, capture_id=capture.capture_id, seq=capture.seq,
+                    captured_at=capture.captured_at_utc, camera_sn=capture.camera_sn, tag=clean_tag,
+                    lens="Nikon AF-S 70-200mm f/2.8E FL ED VR", exp_ms=meta["exposure_ms"],
+                    gain_db=0.0, black_level=80.0, pixel_format="Mono12", aperture=2.8,
+                    temp_sensor_c=temp_list[0], temp_mainboard_c=cam_st["mainboard_temp_c"],
+                    zoom_pos=motors_snap.get("zoom_pos"), focus_pos=motors_snap.get("focus_pos"),
+                    extra={**meta, **qc, "camera_sn": capture.camera_sn, "series_id": series_id},
+                )
+                return {**qc, "capture_id": capture.capture_id}
 
             # Run full-pupil analysis & 6-panel figure
             summary = core.analyze_turbulence_session(sdir, lat, dark_f32=dark_f32, white_net_f32=white_f32)
@@ -821,12 +1134,15 @@ class TurbulenceObserverApp:
                 self.sessions.append(entry)
                 self.sessions = self.sessions[-25:]
         except Exception as ex:
+            if series_id is not None:
+                raise
             traceback.print_exc()
             with self.lock:
                 self.rec_error = str(ex)
         finally:
-            with self.lock:
-                self.rec_state = "idle"
+            if series_id is None:
+                with self.lock:
+                    self.rec_state = "idle"
 
     def status_payload(self) -> dict[str, Any]:
         cam_st = self.cam.status()
@@ -840,6 +1156,8 @@ class TurbulenceObserverApp:
             rec_state = self.rec_state
             rec_prog = dict(self.rec_progress)
             rec_err = self.rec_error
+            thermal_status = dict(self.thermal_status)
+            white_status = dict(self.white_status)
             sessions = list(self.sessions)
             far_sat = self._far_sat_now
             near_sat = self._near_sat_now
@@ -908,6 +1226,10 @@ class TurbulenceObserverApp:
             "rec_state": rec_state,
             "rec_progress": rec_prog,
             "rec_error": rec_err,
+            "thermal": thermal_status,
+            "white_field": white_status,
+            "white_exp_ms": self.white_exp_ms,
+            "topic_mode": self.topic_store is not None,
             "live_metrics": {
                 "std_D_far_e3": round(sig_df * 1e3, 3) if sig_df is not None else None,
                 "std_D_near_e3": round(sig_dn * 1e3, 3) if sig_dn is not None else None,
@@ -1052,7 +1374,14 @@ INDEX_HTML = r"""<!doctype html>
   </select>
   <input id="tagInp" type="text" placeholder="场景标签 (如 3F_12m_base / 4F_100m)" style="width:230px;">
   <input id="zInp" type="number" step="0.5" min="1" max="500" placeholder="估距 Z (m, 可选)" style="width:140px;">
+  <button id="btnThermal" disabled title="两靶无遮挡时开始，按当前画面记录遮挡参考">开始 90 分钟双靶采集</button>
+  <input id="thermalNote" type="text" placeholder="进四楼 / 上电时间 (可选)" style="width:210px;">
   <span id="recStat" class="meta"></span>
+</section>
+<section class="bar hidden" id="whiteBar">
+  <button id="btnWhiteHead" disabled>拍开头白场</button>
+  <button id="btnWhiteTail" disabled>拍结尾白场</button>
+  <span class="meta" id="whiteStat">白屏遮满镜头视场后按键，等页面提示拍完再移开</span>
 </section>
 
 <section class="metrics">
@@ -1115,6 +1444,18 @@ $('btnRec').onclick=async()=>{
   const z=$('zInp').value?parseFloat($('zInp').value):null;
   await post('/api/record',{duration_s:dur,tag,z_est_m:z});
 };
+$('btnThermal').onclick=async()=>{
+  $('btnThermal').disabled=true;
+  const r=await post('/api/thermal',{note:$('thermalNote').value.trim()});
+  if(!r.ok) alert(r.error);
+};
+for(const [id,phase] of [['btnWhiteHead','head'],['btnWhiteTail','tail']]){
+  $(id).onclick=async()=>{
+    $(id).disabled=true;
+    const r=await post('/api/white',{phase});
+    if(!r.ok) alert(r.error);
+  };
+}
 $('btnQuit').onclick=async()=>{if(confirm('退出湍流观测 Viewer？')) await post('/api/shutdown',{});};
 
 // Interactive ROI drag on live preview
@@ -1198,6 +1539,8 @@ function render(){
   const c=st.cam;
   const pill=$('pill');
   if(st.rec_state==='recording'){pill.textContent=`录制中 ${st.rec_progress.elapsed_s}/${st.rec_progress.target_s}s (${st.rec_progress.captured}帧)`;pill.className='pill busy';}
+  else if(st.rec_state==='thermal'){pill.textContent='定时双靶采集中';pill.className='pill busy';}
+  else if(st.rec_state==='white'){pill.textContent='正在拍白场，请保持白屏位置';pill.className='pill busy';}
   else if(st.rec_state==='analyzing'){pill.textContent='全瞳离线精算中…';pill.className='pill busy';}
   else if(!c.fresh){pill.textContent=c.error||'连接中';pill.className='pill warn';}
   else if(st.far_sat_px>0){pill.textContent=`远ROI过曝 ${st.far_sat_px}px`;pill.className='pill bad';}
@@ -1210,9 +1553,24 @@ function render(){
 
   const busy=(st.rec_state!=='idle');
   $('btnRec').disabled=busy||!c.fresh||!st.far_roi;
+  $('btnThermal').disabled=busy||!c.fresh||c.exp_pending||!st.far_roi||!st.near_roi||(!c.mock&&c.sn!=='CFR24070002');
+  $('thermalNote').disabled=busy;
   $('expSel').disabled=busy||!c.fresh;
   $('btnModeFar').disabled=busy; $('btnModeNear').disabled=busy; $('btnClearNear').disabled=busy;
-  $('recStat').textContent=st.rec_error?('错误: '+st.rec_error):'';
+  const th=st.thermal;
+  const white=st.white_field;
+  $('whiteBar').classList.toggle('hidden', !st.topic_mode);
+  const whiteReady=!busy&&c.fresh&&!c.exp_pending&&(c.mock||c.sn==='CFR24070002');
+  $('btnWhiteHead').disabled=!whiteReady;
+  $('btnWhiteTail').disabled=!whiteReady||th.status!=='finished';
+  $('btnWhiteHead').textContent=`拍开头白场（${st.white_exp_ms} ms）`;
+  $('btnWhiteTail').textContent=`拍结尾白场（${st.white_exp_ms} ms）`;
+  $('whiteStat').textContent=st.rec_state==='white'?'请保持白屏位置':
+    [white.head?`开头 5 帧已保存（${white.head.exposure_ms} ms）`:'',
+     white.tail?`结尾 5 帧已保存（${white.tail.exposure_ms} ms）`:''].filter(Boolean).join(' · ')||
+    '白屏遮满镜头视场后按键，等页面提示拍完再移开';
+  $('recStat').textContent=st.rec_error?('错误: '+st.rec_error):(th.total?
+    `${th.completed}/${th.total} 组 · 双靶有效帧达标 ${th.usable_overlap||0} 组 · ${th.directory}`:'');
 
   const m=st.live_metrics;
   $('mDf').textContent=m.std_D_far_e3!==null?m.std_D_far_e3.toFixed(2):'—';
@@ -1316,6 +1674,10 @@ def create_http_server(
         "/api/reset_ref": lambda h, _body: send_json(h, app.reset_reference()),
         "/api/config": _post_config,
         "/api/record": _post_record,
+        "/api/thermal": lambda h, body: send_json(
+            h, app.start_thermal(str(body.get("note", ""))[:500], smoke=body.get("smoke") is True),
+        ),
+        "/api/white": lambda h, body: send_json(h, app.start_white(str(body.get("phase", "")))),
     }
     return create_viewer_server(
         host,
@@ -1332,6 +1694,8 @@ def main() -> None:
     today = datetime.datetime.now().strftime("%Y%m%d")
     ap = argparse.ArgumentParser(description="Minimalist Light-Field Turbulence Observer Viewer")
     ap.add_argument("--out-dir", type=str, default=rf"D:\{today}_turbulence")
+    ap.add_argument("--topic-dir", type=pathlib.Path, help="Experiment root with flat raw/ and captures.jsonl")
+    ap.add_argument("--white-exp-ms", type=int, default=80)
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--exp-ms", type=int, default=80)
     ap.add_argument("--sn", type=str, default="", help="Optional target camera serial number")
@@ -1352,6 +1716,8 @@ def main() -> None:
         dark_dir=pathlib.Path(args.dark_dir) if args.dark_dir else None,
         mock=args.mock,
         mock_mode=args.mock_mode,
+        topic_dir=args.topic_dir,
+        white_exp_ms=args.white_exp_ms,
     )
     srv = create_http_server(app, "127.0.0.1", int(args.port))
     print(f"LF_TURBULENCE_VIEWER_READY http://127.0.0.1:{args.port} out_dir={out_dir} mock={args.mock}", flush=True)
