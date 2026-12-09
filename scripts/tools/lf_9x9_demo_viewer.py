@@ -1243,6 +1243,7 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
     <span id="pill" class="pill"><span class="sdot"></span><span id="pillTxt">连接中</span></span>
   </div>
   <div class="head-r">
+    <span id="liveLidarPill" class="pill" style="font-variant-numeric:tabular-nums" title="最新3帧点云滑动窗口，仅作摆靶参考">实时雷达 —</span>
     <span id="clock" class="clock">--:--:--</span>
     <button id="btnEng" class="gear-btn" type="button" title="工程工具与调试设置">⚙</button>
   </div>
@@ -1254,7 +1255,6 @@ tbody tr:hover,tbody tr.sel{background:#eff6ff}
     <span id="calibPill" class="pill hidden" title="当前生效测距标定模型与覆盖范围"></span>
     <span id="tempPill" class="pill hidden" title="相机传感器温度"></span>
     <span id="depthFpsPill" class="pill" title="全幅深度预览帧率">深度预览 —</span>
-    <span id="liveLidarPill" class="pill" style="font-family:Consolas,'Cascadia Mono',monospace" title="最新3帧点云滑动窗口，仅作摆靶参考">实时雷达 —</span>
     <select id="expSel" title="相机曝光">
       <option value="10">10 ms</option>
       <option value="20">20 ms</option>
