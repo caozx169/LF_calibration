@@ -112,7 +112,7 @@ All post-Round-4 checks ran cleanly in `D:\BBNC\LF_calibration_v2_refactor` with
 
 ## 5. Minimal `P16Gen2` On-Rig Smoke Checklist
 
-Run these checks on `P16Gen2` (`100.114.231.7`, conda env `LFDips_0326`) after deploying `lf_common/` (either copied beside the flat tool directory or installed via `pip install --no-deps --no-build-isolation -e .`):
+Run these checks on `P16Gen2` (SSH alias `P16Gen2`, conda env `LFDips_0326`) after deploying `lf_common/` (either copied beside the flat tool directory or installed via `pip install --no-deps --no-build-isolation -e .`):
 
 1. **Deployment & Import Shadowing Check** (from `C:\Users\Thinkpad\lidar_tools` with `PYTHONPATH` unset):
    ```powershell

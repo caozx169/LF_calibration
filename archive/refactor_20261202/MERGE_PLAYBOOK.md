@@ -86,7 +86,7 @@ git -C d:\BBNC\LF_calibration_v2 reset --hard pre-refactor-merge-20261202
 
 ## 3. `P16Gen2` Deployment and Sync Guide
 
-All 15+1 `12/01–02` scripts and base rig/viewer tools in `scripts/tools/` are already migrated onto `lf_common`. Choose one of two deployment modes on `P16Gen2` (`100.114.231.7`, conda env `LFDips_0326`):
+All 15+1 `12/01–02` scripts and base rig/viewer tools in `scripts/tools/` are already migrated onto `lf_common`. Choose one of two deployment modes on `P16Gen2` (SSH alias `P16Gen2`, conda env `LFDips_0326`):
 
 ### Option A: Flat-Folder Deployment (Zero `pip install`, Verified Offline)
 

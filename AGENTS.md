@@ -13,7 +13,7 @@
 | **跨环节问题（实拍退化 ↔ 仿真渲染 ↔ 模型读数）** | 先核对本仓实测证据与硬件事实，再查 A1003 对应 run 的 `hparams.yaml`/`launch/` 与 `eval_last` | 标定实测留本仓，训练采纳与效果写回 A1003；若训练结果改变标定侧后续用途，在同一次收口里同步本仓入口链接 |
 | **视频时序稳定性 / 机器人部署侧** | 查 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 中的 `HOST-FIT1`、`HOST-UBUNTU` 与本地 `D:\BBNC\LFdisp_capstab` / `D:\BBNC\LFdisp_deploy`（先读对应仓根 `AGENTS.md`） | 写回对应工作树或仓库，不在标定仓维护平行副本 |
 
-所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本地未跟踪草稿区目录说明见 `runs/README.md`。
+所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本机工作站未跟踪草稿区目录说明见 `runs/README.md`（被 `.gitignore` 排除、仅存于本机工作站，不随 Git 同步；跨机恢复上下文以受跟踪的 `docs/calibration/` 与 A1003 `scripts/brief.py` 为准）。
 
 **LFdisp 远端与本地开发分工**：只读分析、单文件小改、台账更新与训练启停直接通过 SSH 在 A1003 `/home/caozx/LFdisp` 执行，不碰本地克隆；多文件重开发（如 `capture-stability`）统一基于本地镜像母仓 `D:\BBNC\LFdisp_nl`（保持其 `master` 干净并与 A1003 同步）开临时 feature worktree，经 `git push` 推送到 A1003/Fit1 运行，合入后立即 `git worktree remove` 与 `git fetch --prune`。
 
