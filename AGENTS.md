@@ -2,6 +2,19 @@
 
 本页写给所有在这个目录里工作的 agent（Claude、Codex、Kimi 及其他）和人，是唯一的一份。只对某一个 harness 成立的规则（它独有的子代理、模型、命令）写在那个 harness 自己的文件里，不写进本页；Claude Code 的在 `CLAUDE.md`，该文件先引用本页。研究入口是 [docs/calibration/README.md](docs/calibration/README.md)，电动变焦光场系统的当前硬件约束、控制入口与实验套路见 [docs/calibration/motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)。这里只放每次分析都要遵守的几条。
 
+## 跨仓库路由（本地标定 ↔ 远端训练，三端共用入口）
+
+本目录是整套端到端光场深度感知工作的默认本地会话入口（因远端内网机器不可直连外部模型服务，Antigravity / Claude Code / Codex 均从此处开工并通过 SSH 协同远端）。动手前先按问题归属定位真源，不要依赖单一工具的私有记忆：
+
+| 问题类型 | 先查哪里 | 结论写回哪里 |
+|---|---|---|
+| **标定、采集、台架硬件、RAW/PSF/物理算子** | 本仓 [docs/calibration/README.md](docs/calibration/README.md)、[motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)、[errata.md](docs/calibration/errata.md) | 本仓 `docs/calibration/`（过程草稿放 `runs/`，定稿按去脚手架原则归档） |
+| **LFdisp 网络训练、评测口径、架构与合成流** | 先执行 `ssh A1003-ts "cd /home/caozx/LFdisp && python3 scripts/brief.py"` 读顶部活状态板与实时运行态；改代码/起训前读远端 `/home/caozx/LFdisp/AGENTS.md` | A1003 `/home/caozx/LFdisp/docs/experiment_ledger.md` 顶部状态板及对应条目、`docs/evaluation.md` |
+| **跨环节问题（实拍退化 ↔ 仿真渲染 ↔ 模型读数）** | 先核对本仓实测证据与硬件事实，再查 A1003 对应 run 的 `hparams.yaml`/`launch/` 与 `eval_last` | 标定实测留本仓，训练采纳与效果写回 A1003；若训练结果改变标定侧后续用途，在同一次收口里同步本仓入口链接 |
+| **视频时序稳定性 / 机器人部署侧** | 查 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 中的 `HOST-FIT1`、`HOST-UBUNTU` 与本地 `D:\BBNC\LFdisp_capstab` / `D:\BBNC\LFdisp_deploy`（先读对应仓根 `AGENTS.md`） | 写回对应工作树或仓库，不在标定仓维护平行副本 |
+
+所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本地未跟踪草稿区目录说明见 `runs/README.md`。
+
 ## 下结论之前
 
 1. **先说清这个量是什么。** 零阶量（亮度、占比、调制度）只说明哪里有多少光；一阶量（位置、视差—逆深度斜率）才说明光从光瞳哪里来；形状（宽度、轮廓）介于两者之间。不要用零阶量回答一阶的问题。

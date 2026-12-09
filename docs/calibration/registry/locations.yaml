@@ -5,7 +5,7 @@
 # 与 motorized_rig_manual.md 第二节“多机分工”表的关系：该表是本文件 hosts 和 P16Gen2 相关行的出处，初稿阶段两处并存，采纳后该表缩成指向本文件的链接。
 schema: lf-registry/locations/v0.1
 status: draft
-updated: 2026-12-06
+updated: 2026-12-09
 
 hosts:
   - id: HOST-WORKSTATION
@@ -51,7 +51,16 @@ hosts:
   # 手册“远程 GPU 训练集群”一行点名、但本登记尚未核对的机器。用到时再补全。
   - {id: HOST-FIT2, ssh_alias: Fit2, grade: historical_config, basis: motorized_rig_manual.md 第二节}
   - {id: HOST-WORKER49, ssh_alias: worker49, grade: historical_config, basis: motorized_rig_manual.md 第二节}
-  - {id: HOST-UBUNTU, ssh_alias: Ubuntu, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+
+  - id: HOST-UBUNTU
+    label: Ubuntu 部署与采集机
+    ssh_alias: Ubuntu
+    hostname: caozx-ThinkPad-P16-Gen-2
+    os: Linux
+    role: LFdisp 部署侧的采集会话原件存放地
+    note: 与 HOST-P16GEN2（Windows，LAPTOP-UT6VA9I1）是否同一台实体机未核对
+    grade: file_verified
+    verified: 2026-12-07
 
 repos:
   - id: REPO-LF-CALIBRATION
@@ -81,14 +90,15 @@ repos:
 
   - id: REPO-LFDISP
     label: LFdisp 视差网络训练仓库
-    entry_docs: [AGENTS.md, CLAUDE.md]
-    read_before_touching: 动这个仓库之前先读它自己的 AGENTS.md 和 CLAUDE.md，按它的约定来
+    entry_docs: [AGENTS.md, docs/experiment_ledger.md, docs/evaluation.md, scripts/brief.py]
+    brief_cmd: ssh A1003-ts "cd /home/caozx/LFdisp && python3 scripts/brief.py"
+    read_before_touching: 动这个仓库之前先运行 brief_cmd 读活跃状态板，并读它自己的 AGENTS.md，按它的约定来
     default_branch: master
     authoritative:
       kind: remote
       remote: git@github.com:caozx169/LFdisp.git
       grade: file_verified            # 取自 A1003 主工作副本的 origin
-      verified: 2026-12-06
+      verified: 2026-12-09
     copies:
       - host: HOST-A1003
         kind: primary_checkout
@@ -97,19 +107,33 @@ repos:
         worktrees_under: /home/caozx/LFdisp/.worktrees/
         list_live_state: ssh A1003-ts 'git -C /home/caozx/LFdisp worktree list'
         grade: file_verified
-        verified: 2026-12-06
+        verified: 2026-12-09
       - host: HOST-WORKSTATION
         kind: clone
         path: D:\BBNC\LFdisp_nl
         origin: A1003-ts:/home/caozx/LFdisp     # 这份克隆的 origin 指向 A1003 的工作副本，不是 GitHub
         grade: file_verified
-        verified: 2026-12-06
+        verified: 2026-12-09
       - host: HOST-WORKSTATION
         kind: worktree_of_clone
         path: D:\BBNC\LFdisp_pool
         parent: D:\BBNC\LFdisp_nl
         grade: file_verified
-        verified: 2026-12-06
+        verified: 2026-12-09
+      - host: HOST-WORKSTATION
+        kind: worktree_of_clone
+        path: D:\BBNC\LFdisp_capstab
+        parent: D:\BBNC\LFdisp_nl
+        note: 视频时序稳定性（capture-stability 分支）开发工作树
+        grade: file_verified
+        verified: 2026-12-09
+      - host: HOST-WORKSTATION
+        kind: worktree_of_clone
+        path: D:\BBNC\LFdisp_capstab_synth
+        parent: D:\BBNC\LFdisp_nl
+        note: 时序稳定性合成视频分支（capture-stability-synth）工作树
+        grade: file_verified
+        verified: 2026-12-09
       - host: HOST-FIT1
         kind: deployed_files          # 顶层没有 .git，版本无法从目录本身回指到提交
         paths: [/data/czx/LFdisp, /data/czx/LFdisp_mla13_ft, /data/czx/LFdisp_mla_v6main, /data/czx/LFdisp-return]
@@ -158,11 +182,11 @@ data_roots:
   - id: DATA-WS-LFDISP-BACKUP
     host: HOST-WORKSTATION
     path: E:\backup\LFdisp\
-    kind: A1003 上 LFdisp 实验数据的冷备
+    kind: A1003 上 LFdisp 实验数据的冷备（含 _archive/20260812、20261125、20261207 批次与加固脚本 lfdisp_backup.sh / predelete_reverify.sh / delete_run.sh；服务端删档日志在 A1003 docs/coldbackup_delete_*.log）
     authority: backup
     source: DATA-A1003-LFDISP
-    grade: file_verified              # 目录存在；内容与来源的对应关系未在今天核对
-    verified: 2026-12-06
+    grade: file_verified
+    verified: 2026-12-09
 
   - id: DATA-WS-NL-ASSETS
     host: HOST-WORKSTATION
@@ -174,11 +198,15 @@ data_roots:
 
   - id: DATA-A1003-LFDISP
     host: HOST-A1003
-    paths: [/home/disk1/LFdisp/exps/, /home/disk1/LFdisp/data/]
-    kind: LFdisp 实验输出（权重、评测）与训练数据
+    paths: [/home/disk1/LFdisp/exps/, /home/disk1/LFdisp/data/, /home/disk1/LFdisp/incoming/Fit1/, /home/disk2/caozx/evalbase/]
+    kind: LFdisp 实验输出（权重、评测）、训练数据、Fit1 同步资产（nl_support、nl_pool）与 evalbase 对比归档
+    notable:
+      - /home/disk1/LFdisp/data/gt_excl/v1：2026-11-19 光度一致性排除图（仅作诊断，不作正式评测口径；对应旧分支 gt-excl）
+      - /home/disk1/LFdisp/tmp/mla13_artifact_ft/：2026-11-27 13×13 退化核微调中间产物（对应分支 mla13-artifact-ft，11/29 标定算子银行在本地 runs/20261129_degradation_operator/v4/export/）
+      - /home/disk2/caozx/evalbase/{hv1,v6_checkerboard}/：近期独立复核报告与对比产物归档
     authority: source
     grade: file_verified
-    verified: 2026-12-06
+    verified: 2026-12-09
 
   - id: DATA-A1003-REALDATA
     host: HOST-A1003
@@ -195,6 +223,16 @@ data_roots:
     authority: unknown
     grade: file_verified
     verified: 2026-12-06
+
+  - id: DATA-UBUNTU-DEPLOY-SESSIONS
+    host: HOST-UBUNTU
+    path: /home/caozx/LFdisp_local_data/data/sessions/
+    kind: LFdisp 部署侧采集会话原件（棋盘格与手眼标定、benchmark、稳定性视频等），约 1.3 T
+    authority: source                 # 用户 2026-12-07 说明最原始的数据存在这台机器上
+    notable:
+      - lfdisp_robustness_video_20260716_151741：稳定性视频，18 段 1750 帧，84 G，压缩存放（COMPRESSION.json）；A1003 的 /home/disk1/LFdisp/deploy/data/sessions/ 下的副本已不存在
+    grade: file_verified
+    verified: 2026-12-07
 
 environments:
   - {host: HOST-WORKSTATION, name: soap, path: 'C:\Users\Admin\.conda\envs\soap', use: 标定仓库的分析与提交前检查, grade: file_verified, verified: 2026-12-06}
