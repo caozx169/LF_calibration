@@ -52,6 +52,7 @@ hosts:
   # 手册“远程 GPU 训练集群”一行点名、但本登记尚未核对的机器。用到时再补全。
   - {id: HOST-FIT2, ssh_alias: Fit2, grade: historical_config, basis: motorized_rig_manual.md 第二节}
   - {id: HOST-WORKER49, ssh_alias: worker49, grade: historical_config, basis: motorized_rig_manual.md 第二节}
+  - {id: HOST-MECS, ssh_alias: mecs, role: 八卡 A800 共享服务器，A1003 退役后的候选训练主机, grade: historical_config, basis: AGENTS.md 跨仓库路由；12/09 本机 SSH 可达}
 
   - id: HOST-UBUNTU
     label: Ubuntu 部署与采集机
@@ -59,9 +60,9 @@ hosts:
     hostname: caozx-ThinkPad-P16-Gen-2
     os: Linux
     role: LFdisp 部署侧的采集会话原件存放地
-    note: 与 HOST-P16GEN2（Windows，LAPTOP-UT6VA9I1）是否同一台实体机未核对
+    note: 与 HOST-P16GEN2 是两台实体机（同为 ThinkPad P16 Gen 2）。依据：Ubuntu 从 2026-11-03 连续运行到 2026-12-09 19:32（+08），期间 P16Gen2 的 Windows 在走廊采集（12/09 12:09–15:23）。
     grade: file_verified
-    verified: 2026-12-07
+    verified: 2026-12-09
 
 repos:
   - id: REPO-LF-CALIBRATION
@@ -149,6 +150,45 @@ repos:
         note: LFdisp-return 为 A1003 Syncthing 回传通道；其余三项为早期遗留日志或旧副本
         grade: file_verified
         verified: 2026-12-09
+      - host: HOST-WORKSTATION
+        kind: related_local_dir       # 无 git
+        path: 'D:\BBNC\LFdisp_nl_wheels\'
+        note: 非朗伯渲染用的 drjit、mitsuba、warp Linux 轮子缓存
+        grade: file_verified
+        verified: 2026-12-09
+
+  - id: REPO-LFDISP-DEPLOY
+    label: LFdisp 部署与机器人侧仓库
+    entry_docs: [AGENTS.md, docs/STATE.md, README.md]
+    status_cmd: ssh Ubuntu "cd /home/caozx/LFdisp_deploy && scripts/status.sh"
+    read_before_touching: 先读它自己的 AGENTS.md 与 docs/STATE.md；写生产路径前按它的写锁约定申领租约
+    default_branch: master
+    authoritative:
+      kind: host_checkout
+      host: HOST-UBUNTU
+      path: /home/caozx/LFdisp_deploy
+      remote: null                    # 2026-12-09 核对时没有配置任何 remote，git 历史只在这一台机器上
+      grade: file_verified
+      verified: 2026-12-09
+    copies:
+      - host: HOST-WORKSTATION
+        kind: seafile_mirror          # 无 .git，可能滞后，不代表当前状态（该仓 AGENTS.md 原话）
+        path: D:\BBNC\LFdisp_deploy
+        grade: file_verified
+        verified: 2026-12-09
+      - host: HOST-WORKSTATION
+        kind: related_local_dirs      # 无 git
+        paths: ['D:\BBNC\LFdisp_twin_blender\', 'D:\BBNC\LFdisp_twin_eval\']
+        note: Blender 数字孪生的 Windows 工作区与评测数据，口径在该仓 docs/reference/digital-twin.md
+        grade: file_verified
+        verified: 2026-12-09
+
+  - id: REPO-LF-CALIBRATION-V1
+    label: 早期标定代码目录（v2 之前）
+    authoritative: {kind: host_dir, host: HOST-WORKSTATION, path: 'D:\BBNC\LF_calibration', remote: null}
+    note: 无 git；D:\BBNC\_lfcal_quarantine\ 存放 v2 仓清理时隔离待人工复核的文件，清单见其 QUARANTINE_LOG.md
+    grade: file_verified
+    verified: 2026-12-09
 
 data_roots:
   # authority: source 为该类数据的真源；replica 为可由真源重新取得的副本；cache 为可重建；backup 为冷备；unknown 为未核清。
@@ -254,3 +294,5 @@ open_items:
   - Fit1 上四个 LFdisp 目录没有 git，各自对应哪个分支和提交没有记录。
   - authority 为 unknown 的五个数据根需要逐个定性：真源、副本还是可删。
   - datasets.yaml 里 P16Gen2 的 raw_path 仍是存量整理前的旧路径（如 D:\20261012），与现在的主题目录命名不一致，待按迁移映射核对。
+  - REPO-LFDISP-DEPLOY 没有远端，Ubuntu 一坏历史就没了；是否在 GitHub 建私有库并推送由用户决定。
+  - DATA-WS-RUNS 的分析产出只此一份，E:\backup 下没有它的冷备。

@@ -2,6 +2,11 @@
 
 Existing source/claim records are retained. A new executed cell always includes
 the report, actual batch subset and metric boundary; E never means passed.
+
+Do not run main() casually: it also rewrites text in docs/calibration/README.md,
+conclusions.md and families.md. coverage_matrix.md is not a pure render of
+coverage_matrix.json (the MER3 rows were placed by hand in 618464d), so wording
+changes go into both files; call render_markdown() only to diff.
 """
 
 from __future__ import annotations

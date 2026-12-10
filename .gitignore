@@ -12,6 +12,10 @@ cache/
 .codex_remote_stage/
 .opus_work/
 .playwright-mcp/
+# Claude desktop preview servers (machine-local absolute paths) and a stray uv lock (the project uses conda).
+.claude/launch.json
+.claude/scheduled_tasks.lock
+/uv.lock
 
 # Debug top-level scripts are versioned; generated probe output directories are not.
 archive/debug_probes_202605/**/

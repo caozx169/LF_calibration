@@ -2,6 +2,8 @@
 
 本页写给所有在这个目录里工作的 agent（Claude、Codex、Kimi 及其他）和人，是唯一的一份。只对某一个 harness 成立的规则（它独有的子代理、模型、命令）写在那个 harness 自己的文件里，不写进本页；Claude Code 的在 `CLAUDE.md`，该文件先引用本页。研究入口是 [docs/calibration/README.md](docs/calibration/README.md)，电动变焦光场系统的当前硬件约束、控制入口与实验套路见 [docs/calibration/motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)。这里只放每次分析都要遵守的几条。
 
+开工先读活状态板 [docs/calibration/STATE.md](docs/calibration/STATE.md)，或运行 `python scripts/brief.py`，它会连同 git 状态和最近的 `runs/` 目录一起打印；收工时把变化原位写回该页，和改动放进同一个提交。项目事实、在研状态和工作规则一律写进受跟踪的文件，不写进任何 harness 的私有记忆，这样换 Claude Code、Codex 或 Antigravity 接手都读到同一份。项目 skill 放在 `.claude/skills/`，Codex 与 Antigravity 经各自 home 目录下的目录联接读到同一份。
+
 ## 跨仓库路由（本地标定 ↔ 远端训练，三端共用入口）
 
 本目录是整套端到端光场深度感知工作的默认本地会话入口（因远端内网机器不可直连外部模型服务，Antigravity / Claude Code / Codex 均从此处开工并通过 SSH 协同远端）。动手前先按问题归属定位真源，不要依赖单一工具的私有记忆：
@@ -11,11 +13,19 @@
 | **标定、采集、台架硬件、RAW/PSF/物理算子** | 本仓 [docs/calibration/README.md](docs/calibration/README.md)、[motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)、[errata.md](docs/calibration/errata.md) | 本仓 `docs/calibration/`（过程草稿放 `runs/`，定稿按去脚手架原则归档） |
 | **LFdisp 网络训练、评测口径、架构与合成流** | 先执行 `ssh A1003-ts "cd /home/caozx/LFdisp && python3 scripts/brief.py"` 读顶部活状态板与实时运行态；改代码/起训前读远端 `/home/caozx/LFdisp/AGENTS.md` | A1003 `/home/caozx/LFdisp/docs/experiment_ledger.md` 顶部状态板及对应条目、`docs/evaluation.md` |
 | **跨环节问题（实拍退化 ↔ 仿真渲染 ↔ 模型读数）** | 先核对本仓实测证据与硬件事实，再查 A1003 对应 run 的 `hparams.yaml`/`launch/` 与 `eval_last` | 标定实测留本仓，训练采纳与效果写回 A1003；若训练结果改变标定侧后续用途，在同一次收口里同步本仓入口链接 |
-| **视频时序稳定性 / 机器人部署侧** | 查 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 中的 `HOST-FIT1`、`HOST-UBUNTU` 与本地 `D:\BBNC\LFdisp_capstab` / `D:\BBNC\LFdisp_deploy`（先读对应仓根 `AGENTS.md`） | 写回对应工作树或仓库，不在标定仓维护平行副本 |
+| **视频时序稳定性 / 机器人部署侧** | 查 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 中的 `HOST-FIT1`、`HOST-UBUNTU`。时序稳定性代码在本地 `D:\BBNC\LFdisp_capstab`；部署仓的真源在 Ubuntu `/home/caozx/LFdisp_deploy`（`ssh Ubuntu`，先读它的 `AGENTS.md` 与 `docs/STATE.md`），本地 `D:\BBNC\LFdisp_deploy` 是没有 `.git`、可能滞后的 Seafile 镜像 | 写回对应工作树或仓库，不在标定仓维护平行副本 |
 
 所有机器 SSH 别名、仓库副本与数据真源以 [registry/locations.yaml](docs/calibration/registry/locations.yaml) 为准（只写 SSH 别名，不写 IP、端口或凭据）。本机工作站未跟踪草稿区目录说明见 `runs/README.md`（被 `.gitignore` 排除、仅存于本机工作站，不随 Git 同步；跨机恢复上下文以受跟踪的 `docs/calibration/` 与 A1003 `scripts/brief.py` 为准）。
 
 **LFdisp 远端与本地开发分工**：GitHub `origin` 为持久权威远端，训练主机（当前为 `HOST-A1003`，预计 2026-12 底到期后迁至 `mecs` 或新服务器）视为可替换活动算力节点，合入 `master` 后定期推回 GitHub 以便无缝迁机。主线只读分析、单文件小改、台账更新与训练启停直接通过 SSH 在当前活动训练机（`A1003-ts:/home/caozx/LFdisp`）执行，不碰本地克隆；多文件重开发（如 `capture-stability`）统一基于本地镜像母仓 `D:\BBNC\LFdisp_nl`（保持其 `master` 干净并与主线同步）开临时 sibling feature worktree，推送至对应远端（主线推活动训练机/GitHub；Fit1 独立特性分支经本机 SSH 别名 `Fit1` 推至 `/data/czx/LFdisp-scratch/capstab/code*`，严禁改写 A1003 Syncthing 只接收镜像 `/data/czx/projects/LFdisp`），合入后立即 `git worktree remove` 与 `git fetch --prune`。
+
+## 远端机器与 GPU
+
+- A1003 从本机走 `ssh A1003-ts`。各服务器的 GPU 与其他用户共用：用卡前用 `nvidia-smi --query-compute-apps` 加 `ps` 看每张卡归谁，并说清自己占哪几张。在 A1003 上写文件、用 GPU 的范围由用户按任务给，读不出范围就问。
+- 推理、打分、光流、渲染这类小任务放 Fit1、Fit2、worker49、mecs 的空卡，不必挤 A1003（用户 12/09 指定）；放之前看卡的归属和磁盘余量。
+- 共享机器上每个 GPU 进程都设 `CUDA_VISIBLE_DEVICES=<卡号>`，程序内用 0 号设备，不能只靠 `--device`：Dr.Jit/Mitsuba 与 Warp 会自己去用 0 号卡，12/09 在 Fit1 上因此撞到过用户正在训练的卡。启动后对照 `nvidia-smi` 确认没有落到别人的卡上，落上了立刻停掉并告诉用户。
+- 经 `ssh host '...'` 杀进程时，不带锚点的 `pkill -f`/`pgrep -f` 会匹配到执行它的远端 shell 自己：用 `^` 锚定或 `[x]yz` 写法，杀进程和重启分两次 ssh，事后用同样写法的 `pgrep` 核对；不碰别人的进程。
+- 本机工具坑：Git Bash 经 heredoc 写给 Python 的 Windows 路径里，`\` 会被当成转义符并静默损坏路径，改写正斜杠或 `chr(92)`，生成后 grep 核对；含长中文行的 Python 文件在部分 conda 环境下要在首行写 `# -*- coding: utf-8 -*-`；Temp 目录里残留的同名文件（如 `re.py`）会遮蔽标准库，不要在 Temp 下直接跑脚本。
 
 ## 下结论之前
 
@@ -32,7 +42,8 @@
 1. **给用户的汇报**：只讲核心物理与工程结论、对下一步实拍或算法的直接影响，以及真正左右判断的未定项；不堆内部脚本编号、多套字母数字模型代号、优化器微调细节与多轮复核拉扯过程。
 2. **正式沉淀报告（`docs/calibration/experiments/*.md`）**：按物理问题组织成唯一最终口径，文件名与章节标题不带 `Rev-N`、`Step N`、`Exp NA`；全篇只用一套人类可读的物理模型名称（脚本内部键名至多在表注或附录映射一次），被后续迭代取代的过渡实验表直接裁掉；正文开头复核栏压在 3–5 行内，只记录复核者与被改写或收紧的实质结论，完整多轮复核原文另存 `evidence/<exp>/` 并以链接指向。
 3. **归档证据包（`docs/calibration/evidence/<exp>/`）**：只沉淀语义化命名的最终 JSON、最终图件、精简可复现脚本与复核原文，不把 `runs/` 里的历代草稿与补算补丁脚本原样搬入正式证据目录。
-4. **复核收敛停机线**：复核重点拦截会改变主结论、模型排序或误导后续工作的硬伤与口径错误；一旦主结论与工程决策不再变化，即把残余边界写清归入未定项收口，不再为不影响结论的小数点细节反复衍生新补算脚本与多轮复核乒乓。
+4. **事故和撤回当面说**：动到不属于自己的资源出了事（例如任务落到别人的 GPU 上），或者已经报给用户的数字被撤回，在下一条消息里直接告诉用户，并写明查了什么；只写进 run notes 或报告不算告知。
+5. **复核收敛停机线**：复核重点拦截会改变主结论、模型排序或误导后续工作的硬伤与口径错误；一旦主结论与工程决策不再变化，即把残余边界写清归入未定项收口，不再为不影响结论的小数点细节反复衍生新补算脚本与多轮复核乒乓。
 
 ## 观测量能说明什么
 
@@ -56,7 +67,7 @@
 - 没有被透镜会聚的光不偏折，按位置落在单元边缘下方，它来自光瞳另一侧。任何“理想参照”都要包含这部分，不能假设整个单元都会聚。
 - MER3 主镜头 25 mm，标称 F1.4；经整个系统（含 MLA 和像素）测得全开等效约 F1.6，镜头本身没有单独测。MLA–CMOS 间距比焦距短（上界 22–23 μm，设计 26.85 μm），具体数值依赖模型。11/10 与 11/16 两批的全开状态不同，原因未定，相机热状态是候选之一；标定和使用应在同一热状态下进行。
 - 电动变焦台架主镜头为 `Nikon AF-S 70-200mm f/2.8E FL ED VR`（电子电磁光圈），脱离尼康机身断电状态下锁死全开 F2.8 且 VR 未启用，当前装配不可扫光圈；双 `ZWO EAFN` 驱动变焦与对焦必须走软限位与单向过冲回位（11/30 黄铜小齿轮版实测变焦空程约 `58` 步），详情见 [motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)。
-- 2026-11-30 台架已迁回三楼并改至麓邦 `MBB-3030`（`300×300 mm`、`12×12` M6 孔阵、边距 `12.5 mm`），更换黄铜小齿轮并重调齿圈耦合，且变焦 `EAFN` 曾摔落；原 `11/25–27` 软限位、工作步位与雷达外参均已作废。11/30 晚已用 [calibrate_rig_limits.py](scripts/tools/calibrate_rig_limits.py) 重标并验收双轴软限位（变焦 `[33738, 36855]`、过冲安全上限 `36605`，5 趟满量程耐久累计漂移 `0.00` 步；对焦 `[31900, 36950]`，两轮满量程复检 `0.32% / 0.42%`）；但变焦初期曾出现往长焦单向递减滑移（`-43 -> -1` 步后收敛，与橡胶齿圈跑合坐实或摔落电机初始微阻趋稳均相容、外部未拆开），**每次正式长扫前须先做一次 15 秒原地锚点复核**；雷达外参仍待重标。`Titan M1-R` 雷达主要用于近期验收、未必上 `AM5N` 云台，不要默认把雷达或龙门架绑定进 `AM5N` 侧挂方案。
+- 2026-11-30 台架已迁回三楼并改至麓邦 `MBB-3030`（`300×300 mm`、`12×12` M6 孔阵、边距 `12.5 mm`），更换黄铜小齿轮并重调齿圈耦合，且变焦 `EAFN` 曾摔落；原 `11/25–27` 软限位、工作步位与雷达外参均已作废。11/30 晚已用 [calibrate_rig_limits.py](scripts/tools/calibrate_rig_limits.py) 重标并验收双轴软限位（变焦 `[33738, 36855]`、过冲安全上限 `36605`，5 趟满量程耐久累计漂移 `0.00` 步；对焦 `[31900, 36950]`，两轮满量程复检 `0.32% / 0.42%`）；但变焦初期曾出现往长焦单向递减滑移（`-43 -> -1` 步后收敛，与橡胶齿圈跑合坐实或摔落电机初始微阻趋稳均相容、外部未拆开），**每次正式长扫前须先做一次 15 秒原地锚点复核**；雷达外参 12/08 已按新机位重标（读数与出处见 [STATE.md](docs/calibration/STATE.md)，正式报告未写）。`Titan M1-R` 雷达主要用于近期验收、未必上 `AM5N` 云台，不要默认把雷达或龙门架绑定进 `AM5N` 侧挂方案。
 - 现役移动台架的空间布局、实体隔板与热源/风道矢量真源见 [registry/rig_layout.yaml](docs/calibration/registry/rig_layout.yaml)（配套 [工程二视图](docs/calibration/assets/rig_layout/rig_layout_schematic.png) 与 [实拍拼图](docs/calibration/assets/rig_layout/rig_photos_annotated.jpg)）：顶层 `600×600 mm` 实体光学面包板完全隔断中层（`P16 Gen 2` + 电源块），相机 TEC 与 `P16 Gen 2` 红条排风口均朝后（`-Z`）排出推车外部，雷达位于镜头正上方（`+Y` 浮升）；轻载采图与中层 GPU 实时推理均无进入镜头前口的热风路径。提出任何近场热流、遮挡、微振或粗几何假设前须先核对该底账，禁止凭空臆测。
 - 旧圆靶（`11/26–11/27` 数据所用）白盘上的亮度起伏来自为激光雷达贴的反光贴纸（用户 2026-11-29 说明，未单独测量），分析这批数据时不归到打印材质。
 - 规格以 [registry/hardware.yaml](docs/calibration/registry/hardware.yaml) 为准。
@@ -86,6 +97,10 @@
 
 优先复用 `scripts/tools/` 里已有的估计器和模型，把新数据作为新的 case 接进去。复用之前读它的文档字符串和输出键：脚本里的名字和默认参数带着写它时的假设，旧假设被否定后要先改脚本再用。
 
+说训练数据、渲染流程或硬件“缺了 X、处理错了 X”之前，先 grep 代码和文档、查对应 run 的 `hparams.yaml` 是否启用，再下判断，并写明已有机制覆盖什么、不覆盖什么。硬件或光学研究以已标定冻结的退化算子为基线：先读 [实验索引](docs/calibration/experiments/README.md) 和该机身最新的算子报告，写出算子对这个现象的预测，只把落在预测之外的部分当新发现。
+
+以“某个程序会读它”“某条规则说归谁管”为理由保留旧输出或回避改动时，同一步核实那个程序或规则还活着：有没有排程、最后一次运行或修改在什么时候、近来的实际做法是否照办。已经停用的就提出清理，不绕着它设计；与旧系统逐值一致是回归检查，不是设计目标。私有笔记里点名的 worktree、分支、路径同样先核实再用。
+
 ## 提交前
 
 下面三项检查由提交钩子自动执行（`scripts/hooks/pre-commit`）。新克隆的仓库执行一次 `git config core.hooksPath scripts/hooks` 启用；也可以随时手动运行：
@@ -98,19 +113,21 @@ python scripts/calibration_validation/registry_check.py
 
 ## 多个 agent 共用一个工作区
 
-Claude Code、Codex、Antigravity 交替在这个目录里写，Git 提交是唯一能说明“谁改了什么”的记录。
+Claude Code、Codex、Antigravity 交替在这个目录里写，Git 提交是共享的改动记录。
 
 1. **开工先看 `git status`。** 工作区里有别的 agent 留下的未提交改动时，不回退、不覆盖，也不混进自己的提交；它挡住当前任务时先问用户。
-2. **收工前提交自己的改动。** 一段工作结束时把自己改的文件提交掉，提交信息末尾带上自己 harness 的署名行（`Co-Authored-By: ...`），不把未提交的改动留给下一个 agent。只提交自己这次改的文件。
+2. **收工前提交自己的改动。** 一段工作结束时把自己改的文件提交掉，不把未提交的改动留给下一个 agent。用户说“交 git”“都提交”时，把工作区里相关的待提交改动（包括其他 agent 留下的）整理成一致的分批提交。署名行沿用各 harness 的默认写法，只表示这次提交由哪个会话做出，不表示作者；提交别的会话做完的工作时，在提交正文里写一行来源（哪家 harness、哪天的会话、对应 `runs/` 目录），查不到就写“来源未核”。
 3. **推送由用户决定。** 远端是 `origin`（GitHub 私有库，主线 `main`），没有用户明确要求不 push。
 4. **机器、仓库副本和数据根的位置** 查 [registry/locations.yaml](docs/calibration/registry/locations.yaml)，不要凭某个 agent 自己的记忆。
 
 ## 采集
 
-每个采集目录放一份 `capture_note.txt`：曝光、增益、黑电平、光圈环位置、相机上电多久、镜头和 MLA 是否动过。暗场均值留几个 DN，不要截到 0。
+每个采集目录放一份 `capture_note.txt`：曝光、增益、黑电平、光圈环位置、相机上电多久、镜头和 MLA 是否动过。暗场均值留几个 DN，不要截到 0。给用户起现场采集 viewer 的默认设置和已知的坑见 [motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md) 第二节。
 
 ## 派子代理与跨 agent 协作
 
 各 harness 能派的子代理和能选的模型不同，具体规则写在各自的文件里（Claude Code 见 `CLAUDE.md`）。Claude Code、Codex、Antigravity 之间互相调用走 AgentDeck。
 
 对所有 harness 都成立的有三条。需要物理判断的工作和独立复核交给有判断力的模型（复核者见“下结论之前”第 5 条），搜索、盘点、机械修改可以用更轻的模型。某个模型额度用完时停下来问用户，不定时自动续跑。子代理和其他 agent 的报告不是证据，采用之前抽查它改的地方和它引用的出处。
+
+复核用来查缺陷。复核者的发现逐条修到通过；它建议的缩小范围、加可选开关、暂缓不是决定，用户定下的目标不变。思路和方案由做事的 agent 自己出，阶段性结论到手就送复核。复核者按任务点名（11/29 用 6.2 Astra，12/04 起多用 6.2 sol）。LFdisp 的长线建设（12/08 评测底座、12/09 时序稳定性）用户另配了 Gemini Neon 当监工：拿着用户原话看方向有没有偏离初衷、有没有防御性收缩、探索做没做到位，6.2 sol 只审阶段结果的缺陷；用户没另说时，长线建设沿用这个配置。用户问“X 为什么没做”时，要的是把 X 做了，不是解释。分析图像类结果时自己看图和帧，不只看数字。
