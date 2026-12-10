@@ -8,6 +8,7 @@
 
 这里维护当前数据家族、证据入口、未决项和实验推进顺序。新的标定整理/验证任务先从该入口恢复上下文。
 
+- [活状态板](docs/calibration/STATE.md)（开工先读，或运行 `python scripts/brief.py`）
 - [数据家族登记](docs/calibration/families.md)
 - [历史资产盘点与统一验证框架](docs/calibration/audits/20260925/README.md)
 - [H盘补充盘点](docs/calibration/audits/20260925/hdrive_supplement_20260930.md)

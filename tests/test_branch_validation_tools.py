@@ -23,6 +23,26 @@ def _setup_mini_docs_repo(root: Path) -> None:
         "# E01\nClean report.\n",
         encoding="utf-8",
     )
+    (root / "docs/calibration/STATE.md").write_text(
+        "# State\n\n最后核对：2026-01-01\n",
+        encoding="utf-8",
+    )
+
+
+def test_doc_state_check_state_board_limits(tmp_path: Path, monkeypatch, capsys) -> None:
+    _setup_mini_docs_repo(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert doc_state_check.main([]) == 0
+
+    state = tmp_path / "docs/calibration/STATE.md"
+    state.write_text("# State\n\n最后核对：2026-01-01\n" + "- line\n" * doc_state_check.STATE_MAX_LINES,
+                     encoding="utf-8")
+    capsys.readouterr()
+    assert doc_state_check.main([]) == 1
+    assert "STATE.md" in capsys.readouterr().out
+
+    state.unlink()
+    assert doc_state_check.main([]) == 1
 
 
 def test_errata_check_external_config_flag_and_env(tmp_path: Path, monkeypatch) -> None:

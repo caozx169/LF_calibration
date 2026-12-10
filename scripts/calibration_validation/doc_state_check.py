@@ -5,6 +5,8 @@ Checks, from the repository root:
   2. for each series (E, M, W) the newest id in the index is linked from docs/calibration/README.md,
      so the page a newcomer reads first cannot keep describing an older state
   3. rows left in the pending table of docs/calibration/errata.md carry a reason in a final extra cell
+  4. the live state board docs/calibration/STATE.md exists, stays within STATE_MAX_LINES and carries a
+     "最后核对：" date near the top
 
 Exit code 1 on any error; orphan reports are reported as errors too.
 """
@@ -15,6 +17,7 @@ import sys
 from pathlib import Path
 
 D = Path('docs/calibration')
+STATE_MAX_LINES = 120
 
 
 def _load_baseline_errors(path: Path) -> set[str]:
@@ -62,6 +65,17 @@ def main(argv=None):
         cells = [c.strip() for c in rest.strip().strip('|').split('|')]
         if len(cells) < 4 or not cells[-1]:  # a pending row needs a last cell saying why it is still open
             errors.append(f'errata.md: {pid} is still pending without a stated reason')
+
+    state = D / 'STATE.md'
+    if not state.exists():
+        errors.append('STATE.md: missing; the live state board is the start-of-session read')
+    else:
+        state_lines = state.read_text(encoding='utf-8').splitlines()
+        if len(state_lines) > STATE_MAX_LINES:
+            errors.append(f'STATE.md: {len(state_lines)} lines, limit {STATE_MAX_LINES}; '
+                          'rewrite entries in place and move finished lines out')
+        if not any(re.match(r'最后核对：\d{4}-\d{2}-\d{2}', line) for line in state_lines[:5]):
+            errors.append('STATE.md: no "最后核对：YYYY-MM-DD" line near the top')
 
     newest_str = ', '.join(f'{s}{n:02d}' for s, (n, _) in sorted(newest.items()))
     if args.dump_errors:
