@@ -1,0 +1,125 @@
+{
+  "schema": "lf-calibration-monograph-manifest/v1.0",
+  "generated_at_utc": "2026-12-09T18:28:47Z",
+  "output_js": {
+    "path": "docs/calibration/monograph/data/monograph_data.js",
+    "sha256": "b22f14b058c9fe803b1acce7d663e8f06cdfaaafea3eb3118b870dd190abd796",
+    "bytes": 80742
+  },
+  "sources": [
+    {
+      "path": "docs/calibration/registry/hardware.yaml",
+      "tracked": true,
+      "sha256": "ae510b805248ca25fb29336ffe19996bb07b34d5dbdcb64474278395ffc410c7",
+      "bytes": 9016
+    },
+    {
+      "path": "docs/calibration/evidence/20261009_historical_synthesis/historical_measurement_table.csv",
+      "tracked": true,
+      "sha256": "8af3f338463a3363c9bbcca589564e516c071eeef4198b95b621c572feec1ce1",
+      "bytes": 17118
+    },
+    {
+      "path": "docs/calibration/evidence/20261201_dual_camera_13x13_vs_9x9/chromed_9x9_w01_and_4d_verification.json",
+      "tracked": true,
+      "sha256": "975aa19be57ee19a9d78790aeab52d479ddc2fac5627ac8e890dc98a14fb06a9",
+      "bytes": 110865
+    },
+    {
+      "path": "docs/calibration/evidence/mer3_20261116_aperture_series/summary.json",
+      "tracked": true,
+      "sha256": "7453e37cd260aa4d74a2acd8b57b0128f01fdb02d44175292398fff1c2e6e9ed",
+      "bytes": 60333
+    },
+    {
+      "path": "docs/calibration/evidence/20261022_13x13_mla_reanalysis/lsf_first_moments.txt",
+      "tracked": true,
+      "sha256": "8da6bced004ccd140b91e931aa6e82a93c749a57f14f08f673153082c7dfed40",
+      "bytes": 998
+    },
+    {
+      "path": "docs/calibration/evidence/20261201_9x9_dark_pupil_unified/white_1130_6stop_dark_corrected.json",
+      "tracked": true,
+      "sha256": "1c1763c6e6aea1f3a81c9c7073ad2af3fcd3ab5f89b5e10750ae6aa52686b62d",
+      "bytes": 21096
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track3_raw_aliasing/exp3a_nyquist_aliasing.json",
+      "tracked": false,
+      "sha256": "bf3e60856864a291b3a0a0704035d4a51e386e87e030f343c4f1e8b996899ab9",
+      "bytes": 57245
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track3_raw_aliasing/exp3c_real_68st_and_bursts.json",
+      "tracked": false,
+      "sha256": "f5f958268ebb65d71f3cd6e674a711fed68657bd02278d7aa2a5fae0ff32e116",
+      "bytes": 52247
+    },
+    {
+      "path": "runs/20261208_joint_mle_49v/otf_bank_9x9_S2_2tail_A.npz",
+      "tracked": false,
+      "sha256": "ee5abdda4361e29482871f85e2ac278f62ee2d06d62a748460c16962bb6b3d98",
+      "bytes": 82790896
+    },
+    {
+      "path": "docs/calibration/evidence/20261203_9x9_4f_acceptance_optics_and_benchmark/accept_deep_analysis_summary.json",
+      "tracked": true,
+      "sha256": "a59c533ffdfab400d082d4e3e1a6a037f054f49e6733c47af5eb557834195236",
+      "bytes": 418473
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track12_jf49_jmle/track2_jf49_fftbp_forensics.json",
+      "tracked": false,
+      "sha256": "9501b61977744bfbdb3f10756bf6bf3621e9de3fed49596e34165d73409bc73a",
+      "bytes": 434779
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track12_jf49_jmle/track1_pwlin_vs_jmle49.json",
+      "tracked": false,
+      "sha256": "bf1a9d41a238d2d8c748822e166b868046f257057bda0214b18c8ad79b659409",
+      "bytes": 230844
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track3_raw_aliasing/step5_exact_rawsp_vp_and_audit.json",
+      "tracked": false,
+      "sha256": "2d6ac1ff62848ff9b2b20888c39e72e07ab54a06060457a0ab03e5173e9037c7",
+      "bytes": 84924
+    },
+    {
+      "path": "docs/calibration/evidence/20261203_9x9_4f_acceptance_optics_and_benchmark/optical_mechanisms_summary.json",
+      "tracked": true,
+      "sha256": "868d8629f92080736e9a732cb3ea65695b7ded7d287f8f3b7425307cac2cc98c",
+      "bytes": 52839
+    },
+    {
+      "path": "runs/20261207_tec15/overnight_full_summary.json",
+      "tracked": false,
+      "sha256": "55d7e303cfc7d498329724d5a34c504255fa487adde28601f91c81b525729848",
+      "bytes": 10688
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/inputs/ov1209_fft_dense.json",
+      "tracked": false,
+      "sha256": "91987b2863937c354b7b460640930b69ed7bc0bedede8ee874dcfbb3ce7baf53",
+      "bytes": 77279
+    },
+    {
+      "path": "runs/20261209_estimator_deep_dive/track4_drift_monitor/track4_drift_monitor_results.json",
+      "tracked": false,
+      "sha256": "9cadd6b1d357caf978acf8e624b2edd5f054a066ed29487246158d979d5217b2",
+      "bytes": 50622
+    },
+    {
+      "path": "docs/calibration/errata.md",
+      "tracked": true,
+      "sha256": "df2d32f4f479f3d2044ce86024802c968966cab831d1e04c3428deaafe2dfa0e",
+      "bytes": 76484
+    },
+    {
+      "path": "docs/calibration/registry/errata.yaml",
+      "tracked": true,
+      "sha256": "9832049269723ab050357636a41fc238e4b9dd9fea7abbf9c3714a614db2cdc0",
+      "bytes": 3524
+    }
+  ]
+}

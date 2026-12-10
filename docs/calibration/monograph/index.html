@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光场成像、标定与百米测距：从物理机制到工程闭环</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="read-progress"></div>
+
+  <div class="mobile-bar">
+    <button id="mobileMenuBtn" class="tool-btn" type="button">目录</button>
+    <span style="font-size:13.5px;font-weight:700;">光场标定与百米测距原理专著</span>
+    <button id="mobileThemeToggle" class="tool-btn" type="button">暗夜模式</button>
+  </div>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-kicker">LF_calibration_v2 · 光学专著</div>
+        <h1 class="sidebar-title">光场成像、标定与百米测距</h1>
+        <p class="sidebar-sub">2026-09-25 — 2026-12-09 · 三机全链机制闭环</p>
+      </div>
+      <nav class="toc" aria-label="章节导航">
+        <a href="#ch0" class="active"><span class="toc-num">00</span><span>导读、三机档案与方法铁律</span></a>
+        <a href="#ch1"><span class="toc-num">01</span><span>前史地基：多家族盘点与标定链解耦</span></a>
+        <a href="#ch2"><span class="toc-num">02</span><span>物理底座：波动光学与未镀铬 MLA 破案</span></a>
+        <a href="#ch3"><span class="toc-num">03</span><span>RAW 采样与前端陷阱：假暗带与混叠</span></a>
+        <a href="#ch4"><span class="toc-num">04</span><span>核心机理：4D-PSF、双尺度宽尾与色散大统一</span></a>
+        <a href="#ch5"><span class="toc-num">05</span><span>视差估计器全景：从匹配、黑箱到物理 MLE</span></a>
+        <a href="#ch6"><span class="toc-num">06</span><span>长走廊实测：热漂、指向、遮挡与开放边界</span></a>
+        <a href="#appendix"><span class="toc-num">附</span><span>错题检索器（ER-01 至 ER-17）与排障树</span></a>
+      </nav>
+      <div class="sidebar-tools">
+        <button id="themeToggle" class="tool-btn" type="button">暗夜模式</button>
+        <button id="toggleAllEvidence" class="tool-btn" type="button">展开证据卡</button>
+        <button id="printBtn" class="tool-btn full" type="button">打印 / 另存 PDF</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="content">
+        <header class="hero">
+          <div class="hero-kicker">物理机理 · 真实数据交互实验室 · 离线完整版</div>
+          <h1>光场成像、标定与百米测距：从物理机制到工程闭环</h1>
+          <p class="hero-lead">
+            一台光场相机在主镜头像面贴上一层微透镜阵列（MLA），理论上只需把不同微像位置切成子视角图、量出视差，就能靠三角几何反推距离。真实硬件却一路给出了各种反直觉的读数：白场四角很亮却算不出角度权重，两台像素完全一样的 6500 万机身在百米表现天差地别，均匀白场上凭空出现弧形暗带，百米靶标轻轻挪动 25 厘米就能在视差曲线里走出周期锯齿。这份文档按因果链把两个半月里的三台相机、几十场实拍、十七条错题和四代估计器串成一条通畅的物理主线，每一段核心机理都配一个真实数据驱动的交互实验室。
+          </p>
+          <div class="meta-strip">
+            <span class="meta-pill">覆盖周期：2026-09-25 至 2026-12-09</span>
+            <span class="meta-pill">三台在役机身：9×9 / 13×13 / MER3 7×7</span>
+            <span class="meta-pill">核心实测数据：19 份仓库真源抽取（10 份跟踪归档 + 9 份本机 runs）</span>
+            <span class="meta-pill">已过 gpt-6.2-sol 独立严谨性审查与逐项修订</span>
+          </div>
+        </header>
+
+        <!-- ==================== CHAPTER 0 ==================== -->
+        <section id="ch0" class="chapter">
+          <div class="ch-label">Chapter 00 · 导读与底账</div>
+          <h2>第 0 章｜全书路线图、三机档案与三条方法铁律</h2>
+
+          <p>
+            回头看整个项目从 9 月底到 12 月初的演进，它并不是零散实验的堆积，而是沿着“先把糊在一起的标定误差拆开 → 建起波动光学底座 → 扫清 RAW 采样陷阱 → 建立 4D 退化算子与物理估计器 → 面对百米真实走廊的热与指向漂移”这四个阶段层层推进的。
+          </p>
+
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">Phase I · 09/25 — 10/15</div>
+              <div class="tl-title">多家族横评与标定链解耦</div>
+              <p class="tl-desc">盘点 204 条历史根与 20 批数据（E01–E48、W01、20250802），拆清参考链简并、空间标定 <code>field</code> 收益、前端三件事彼此独立，以及 105 mm 五档白场伏笔。</p>
+            </div>
+            <div class="tl-item p2">
+              <div class="tl-date">Phase II · 10/10 — 11/16</div>
+              <div class="tl-title">波动光学与未镀铬 MLA 破案</div>
+              <p class="tl-desc">建立相空间与矩阶次理论框架；借 MER3 7×7 与 13×13 经历四次误判反转（ER-01 至 ER-04），查明未会聚光来自光瞳另一侧、离焦时反向移动。</p>
+            </div>
+            <div class="tl-item p3">
+              <div class="tl-date">Phase III · 11/25 — 12/03</div>
+              <div class="tl-title">电动台架、双机对照与 4D 算子</div>
+              <p class="tl-desc">接通 70–200 mm 双电控与激光雷达；13×13 与 9×9 正面对决锁定已镀铬 9×9；抓出整数步进假暗带与未减暗 BL=80（ER-17）；确立双尺度宽尾 4D-PSF 模型。</p>
+            </div>
+            <div class="tl-item p4">
+              <div class="tl-date">Phase IV · 12/04 — 12/09</div>
+              <div class="tl-title">色散大统一、物理 MLE 与昼夜漂移</div>
+              <p class="tl-desc">用一根真实 OTF 色散曲线打通外圈塌缩、频谱锯齿与边缘模糊漂移；完成 <code>JMLE49_S2A</code>、<code>1-vpx</code> 混叠与原生 RAW 评估，并梳理 TEC 15 °C 通宵与日间漂移机制。</p>
+            </div>
+          </div>
+
+          <h3>三台实体机身唯一档案</h3>
+          <p>
+            项目早期多次出现“把两台不同机身的规律混在一起推演”的弯路，直到后期把每一台硬件绑定到唯一序列号和确切镀铬状态，许多看似矛盾的现象才瞬间对齐。下面这三台就是全书反复登场的主角。
+          </p>
+
+          <div class="card-grid">
+            <div class="info-card">
+              <h4>MARS-6500 9×9 <span class="badge badge-green">已镀铬 · ER-16</span></h4>
+              <p class="mono" style="font-size:12px;">SN: CFR24070002 · GMAX3265 (3.2 μm)</p>
+              <p>28.8 μm 周期（实测格距约 9.0085 raw px），焦距 80.64 μm，F/2.8。与 10/15 <code>W01/E48</code> 五档光圈白场同属这一实体机身。</p>
+              <p><strong>角色</strong>：现役百米测距主力，配 Nikon 70–200E（锁死全开 F2.8）与 TEC 15 °C。</p>
+            </div>
+            <div class="info-card">
+              <h4>MARS-6500 13×13 <span class="badge badge-amber">未镀铬</span></h4>
+              <p class="mono" style="font-size:12px;">SN: CFR24070004 · GMAX3265 (3.2 μm)</p>
+              <p>41.6 μm 周期上放 39.6 μm 圆口径，焦距 116.48 μm，F/2.8。圆口径之间的间隙不镀铬、照样透光。</p>
+              <p><strong>角色</strong>：户外宽基线对照机身，是 10/22 反向 LSF 破案与 11/25–12/01 双机对照的核心参照。</p>
+            </div>
+            <div class="info-card">
+              <h4>MER3 7×7 <span class="badge badge-amber">未镀铬 · 方形满布</span></h4>
+              <p class="mono" style="font-size:12px;">SN: MAE26070011 · IMX541 (2.74 μm)</p>
+              <p>石英材质，19.18 μm 节距，设计焦距 26.85 μm（ER-11 修正），配 25 mm 标称 F1.4 镜头（系统等效约 F1.6）。圆丘外谷底与四角焦度不足但透光。</p>
+              <p><strong>角色</strong>：近距机理研究机身，直接暴露了未镀铬外环与短间距（上界 22–23 μm）的光学后果。</p>
+            </div>
+          </div>
+
+          <h3>贯穿全书的三条底层铁律</h3>
+          <div class="intuition-box">
+            <div class="box-title">读懂后面六章只需要记住三件事</div>
+            <ol style="margin-bottom:0;">
+              <li><strong>零阶矩、一阶矩、形状分属三张账本</strong>：白场亮度（零阶）只告诉你那里有多少光，回答不了光从光瞳哪一侧来；视差与逆深度斜率（一阶）才代表角度与基线；模糊宽度和轮廓（二阶/形状）夹在两者之间。拿白场亮暗直接推算有效基线，一定会翻车。</li>
+              <li><strong>先查代码与 RAW，再怀疑镜头与物理</strong>：只要子视角图出现暗带、跳变或外圈怪象，必须绕开解码与插值，直接看原生 RAW 粗块均值和浮点格点重采样。很多看似“硬件故障”的奇观，追到底层只是整数取样步进或忘扣黑电平。</li>
+              <li><strong>给同一读数写出至少两个竞争解释</strong>：单凭一组残差变小不能定物理归因。把能区分两个解释的判别观测写出来：做了才算结论，没做就坦荡放进开放边界，不把“模型相容”讲成“已证因果”。</li>
+            </ol>
+          </div>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜硬件真源与 ER-16 镀铬身份闭合</span><span class="badge badge-green">正式归档</span></summary>
+            <div class="evidence-inner">
+              <p>三台机身规格与唯一序列号以仓库 <code>docs/calibration/registry/hardware.yaml</code> 为真源。现役 <code>9×9</code>（<code>CFR24070002</code>）的已镀铬身份由用户确认并与同机身 <code>2026-10-15 W01/E48</code>（105 mm F2.8–F16 五档白场）一致：F4 至 F16 四角均值按 <code>13.08 → 5.82 → 2.66 → 0.66 DN</code> 单调衰减且对角整数偏移单调下降（详见 ER-16）。历史上曾有旧小面阵 <code>MER2 IMX183</code>（<code>0319/0524</code>），只在第 1 章作为实现诊断案例保留。</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 1 ==================== -->
+        <section id="ch1" class="chapter">
+          <div class="ch-label">Chapter 01 · 前史地基（09/25 — 10/15）</div>
+          <h2>第 1 章｜多家族历史盘点与标定链解耦</h2>
+
+          <p>
+            在电动变焦台架搭起来之前，实验室已经攒下了横跨一年多、超过 200 个目录的历史标定与采集数据，涵盖 6500 万 9×9、13×13、2000 万小面阵，配过 25 mm、35 mm、50 mm、105 mm 与 200 mm 各种镜头，参考真值也混着棋盘 PnP、结构光（SL）与早期 ToF。早期大家最头疼的困惑是：有时候标定完深度准到几毫米，换一批却偏出几厘米甚至两米；同一套空间标定方法（<code>field</code>）在大多数批次有效，偏偏在 <code>0319/0524</code> 上会倒扣分。
+          </p>
+          <p>
+            9 月底到 10 月中旬的离线横评（<code>E01</code> 至 <code>E48</code>，叠加 <code>20250802</code> 重标定）没拍一张新图，就把这团乱麻拆成了三条彼此独立的物理账本。
+          </p>
+
+          <h3>1.1 为什么“标定很准”却还能差出两米：参考链与尺度简并</h3>
+          <p>
+            深度标定里有两个看似都在量“真实距离”的参照：一个是用中心视角棋盘格算出来的 <strong>PnP 深度</strong>，另一个是旁边架着的结构光 <strong>SL 深度</strong>。直觉上，如果两个参照互相吻合，标定就该绝对准确了。拆解 <code>20251222</code> 批次时发现，PnP 和 SL 的分歧几乎全是“整板一起飘”——整板偏移 RMS 达 <code>7.79 mm</code>（有符号均值 <code>-6.90 mm</code>），且其中包含随距离线性拉开的趋势 <code>-10.4 mm/m</code>（<code>E14</code>）。
+          </p>
+          <p>
+            更要命的是 <strong>1% 等价简并</strong>（<code>E16</code>）：按 <code>PnP − SL</code> 增量口径，让镜头焦距偏低 <code>-1%</code>、把输入 PnP 的名义板尺写小 <code>-1%</code>、或者结构光深度尺本身偏高 <code>+1%</code>，这三件完全不同的物理错误都会在整板距离趋势上给出同方向约 <code>-10 mm/m</code> 的一阶斜率（近似 <code>+9.9 Δf% + 9.9 Δs% − 9.8 Δz_SL%</code>）。单靠棋盘内部重投影误差或加减畸变项，根本分不清错在谁身上。极端例子如历史批次 <code>20241025</code> 与 <code>20241126</code>，名义格距登记错了：各自拿自己参考拟合 <code>A/C</code> 曲线时，对角留出误差能压到约 <code>5–13 mm</code> 看起来非常漂亮，可拿 PnP 去评 SL 立刻炸出 <code>531 mm</code> 和 <code>2144 mm</code> 的鸿沟——因为标定斜率 <code>A</code> 把错误的尺度悄悄吞进去了。
+          </p>
+
+          <h3>1.2 空间标定 <code>field</code> 是真关键，不是可有可无的补丁</h3>
+          <p>
+            光场相机的真实视差并不是理想的全局公式 <code>D = A/Z + C</code>，视场不同位置和不同视角之间存在固定的残差曲面，也就是常说的空间场 <code>field</code>。横评 17 个非尺度冲突的历史批次后，结论非常干脆：在交错留出下，<strong>17 批中有 17 批加了 <code>field</code> 后均值全部下降</strong>（15 批达到名义帧级显著）。在 <code>20251222</code> 上，裸测（prefield）误差 <code>12.54 mm</code>，在视差输出端扣 <code>field</code> 降到 <code>7.25 mm</code>，把同一个 <code>field</code> 往前推到图像输入端做重采样校正（图像域校正）还能进一步降到 <code>5.75 mm</code>（<code>E12</code>），并且冻结参数直接测独立 <code>pointboard</code> 场景依然保持收益（<code>E13</code>）。
+          </p>
+          <p>
+            那为什么早期大家一度怀疑 <code>field</code> 在 <code>0319/0524</code> 上会“翻号失效”？把这两个小面阵单独拉出来切片诊断（<code>E24</code>）才发现冤枉了普遍规律：<code>0524</code> 上主要是 OpenCV 角点观察器 A 在模糊视角里定位飘得太狠（<code>65.32 mm</code>），换成 NCC 跟踪或原 MAT 角点就回落到 <code>22–26 mm</code>；<code>0319</code> 上已复现的现象是施加本次估计的粗分块 <code>field</code> 后少数帧严重恶化，而安装、裁剪图域差异、粗分块与全局曲线各自的贡献尚未拆开。把它们单列为设备与实现诊断后，空间标定的普遍价值站稳了脚跟。另外 <code>20250802</code> 批次还补上了一条实用结论：零视差面分别位于约 <code>3.4 m</code> 与 <code>2.3 m</code> 的两种聚焦状态，可以联合拟合一套共享静态 <code>field</code>（整帧留出分场 <code>25.97 mm</code> vs 联合 <code>26.93 mm</code>），只需各组单独拟合全局 <code>A/C</code>。
+          </p>
+
+          <div class="intuition-box">
+            <div class="box-title">把深度网络当成一类“黑箱视差估计器”来看</div>
+            <p style="margin-bottom:0;">
+              在这套离线对照里，早期深度网络（<code>V6</code>）被放在和传统角点、光流（LK）完全相同的 9 视角与测试掩膜下一起检验（<code>E10–E12</code>、<code>E30</code>）。作为黑箱估计器，它展现出两条很鲜明的工程特性：第一，它和传统角点共享同一份光学空间畸变，把 <code>field</code> 施加到输入图像端能把 <code>20251222</code> 的网络深度误差同样压到 <code>5.7–5.8 mm</code>；第二，它对<strong>输入灰度归一化策略</strong>极度敏感——在 <code>20250820</code> 批次上，原浮点图直接喂进去误差高达 <code>25.75 mm</code>，仅仅统一成 <code>p99.9</code> 共同归一化就立刻掉回 <code>4.63 mm</code>，与同条件 LK9 的 <code>4.58 mm</code> 几乎无差。这类大跳水属于前端兼容性排障，不能误当成光学标定失效。
+            </p>
+          </div>
+
+          <!-- LAB 1 -->
+          <div class="lab-card" id="lab1">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 1｜标定链尺度简并 & 跨批次 <code>field</code> 收益对照</span></div>
+              <span class="badge badge-blue">真实数据 · E12 / E14 / E16 / E25</span>
+            </div>
+            <div class="lab-controls">
+              <div class="ctrl-group">
+                <span>焦距偏差 Δf/f</span>
+                <input id="l1_df" type="range" min="-2.0" max="2.0" step="0.1" value="-1.0" />
+                <span id="l1_df_v" class="ctrl-val">-1.0%</span>
+              </div>
+              <div class="ctrl-group">
+                <span>名义板尺 Δs/s</span>
+                <input id="l1_ds" type="range" min="-2.0" max="2.0" step="0.1" value="0.0" />
+                <span id="l1_ds_v" class="ctrl-val">0.0%</span>
+              </div>
+              <div class="ctrl-group">
+                <span>SL 深度尺 Δz/z</span>
+                <input id="l1_dz" type="range" min="-2.0" max="2.0" step="0.1" value="0.0" />
+                <span id="l1_dz_v" class="ctrl-val">0.0%</span>
+              </div>
+              <button id="l1_reset" class="action-btn" type="button">近似示意 (-9.9 mm/m)</button>
+              <button id="l1_toggle_field" class="action-btn active" type="button">已开启 field 校正</button>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span>1. 尺度简并：三项 1% 扰动产生同一斜率</span>
+                    <span id="l1_slope_badge" class="mono">斜率: -10.0 mm/m</span>
+                  </div>
+                  <canvas id="l1_degen_canvas" class="lab-canvas" style="height:245px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span>2. 历史真实批次：裸测 vs <code>field</code> 留出 MAE (mm)</span>
+                    <span class="mono">LK13 · V6 黑箱</span>
+                  </div>
+                  <canvas id="l1_batch_canvas" class="lab-canvas" style="height:245px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l1_readout"></div>
+            </div>
+            <div class="lab-foot">
+              左图为按 E16 一阶公式（9.9Δf% + 9.9Δs% − 9.8Δz<sub>SL</sub>%）构造的教学示意：试试把 Δf/f 调到 +1.0%、同时把名义板尺 Δs/s 调到 −1.0%，两项扰动恰好抵消；右侧为 <code>historical_measurement_table.csv</code> 真实批次数（E25 交错留出），<code>0319/0524</code> 为旧小面阵异常诊断。
+            </div>
+          </div>
+
+          <h3>1.3 前端三件事不能画等号，以及 10/15 埋下的历史伏笔</h3>
+          <p>
+            围绕白场平场与微透镜中心定位（<code>E39</code> 至 <code>E44</code>、<code>E48</code>），早期还测清了一条反直觉的规律：<strong>白场更均匀、中心图重投影 RMS 更小、下游视差深度更准，是三件彼此独立的事</strong>。同相机全幅角点检测里，<code>65%–96%</code> 的偏移能量是九个视角一起动的共同分量，做视差减法时自然抵消掉了，所以把微透镜中心算法换得更“平滑”虽然提高了白场重复性，却不会自动换来深度升级；而白场如果拿错格点去采样再拿自己除自己，结果依然处处等于 1，根本检验不了格点对不对。另一个重要事实是：<strong>同一块 MLA 换镜头后，格点坐标可以复用（最大仅差 0.206 raw px），但平场响应不能复用</strong>，因为渐晕和入射角分布跟着主镜头变。
+          </p>
+          <p>
+            在这批早期实验收尾时，10 月 15 日顺手用 105 mm 镜头对 6500 万 <code>9×9</code> 拍了一组五档光圈白场（<code>W01/E48</code>：F2.8 到 F16）。当时只用来检验收光圈能不能改善中心网格；一个半月后，恰恰是这五张留档原图里四角亮度从 <code>44.1 → 13.1 → 5.8 → 2.7 → 0.66 DN</code> 的一路掉底，直接敲定了现役 <code>9×9</code> 机身<strong>已镀黑铬</strong>的身份（<code>ER-16</code>）。
+          </p>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜历史横评核心账本（E01–E48、W01、20250802）</span><span class="badge badge-green">正式归档</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>总览入口：<code>docs/calibration/historical_synthesis.md</code>、<code>docs/calibration/evidence/20261009_historical_synthesis/historical_measurement_table.csv</code>。</li>
+                <li>尺度与参考链：<code>E14</code>（20251222 整板偏移 RMS 7.79 mm、有符号均值 −6.90 mm、距离趋势 −10.4 mm/m 已含在整板变化中）、<code>E16</code>（+9.9Δf% + 9.9Δs% − 9.8Δz<sub>SL</sub>% 一阶简并）、<code>E30</code>（1025/1126 对角约 5–13 mm、交叉 531 / 2144 mm，0820 V6 归一化 25.75 → 4.63 mm）。</li>
+                <li>空间场与跨状态边界：<code>E25</code>（17/17 交错留出改善、15/17 名义帧级显著）、<code>E12/E13</code>（1222 图像域 5.7–5.8 mm 优于输出域 7.25 mm；独立 pointboard 验证冻结 <code>field</code> 迁移收益，图像域相对输出域的额外收益仍缺证据）、<code>E24</code>（0319/0524 异常诊断，0319 安装/图域/拟合方案贡献未拆开）、<code>20250802</code> 联合拟合（分场 25.97 mm vs 联合 26.93 mm；现有观测未独立确认发生机械调焦）。</li>
+                <li><code>W01</code> 五档白场：<code>docs/calibration/evidence/20261201_dual_camera_13x13_vs_9x9/chromed_9x9_w01_and_4d_verification.json</code>（无配套暗场的原始 8-bit DN，中心 9,308 颗微透镜 F2.8–F16 四角/中心比 <code>0.2075 → 0.0671 → 0.0326 → 0.0172 → 0.0075</code>，机身身份由用户确认并由该组数据印证）。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 2 ==================== -->
+        <section id="ch2" class="chapter">
+          <div class="ch-label">Chapter 02 · 物理底座（10/10 — 11/16）</div>
+          <h2>第 2 章｜波动光学统一框架与未镀铬 MLA 破案记</h2>
+
+          <p>
+            第一阶段的盘点把标定链条理顺了，但一碰到新硬件 <code>MER3 7×7</code> 和户外 <code>13×13</code>，纯几何直觉立刻撞了墙：MER3 在 10 月中旬的旧装配上，49 个视角明明都清清楚楚检出了棋盘格角点，测出来的有效基线却只有理论值的 <code>14%–22%</code>；13×13 的户外靶标用质心算视差，有效基线比 κ 也只有 <code>0.35–0.40</code>。钱花在微透镜上，基线去哪儿了？
+          </p>
+
+          <h3>2.1 别把微透镜当针孔：光瞳分解与三阶矩分离</h3>
+          <p>
+            如果把相机看作一整套波动光学系统（见 <code>docs/calibration/imaging_framework.md</code>），微透镜阵列做的不是凭空造出几百台独立小相机，而是把主镜头出瞳切成一个个带权重的子孔径窗口。同一个场景点在不同视角下的位移，由这个子孔径窗口上的<strong>相位梯度平均（一阶矩）</strong>决定：
+          </p>
+
+          <div class="formula-block">
+            <span class="math-vec">Δ</span>(<span class="math-vec">u</span>, <span class="math-it">Z</span>) = −
+            <span class="math-frac"><span class="num"><span class="math-it">A</span><sub>eff</sub>(<span class="math-vec">u</span>)</span><span class="den"><span class="math-it">Z</span></span></span>
+            + <span class="math-it">C</span><sub>0</sub>(<span class="math-vec">u</span>) + <span class="math-vec">b</span><sub>wavefront</sub>(<span class="math-vec">x</span>, <span class="math-vec">u</span>)
+            <div class="formula-note">
+              其中 <strong>零阶矩</strong>（窗口积分亮度）决定白场明暗与平场增益；<strong>一阶矩</strong>（窗口光瞳质心与波前斜率）决定视差与有效基线，其中静态项 <em>b</em><sub>wavefront</sub> 就是第 1 章里的空间标定 <code>field</code>（相当于 Hartmann 波前传感器的参考波前）；<strong>二阶矩</strong>（点扩散函数宽度）决定图像清不清楚。因此“零视差面”和“最清晰面”不必重合，而所有视差算法本质上都是从不对称模糊斑里读位置的<strong>估计泛函</strong>。
+            </div>
+          </div>
+
+          <h3>2.2 四次掉进同一个坑，以及反向 LSF 的一锤定音</h3>
+          <p>
+            有了这套语言，再看当初围绕 <code>MER3 7×7</code> 和 <code>13×13</code> 反复踩过的四个连环坑，就一目了然了：
+          </p>
+
+          <div class="pitfall-box">
+            <div class="box-title">著名直觉反转（ER-01 至 ER-04）｜白场四角很亮 ≠ 均匀“无角度底光”</div>
+            <p style="margin-bottom:6px;">
+              <strong>当时怎么误判的</strong>：在 <code>13×13</code> 白场里，微透镜单元四角的亮度高达光瞳中心平均的 <code>0.62</code>。大家直觉以为有一层占总光量约六成、铺满整个单元、完全不带角度信息的均匀底光（ER-01），把视差按比例稀释到了 <code>1 - 0.616 = 0.384</code>（ER-02）——偏偏这个数字和实测质心 κ = <code>0.35–0.40</code> 撞得严丝合缝，让人以为完成了一次“独立闭合”。后来在 MER3 上又因为干涉仪截图陡坡处变成黑色无数据区，误读成“31% 全反射陡崖把光打散了”（ER-04）。
+            </p>
+            <p style="margin-bottom:0;">
+              <strong>物理真相是什么</strong>：<code>13×13</code>（41.6 μm 周期上 39.6 μm 圆口径）和 <code>MER3</code>（方形满布但圆丘外焦度不足）都<strong>没有镀黑铬挡光层</strong>。落在圆口径间隙或圆丘外围的光并没有被打散，而是<strong>没有被微透镜偏折、直接穿过边缘落在单元四角和边沿像素上</strong>。按几何光路追回去，这束光恰恰来自主镜头光瞳的<strong>另一侧</strong>。当目标离焦时，它既不是零视差、也不是按比例温和稀释，而是<strong>带着反号视差朝主像的相反方向移动</strong>。
+            </p>
+          </div>
+
+          <p>
+            怎么一锤定音把“均匀底光”和“反向成分”彻底分开？看一维视角线扩散函数（LSF）的一阶位移就行。在 <code>13×13</code> 近距 <code>16.5 m</code> 实拍中（<code>10/22</code> 重新审查），从中心往外数到第 ±5、±6 环时，视差一阶矩不但不再随视角编号线性拉大，反而开始往回折；在 <code>MER3 7×7</code> 重装后的全开棋盘实测（<code>M15</code>，名义基线 <code>2.551 mm/步</code>）里，中心 <code>±1</code> 视角有效基线恢复到 <code>2.474 / 2.483 mm/步</code>（占名义约 <code>97%</code>），到了 <code>±2</code> 没翻倍（每步降到 <code>1.310 mm</code>），到了 <code>±3</code> 塌缩到 <code>0.117 mm</code>；随后在 <code>M17</code> 的 F2/F2.8 收光圈系列里更直接测出了 <code>±3</code> 视差反号。白场（零阶矩）永远分不开这两个模型，只有离焦视角 LSF（一阶矩）能一刀切开。
+          </p>
+
+          <!-- LAB 2 -->
+          <div class="lab-card" id="lab2">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 2｜未镀铬 MLA 光线追踪与视角 LSF 反向移动实验台</span></div>
+              <span class="badge badge-purple">物理机理示意 · 附 M15 / 10/22 实测对比</span>
+            </div>
+            <div class="lab-controls">
+              <div class="seg-btns" id="l2_cam_btns">
+                <button class="seg-btn" data-cam="chromed" type="button">已镀铬 9×9（理想掩膜）</button>
+                <button class="seg-btn active" data-cam="mla13" type="button">未镀铬 13×13（圆口径间隙）</button>
+                <button class="seg-btn" data-cam="mer3" type="button">未镀铬 MER3 7×7（圆丘外弱焦度）</button>
+              </div>
+              <div class="ctrl-group">
+                <span>离焦量 ΔD</span>
+                <input id="l2_defocus" type="range" min="-1.2" max="1.2" step="0.05" value="0.75" />
+                <span id="l2_defocus_v" class="ctrl-val">+0.75 px</span>
+              </div>
+              <div class="ctrl-group">
+                <span>观察视角 u</span>
+                <input id="l2_view" type="range" min="-3" max="3" step="1" value="3" />
+                <span id="l2_view_v" class="ctrl-val">u = +3</span>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span>1. 单颗微透镜剖面光路：绿=会聚主光，橙=未会聚边缘穿透光</span>
+                    <span id="l2_geom_tag" class="mono">41.6 / 39.6 μm</span>
+                  </div>
+                  <canvas id="l2_ray_canvas" class="lab-canvas" style="height:260px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span>2. 该视角 1D LSF（主峰 vs 反向副峰）与实测基线塌缩</span>
+                    <span id="l2_lsf_tag" class="mono">一阶矩分离</span>
+                  </div>
+                  <canvas id="l2_lsf_canvas" class="lab-canvas" style="height:260px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l2_readout"></div>
+            </div>
+            <div class="lab-foot">
+              本图为教学机理示意（直线穿透三点严格共线，LSF 分量权重用于定性演示）：拖大离焦量并切到 <code>u = +3</code>，在“未镀铬”模式下橙色穿透光在相反一侧长出反向副峰、把红线质心硬生生往回拉；底栏同步给出 M15 全开与 10/22 实测读数。
+            </div>
+          </div>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜MER3 与 13×13 重审查数据及未定边界（M12–M17、ER-01..04、ER-14）</span><span class="badge badge-green">正式归档</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>波动光学理论全文：<code>docs/calibration/imaging_framework.md</code>（§2 光瞳分解、§3.5 窗口形变、§4 视差定理与 Hartmann 解释、§5 观察器泛函）。</li>
+                <li><code>13×13</code> 重新审查：<code>docs/calibration/evidence/20261022_13x13_mla_reanalysis/REPORT.md</code> 与 <code>lsf_first_moments.txt</code>（近距 16.5 m 一阶矩到 <code>|k|=5,6</code> 拐折；近零视差处亦观测到偏置副成分，实测可分辨反向成分与无角度底光，而间隙直透与边缘弱折射仍有重叠解释）。</li>
+                <li><code>MER3 7×7</code> 重装与三档光圈：<code>M15</code>（全开名义基线 2.551 mm/步，实测 ±1 2.474/2.483、±2 1.310、±3 0.117 mm/步）与 <code>M17</code>（系统等效全开 F1.57–1.62，MLA–CMOS 间距上界 22–23 μm，F2/F2.8 实测 ±3 反号；11/10 与 11/16 全开状态差异原因按 ER-14 保持未定）。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 3 ==================== -->
+        <section id="ch3" class="chapter">
+          <div class="ch-label">Chapter 03 · RAW 采样与前端陷阱</div>
+          <h2>第 3 章｜为什么异常必须追回原生 RAW：假暗带、黑电平与 Nyquist 混叠</h2>
+
+          <p>
+            11 月 25 日起，团队把 6500 万机身装上电动变焦 <code>Nikon AF-S 70-200mm f/2.8E</code> 与激光雷达，正式进军 30–117 米长距离实拍。高倍率长焦把所有微小误差都放大了十几倍，结果刚一开工就连续撞上三类极其逼真的“假物理现象”——它们看起来像遮挡、像光学散射、像镜头非线性，扒开底层却全藏在采样与前端数据处理里。
+          </p>
+
+          <h3>3.1 陷阱一：整数步进 <code>arr[4::9, 4::9]</code> 凭空造出 <code>1.48×</code> 弧形“遮挡暗带”</h3>
+          <p>
+            做快速看图时，最顺手的写法莫过于直接对 9×9 RAW 图隔 9 个像素抽一点：<code>arr[4::9, 4::9]</code>。看起来天衣无缝，可真实世界里由于主光线入射角放大，<code>9×9</code> 相机在 200 mm 镜头上的微透镜中心真实周期不是整整数 <code>9.0000 px</code>，而是 <strong><code>9.0085 px</code></strong>。
+          </p>
+          <p>
+            每颗微透镜只差 <code>0.0085 px</code>，看似微不足道；可 6500 万传感器横向足足排了 <code>1038</code> 颗微透镜。从左走到右，这点零头一路滚雪球，累计漂出整整 <strong><code>8.82 px</code></strong>——几乎跨过了整颗微透镜。结果你的采样点从视场一侧的微像亮心出发，慢慢滑进两颗微透镜之间的黑铬暗缝，再滑进下一颗的亮心。一张干干净净的均匀白场，就这样被一行切片代码凭空扫出了明暗相差 <strong><code>1.48×</code></strong> 的大弧形“遮挡暗带”。
+          </p>
+          <p>
+            这也是 <code>AGENTS.md</code> 把“异常必追 RAW 闭环”写进铁律的直接来历：凡是在子视角图里看到暗带、遮挡或不对称，先算一块与格点无关的 RAW 粗块均值，再用标定好的浮点格点重采样核对。如果粗块均值平稳，就说明该空间尺度上的平均亮度均匀，暗带大概率源自格点采样错相而非大面积遮挡。
+          </p>
+
+          <h3>3.2 陷阱二：忘了减掉黑电平与缓存状态不清（ER-17）</h3>
+          <p>
+            第二个坑更隐蔽。<code>11/30</code> 缓存导出的 6 焦步白场文件实际存的是未减暗原始 ADU（含约 <code>80 ADU</code> 黑电平底噪，<code>9×9</code> 在 <code>12/01</code> 实测瓦片暗场更达到 <code>95.0 ADU</code>），下游拟合脚本的注释却误写着“已经扣过 <code>BL=80</code>”。于是约 <code>95 ADU</code> 的均匀暗底直接混进了白场最暗的四个角，在 6 焦步里把四角/中心比最大抬高了 <strong><code>+4.16 pp</code></strong>（<code>13×13</code> 最大抬高 <code>+1.95 pp</code>）。早期在未减暗输入上用旧拟合流程跑出的单宽尾宽度曾虚高到 <strong><code>7.57 raw px</code></strong>，切回暗场扣除加统一边界约束的新拟合后回到 <strong><code>2.54 raw px</code></strong>（归档同配方纯减暗 A/B 对照显示，单扣暗场本身的收窄量约为 <code>2.72 → 2.68</code> 与 <code>2.95 → 2.64 raw px</code>，其余来自拟合引擎与边界差异，见 <code>ER-17</code>）。教训极其朴素：黑电平是否已扣必须作为显式字段写进缓存，不能靠注释和记忆。
+          </p>
+
+          <h3>3.3 陷阱三：每颗微透镜只抽 1 个像素带来的 <code>98.6%–99.9%</code> Nyquist 混叠</h3>
+          <p>
+            即便用了精确的浮点格点重采样，常规光场处理仍默认把每颗微透镜切成一个视角像素（记为 <code>1-vpx</code> 采样），把 9344×7000 的 RAW 降格成约 1038×777 的子视角图。对 200 mm 长焦拍出来的清晰黑白靶标边缘来说，微透镜阵列的采样率根本不够高：靶标边缘空间宽度在子视角图上只有 <code>σ ≈ 0.20–0.30 vpx</code>，大量能量落在 Nyquist 极限 <code>0.5 cyc/vpx</code> 之外。
+          </p>
+          <p>
+            一旦直接按 <code>1-vpx</code> 抽样，超出 <code>0.5 cyc/vpx</code> 的高频能量并不会凭空消失，而是像看高速旋转的车轮出现倒转一样，<strong>折返进带内高频区</strong>。在 Track 3 的严格基带对照实验里（真值 <code>D = -0.05 px</code>），只要在降采样前加一道理想砖墙低通滤掉超过 Nyquist 的折返能量，水平锐边在四个亚像素相位上的估计误差立刻从 <code>-7.74 / +1.32 / +6.54 / +17.79 mpx</code> 塌缩到 <strong><code>0.016–0.020 mpx</code></strong>——也就是说，那几十毫像素的相位依赖误差里，有 <strong><code>98.6%–99.9%</code></strong> 来自 Nyquist 混叠。
+          </p>
+
+          <!-- LAB 3 -->
+          <div class="lab-card" id="lab3">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 3｜RAW 假暗带还原器 & <code>1-vpx</code> Nyquist 混叠演示</span></div>
+              <span class="badge badge-amber">真实数据 · 9.0085 px 格距 & Track 3 频壳分解</span>
+            </div>
+            <div class="lab-controls">
+              <div class="seg-btns" id="l3_tab_btns">
+                <button class="seg-btn active" data-tab="moire" type="button">A. 整数步进假暗带 (9.0085 px)</button>
+                <button class="seg-btn" data-tab="dark" type="button">B. 未减暗 BL=80 误差放大 (ER-17)</button>
+                <button class="seg-btn" data-tab="nyquist" type="button">C. 1-vpx Nyquist 混叠 (98.6–99.9%)</button>
+              </div>
+              <div class="ctrl-group" id="l3_moire_ctrl">
+                <span>采样方式</span>
+                <button id="l3_mode_btn" class="action-btn active" type="button">整数步进 arr[4::9]（有假暗带）</button>
+              </div>
+              <div class="ctrl-group" id="l3_nyq_ctrl" style="display:none;">
+                <span>测试工况</span>
+                <select id="l3_nyq_sel" class="search-input" style="min-width:190px;padding:4px 8px;font-size:12.5px;"></select>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l3_left_title">1. 跨全幅 1038 颗微透镜的相位漂移（0 → 8.82 px）</span>
+                    <span id="l3_left_tag" class="mono">步长 9 vs 9.0085</span>
+                  </div>
+                  <canvas id="l3_left_canvas" class="lab-canvas" style="height:245px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l3_right_title">2. 采样得到的“白场”剖面（均匀入射光）</span>
+                    <span id="l3_right_tag" class="mono">伪造 1.48× 暗带</span>
+                  </div>
+                  <canvas id="l3_right_canvas" class="lab-canvas" style="height:245px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l3_readout"></div>
+            </div>
+            <div class="lab-foot" id="l3_foot">
+              点击“切换浮点格点重采样”，观察累计漂移归零后 1.48× 弧形暗带如何瞬间消失；切到标签 B 和 C 可直接查看真实 ER-17 六焦步减暗偏差与 Track 3 频壳混叠误差分布。
+            </div>
+          </div>
+
+          <p>
+            顺带一提，Track 3 对实拍 <code>demo_30m</code> 做了一组完整的 <code>8/8</code>（信号插值 × 白场插值 × 掩膜）析因对照：二值掩膜的插值核差异严格为 <code>0.0000 mpx</code>，而把双线性插值换成更高阶的三次插值时，<code>FFT-BP</code> 线性残差改善中 <code>99.88%</code> 来自信号插值本身（<code>ECC</code> 的 Shapley 份额为 <code>85.68%</code> 信号 / <code>14.32%</code> 白场）。不过千万别急着全局换三次插值——在实拍 <code>demo_2100</code> 上它反而和视场位置耦合带出偏移，因此当前默认保持 <code>INTER_LINEAR</code> 加匹配的 <code>B2 OTF</code> 才是最稳妥的选择。
+          </p>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜RAW 采样闭环、ER-17 与 Track 3 混叠核查</span><span class="badge badge-blue">归档 + 6.2 sol 复核</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>莫尔假暗带：<code>AGENTS.md</code> 观测量对照表归档案例（<code>9×9</code> 实测格距 <code>9.0085 px</code>，整数步进跨全幅漂移 <code>8.8 px</code>，曾在均匀白场伪造约 <code>1.48×</code> 弧形暗带；实验室 3A 亮度曲线按该归档谷深做相位示意）。</li>
+                <li>ER-17 未减暗重拟：<code>docs/calibration/evidence/20261201_9x9_dark_pupil_unified/white_1130_6stop_dark_corrected.json</code>（<code>9×9</code> 实测暗场 <code>94.994 ADU</code>，六焦步最大角/心比偏差 <code>+4.158 pp</code>；<code>13×13</code> 代理 <code>80.278 ADU</code>，最大 <code>+1.947 pp</code>；<code>20261201_9x9_dark_pupil_unified.md</code> 同配方减暗 A/B 为 <code>2.72→2.68</code> 与 <code>2.95→2.64 px</code>，历史 <code>7.57→2.54 px</code> 另含引擎与边界差异）。</li>
+                <li>Track 3 混叠与 <code>8/8</code> 析因：<code>runs/20261209_estimator_deep_dive/REPORT.md</code> §4（已过 <code>6.2 sol xhigh</code> 复核；<code>98.6%–99.9%</code> 限于指定 <code>os=8</code>、四相位、<code>0°</code> 锐边 <code>D=-0.05 px</code> 下的绝对误差降幅；实测解码后中心视角径向 ESF 宽度 <code>σ_erfc = 0.204–0.302 vpx</code>，B1 内十字倾角 <code>-5.1°</code>）。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 4 ==================== -->
+        <section id="ch4" class="chapter">
+          <div class="ch-label">Chapter 04 · 核心光学机理（11/29 — 12/09）</div>
+          <h2>第 4 章｜4D 退化算子、双尺度宽尾与表观视差色散大统一</h2>
+
+          <p>
+            排干了代码和采样里的水分之后，真正迷人的光学物理浮出水面了。这一章是全书的心脏——我们会看到，困扰了团队整整两周的四个看似毫不相干的“百米怪象”，最终全部收束在同一条真实测出来的光学曲线里。
+          </p>
+
+          <h3>4.1 <code>13×13</code> 与 <code>9×9</code> 同台架对决：为什么镀了黑铬仍不是理想针孔</h3>
+          <p>
+            <code>12/01</code> 同台架联采把未镀铬 <code>13×13</code> 和已镀铬 <code>9×9</code> 放在同一支 200 mm 镜头下正面比较。未镀铬 <code>13×13</code> 果然重演了第 2 章的剧本：圆口径间隙的未会聚穿透光在离焦斜边上拉出明显的反向副峰。切换到已镀铬 <code>9×9</code> 后，间隙漏光（<code>t_gap = 0</code>）确实被黑铬挡住了，中心到外环干净得多，因此迅速锁定 <code>9×9</code> 作为百米测距主力。
+          </p>
+          <p>
+            可故事并没有在“镀了铬就变理想针孔”这里结束。在 <code>12/01–12/02</code> 的六焦步白场、前置光瞳卡遮挡斜边以及 <code>12/03</code> 覆盖 <code>25.8–117.1 m</code> 的 48 视角瞳面分解里，已镀铬 <code>9×9</code> 暴露出两个非常顽固的特征：
+          </p>
+          <ul>
+            <li><strong>双尺度宽拖尾候选家族与 <code>S2_chrome_2tail_A</code></strong>：单靠纯针孔或单高斯微像，难以同时压低白场四角和前置遮挡离焦斜边的残差。双尺度宽拖尾家族在白场与遮挡斜边双轨盲测中综合领先，本专著采用该家族的 <code>S2_chrome_2tail_A</code>（近程权重 <strong><code>23.57%</code></strong>、<code>σ₁ = 1.76 raw px</code>；远程权重 <strong><code>7.20%</code></strong>、<code>σ₂ = 8.72 raw px</code>，15×15 发射支持）作为冻结前向 OTF 基线。</li>
+            <li><strong><code>r² = 16</code> 轴向四视角斜率骤降 + 偶宇称偏移</strong>：在 <code>12/03</code> 48 视角瞳面响应分解中，内圈 <code>r² = 1..8</code> 的有效基线斜率比紧贴 <code>0.98–1.02</code>，<code>r² = 9..13</code> 略降到 <code>0.94</code>，到了最外<strong>轴向四视角</strong> <code>r² = 16</code>（即 <code>(±4,0), (0,±4)</code>），按内圈逐视角分解的有效斜率比突然掉到 <strong><code>0.5713 ± 0.0352</code></strong>（逐环总斜率相对 <code>r²=1</code> 则为 <code>20.994 / 37.624 = 0.558×</code>）。与此同时，48 个视角还带着一层与距离无关的偶宇称常偏移（占偏移能量 <code>72.5%</code>，内圈偶分量 <code>98.9%</code> 可被三阶 Seidel 横向彗差型矢量场解释），它正是“象限有效基线不对称在跨过零视差焦面时自动翻号”的直接原因。</li>
+          </ul>
+
+          <div class="open-box">
+            <div class="box-title">坦诚的边界：宽尾模型排序领先，但并非唯一解，底层起源也尚未拆分</div>
+            <p style="margin-bottom:0;">
+              <code>S2_chrome_2tail_A</code> 是经过白场与遮挡离焦斜边双轨盲测筛选出的<strong>有效前向光学候选基线</strong>（不代表该模型唯一，也未把轴向四视角斜率塌缩单独定因到宽尾）。造成宽尾与边界塌缩的具体微光机机制——微透镜外缘面形偏离、镀铬边衍射散射、邻胞重叠或传感器内部扩散——仍归入未定项，不强行编造单一微观归因。
+            </p>
+          </div>
+
+          <h3>4.2 一根曲线统领四个怪现象：表观视差色散 <em>D</em><sub>app</sub>(<em>f</em>)</h3>
+          <p>
+            微像上挂着这层拟合权重约 <code>23.6% + 7.2%</code> 的宽拖尾，放到空间域里看是什么意思？不妨想象我们在看 <code>u = +3</code> 这个离轴视角的一条黑白靶标边缘：
+          </p>
+          <p>
+            <strong>锐利的核心（约 69% 权重）</strong>乖乖地待在真正的几何视差位置 <code>D₀</code> 上，它负责保留边缘最陡峭的那一小段跳变——也就是<strong>高频信息</strong>。而那层<strong>宽拖尾（约 31% 权重）</strong>横向摊得很宽，它的质心偏离了 <code>D₀</code>、往零视差方向拽回了一截，主要影响大尺度明暗过渡——也就是<strong>低频信息</strong>。
+          </p>
+          <p>
+            现在把这件事翻译到频域（傅里叶空间）：如果你用普通的针孔视差估计器去量图像，<strong>不同空间频率 <em>f</em> 看到的竟然不是同一个视差</strong>。这就是光学里的<strong>表观视差色散</strong> <em>D</em><sub>app</sub>(<em>f</em>)。我们直接把冻结的 <code>otf_bank_9x9_S2_2tail_A.npz</code> 在名义百米（<code>D₀ = -0.325 vpx</code>，<code>f_y = 0</code> 轴向非 DC 频点）处算出来，结果非常直观：
+          </p>
+
+          <div class="formula-block">
+            <span class="math-it">D</span><sub>est</sub> ≈
+            <span class="math-frac">
+              <span class="num">∑<sub><span class="math-it">f</span></sub> <span class="math-it">W</span><sub>est</sub>(<span class="math-it">f</span>) · |<span class="math-it">S</span>(<span class="math-it">f</span>)|² · <span class="math-it">D</span><sub>app</sub>(<span class="math-it">f</span>)</span>
+              <span class="den">∑<sub><span class="math-it">f</span></sub> <span class="math-it">W</span><sub>est</sub>(<span class="math-it">f</span>) · |<span class="math-it">S</span>(<span class="math-it">f</span>)|²</span>
+            </span>
+            <div class="formula-note">
+              在名义 100 m 冻结 <code>S2A</code> OTF 轴向切片（<code>f_y = 0</code>）上，49 视角的 <em>D</em><sub>app</sub>(<em>f</em>) − <em>D</em>₀ 从低频 <code>f = 0.016 cyc/vpx</code> 的 <strong><code>+110.6 mpx</code></strong> 陡降到 <code>f = 0.203</code> 的 <strong><code>-15.6 mpx</code></strong>（在 <code>f ≈ 0.12</code> 处斜率约 <strong><code>-1019 mpx / (cyc/vpx)</code></strong>）；去掉轴向四视角后的 45 视角也从 <strong><code>+72.9 mpx</code></strong> 滑落到 <strong><code>-10.0 mpx</code></strong>。只要目标频谱 |<em>S</em>(<em>f</em>)|² 或估计器频带权重 <em>W</em><sub>est</sub>(<em>f</em>) 稍微挪动一点，加权重心就在这条大滑梯上滑出显著偏差。
+            </div>
+          </div>
+
+          <p>
+            一旦看见了这条大滑梯，过去让人抓耳挠腮的<strong>四个怪现象瞬间合为一体</strong>：
+          </p>
+          <ol>
+            <li><strong>为什么 <code>D_jf49</code> 和 <code>D_fft_bp_45v</code> 在远处总差 <code>+56.33 mpx</code>（约 0.056 vpx）？</strong> 别小看这二十分之一像素——在百米处它对应大约 <code>15 m</code> 的裸基线差。因为 <code>D_jf49</code> 既保留了色散最陡的轴向四视角（把曲线从 +73 抬到 +111 mpx），又用了偏爱低频的平坦权重 <code>wf = 1</code>（而 <code>BP45</code> 用了偏爱高频的梯度权重 <code>wf = f²</code>）。两者落在同一条滑梯的不同高度上，基线自然拉开（在指定桥接顺序下，<code>far54</code> 差值方差中 45v 算法项占 <code>63.77%</code>、<code>r²=16</code> 占 <code>13.32%</code>、交叉协方差占 <code>+22.91%</code>）。</li>
+            <li><strong>为什么靶标挪 25 厘米，<code>D_jf49</code> 在 <code>96–106 m</code> 走出 <code>1.31 mpx</code> 的周期性锯齿？</strong> <code>D_jf49</code> 的对称奇数 ROI 框跟着靶标检测半径走（框边长 <code>h</code> 随距离变远每次跳小 2 px：<code>103 → 101 → 99 → 97 → 95 px</code>）。离散傅里叶网格的频率间距是 <code>Δf = 1/h</code>，而且 <code>JF49</code> 只挑能量最大的前 450 个离散频点。每当距离变远触发 <code>h</code> 跳小 2 个像素，入选的 450 个频点重心 <code>&lt;f&gt;</code> 就“咔哒”阶跃一下（4 次跳变两升两降）——哪怕只跳 <code>0.001 cyc/vpx</code>，乘上 <code>-1019 mpx/(cyc/vpx)</code> 的陡坡，立刻踩出 <code>1.314 mpx</code>（约 35 cm）的规则锯齿。用 41 点零拟合纯合成曲线去对真实实拍残差，不调任何参数就拿到 <code>r = +0.757</code>（<code>demo_e2e</code> 高达 <code>+0.880</code>）的相关性。更有意思的是，<strong>只补零到 128 而不加窗、不放开 top-450 截断，锯齿反而恶化到 <code>1.581 mpx</code></strong>；在保留 49 视角下同时补零 + 余弦窗 + 全频点才能压掉 73% 到 <code>0.355 mpx</code>。</li>
+            <li><strong>为什么换一个稍糊的靶标、或者看自然场景纹理，传统针孔测距就会飘出几米？</strong> 目标边缘稍微变糊（<code>σ: 0.35 → 0.80 vpx</code>），高频分量被高斯包络抹掉，频谱重心 <code>&lt;f&gt;</code> 往低频一滑，在完整二维合成求解中沿着这条滑梯把 <code>BP45</code> 拉偏 <strong><code>+8.81 mpx</code></strong>（百米约 2.3 m）、把 <code>JF49</code> 拉偏 <strong><code>+14.52 mpx</code></strong>（约 3.8 m）。</li>
+            <li><strong>为什么 <code>JMLE49_S2A</code> 既无锯齿、又敢吃进轴向四视角、还几乎不怕边缘模糊？</strong> 因为它不再假装镜头是针孔，而是把整个冻结 <code>S2_chrome_2tail_A</code> 的 49 视角复数传递函数 <em>H</em><sub>v</sub>(<em>f</em>; <em>D</em>) 直接写进频域似然函数，在多频点与全 49 视角上<strong>联合拟合同一个共享几何视差 <em>D</em></strong>。换句话说，它事先就“知道”每个频率、每个视角（包括 <code>r²=16</code>）会被宽尾拽偏多少，不再被色散滑梯牵着走。在同样的 41 站扫描和 <code>σ: 0.35 → 0.80</code> 压力测试下，<code>JMLE49_S2A</code> 的锯齿仅剩 <strong><code>0.042 mpx</code></strong>，边缘模糊漂移仅剩 <strong><code>+0.07 mpx</code></strong>。</li>
+          </ol>
+
+          <!-- LAB 4 -->
+          <div class="lab-card" id="lab4">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 4｜双尺度宽尾 4D-PSF 与色散大统一实验室</span></div>
+              <span class="badge badge-green">真实数据 · otf_bank_9x9_S2_2tail_A.npz & Track 2 41 站</span>
+            </div>
+            <div class="lab-controls">
+              <div class="seg-btns" id="l4_tab_btns">
+                <button class="seg-btn active" data-tab="dispersion" type="button">A. 真实色散滑梯 & 边缘模糊 σ</button>
+                <button class="seg-btn" data-tab="ripple" type="button">B. 96–106 m 离散频谱锯齿动画</button>
+                <button class="seg-btn" data-tab="rings" type="button">C. 48 视角瞳面逐环斜率塌缩</button>
+              </div>
+              <div class="ctrl-group" id="l4_disp_ctrl">
+                <span>目标边缘模糊 σ</span>
+                <input id="l4_sigma" type="range" min="0.08" max="0.85" step="0.01" value="0.35" />
+                <span id="l4_sigma_v" class="ctrl-val">0.35 vpx</span>
+                <button class="action-btn" data-sig="0.08" type="button">锐 0.08</button>
+                <button class="action-btn" data-sig="0.35" type="button">基准 0.35</button>
+                <button class="action-btn" data-sig="0.80" type="button">糊 0.80</button>
+              </div>
+              <div class="ctrl-group" id="l4_rip_ctrl" style="display:none;">
+                <span>靶标距离 Z</span>
+                <input id="l4_z_idx" type="range" min="0" max="40" step="1" value="16" />
+                <span id="l4_z_val" class="ctrl-val">100.00 m</span>
+                <button id="l4_play" class="action-btn" type="button">播放扫描</button>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l4_left_title">1. 空域直觉：核心（定高频）+ 宽尾（拽低频）</span>
+                    <span id="l4_left_tag" class="mono">S2_chrome_2tail_A</span>
+                  </div>
+                  <canvas id="l4_left_canvas" class="lab-canvas" style="height:265px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l4_right_title">2. 频域实测色散曲线 D_app(f) − D0 与加权重心</span>
+                    <span id="l4_right_tag" class="mono">D0 = -0.325 px (100 m)</span>
+                  </div>
+                  <canvas id="l4_right_canvas" class="lab-canvas" style="height:265px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l4_readout"></div>
+            </div>
+            <div class="lab-foot" id="l4_foot">
+              拖动边缘模糊 σ 从 0.35 到 0.80 vpx，观察高频谱被压扁后加权重心如何向左沿实测斜坡上爬；切换到标签 B 可实时播放 41 站离散窗口 h = 103→95 跳变踩出 1.314 mpx 锯齿的全过程；标签 C 展示 12/03 实拍 48 视角逐环斜率在 r²=16 处的断崖塌缩。
+            </div>
+          </div>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜4D 算子、OTF Bank 与 Track 2 锯齿核验边界</span><span class="badge badge-blue">归档 + 6.2 sol 复核</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>双机对照与 4D 算子：<code>docs/calibration/experiments/20261201_dual_camera_13x13_vs_9x9_campaign.md</code>、<code>20261201_9x9_dark_pupil_unified.md</code>、<code>20261202_9x9_rgb_and_masked_edge_mechanisms.md</code>（均过 6.1/6.2 独立复核；12/02 遮挡离焦斜边盲测由主线 + QMC 双轨确认双尺度宽尾排序领先）。</li>
+                <li>48 视角瞳面分解：<code>docs/calibration/experiments/20261203_9x9_4f_acceptance_optics_and_benchmark.md</code> §3（全 48 视角残差由 <code>0.1592 → 0.0217 px</code>，减少平方残差 <code>98.14%</code>；LOO <code>0.0249 px</code>；<code>r²=16</code> 有效斜率比 <code>0.5713 ± 0.0352</code>）。</li>
+                <li>色散曲线与 41 点锯齿：由 <code>build_monograph_data.py</code> 直接从 <code>runs/20261208_joint_mle_49v/otf_bank_9x9_S2_2tail_A.npz</code> 重算并在 <code>runs/20261209_estimator_deep_dive/REPORT.md</code> §3 经 <code>6.2 sol xhigh</code> 复核。显式边界：虽然 41 点合成波预测了 <code>far54</code>（<code>r=+0.757</code>）与 <code>12/09 R1+R2</code> 的特定分量，但对 <code>R1</code> 锚点波谷主因归因不成立（合成 <code>-0.336</code> vs 实测 <code>-0.963 mpx</code>，已在复核中撤回）。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 5 ==================== -->
+        <section id="ch5" class="chapter">
+          <div class="ch-label">Chapter 05 · 视差估计器全景</div>
+          <h2>第 5 章｜五类视差估计器同台对照：从经典匹配到物理前向 Joint-MLE</h2>
+
+          <p>
+            弄清了“所有估计器本质上都是在歪斜、带色散的 4D 信号上读位置的泛函”之后，我们就可以站在同一张地图上审视团队一路试过的五类路线——包括早期作为黑箱对照的深度网络，以及 12 月最新推进的物理前向最大似然和原生 RAW 变量投影。没有任何一个算法是无条件碾压的银弹，每一代都是在填上一代的物理短板，同时引入自己的工程权衡。
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>估计器家族</th>
+                  <th>代表方法</th>
+                  <th>核心物理思路</th>
+                  <th>强项</th>
+                  <th>短板与适用边界</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 经典空域 / 频域针孔</strong></td>
+                  <td><code>D_2d_ecc</code>、<code>D_esf_fixed</code>、<code>D_fft_bp_45v</code>、<code>D_jf49</code></td>
+                  <td>按约定 <em>D</em> = −slope(Δ<em>x</em> vs <em>u</em>) 假设各视角纯平移 <em>I</em><sub>v</sub>(<em>x</em>) ≈ <em>I</em><sub>0</sub>(<em>x</em> + <em>D·u</em><sub>v</sub>)</td>
+                  <td>实现轻快（百米 8–10 ms），<code>D_fft_bp_45v</code> 丢弃轴向四视角并用高频带通加权，跨日稳定性好、零平场退化小（0.30 mpx）</td>
+                  <td>被宽尾色散牵着走：<code>D_jf49</code> 有 1.31 mpx 离散锯齿；两路线都怕目标边缘模糊漂移（+8.8 / +14.5 mpx），宽量程存在 S 形弯折</td>
+                </tr>
+                <tr>
+                  <td><strong>2. 黑箱深度网络观察器</strong></td>
+                  <td>历史 <code>V5 / V6</code>（按黑箱估计器看待）</td>
+                  <td>端到端从多视角图像直接回归视差图，再配 <code>coef</code> 与 <code>field</code> 转深度</td>
+                  <td>在自然纹理和弱特征区域有稠密输出，且能直接享用图像域空间标定 <code>field</code> 收益（<code>1222</code> 压至 5.75 mm）</td>
+                  <td>对输入灰度缩放敏感（<code>0820</code> 归一化排障 25.75 → 4.63 mm），且作为黑箱受训练域物理退化假设约束，不展开网络内部结构</td>
+                </tr>
+                <tr>
+                  <td><strong>3. 经验分段标定映射</strong></td>
+                  <td><code>pwlin_invz</code>（三段分段线性，如 <code>blend_fftbp_jf49</code> 8p）</td>
+                  <td>不改前端针孔估计器，在 <em>D</em> → 1/<em>Z</em> 映射上加节点折线，硬吸收 S 形弯曲</td>
+                  <td>在已采样的标定区间内贴合极紧：<code>demo_30m</code> 24 站 LODO 仅 <code>0.186 m</code>，<code>demo_e2e</code> 仅 <code>0.260 m</code></td>
+                  <td>本质是贴合当前靶标与距离段的经验曲线：8 参数自由度高、中段斜率吃样本密度，向 <code>27.82 m</code> 候选点外推漂到 <code>-0.988 m</code>，也消不掉换靶标边缘模糊带来的色散偏移</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td><strong>4. 物理前向联合最大似然</strong></td>
+                  <td><code>JMLE49_S2A</code>（全局直线仅 2 参数）</td>
+                  <td>把冻结 <code>S2_chrome_2tail_A</code> 49 视角复数 OTF 写进频域似然，多频点联合拟合共享几何 <em>D</em></td>
+                  <td>一根 2 参数直线打通全量程：<code>demo_30m</code> 线性残差从 7.6–11.5 mpx 骤降到 <code>1.72 mpx</code>；锯齿 <code>0.042 mpx</code>；抗模糊 <code>+0.07 mpx</code>；<code>27.82 m</code> 外推 <code>-0.101 m</code>；<code>demo_2100</code> MAX 比 <code>pwlin</code> 低 17 cm</td>
+                  <td>强依赖冻结 OTF 与当前镜头/光圈匹配；在标定内段 24 站 LODO（0.244 m）和 <code>e2e</code>（0.281 m）略逊于 8 参数 <code>pwlin</code>；全量 12/09 像素盲评与中近距独立会话尚待补跑</td>
+                </tr>
+                <tr>
+                  <td><strong>5. 原生 RAW 亚像素变量投影</strong></td>
+                  <td><code>RawSp_B0_os2_VP</code>（无 Huber，2× 过采样）</td>
+                  <td>彻底绕开 <code>1-vpx</code> 子视角重采样，直接在原生 RAW 像素网格上投影拟合</td>
+                  <td>理论上消除 <code>1-vpx</code> 混叠；借用水平多项式 <code>h1201</code> 时 <code>demo_30m</code> LODO 达 <code>0.187 m</code></td>
+                  <td>串行耗时 <code>462–1008 ms/帧</code>；依赖原生 RAW 水平场标定（不借用 <code>h1201</code> 时退至 <code>0.608 m</code>）；百米 36 帧突发抖动与 <code>JMLE49</code> 完全相同（<code>3.160 vs 3.166 mpx</code>, <code>r=0.9967</code>），说明百米随机波动不在重采样</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>5.1 为什么 <code>JMLE49_S2A</code> 敢把“有害的”轴向四视角重新吃回来？</h3>
+          <p>
+            这是一个非常容易让人困惑的问题：第 4 章刚说 <code>r² = 16</code> 轴向四视角的有效斜率塌缩到 <code>0.56–0.57×</code>，加进 <code>D_jf49</code> 或 <code>D_fft_bp_49v</code> 里会把宽距线性残差从 <code>7.6–8.2 mpx</code> 拖坏到 <code>11.0–11.5 mpx</code>，怎么到了 <code>JMLE49_S2A</code> 手里，吃进这四个视角反而稳如泰山（<code>JMLE49 − JMLE45</code> 在 <code>far54</code> 上标准差只有 <code>0.144 mpx</code>）？
+          </p>
+          <p>
+            答案不是“外圈视角变神奇了”，而是<strong>“有没有按它的真实脾气给权重和相位”</strong>。针孔估计器强行按理想位移 <code>u = ±4</code> 去要求这四个视角，相当于让一个步长只剩六成的队员硬跟大家齐步走，当然把全队拉歪；而 <code>JMLE49_S2A</code> 的频域联合模型里，每个视角用的是它自己冻结的复数 OTF <em>H</em><sub>v</sub>(<em>f</em>; <em>D</em>)——相位滞后和幅值衰减都已经写在模板里了。因此轴向四视角不再往错误方向拉偏整体，而是被协调成相位匹配的低权重补充观测，做到<strong>加入不恶化</strong>。
+          </p>
+
+          <!-- LAB 5 -->
+          <div class="lab-card" id="lab5">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 5｜五类估计器真实指标同台对照仪</span></div>
+              <span class="badge badge-blue">真实数据 · Track 1 / Track 3 / 12/03 跨日留出</span>
+            </div>
+            <div class="lab-controls">
+              <div class="seg-btns" id="l5_metric_btns">
+                <button class="seg-btn active" data-mode="track1" type="button">A. 12/08 同协议对照 (24st / e2e / 2100)</button>
+                <button class="seg-btn" data-mode="extrap" type="button">B. 27.82 m 外推 & 模糊敏感度压力测试</button>
+                <button class="seg-btn" data-mode="crossday" type="button">C. 12/01 → 12/03 跨日留出对比</button>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l5_left_title">1. 同训练协议（demo_30m Z²）MAE / RMSE (m)</span>
+                    <span id="l5_left_tag" class="mono">越低越准</span>
+                  </div>
+                  <canvas id="l5_left_canvas" class="lab-canvas" style="height:265px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l5_right_title">2. 最坏点 MAX 误差与参数复杂度权衡</span>
+                    <span id="l5_right_tag" class="mono">2p 物理 vs 8p 分段</span>
+                  </div>
+                  <canvas id="l5_right_canvas" class="lab-canvas" style="height:265px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l5_readout"></div>
+            </div>
+            <div class="lab-foot" id="l5_foot">
+              注意一个工程细节：8 参数分段线性在训练内段（<code>demo_30m</code> 24 站与 <code>demo_e2e</code>）MAE 略胜几厘米，而 2 参数物理模型 <code>JMLE49_S2A</code> 在 <code>demo_2100</code>、最坏点 MAX、<code>27.82 m</code> 候选外推与抗模糊能力上明显更稳；两种路线各有适用面，当前暂不草率替代在线默认。
+            </div>
+          </div>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜Track 1 同协议对照、加权口径审计与 RawSp 边界</span><span class="badge badge-blue">6.2 sol 复核 · 待 12/09 回放</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>同协议基准：<code>runs/20261209_estimator_deep_dive/track12_jf49_jmle/track1_pwlin_vs_jmle49.json</code>（<code>demo_30m</code> 24 站分组 LODO <code>±0.5 m</code>、<code>pos_025</code> <code>27.82 m</code> 标注为 APD2 候选参考、同日带锚留出 <code>demo_e2e</code> 20 站与 <code>demo_2100</code> 13 站）。</li>
+                <li>加权口径审计：生产 <code>b1_9x9_core.py</code> 用 <code>Z²</code> 平方损失，<code>fit_b1_9x9_calib.py</code> 用 <code>Z⁴</code> 平方损失（对应 <code>δZ² ≈ Z⁴·δD²/A²</code>）；<code>JMLE49_S2A</code> 在 <code>Z⁰/Z²/Z⁴</code> 间偏差极差仅 <code>5.5 mm</code>。</li>
+                <li>原生 RAW 对照：<code>runs/20261209_estimator_deep_dive/track3_raw_aliasing/step5_exact_rawsp_vp_and_audit.json</code>（无 Huber 2× 过采样借用 <code>h1201</code> 时 <code>lodo24 = 0.187 m</code>，不借用退至 <code>0.608 m</code>；百米 36 帧突发 <code>std = 3.160 vs 3.166 mpx</code>）。</li>
+                <li>跨日留出：<code>docs/calibration/experiments/20261203_9x9_4f_acceptance_optics_and_benchmark.md</code> §4（<code>12/01 → 12/03</code> 全晚 88 站；跨日无锚直接混池反例会导致分组锚定误差恶化）。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== CHAPTER 6 ==================== -->
+        <section id="ch6" class="chapter">
+          <div class="ch-label">Chapter 06 · 真实长走廊机制与开放边界</div>
+          <h2>第 6 章｜热漂、指向、遮挡：真实长走廊里的三大动态挑战</h2>
+
+          <p>
+            把光学算子和视差估计器在单帧静态图上做到毫像素级之后，把整套推车搬到四楼 117 米长走廊里连续跑上几个小时，新的一层物理才开始说话：镜头和靶标明明纹丝未动，为什么读出来的百米视差还是会慢慢飘走几毫像素，甚至在 100 米换算成 1–2 米的误差？
+          </p>
+
+          <h3>6.1 硬件台架物理约束：先把风道与力学查清楚</h3>
+          <p>
+            排查长时漂移之前，先核对台架底账（<code>docs/calibration/registry/rig_layout.yaml</code> 与 <code>motorized_rig_manual.md</code>），避免凭空臆测热风和机械：
+          </p>
+          <ul>
+            <li><strong>光圈与驱动边界</strong>：<code>Nikon 70-200mm f/2.8E</code> 是电子电磁光圈，离开尼康机身断电后锁死全开 F2.8，VR 防抖镜组也未通电（自由悬挂）；双 <code>ZWO EAFN</code> 驱动变焦和对焦必须走软限位与单向过冲回位（<code>11/30</code> 迁回三楼换麓邦 <code>MBB-3030</code> 面包板和黄铜小齿轮后，实测变焦空程约 <code>58</code> 步，5 趟满量程耐久漂移 <code>0.00</code> 步）。</li>
+            <li><strong>隔板与排风拓扑</strong>：顶层 <code>600×600 mm</code> 实体光学面包板把上层光路和中层笔记本（<code>P16 Gen 2</code>）与电源彻底隔断，相机 TEC 散热与笔记本红条出风口全部朝推车后方（<code>-Z</code>）排出，雷达装在镜头正上方（热气流向 <code>+Y</code> 浮升），并没有直吹镜头前口的热风通道。</li>
+          </ul>
+
+          <h3>6.2 从冷开机 90 分钟到跨 7 小时，再到 TEC 15 °C 昼夜实测</h3>
+          <p>
+            围绕慢漂移，团队沿着三个递增的实验阶段步步逼近真相：
+          </p>
+          <ol>
+            <li><strong>未锁温冷开机阶段（<code>12/02</code> 73 分钟 → <code>12/03</code> 90 分钟与跨 7 小时）</strong>：刚上电时，传感器温显在前 12 分钟滞留在 <code>0.0 °C</code>，背景微像宽度 <code>tr53_sx</code> 却已经从 <code>2.257</code> 涨到约 <code>2.288 raw px</code>，并在前 45 分钟冷启动段累计拉宽至 <code>2.331 raw px</code>，同时远端 <code>117 m</code> 靶标视差持续漂移。过了前 45 分钟后，在跨度 7 小时（118 个分段节点，最长间隔约 135.5 分钟）、经历降温（<code>2.1 → 1.6 °C</code>）、回升（<code>→ 2.3 °C</code>）再微降的 <code>98</code> 个热态节点上，背景微像宽度与温显 <code>T_sen</code> 走出了高度可逆的线性贴合：<strong><code>r = +0.9903</code></strong>，斜率 <code>+16.60 毫 RAW px/°C</code>，残差仅 <code>0.61 毫 RAW px</code>。5 个完全不碰靶标的静止走廊地标也同步往复，证明变化并非靶标本身移动。但同时我们也发现：直接给高频估计器套用固定斜率温补（如 <code>+15 mpx/°C</code>）反而会严重过补（<code>FFT-BP</code> 同夜误差由 <code>0.59 → 1.71 m</code>），说明高频与低频对热态的敏感度并不一样。</li>
+            <li><strong>TEC 锁温 <code>15.0 °C</code> 过夜实测（<code>12/08</code> 与 <code>12/09</code> 两晚）</strong>：既然温显变化伴随漂移，把相机 TEC 主动恒温锁死在 <code>15.0 °C</code> 就能一劳永逸吗？两晚实测给出了清醒的回答（注：两晚缺少同条件 TEC 开关 A/B，直接证明的是“锁温后仍残留明显慢漂”）：即便芯片温度稳在 <code>14.9–15.0 °C</code>，选定夜间暗窗内 30 分钟低频滤波后的视差仍有 <code>5.5–6.9 mpx</code> 的缓慢起伏（换算到百米约 <code>1.5–1.8 m</code>；其中 12/09 <code>DoorCross</code> 较长保留窗平滑后更达 <code>16.21 mpx</code>）。</li>
+            <li><strong>把“静态水平场”和“空气对流”先后排查清楚</strong>：先查水平视场项 <code>k_u·Δx</code>，算出来不足 <code>0.13 mpx</code>，连夜间漂移的 <code>2%</code> 都不到；再看夜间选定暗窗的 <code>30 min</code> 低频窗口，视差慢漂与画面微小指向移位 <code>(dx, dy)</code> 联合高度相关（<code>R² = 0.40–0.88</code>，五个固定目标全部呈现 <code>dD/dy &lt; 0</code>，需注意部分目标存在削顶混杂），而同一组数据的高频瞬时残差相关性只有 <code>R² ≤ 0.084</code>。另外在 <code>12/03</code> 后半夜（<code>W4/W5</code>），单站 20–30 帧的站内视差方差比前半夜（<code>W1/W2</code>）小了 <code>7–10×</code>，空气对流减弱是主要候选解释（照明、焦态与机位差异仍需判别）。日间下午连续 <code>28</code> 站实测中有 <code>5</code> 站超过 <code>1.0 m</code>（含 <code>_undone</code> 6 站的近似反演），事后按前后锚点线性插值后 MAE 从 <code>0.594</code> 降到 <code>0.333 m</code>。</li>
+          </ol>
+
+          <div class="open-box">
+            <div class="box-title">下一步最关键的判别实验：AM5N 2×2 交叉实验与外置测温</div>
+            <p style="margin-bottom:0;">
+              为什么锁死芯片温度后，低频 <code>ΔD</code> 依然跟着 <code>dy</code>（俯仰方向仅零点几个像素的微小漂移）同步走？目前至少有三个候选机制交织在一起：<strong>镜筒/卡口机械热变形</strong>、<strong>未通电 VR 镜组重力微蠕变</strong>，以及<strong>长走廊垂直温度梯度折射</strong>。等新的 CNC L 型连接件到货、把整套相机装上 <code>AM5N</code> 云台后，执行 <strong>2×2 交叉实验</strong>（冷机/热机 × 主动定量拨动云台 <code>±dy</code> 与静置对比）可以直接标定主动姿态响应；再配合 <code>0.01 °C</code> 级外置镜筒温度探头与短程对照，才能进一步把热机械、重力与走廊折射拆开。
+            </p>
+          </div>
+
+          <h3>6.3 走廊里的不速之客：行人重遮挡如何骗过中位数，又怎么救回来</h3>
+          <p>
+            真实走廊里免不了行人穿行。<code>12/03</code> 的 <code>pos_002</code>（<code>106.69 m</code>）就是一份教科书级样本：短短 12.25 秒采的 20 帧里，行人前后两次横穿镜头，直接毁掉了 <strong><code>11/20</code> 帧</strong>（超过一半），只剩 9 帧（第 <code>5, 6, 13..19</code> 帧）是干净的。旧版做法只抽 3 个代表帧 <code>{0, 10, 19}</code> 就有 2 帧命中遮挡，旧版逐帧 ECC 聚合在 <code>pos_002</code> 上相对邻站 <code>pos_003</code> 直接偏出 <strong><code>+52.8 mpx</code></strong>（同一 19 帧原始均值图则偏 <code>+6.3 mpx</code>）。
+          </p>
+          <p>
+            后来加固的双阶段门控用两步把这种“多数帧被遮挡”的硬骨头啃了下来：先在多达 7 帧均匀抽样里按真实模板相关性和明暗对比度找最优干净种子（若被占满则自动扫描其余非代表帧升级模板），再在统一平场域里同时用<strong>相关性 + 绝对亮度 MAE</strong> 双门控筛出严格清洁子集，并且当模板本身相关度低于 <code>0.70</code> 时显式拉响降级标志而非硬吐假数。实拍回放 <code>pos_002</code>，加固门控一帧不差地救回了全部 9 帧清洁画面，净 9 帧合图重解与邻站 <code>pos_003</code> 的读数差压回 <strong><code>+1.4 mpx</code></strong>（逐帧算术均值差 <code>+2.4 mpx</code>，<code>JF49</code> 合图仅差 <code>+0.2 mpx</code>）。
+          </p>
+
+          <!-- LAB 6 -->
+          <div class="lab-card" id="lab6">
+            <div class="lab-header">
+              <div class="lab-title"><span>交互实验室 6｜走廊长时漂移时间线 & <code>pos_002</code> 遮挡门控回放</span></div>
+              <span class="badge badge-green">真实数据 · 90 min / 7 hr / TEC 15 °C 两晚 / pos_002 20 帧</span>
+            </div>
+            <div class="lab-controls">
+              <div class="seg-btns" id="l6_tab_btns">
+                <button class="seg-btn active" data-tab="th90" type="button">A. 12/03 冷机 90 min</button>
+                <button class="seg-btn" data-tab="th7h" type="button">B. 12/03 跨 7 小时热态</button>
+                <button class="seg-btn" data-tab="ov89" type="button">C. TEC 15 °C 两晚实测</button>
+                <button class="seg-btn" data-tab="occ" type="button">D. pos_002 行人重遮挡回放</button>
+              </div>
+              <div class="ctrl-group" id="l6_occ_ctrl" style="display:none;">
+                <span>选择帧</span>
+                <input id="l6_frame" type="range" min="0" max="19" step="1" value="10" />
+                <span id="l6_frame_v" class="ctrl-val">帧 #10</span>
+                <button id="l6_gate_btn" class="action-btn active" type="button">已开启双门控 (保留9/20)</button>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="canvas-grid-2">
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l6_left_title">1. 冷机前 90 分钟四路估计器视差相对漂移 (mpx)</span>
+                    <span id="l6_left_tag" class="mono">117.16 m 固定 B1</span>
+                  </div>
+                  <canvas id="l6_left_canvas" class="lab-canvas" style="height:255px;"></canvas>
+                </div>
+                <div>
+                  <div class="canvas-pane-title">
+                    <span id="l6_right_title">2. 物理拆解 / 对比视窗</span>
+                    <span id="l6_right_tag" class="mono">百米 1 mpx ≈ 0.27 m</span>
+                  </div>
+                  <canvas id="l6_right_canvas" class="lab-canvas" style="height:255px;"></canvas>
+                </div>
+              </div>
+              <div class="lab-readout" id="l6_readout"></div>
+            </div>
+            <div class="lab-foot" id="l6_foot">
+              依次切换 A → B → C，可以看到从“冷启动单调滑移”到“跨 7 小时随温显高度可逆贴合（r=0.9903）”，再到“TEC 锁死 15 °C 后仍残留 5–7 mpx 低频慢漂”的完整演进；切到 D 可逐帧检查 <code>pos_002</code> 11/20 行人遮挡帧如何被双门控精准剔除。
+            </div>
+          </div>
+
+          <h3>6.4 全书总账：哪些机理已经彻底闭合，哪些留待实测</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>机理或工程主题</th>
+                  <th>现行明确结论与依据边界</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-green">已闭合</span></td>
+                  <td>空间标定 <code>field</code> 与参考链简并</td>
+                  <td><code>field</code> 对应参考波前，跨 17 批与图像域均有效；PnP–SL 整板斜率受焦距/板尺/SL-z 三者 1% 简并，单靠重投影不可裁决（E12–E16、E25）。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-green">已闭合</span></td>
+                  <td>三机镀铬身份与未镀铬反向光</td>
+                  <td><code>9×9</code> 已镀铬（ER-16），<code>13×13</code> 与 <code>MER3</code> 未镀铬；未会聚穿透光来自光瞳另一侧、离焦时反向移动，绝非均匀底光或零视差稀释（ER-01 至 ER-04）。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-green">已闭合</span></td>
+                  <td>RAW 假暗带、未减暗与 <code>1-vpx</code> 混叠</td>
+                  <td>整数步进 <code>9.0085 px</code> 曾在均匀白场伪造 1.48× 假暗带；未扣暗场使六焦步四角/中心比最大偏高 +4.16 pp（ER-17，纯同配方减暗 A/B 2.72→2.68 / 2.95→2.64 px，缓存须显式写明减暗状态）；合成 <code>0°</code> 锐边绝对误差降幅 98.6%–99.9% 来自 Nyquist 折返。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-green">已闭合</span></td>
+                  <td>双尺度宽尾色散机制闭环</td>
+                  <td>冻结 <code>S2_chrome_2tail_A</code> OTF 轴向色散切片定量打通 <code>JF49 − BP45</code>（+56.33 mpx）、41 站 <code>h=103..95</code> 锯齿（1.314 mpx）与边缘模糊漂移（+8.81 / +14.52 mpx），与 <code>12/03</code> 轴向四视角 <code>r²=16</code> 塌缩实测互补。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-blue">独立复核·待补闭环</span></td>
+                  <td><code>JMLE49_S2A</code> 替换在线默认</td>
+                  <td>12/08 68 站离线评测已过 <code>6.2 sol</code> 复核；上线前仍需补完 <code>P16Gen2</code> 12/09 原始像素盲评、独立中近距会话与在线 Viewer 集成。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-amber">开放未定</span></td>
+                  <td><code>9×9</code> 宽尾与 <code>r²=16</code> 塌缩的微观起源</td>
+                  <td>有效前向模型已验证，但微透镜面形、黑铬边衍射、邻胞重叠或传感器扩散的物理占比未分离。</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-amber">开放未定</span></td>
+                  <td>TEC 锁温后 <code>ΔD ~ dy</code> 慢漂因果拆分</td>
+                  <td>已否定静态 <code>k_u·Δx</code>（&lt;2%）与“~99% 大气湍流”，待 <code>AM5N</code> 云台 2×2 交叉实验与高分辨镜筒温度探头拆分热机/重力/折射各自贡献；Viewer 漂移告警目前仅作待在线验证候选规范。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="evidence-card">
+            <summary><span>证据与出处｜长走廊热态、遮挡门控与 Track 4 复核记录</span><span class="badge badge-blue">归档 + 6.2 sol 复核</span></summary>
+            <div class="evidence-inner">
+              <ul>
+                <li>90 分钟与跨 7 小时热态：<code>docs/calibration/experiments/20261203_9x9_4f_thermal_90min.md</code>、<code>20261203_9x9_4f_acceptance_optics_and_benchmark.md</code>（<code>tr53_sx</code> vs <code>T_sen</code> <code>r=+0.9903</code>，<code>pos_002</code> 20 帧回放与生产代码加固 197 项 pytest 全过）。</li>
+                <li>TEC 15 °C 两晚与日间漂移：<code>runs/20261209_estimator_deep_dive/REPORT.md</code> §5（经 <code>6.2 sol xhigh</code> 复核：撤回夜间 30/45 min 规则与慢热共因断定，明确日间 69 固定站 15 min 候选提示混淆矩阵 TP/FP/FN/TN = 5/10/0/54，午后 28 站超 1 m 为 5 站，严禁自动扣除背景视差）。</li>
+                <li>台架布局与热风底账：<code>docs/calibration/registry/rig_layout.yaml</code>、<code>docs/calibration/motorized_rig_manual.md</code>。</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <!-- ==================== APPENDIX ==================== -->
+        <section id="appendix" class="chapter">
+          <div class="ch-label">Appendix · 错题与现场排障</div>
+          <h2>附录｜全量错题检索器（ER-01 至 ER-17）与现场异常排障树</h2>
+
+          <p>
+            研究里最值钱的资产往往不是一次成功的数字，而是那些“曾经看起来无比自洽、最后却被证伪”的教训。这里把仓库正式登记的全部 17 条错题做成可筛选检索表，前面附一个交互式排障速查器——现场碰到怪读数时，先按症状点一下，按闭环步骤把代码与 RAW 排干净再谈物理。
+          </p>
+
+          <div class="diag-box">
+            <div style="font-size:14.5px;font-weight:700;margin-bottom:10px;">现场异常排障速查树（选择你看到的症状）</div>
+            <div class="seg-btns" id="diag_btns" style="flex-wrap:wrap;border-radius:8px;">
+              <button class="seg-btn active" data-sym="band" type="button">白场或子视角图出现弧形暗带</button>
+              <button class="seg-btn" data-sym="outer" type="button">外圈视角视差变小甚至反号</button>
+              <button class="seg-btn" data-sym="ripple" type="button">靶标微动 25 cm 读数跳变锯齿</button>
+              <button class="seg-btn" data-sym="drift" type="button">静置一段时间百米读数慢飘</button>
+              <button class="seg-btn" data-sym="scale" type="button">标定残差很小但跨参考差很大</button>
+            </div>
+            <div id="diag_output" class="diag-result"></div>
+          </div>
+
+          <div class="errata-controls">
+            <div class="seg-btns" id="errata_cat_btns">
+              <button class="seg-btn active" data-cat="ALL" type="button">全部 (17)</button>
+              <button class="seg-btn" data-cat="白场与零阶矩" type="button">白场与零阶矩</button>
+              <button class="seg-btn" data-cat="RAW采样与代码" type="button">RAW采样与代码</button>
+              <button class="seg-btn" data-cat="标定与参考链" type="button">标定与参考链</button>
+              <button class="seg-btn" data-cat="硬件与表征" type="button">硬件与表征</button>
+              <button class="seg-btn" data-cat="独立复核撤回" type="button">独立复核撤回</button>
+            </div>
+            <input id="errata_search" class="search-input" type="search" placeholder="按关键词搜索（例如：镀铬、黑电平、干涉、稀释、S2…）" />
+          </div>
+          <div id="errata_count" style="font-size:12.5px;color:var(--ink-muted);margin-bottom:10px;"></div>
+          <div id="errata_list" class="errata-list"></div>
+        </section>
+
+        <footer style="border-top:1px solid var(--border);padding-top:20px;font-size:12.8px;color:var(--ink-muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
+          <span>核心实测数组与错题数据由 <code>build_monograph_data.py</code> 抽取冻结（清单 <code>monograph_manifest.json</code>，含 10 份跟踪归档与 9 份本机 <code>runs/</code> 复核源）；教学示意均在对应图注明示</span>
+          <span>同源 Markdown 总览：<code>docs/calibration/lf_calibration_monograph.md</code></span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script src="data/monograph_data.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/anim_ch1_calib.js"></script>
+  <script src="js/anim_ch2_mla_rays.js"></script>
+  <script src="js/anim_ch3_sampling.js"></script>
+  <script src="js/anim_ch4_psf_dispersion.js"></script>
+  <script src="js/anim_ch5_estimators.js"></script>
+  <script src="js/anim_ch6_drift_occlusion.js"></script>
+  <script src="js/anim_appendix_errata.js"></script>
+</body>
+</html>

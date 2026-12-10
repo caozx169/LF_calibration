@@ -1,0 +1,46 @@
+monograph-rigor-review-20261209: status idle (phase idle), round 1, delivery delivered, elapsed 14 min
+Worker: node a6e35166b293 (codex) · thread 01a25bf7-d1a2-7372-b1c0-422caae01d06 · "请对本仓库新整理的离线交互技术专著及同源 Markdown 总览做一次严谨性与物理/数据正确性独立审查，直接核对仓库真实源文件和脚本，无需修改源码，把全部发现按严重程度写回回复即可。" · model gpt-6.2-sol effort xhigh
+Permissions: approval_policy=on-request, sandbox_mode=workspace-write, approvals_reviewer=auto_review, permission_profile=:workspace (source: explicit)
+History: r1 completed
+
+--- Worker report: round 1, task monograph-rigor-review-20261209.r1.work, run 01a25bf7-d38e-7b72-beb9-279a17c9ab77, status completed ---
+Session: http://127.0.0.1:18911/#/t/a6e35166b293/01a25bf7-d1a2-7372-b1c0-422caae01d06
+**审查结论：当前版需修正后再归档。** 19 份清单源文件与生成 JS 的 SHA-256、字节数全部匹配，8 组数据重新抽取后与现有页面一致。OTF 的轴向相位符号、41 点合成锯齿和主要估计器表值均复核通过。影响归档的是几处符号、统计口径及因果陈述，以及部分画布把示意或存档回放呈现成了实算结果。
+
+## A 类｜硬错误，必须修正
+
+1. **第 1 章的板尺符号接反。** 按 E16 的增量定义，`PnP − SL` 的斜率变化应近似为 `9.9 Δf% + 9.9 Δs% − 9.8 ΔzSL%`，单位 `mm/m`，`Δs` 指输入 PnP 的名义板尺。Node 实跑当前滑块，板尺单独减 `1%` 居然读到 `+10.0 mm/m`，焦距和板尺同增 `1%` 居然归零。能向 `−10.4 mm/m` 同方向变化的是**焦距减、板尺减、SL-z 增**。重置实际给 `−10.0`，应标作近似示意。另有数据键将 `20251222` 写成 `20241222`，正文将整板 RMS `7.79 mm` 写成固定偏移，实际有符号均值为 `−6.90 mm`，距离趋势也已包含在整板变化中。 [第 1 章交互](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch1_calib.js:35) · [E14](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261004_reference_divergence_modes.md:12) · [E16](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261005_distance_trend_attribution.md:33) · [数据抽取](/D:/BBNC/LF_calibration_v2/scripts/calibration_validation/build_monograph_data.py:186)
+
+2. **历史章节把候选解释写成了已证原因。** `20250802` 支持“两状态联合拟合一套 `field`，各组独立拟合 A/C”。整帧留出 MAE 为分场 `25.97 mm`、联合 `26.93 mm`，且现有观测未确认发生机械调焦。`0319` 已复现的问题是施加本次估计的 `field` 后，少数帧严重恶化。安装、裁剪图域、粗分块及全局曲线的贡献仍未拆开。网页和 Markdown 都应保留这两条边界。 [网页 §1.2](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/index.html:159) · [历史诊断](/D:/BBNC/LF_calibration_v2/docs/calibration/historical_synthesis.md:122) · [0802 联合拟合](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261113_20250802_joint_field.md:34)
+
+3. **第 2 章的“直穿”光线在画布上发生折弯。** JS 先从 CMOS 经 MLA 边缘反投影，再把光瞳端点额外移 `26` 个画布像素并截断，最后仍连向同一边缘点与 CMOS 点，三点因此失去共线。LSF 另用固定的 `0.42/0.54` 分量权重，两条峰在 `ΔD=0` 都归零，画出的 `κ` 是示意值。10/22 在近零视差处已测到偏置副成分，并且实测可分辨反向成分与无角度底光，间隙直透和边缘弱折射仍有重叠解释。正文还应把 **M15 全开**的 `2.474 / 1.310 / 0.117 mm/步` 与 **M17 F2/F2.8** 的反号分开，M15 的名义基线为 `2.551 mm/步`。 [光路与 LSF 代码](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch2_mla_rays.js:127) · [13×13 原始复核](/D:/BBNC/LF_calibration_v2/docs/calibration/evidence/20261022_13x13_mla_reanalysis/REPORT.md:75) · [M15](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261110_mer3_checkerboard_disparity.md:25) · [M17](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261116_mer3_aperture_series.md:57)
+
+4. **第 3 章的 RAW 判据和 ER-17 归因越界。** 整数步进的 `≈8.8 raw px` 累计错相成立，但粗块均值平只能约束该空间尺度的平均亮度，正文和排障器的“现场根本没有遮挡”应改。`9×9` 的 `+4.158 pp` 与 `13×13` 的 `+1.947 pp` 是六焦步最大角/心比偏差。`7.57 → 2.54 raw px` 来自两套历史拟合，差异还包含引擎、边界与优化路径。归档的同配方减暗 A/B 为 `2.72 → 2.68` 和 `2.95 → 2.64 px`，直接反驳“扣暗底使尾宽缩小三倍”。 [网页 §3](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/index.html:349) · [RAW 交互](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch3_sampling.js:214) · [同配方对照](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261201_9x9_dark_pupil_unified.md:227) · [排障器](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_appendix_errata.js:15)
+
+5. **第 4 章把不同口径的数值和机理接在了一起。** `20.994 / 37.624 = 0.558`，正文括号里的两项斜率对应画布按 `r²=1` 归一的 `0.56×`。归档 `0.5713 ± 0.0352` 来自另一套内圈基准及轴向逐视角统计。`+56.33 mpx` 是 `far54` 的均值，相当于 `0.05633 vpx`，网页“半个多像素”大了约十倍。`0.355 mpx` 对应 **JF49 保留 49 视角**、同时补零、加窗和取消 top-450，附录把剔除 `r²=16` 也写进了这项结果。41 点重算还发现 4 次 `h` 跳变中有 2 次频率重心向下跳，画布说明的“每次都向上跳”有直接反例。 [网页 §4.1](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/index.html:452) · [色散交互](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch4_psf_dispersion.js:283) · [逐环归档](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261203_9x9_4f_acceptance_optics_and_benchmark.md:76) · [四轨报告 §3](/D:/BBNC/LF_calibration_v2/runs/20261209_estimator_deep_dive/REPORT.md:79)
+
+6. **第 4–5 章需区分拟合 OTF、教学近似与求解器。** S2A 是由实测约束后数值生成的 OTF，`23.57% / 7.20%` 是拟合混合权重。六套冻结候选在指定白光与遮挡测试中的排序，支持双尺度宽尾做候选基线，无法证明该模型唯一，也未把外圈斜率下降定因到宽尾。滑块从 `σ=0.35` 拖到 `0.80 vpx`，浏览器脚本实际显示 `JF49 +12.2 / BP45 +10.9 mpx`，完整合成求解为 `+14.52 / +8.81 mpx`。绿零线属于理想化参照。JMLE 在多频点上**联合拟合一个共享的 D**，正文“逐频点反解真实 D₀”及针孔示意的平移符号应按求解器统一。`JMLE49−45` 的小差值也不足以证明极低信噪比下加入外圈会提高精度。 [模型盲测](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261202_9x9_rgb_and_masked_edge_mechanisms.md:74) · [滑块权重](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch4_psf_dispersion.js:43) · [联合求解器](/D:/BBNC/LF_calibration_v2/runs/20261208_joint_mle_49v/joint_mle_49v.py:516)
+
+7. **第 6 章冷机与过夜结论混了时间窗。** `tr53_sx` 的 `2.257 → 2.331 raw px` 是冷启动约 45 分钟的变化，前约 12 分钟温显近零时已涨到约 `2.288 px`。`5.5–6.9 mpx` 属于选定夜间窗口，12/09 `DoorCross` 的较长保留窗口平滑后为 `16.21 mpx`。交互右图读取 `01:05–11:04` 的 121 个未平滑点，并按 `±17.5 mpx` 静默丢掉 `DoorCross 22` 组和 `TransomT 41` 组。应呈现时间窗、削顶和筛选状态，再引用对应统计。两晚缺同条件 TEC 开关对照，支持“锁温后仍有慢漂”。`W4/W5` 的方差下降支持空气对流变化作为候选，照明、焦态和机位变化仍需判别。AM5N `2×2` 可检验主动姿态响应，单独执行不足以分离热机械、重力和走廊折射。 [冷机报告](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261203_9x9_4f_thermal_90min.md:113) · [过夜统计](/D:/BBNC/LF_calibration_v2/runs/20261209_estimator_deep_dive/track4_drift_monitor/SUMMARY.md:22) · [交互筛选](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch6_drift_occlusion.js:211)
+
+8. **`pos_002` 门控开关切换了统计量。** 关态用旧 `meta` 的 `−296.30 mpx`，相对 `pos_003` 为 `+52.78 mpx`。开态画净 9 帧**逐帧 ECC 算术均值** `−346.72 mpx`，差 `+2.36 mpx`。正文 `+1.4 mpx` 则来自净 9 帧**合图重解** `≈−347.7 mpx`，另有 19 帧均图差 `+6.3 mpx`。`{0,10,19}` 是旧代表帧索引，当前逐帧数组在这三帧的中位数为 `−267.20 mpx`，不能拿它定义 `+52.8`。交互按硬编码保留名单回放，所画 `cc≥0.96` 在这个样本已恰好选出 9 帧。生产双门控的 MAE、模板升级及降级逻辑由归档回放支持，应与页面演示分别标明。 [交互聚合](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_ch6_drift_occlusion.js:275) · [原始回放三口径](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261203_9x9_4f_acceptance_optics_and_benchmark.md:119) · [生产门控](/D:/BBNC/LF_calibration_v2/scripts/tools/b1_9x9_core.py:1662)
+
+9. **完整性校验和错题检索的承诺高于实现。** 实际跟踪 `--check` 的哈希调用，只有 `monograph_data.js` 被读取校验，19 个源哈希、字节数及 HTML、动画和 Markdown 均未核。19 源中有 9 份在 Git 忽略的 `runs/`，普通克隆可浏览随附静态数据，完整重建依赖另行取得这些源。文本和若干图值仍为手填，应收窄“全部曲线与指标均抽取”的表述。错题检索确有 17 个 ID，但 `ER-15` 丢了第二轮四条撤回，原“见报告”被渲染成无出处的“已整链重写并通过独立复核”。应保留完整纠错摘要和可点击出处，去掉该兜底断言。 [校验实现](/D:/BBNC/LF_calibration_v2/scripts/calibration_validation/build_monograph_data.py:727) · [错题解析](/D:/BBNC/LF_calibration_v2/scripts/calibration_validation/build_monograph_data.py:619) · [ER-15](/D:/BBNC/LF_calibration_v2/docs/calibration/errata.md:523) · [检索渲染](/D:/BBNC/LF_calibration_v2/docs/calibration/monograph/js/anim_appendix_errata.js:99)
+
+## B 类｜适合放入折叠证据卡或图注
+
+- **历史与 RAW。** `17/17` 改善、`15/17` 名义帧级显著对应 E25 交错留出。独立 pointboard 验证了冻结 `field` 迁移收益，图像域相对输出域的额外收益仍缺证据。W01 五档角/心比与归档一致，属无配套暗场的原始 8-bit DN，机身身份由用户确认并有该组数据印证。`1.48×` 应标为归档案例，画布的亮度曲线按预置谷深生成。Nyquist 的 `98.6%–99.9%` 复算通过，限于指定 `os=8`、四相位、`0°` 锐边的**绝对误差降幅**。 [历史总览](/D:/BBNC/LF_calibration_v2/docs/calibration/historical_synthesis.md:72) · [W01 真源](/D:/BBNC/LF_calibration_v2/docs/calibration/registry/hardware.yaml:61) · [合成协议](/D:/BBNC/LF_calibration_v2/runs/20261209_estimator_deep_dive/REPORT.md:113)
+
+- **OTF 与估计器。** 从 NPZ 独立扫相位，`H_demod·exp(−i2πfuΔD)` 的符号成立，首频点重得 `+110.6 / +72.9 mpx`。图只取 `D₀=−0.325 vpx` 切片、`fy=0`、`f=1/64…22/64 cyc/vpx` 的非 DC 轴向频点，搜索峰在区间内部。建议图注明示名义百米、模型切片及轴向单频匹配。第 5 章主表 `0.186 vs 0.244 m`、`0.260 vs 0.281 m` 和 `1.642 vs 1.473 m` 对得上对应的 LODO MAE、`e2e` MAE 与 `2100` MAX。把同日带锚会话留出、12/01→12/03 跨日回放及 RawSp 的 `Z⁴` 借参协议各自标在图旁。`27.8169 m` 的 `z_ref_m=null`，可保留有符号候选差值，评价限于这个反射疑点。 [OTF 抽取](/D:/BBNC/LF_calibration_v2/scripts/calibration_validation/build_monograph_data.py:304) · [同协议报告](/D:/BBNC/LF_calibration_v2/runs/20261209_estimator_deep_dive/REPORT.md:34) · [APD2 源记录](/D:/BBNC/LF_calibration_v2/runs/20261208_joint_mle_49v/cache_1208/stations_manifest.json:2508)
+
+- **长走廊。** 7 小时归档含 118 节点、最长间隔约 135.5 分钟。暖段 98 点复算与 `r=0.9903`、约 `+16.60 mpx/°C` 一致，这里的 mpx 是 **微像宽度的毫 RAW 像素**。过夜回归 `R²=0.40–0.88` 对应 `(dx,dy)` 联合，削顶可能同向影响位移与视差。午后 `5/28` 和回顾插值 `0.594→0.333 m` 应保留 `_undone` 六站的近似反演口径与事后锚定条件。对 `pos_002`，`pos_003` 是邻站参考，`+1.4 mpx` 宜称“读数差”。 [7 小时归档](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261203_9x9_4f_acceptance_optics_and_benchmark.md:28) · [日夜漂移报告](/D:/BBNC/LF_calibration_v2/runs/20261209_estimator_deep_dive/REPORT.md:150)
+
+## C 类｜可选微调
+
+- E30 对角误差写 `约 5–13 mm` 更准确，`1126` 有一项 `12.549 mm`。`r²=16` 统一称“轴向四视角”，避免与 `(±4,±4)` 四角混淆。Nyquist 带限对照的分母接近零，界面宜显示“降幅不适用”。README 第 5 行两条相对入口有效。全书保持了 LFdisp 黑箱边界，主线仍是物理机理。 [E30 四格表](/D:/BBNC/LF_calibration_v2/docs/calibration/experiments/20261009_history_model_batch_e30.md:82) · [入口](/D:/BBNC/LF_calibration_v2/docs/calibration/README.md:5)
+
+**实际验证与交付状态。** 通过 `soap` Python 执行 `build_monograph_data.py --check`，在内存中重抽取全部数据并逐文件复验哈希，独算 OTF、去趋势峰峰值、逐帧聚合及过夜筛选。运行了 `verify_all_numbers.py` 的四轨检查函数，数值断言及临时 72 站 CLI 正反例均执行完毕。`node --check` 通过 9 个 JS 文件，`node -` 的 VM 模拟触发了 30 个选项按钮及关键滑块。内存打包首次因测试替身缺少文件状态而报错，补齐后成功得到 `285,588 B` 的单文件 HTML，含 9 段脚本和 1 段样式，无外部资源引用。**仓库文件和交付物零改动，未生成留存产物。**
+
+本轮验证覆盖本地实现、合成和归档证据。浏览器实屏、全量 12/09 原始像素盲评、独立中近距会话、原生 `h1201` 重标及 Viewer 在线验证仍未完成。归档前最需要决定的是哪些交互定位为**教学示意**，哪些要输出**与原求解协议一致的复算**。这项区分可以直接放在图注，主文只需修正 A 类结论。
+
+
