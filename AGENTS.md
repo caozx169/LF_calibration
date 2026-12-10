@@ -2,7 +2,7 @@
 
 本页写给所有在这个目录里工作的 agent（Claude、Codex、Kimi 及其他）和人，是唯一的一份。只对某一个 harness 成立的规则（它独有的子代理、模型、命令）写在那个 harness 自己的文件里，不写进本页；Claude Code 的在 `CLAUDE.md`，该文件先引用本页。研究入口是 [docs/calibration/README.md](docs/calibration/README.md)，电动变焦光场系统的当前硬件约束、控制入口与实验套路见 [docs/calibration/motorized_rig_manual.md](docs/calibration/motorized_rig_manual.md)。这里只放每次分析都要遵守的几条。
 
-开工先读活状态板 [docs/calibration/STATE.md](docs/calibration/STATE.md)，或运行 `python scripts/brief.py`，它会连同 git 状态和最近的 `runs/` 目录一起打印；收工时把变化原位写回该页，和改动放进同一个提交。项目事实、在研状态和工作规则一律写进受跟踪的文件，不写进任何 harness 的私有记忆，这样换 Claude Code、Codex 或 Antigravity 接手都读到同一份。项目 skill 放在 `.claude/skills/`，Codex 与 Antigravity 经各自 home 目录下的目录联接读到同一份。
+开工先读活状态板 [docs/calibration/STATE.md](docs/calibration/STATE.md)，或运行 `python scripts/brief.py`，它会连同 git 状态和最近的 `runs/` 目录一起打印；收工时把变化原位写回该页，和改动放进同一个提交。项目事实、在研状态和工作规则一律写进受跟踪的文件，不写进任何 harness 的私有记忆，这样换 Claude Code、Codex 或 Antigravity 接手都读到同一份。本仓专属的 skill（`claim-review`、`lf-calibration-playbook`）放在 `.claude/skills/`，Codex 与 Antigravity 经各自 home 目录下的目录联接读到同一份；`lab-mechanical-design` 是跨项目的通用 skill，本体在 `~/.codex/skills/`，不在本仓库。
 
 ## 跨仓库路由（本地标定 ↔ 远端训练，三端共用入口）
 
