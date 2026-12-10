@@ -16,6 +16,10 @@
 
 独立复核可直接用 `/claim-review`，它执行的就是 AGENTS.md 链接的那份复核清单。
 
+### 记忆
+
+本仓在 `.claude/settings.json` 里关了 auto memory（用户 2026-12-09 决定，Codex 同时关闭）。用户要“记住”的东西按性质写进 `AGENTS.md`、`docs/calibration/STATE.md`、使用手册或全局规则源 `~/.codex/common.md`。
+
 ### 长任务巡检
 
 后台跑长任务（训练、渲染、远端评测、复核 worker）时，除了完成通知，再用 CronCreate 挂一个约 30 分钟一次的巡检（错开整点，如 `7,37 * * * *`），防止任务卡死不退出、通知永远不来；没有变化就一行带过，任务结束删掉 cron。LFdisp 96K 训练只盯前约 2 小时，结束时的评测与分析等用户叫（规则本体在 LFdisp 仓的 `AGENTS.md`）。
